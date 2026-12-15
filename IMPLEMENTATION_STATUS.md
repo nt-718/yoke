@@ -1470,3 +1470,12 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [x] docs/components/07-viewers.md を合わせた
 - [x] 確認：`npm run check`・`npm run lint:rust`（Rust の結合テストは、Claude Code の中から実行すると `CLAUDE_CODE_ENABLE_TELEMETRY`・`CLAUDE_CODE_DISABLE_AUTO_MEMORY` を引き継いで落ちるため、外して実行）
 - [ ] 未確認：アプリ本体（WKWebView）での表示と各配色での見え方
+
+## チャットの返答をコピーする（2026-12-15、DEC-202）
+
+ユーザーの要望：チャット画面でAIの出力をコピーできるようにする。
+
+- [x] 返答の右上の操作の列（`.msg-actions`）に「返答をコピー」（`CopyButton`）を足した。返答の原文（Markdown）をそのままコピーし、たたんだ節も入る。分岐のボタンがあれば縦に並べる。分岐のないアシスタント専用画面でも出す
+- [x] docs/components/06-session.md・docs/13 を合わせた
+- [x] 確認：`npm run check`
+- [ ] 未確認：アプリ本体（WKWebView）での表示・ホバー・クリップボードと各配色での見え方

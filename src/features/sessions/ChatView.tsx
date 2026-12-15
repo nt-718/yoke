@@ -421,9 +421,13 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork }: 
       );
     case "assistant":
       return (
-        <div className={`msg msg-assistant${onFork ? " msg-with-actions" : ""}`} data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
+        <div className="msg msg-assistant msg-with-actions" data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
           <Markdown text={it.text ?? ""} codeLink={codeLink} sourceLines={0} foldHeadings revealKey={reveal} />
-          {onFork && <div className="msg-actions"><Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} /></div>}
+          {/* 返答の全文（Markdown の原文）をコピーする（DEC-202）。分岐のボタンとは縦に並べる */}
+          <div className="msg-actions">
+            <CopyButton className="msg-copy" text={() => it.text ?? ""} label={tr("返答をコピー", "Copy reply")} />
+            {onFork && <Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} />}
+          </div>
         </div>
       );
     case "thinking":

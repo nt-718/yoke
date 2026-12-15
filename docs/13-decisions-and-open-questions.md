@@ -244,6 +244,7 @@
 | [DEC-199](adr/DEC-199.md) | プロジェクトの「登録解除」を「アーカイブ」に改名し（IPC は `project_archive`・`archivedAt`・`includeArchived`。列は `unregistered_at` のまま）、`project_restore` と画面の「戻す」を足す（DEC-195 の一部を変更） | 2026-12-13 |
 | [DEC-200](adr/DEC-200.md) | アシスタントのパネルにもペンギン（ソリなしの1羽）を置く。起動前は入力欄の上で手を振り、起動中は見出しでアシスタントの run の状態で動く（DEC-116 の絵と状態の決め方を使う） | 2026-12-13 |
 | [DEC-201](adr/DEC-201.md) | 判断記録を MADR 4.0 の形（英語の見出し・front matter）にそろえ、形と前後の判断のつながり（amends・amended-by）・一覧との一致を check:docs で検査する | 2026-12-15 |
+| [DEC-202](adr/DEC-202.md) | チャットの返答（AIの出力）を丸ごとコピーできるようにする（Markdown の原文。右上の操作の列に「返答をコピー」） | 2026-12-15 |
 
 ## 現在の制約と検証範囲
 

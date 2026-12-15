@@ -513,7 +513,7 @@ function Fold({ children }: { children?: ReactNode }) {
  * コードのコピー（DEC-136）。枠（.code-wrap）のホバー・フォーカスで右上に出す。
  * 記号は CSS で描き、本文の文字に混ぜない（⌘F の検索・コメントの選択・選んでコピーした文に入らないように）。
  */
-export function CopyButton({ text, label }: { text: () => string; label?: string }) {
+export function CopyButton({ text, label, className }: { text: () => string; label?: string; className?: string }) {
   const toast = useUi((s) => s.toast);
   const [done, setDone] = useState(false);
   useEffect(() => {
@@ -525,7 +525,7 @@ export function CopyButton({ text, label }: { text: () => string; label?: string
   return (
     <button
       type="button"
-      className={`code-copy${done ? " done" : ""}`}
+      className={`code-copy${className ? ` ${className}` : ""}${done ? " done" : ""}`}
       aria-label={name}
       title={name}
       onClick={(e) => {

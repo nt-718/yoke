@@ -3613,10 +3613,20 @@ tr.click:focus > td:last-child {
   position: absolute;
   right: 2px;
   top: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
   opacity: 0;
 }
 .msg:hover > .msg-actions,
-.msg:focus-within > .msg-actions {
+.msg:focus-within > .msg-actions,
+.msg-actions:has(.code-copy.done) {
+  opacity: 1;
+}
+/* 返答のコピー（DEC-202）。枠の右上に固定せず、.msg-actions の中に並べる。出し入れは .msg-actions に任せる */
+.code-copy.msg-copy {
+  position: static;
   opacity: 1;
 }
 @media (hover: none) {
