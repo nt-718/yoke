@@ -26,8 +26,24 @@ pub fn file_rel(task_id: &str) -> String {
     format!("{DIR}/{safe}.md")
 }
 
+/// 計画の初期値（プレイブックの段と終わりの条件。DEC-204）
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Seed {
+    /// Next の前に置く説明（HTML コメントにする）
+    pub note: String,
+    /// Next に入れる段（`- [ ] ` は付けない）
+    pub next: Vec<String>,
+    /// `## Done when` に書く全体の終わりの条件（空なら節を作らない）
+    pub done_when: String,
+}
+
 /// 起動時に置く雛形。Goal にタスクの依頼文を書き、Now・Next・Done は記入例のコメントだけにする。
 pub fn skeleton(title: &str, objective: &str) -> String {
+    skeleton_with(title, objective, None)
+}
+
+/// プレイブックの段を Next に入れた雛形（DEC-204）。seed がなければ `skeleton` と同じ。
+pub fn skeleton_with(title: &str, objective: &str, seed: Option<&Seed>) -> String {
     let title = title.trim();
     let goal = objective.trim();
     let mut lines: Vec<String> = vec![
@@ -58,6 +74,21 @@ pub fn skeleton(title: &str, objective: &str) -> String {
             "<!-- What's left. One item per line (- [ ] item) -->"
         )
         .into(),
+    ];
+    if let Some(seed) = seed.filter(|s| !s.next.is_empty()) {
+        if !seed.note.trim().is_empty() {
+            lines.push(format!(
+                "<!-- {} -->",
+                seed.note.trim().replace("-->", "—>")
+            ));
+        }
+        lines.extend(
+            seed.next
+                .iter()
+                .map(|n| format!("- [ ] {}", n.replace('\n', " ").trim())),
+        );
+    }
+    lines.extend([
         String::new(),
         "## Done".into(),
         String::new(),
@@ -67,7 +98,15 @@ pub fn skeleton(title: &str, objective: &str) -> String {
         )
         .into(),
         String::new(),
-    ];
+    ]);
+    if let Some(seed) = seed.filter(|s| !s.done_when.trim().is_empty()) {
+        lines.extend([
+            "## Done when".into(),
+            String::new(),
+            seed.done_when.trim().to_string(),
+            String::new(),
+        ]);
+    }
     lines.dedup_by(|a, b| a.is_empty() && b.is_empty());
     lines.join("\n")
 }

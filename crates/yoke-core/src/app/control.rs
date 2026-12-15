@@ -165,6 +165,9 @@ pub static METHODS: &[Method] = &[
     m("tool_update", Level::Act, tool_update),
     m("tool_archive", Level::Act, tool_archive),
     m("tool_restore", Level::Act, tool_restore),
+    // プレイブック（DEC-204）。頼むことと段は後のセッションの計画に入るので、作成・変更は画面だけ
+    m("playbook_list", Level::Read, playbook_list),
+    m("playbook_get", Level::Read, playbook_get),
     m("skill_list", Level::Read, skill_list),
     m("skill_install_bundled", Level::Write, skill_install_bundled),
     m("skill_get", Level::Read, skill_get),
@@ -659,6 +662,14 @@ fn knowledge_list(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
 
 fn knowledge_get(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     c.knowledge_get(req_str(p, "id")?)
+}
+
+fn playbook_list(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
+    Ok(json!(c.playbook_list(&obj(p))?))
+}
+
+fn playbook_get(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
+    c.playbook_get(&c.resolve_playbook(req_str(p, "playbook")?)?)
 }
 
 fn tool_list(c: &Core, _: &Caller, p: &Value) -> Result<Value> {

@@ -1490,3 +1490,19 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [x] docs/components/06-session.md・docs/14・docs/13 を合わせた
 - [x] 確認：`npm run check`・`npm run lint:rust`、vitest（toolGroups.test.ts）、Rust（claude_bash_description_is_kept_for_the_headline）
 - [ ] 未確認：アプリ本体（WKWebView）での表示・開閉・⌘F で開く動き、各配色での見え方
+
+## ライブラリにプレイブックを足す（2026-12-16、DEC-204）
+
+ユーザーの依頼：ルール・スキル・ツール・メモリに加えて、プレイブックを足す。先にそれぞれの役割を整理する。ユーザーが集めた公開ハーネスのカタログ（34件）も参考にした。
+
+- [x] 役割を中身で分けた：ルール＝守ること、メモリ＝作業から分かったこと、スキル＝1つの作業のやり方、ツール＝AI が使うスクリプト・API、プレイブック＝作業全体の進め方。前の4つはエージェントに持たせ、プレイブックはタスクに付ける。「必要なときだけ」のルールは今のまま残す（docs/20・DEC-204）
+- [x] スキーマ v21：`playbooks`（名前・使う場面・頼むことのひな形・段・終わりの条件・エージェント・版・アーカイブ）と `tasks.playbook_json`（開始時の写し）
+- [x] `domain::playbook`（検証・秘密・段の数と長さ・写し・計画の初期値）、`work_plan::skeleton_with`（段を Next に、全体の終わりの条件を `## Done when` に）
+- [x] `app::playbooks`（一覧・取得・作成・保存・アーカイブ）、`task_update` の `playbookId`、作業フォルダでの初めての起動で計画に段を入れる、段のスキルを新しいセッションのスキルに足す（再開には足さない）
+- [x] IPC `playbook_list / get / create / save / archive`、制御ソケットと yoke-cli の `playbook list / get`（読むだけ）、`screen open playbooks`、`g b`
+- [x] 画面：ライブラリの5つめのタブ「プレイブック」、「新しい作業」の選択（頼むことが空ならひな形、エージェントが既定ならプレイブックのもの）、タスク画面の「プレイブック」カード
+- [x] 仕様：docs/01（PLB-01・02）・02（S06b）・04（v21・ER図）・14・20・22、docs/components（01・04・09・14・INDEX）、yoke-cli のスキル
+- [x] 確認：Rust（`domain::playbook` 3件、結合 `playbooks_copy_into_tasks_seed_plans_and_add_skills`：fixture CLI で計画の雛形と PLUGIN_SKILLS）、vitest（`playbooks/model.test.ts`）、`npm run check`・`npm run lint:rust`
+- [ ] 未確認：アプリ本体（WKWebView）でのタブ・編集・並べ替え、「新しい作業」での選択、各配色での見え方
+- [ ] 未確認：実際のモデルが計画の段と終わりの条件に沿って進めること。Codex では段のスキルを起動時に読み込めない（エージェントのスキルと同じ）
+- [ ] 残り：自動化の「タスクを作って起動」からプレイブックを選ぶ。頼むことからプレイブックを提案する、プラグイン一式の取り込みは別の作業

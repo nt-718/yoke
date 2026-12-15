@@ -28,7 +28,7 @@ type CommandResult<T> =
 | project_add_repos / project_add_detected / project_remove_repo / project_set_base | id, pickId, repos / id, repos / id, repo / id, pickId? | リポジトリの追加・外す（ファイルは変更しない）、基準フォルダの変更・外す。リポジトリが1つになれば単一リポジトリの機能（git_root）を使う |
 | project_list | includeArchived? | Project[]（`archivedAt`。省略時はアーカイブしていないものだけ） |
 | project_archive / project_restore | id / id | アーカイブ：一覧・起動・ファイル・作業フォルダの対象から外す（ファイル・Git・タスクの履歴は変えない）。稼働中のrunがあれば CONFLICT。`{id, archived: true, filesTouched: false}`。戻す：Project を返す（アーカイブしていなければそのまま）。同じ基準フォルダの再登録でも戻る（DEC-199。以前の project_unregister） |
-| task_create / task_update | projectId, title, objective? / id, expectedRevision, patch | Task（`archivedAt`・`launch`）。ステータスは廃止し、patch の status・pendingReason は VALIDATION（DEC-58）。`launch` は起動の設定 `{profileId?, model?, permissionMode?}`（空・null の項目は既定、patch の `launch: null` で既定に戻す。permissionMode は default・acceptEdits・plan・auto。DEC-138） |
+| task_create / task_update | projectId, title, objective? / id, expectedRevision, patch | Task（`archivedAt`・`launch`・`playbook`）。ステータスは廃止し、patch の status・pendingReason は VALIDATION（DEC-58）。`launch` は起動の設定 `{profileId?, model?, permissionMode?}`（空・null の項目は既定、patch の `launch: null` で既定に戻す。permissionMode は default・acceptEdits・plan・auto。DEC-138）。patch の `playbookId` はプレイブックのその時点の中身を `playbook`（id・name・revision・steps・doneWhen）に写す（アーカイブしたものは VALIDATION、null で外す。DEC-204） |
 | task_set_favorite | id, on | Task。お気に入りの付け外し（DEC-139）。版（revision）は上げない。Task に `favoriteAt`、`session_list` の行に `taskFavoriteAt`、filter `favoriteOnly` でお気に入りのタスクのセッションだけ |
 | task_list | filter? | filter：projectId・archived（省略=アーカイブしていないもの／true=アーカイブ済み／"all"）・awaiting（true=確認待ち）・adapter（その CLI で起動したことのあるタスクだけ。DEC-194）。Task[]（アーカイブしていないものが先、更新の新しい順）。確認待ち＝セッションがあり、稼働中で作業しているrunがない |
 | agent_probe | id | capabilities/version、秘密値なし |
@@ -78,6 +78,8 @@ type CommandResult<T> =
 | knowledge_list / knowledge_get | filter? / id | metadata+本文+hash |
 | knowledge_save | request | revision。CONFLICTで保存しない。request に `title`・`body`・`kind`・`scopeKind` 等と `autoApply`（常に渡す）・`delivery`（always / on_demand）・`useWhen`（必要なときだけの説明、200文字まで）。更新でキーがなければ今の値（DEC-149） |
 | knowledge_archive | id, expectedRevision, archived | 原本削除ではない |
+| playbook_list / playbook_get | filter? / id | プレイブック（DEC-204）。filter は q・includeArchived。段にスキルの名前（`skill`）・アーカイブ（`skillArchived`）・見つからない（`skillMissing`）、`stepCount`、エージェントの名前（`profileName`）。get は写したタスクの数（`taskCount`） |
+| playbook_create / playbook_save / playbook_archive | value / id, value, expectedRevision / id, expectedRevision, archived | value は `{name, useWhen?, request?, steps[{text, skillId?, doneWhen?}], doneWhen?, profileId?}`。段は1〜30、ないスキル・エージェントは NOT_FOUND、秘密らしい値は VALIDATION。save は全体を置き換え、版が違えば CONFLICT。写したタスクは変えない |
 | tool_list / tool_get / tool_read | filter? / id / id | ツール（DEC-113）。ファイルの有無・OpenAPIの要約（`api`・`apiError`）・持たせているエージェント / 中身（512KBまで、表示用） |
 | tool_register_dialog / tool_relink_dialog | — / id, expectedRevision | ネイティブのファイル選択で登録・場所の変更。登録済みなら `created:false`。画面からパスは受け取らない |
 | tool_save / tool_archive | id, patch, expectedRevision / id, expectedRevision, archived | 版が違えばCONFLICT。ファイルは変えない |
@@ -168,6 +170,7 @@ planは期限・hash・revを持つ。plan→apply間に対象が変わってい
 | task_create / task_update / task_archive | write | projectId, title, objective? / id, expectedRevision, patch / id | archive は最新の版でアーカイブする |
 | knowledge_list / knowledge_get | read | filter / id | |
 | knowledge_import | act | title, body, kind, scopeKind, scopeId? | 常に新規として保存。runからは、メモリはDENIED（DEC-80）、ルールは毎回画面で確認（DEC-84） |
+| playbook_list / playbook_get | read | q?, includeArchived? / playbook（IDか名前） | プレイブック（DEC-204）。作成・変更は画面だけ（頼むことと段は後のセッションの計画に入るため） |
 | tool_list / tool_get | read | q?, kind?, includeArchived? / tool（IDか名前） | ツール（DEC-113）。get は OpenAPI のエンドポイントつき |
 | tool_register / tool_update | act | path（絶対パス）, name?, purpose?, usage? / tool, name?, purpose?, usage?, path? | 参照の登録・変更。runからは毎回画面で確認（内容・差分）。秘密らしい値はVALIDATION |
 | tool_archive / tool_restore | act | tool | ファイルは変えない。runからは毎回画面で確認 |

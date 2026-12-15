@@ -21,6 +21,7 @@
 | Skill | スキルの索引とnative状態 | source_kind, directory, revision, compatibility |
 | Tool | AIが使うスクリプト・OpenAPIへの参照（DEC-113） | kind, purpose, usage, source_path, revision |
 | Profile | 起動設定 | adapter, model, knowledge_ids, skill_ids, tool_ids, argv |
+| Playbook | 作業の進め方の型（DEC-204） | name, use_when, request, steps（text, skill_id, done_when）, done_when, profile_id |
 | Deployment | 知識/スキルの反映履歴 | target, revision, state, expected_hash, result_hash |
 | Automation | 自動化の定義 | trigger_json, action_json, next_fire_at |
 | AutomationFiring / AutomationItem | 自動化の実行・確認対象の記録 | automation_id, dedup_key / item_key |
@@ -31,7 +32,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ## ER図
 
-2026-12-12時点の **schema v20**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
+2026-12-16時点の **schema v21**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
 
 見やすさのため領域ごとに分け、列は主要なものだけを載せる。テーブル名・列名は実DBと同じ。`PK` は主キー（複数列なら複合主キー）、`FK` はSQLの外部キー、`UK` は単独列の一意制約。線は実際のFKだけを表し、実線はFK列が子の主キーに含まれる関係、破線は含まれない関係。`||` は1、`o|` は0または1、`o{` は0以上。図をまたいで同じテーブルを再掲する。
 
@@ -56,7 +57,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 `usage_series.scope_id` と、同テーブルの `project_id`・`task_id`・`run_id` はSQLのFKではないため線を引かない。account scopeの観測では `observations.project_id/task_id/run_id` をすべてNULLとするCHECKがあり、アカウント履歴をローカルrunの集計へ混ぜない。
 
-### 知識・スキル・ツール・エージェント
+### 知識・スキル・ツール・プレイブック・エージェント
 
 ![er-library](diagrams/er-library.svg)
 
@@ -65,6 +66,8 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 画面の「エージェント」は `profiles` に対応する。選んだ知識・スキル・ツールは `config_json` の `knowledgeIds`・`skillIds`・`toolIds` に保持し、中間テーブルやSQLのFKは持たない。起動時には解決した設定を `sessions.profile_snapshot_json` に保存する。
 
 知識本文の原本は `source_path` のMarkdown、スキルの原本は `canonical_directory` のファイル群。版履歴は復旧・比較用。ツールは元の場所への参照と用途・呼び方を保存し、本文をDBへ取り込まない。`knowledge_items.scope_id` の参照先は `scope_kind` に応じて変わるため、これもSQLのFKではない。
+
+`playbooks` は作業の進め方の型（DEC-204）。段は `steps_json`（`[{text, skillId?, doneWhen}]`）に持ち、`skillId`・`profile_id` はSQLのFKではない（スキル・エージェントをアーカイブしても残す）。手順の本文は持たない。タスクで選ぶと、その時点の中身（id・名前・版・段とスキル名・終わりの条件）を `tasks.playbook_json` に写し、後の編集は始めた作業に影響しない。
 
 ### 自動化
 
@@ -76,7 +79,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ### 図を補うテーブルと論理参照
 
-以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v20の全46テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
+以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v21の全47テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
 
 | テーブル | 主キー | 役割・参照の持ち方 |
 | --- | --- | --- |
@@ -96,7 +99,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 | `settings` | `key` | アプリ設定・内部の保存状態 |
 | `price_entries` | `id` | 価格表の版と項目 |
 
-`projects.default_profile_id`・`tasks.launch_json` 内のエージェントIDも論理参照で、FKではない。`knowledge_fts` はFTS5が利用できる場合だけ作る検索用の仮想テーブル（`item_id, title, body, tags`）。知識索引から更新し、本文の原本にはしない。v9で作った `review_comments` はv10で削除済み。
+`projects.default_profile_id`・`tasks.launch_json` 内のエージェントID、`tasks.playbook_json` 内のプレイブックIDも論理参照で、FKではない。`knowledge_fts` はFTS5が利用できる場合だけ作る検索用の仮想テーブル（`item_id, title, body, tags`）。知識索引から更新し、本文の原本にはしない。v9で作った `review_comments` はv10で削除済み。
 
 ## ステートマシン
 

@@ -35,6 +35,7 @@ yoke 本体が起動しているときだけ使える（本体が開いた制御
 | `yoke-cli task update <id> --expected-revision <版> [--title …] [--objective …]` / `task archive <id>` | タスクの更新（版が違えば 2） |
 | `yoke-cli knowledge list` / `knowledge get <id>` / `knowledge import <file.md> [--title …] [--project <id>]` | メモリ・ルール |
 | `yoke-cli tool list [--query …] [--kind script\|openapi\|other]` / `tool get <名前かID>` | ツール（AIが使うスクリプト・OpenAPI）の一覧・詳細（OpenAPI はエンドポイントの一覧つき） |
+| `yoke-cli playbook list [--query …]` / `playbook get <名前かID>` | プレイブック（作業の進め方の型：段・終わりの条件）の一覧・詳細。読むだけ（作成・変更は画面） |
 | `yoke-cli tool register <file> [--name …] [--purpose <いつ使うか>] [--usage <呼び方>]` / `tool update <t> [--name …] [--purpose …] [--usage …] [--file <file>]` / `tool archive <t>` / `tool restore <t>` | ツールの登録・変更。ファイルは参照するだけ（写さない・実行しない）。秘密の値は書かず、環境変数の名前にする |
 | `yoke-cli skill list [--query …] [--kind managed\|native\|vendor] [--archived]` / `skill get <名前かID>` | スキルの一覧・詳細（配置先・CLIでの利用状態・構造チェック）。種類は managed＝yokeで作成、native＝既存のフォルダ（原本をそのまま参照）、vendor＝外部管理（編集不可） |
 | `yoke-cli skill source candidates` / `skill source add <フォルダ>` / `skill source list` / `skill source remove <id>` | スキルのフォルダの登録（ファイルは変えない）・解除 |

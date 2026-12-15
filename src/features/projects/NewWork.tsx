@@ -18,6 +18,7 @@ import { EMPTY_NEW_WORK, useNewWorkDraft, type NewWorkDoc, type NewWorkFields } 
 import { StartFromFolder } from "./ProjectRepos";
 import { LaunchSelects, launchText, useLaunchContext } from "./LaunchFields";
 import { EMPTY_LAUNCH, launchPatch } from "./taskLaunch";
+import { applyPlaybook } from "../playbooks/model";
 import { plural, tr } from "../../shared/i18n";
 
 /** 作成に使う値 */
@@ -49,6 +50,7 @@ function initialFields(saved: NewWorkFields | null, projectId: string | null, in
   if (f.newFolder === undefined) f = { ...f, newFolder: false };
   if (f.deferWorkspace === undefined) f = { ...f, deferWorkspace: false };
   if (!f.launch) f = { ...f, launch: EMPTY_LAUNCH };
+  if (f.playbookId === undefined) f = { ...f, playbookId: "" };
   if (projectId && projectId !== f.projectId) f = { ...f, projectId, chosen: initial ? f.chosen : [] };
   return f;
 }
@@ -67,6 +69,9 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
   }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const projects = useQuery(["projects"], () => call<any[]>("project_list", {}), []);
+  // プレイブック（DEC-204）。1件もなければ欄を出さない
+  const playbooks = useQuery(["playbooks", "profiles"], () => call<any[]>("playbook_list", { filter: {} }), []);
+  const playbook = (playbooks.data ?? []).find((b) => b.id === f.playbookId) ?? null;
   const projectId = f.projectId;
   useEffect(() => {
     const list = projects.data ?? [];
@@ -202,7 +207,9 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
       let task = await call<any>("task_create", { projectId: v.projectId, title: v.title.trim(), objective: v.objective });
       // 起動の設定はタスクに残す（2回目以降の起動でも使う。DEC-138）
       const launchSet = launchPatch(f.launch, lctx.codex);
-      if (launchSet) task = await call<any>("task_update", { id: task.id, expectedRevision: task.revision, patch: { launch: launchSet } });
+      // プレイブックはその時点の中身をタスクへ写す（計画の「残り」に段が入る。DEC-204）
+      const patch = { ...(launchSet ? { launch: launchSet } : {}), ...(playbook ? { playbookId: playbook.id } : {}) };
+      if (Object.keys(patch).length) task = await call<any>("task_update", { id: task.id, expectedRevision: task.revision, patch });
       // 作成できたので書きかけは消す（以後の状態の変化で残さない）
       created.current = true;
       if (keepsDraft) useNewWorkDraft.getState().clear();
@@ -276,6 +283,19 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
           <span className="grow">{tr("プロジェクトなし", "No projects")}</span>
           <StartFromFolder variant="default" />
         </div>
+      )}
+      {(playbooks.data ?? []).length > 0 && (
+        <Field label={tr("プレイブック", "Playbook")} hint={tr("段が計画の「残り」に入ります。頼むことが空ならひな形を、エージェントが既定ならプレイブックのものを入れます", "Its steps go into the plan's “Next”. Fills the request template if the request is empty, and its agent if the agent is the default")}>
+          <select value={playbook ? playbook.id : ""} onChange={(e) => setF((cur) => applyPlaybook({ ...cur, playbookId: e.target.value }, (playbooks.data ?? []).find((b) => b.id === e.target.value) ?? null))}>
+            <option value="">{tr("使わない", "None")}</option>
+            {(playbooks.data ?? []).map((b) => (
+              <option key={b.id} value={b.id} title={b.useWhen}>
+                {b.name}
+                {b.useWhen ? ` — ${b.useWhen}` : ""}
+              </option>
+            ))}
+          </select>
+        </Field>
       )}
       <Field label={tr("頼むこと", "Request")}>
         <textarea

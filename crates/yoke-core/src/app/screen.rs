@@ -287,6 +287,13 @@ impl Core {
                     a["id"] = json!(tid);
                 }
             }
+            "playbooks" => {
+                if let Some(key) = id {
+                    let bid = self.resolve_playbook(key)?;
+                    a["label"] = self.playbook_get(&bid)?["name"].clone();
+                    a["id"] = json!(bid);
+                }
+            }
             "agents" => {
                 if let Some(key) = id {
                     let pid = self.resolve_agent(&json!({ "name": key }))?;

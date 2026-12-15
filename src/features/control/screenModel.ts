@@ -59,6 +59,8 @@ export function openTarget(a: Extract<ScreenAction, { type: "open" }>): { route:
       return { route: { screen: "skills" }, select: sel("skills.sel") };
     case "tools":
       return { route: { screen: "tools" }, select: sel("tools.sel") };
+    case "playbooks":
+      return { route: { screen: "playbooks" }, select: sel("playbooks.sel") };
     case "agents":
       return { route: { screen: "profiles" }, select: sel("profiles.sel") };
     case "automations":

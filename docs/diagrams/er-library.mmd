@@ -57,6 +57,14 @@ erDiagram
         TEXT skill_id FK "nullable"
         TEXT native_call_id
     }
+    playbooks {
+        TEXT id PK
+        TEXT name
+        TEXT steps_json
+        TEXT done_when
+        TEXT profile_id "nullable"
+        INTEGER revision
+    }
     tools {
         TEXT id PK
         TEXT kind

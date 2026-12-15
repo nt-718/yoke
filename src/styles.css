@@ -3827,6 +3827,31 @@ tr.click:focus > td:last-child {
   font-size: 12px;
   line-height: 1.6;
 }
+/* プレイブックの段（DEC-204）。番号・内容（やること／スキル・終わりの条件）・並べ替えの3列 */
+.playbook-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.playbook-step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+}
+.playbook-step-no {
+  min-width: 1.4em;
+  padding-top: 6px;
+  text-align: right;
+}
+.playbook-step-ops {
+  display: flex;
+  gap: 2px;
+}
 /* 先頭の frontmatter（DEC-112）。本文の表と見分けるため、字を小さくして縦の線を引かない */
 .frontmatter {
   width: 100%;
