@@ -21,6 +21,7 @@ import { useNow } from "./now";
 import { NowLine } from "./NowLine";
 import { useFind, useFindSurface } from "../find/store";
 import { hiddenTextOf } from "./chatFindText";
+import { collapsedText, groupItems, summarize, toolHeadline, type ChatEntry } from "./toolGroups";
 import { fmtTime } from "../../shared/format";
 import { cmtAttrs } from "../comments/dom";
 import { CommentChips, useCommentable, useCommentPaint } from "../comments/Comments";
@@ -44,6 +45,8 @@ interface ToolCall {
   callId: string;
   name: string;
   title: string;
+  /** 呼出に添えた目的の1行（Bash の description。DEC-203） */
+  description?: string | null;
   input: string | null;
   output: string | null;
   isError: boolean;
@@ -253,7 +256,8 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     [reveal],
   );
   const renderNested = useCallback(
-    (list: any[]) => list.map((it: Item) => <ChatItem key={it.id} runId={runId} it={it} pendingTool={false} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} />),
+    (list: any[]) =>
+      renderEntries(groupItems(list as Item[]), revealed, false, (it) => <ChatItem key={it.id} runId={runId} it={it} pendingTool={false} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} />),
     [runId, fileLink.link, revealed],
   );
   const shared = useMemo<AgentsShared>(
@@ -262,6 +266,8 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
   );
   // 依頼ごとのコンテキストの増え方（DEC-167）
   const growth = useMemo(() => turnGrowth(items), [items]);
+  const entries = useMemo(() => groupItems(items), [items]);
+  const openTool = useMemo(() => lastOpenTool(items), [items]);
   // 入力欄の右下のコンテキスト：status line の値、なければ会話ログの量（Codex）。
   // ペイン（RunPane）が値を渡すときはそれを使い、状態行の ctx と同じ値にする（DEC-190）
   const points = conv?.ctxPoints ?? [];
@@ -319,6 +325,8 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
           hiddenText={(id, el) => {
             const it = items.find((x) => x.id === id);
             if (!it) return null;
+            // まとめて閉じたツール・思考（DEC-203）は、札の見出しも含めて画面に出ていない
+            if (el.closest("[hidden]")) return collapsedText(it);
             // 返答のたたんだ見出しの中（DEC-141）
             if (it.kind === "assistant") return foldedText(el);
             return hiddenTextOf(it, { toolOpen: !!el.querySelector(".tool-body"), detailsOpen: (el as Partial<HTMLDetailsElement>).open === true });
@@ -349,8 +357,9 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
         {(conv?.olderSkipped || (conv?.omitted ?? 0) > 0) && <div className="chat-sys">{tr("-- 省略 --", "-- omitted --")}</div>}
         {conv?.located === "estimated" && <div className="chat-note" title={conv.file ?? ""}>{tr("推定した会話ログ", "Inferred conversation log")}</div>}
         {conv && items.length === 0 && <div className="chat-empty">{tr("会話なし", "No conversation")}</div>}
-        {items.map((it, i) => (
-          <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === lastOpenTool(items)} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} />
+        {/* 続けて呼んだツールは1行にまとめる（DEC-203）。いま動いている最後のまとまりは開いておく */}
+        {renderEntries(entries, revealed, working || waiting, (it, i) => (
+          <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === openTool} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} />
         ))}
         {/* いま動いているもの（DEC-166）：メインと、動いているサブエージェント・裏の作業 */}
         <AgentTray working={working} main={nowEntry?.step ? <NowLine step={nowEntry.step} /> : tr("作業中", "Working")} agents={runningAgents} background={runningBg} onFocus={focusItem} />
@@ -385,6 +394,72 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
       {fileLink.chooser}
     </div>
     </AgentsContext.Provider>
+  );
+}
+
+/** まとめた表示を描く。activeTail：最後のまとまりがいま動いている（開いておく） */
+function renderEntries(entries: ChatEntry<Item>[], revealed: Record<string, number>, activeTail: boolean, render: (it: Item, index: number) => ReactNode): ReactNode {
+  return entries.map((e, k) => {
+    if (e.kind === "item") return render(e.item, e.index);
+    // 中の項目を検索・トレイから開いたら、まとまりも開く
+    const reveal = e.items.reduce((n, x) => n + (revealed[x.item.id] ?? 0), 0);
+    return (
+      <ToolGroup key={e.id} items={e.items.map((x) => x.item)} active={activeTail && k === entries.length - 1} reveal={reveal}>
+        {e.items.map((x) => render(x.item, x.index))}
+      </ToolGroup>
+    );
+  });
+}
+
+/** 続けて呼んだツールのまとまり（DEC-203）。閉じていれば「✓ Bash 4・Read 1」の1行 */
+function ToolGroup({ items, active, reveal, children }: { items: Item[]; active: boolean; reveal: number; children: ReactNode }) {
+  const s = useMemo(() => summarize(items), [items]);
+  // 押して開閉したら、その後は自動で開閉しない
+  const [userOpen, setUserOpen] = useState<boolean | null>(null);
+  useLayoutEffect(() => {
+    if (reveal) setUserOpen(true);
+  }, [reveal]);
+  const open = userOpen ?? (active || s.unfinished);
+  const total = s.names.reduce((n, x) => n + x.count, 0);
+  const state = s.unfinished ? "running" : "ok";
+  return (
+    <div className={`tool-group${open ? " open" : ""}`}>
+      <button
+        className="tool-head tool-group-head"
+        aria-expanded={open}
+        onClick={() => setUserOpen(!open)}
+        title={open ? tr("ツールの呼出をたたむ", "Collapse the tool calls") : tr(`ツールの呼出 ${total} 件を開く`, `Expand ${plural(total, "tool call")}`)}
+      >
+        <span className={`tool-mark tool-group-mark-${state}`} aria-label={state === "running" ? tr("実行中", "Running") : tr("完了", "Done")}>
+          {state === "running" ? "…" : "✓"}
+        </span>
+        <span className="tool-group-names ellipsis">
+          {s.names.map((x, i) => (
+            <span key={x.name}>
+              {i > 0 && <span className="tool-group-sep">{tr("・", " · ")}</span>}
+              <span className="tool-name">{x.name}</span>
+              {x.count > 1 && <span className="tool-group-count"> {x.count}</span>}
+            </span>
+          ))}
+        </span>
+        {s.errors > 0 && (
+          <span className="tool-group-err" title={tr(`エラー ${s.errors} 件`, `${plural(s.errors, "error")}`)}>
+            ✗{s.errors}
+          </span>
+        )}
+        {s.additions + s.deletions > 0 && (
+          <span className="tool-stat">
+            <span className="tool-add">+{s.additions}</span> <span className="tool-del">−{s.deletions}</span>
+          </span>
+        )}
+        <span className="tool-caret" aria-hidden="true">
+          {open ? "▾" : "▸"}
+        </span>
+      </button>
+      <div className="tool-group-body" hidden={!open}>
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -554,8 +629,9 @@ function ToolCard({ id, t, pending, reveal }: { id: string; t: ToolCall; pending
           {mark}
         </span>
         <span className="tool-name">{t.name}</span>
+        {/* 見出しは目的の1行（なければ先頭の cd を省いた要約）。元のコマンドはホバーと開いた中に出す（DEC-203） */}
         <span className="tool-title ellipsis" title={t.title}>
-          {t.title}
+          {toolHeadline(t)}
         </span>
         {diffLines > 0 && (
           <span className="tool-stat">

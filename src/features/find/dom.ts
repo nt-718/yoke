@@ -62,7 +62,8 @@ export function findInItems(items: FindItem[], pattern: RegExp): { matches: Find
   const matches: FindMatch[] = [];
   for (let order = 0; order < items.length; order++) {
     const it = items[order];
-    const { text, segs } = collect(it.el);
+    // 隠した要素（まとめて閉じたツールの札など。DEC-203）の中は画面に出ていないので、閉じた項目と同じく hidden の文だけで調べる
+    const { text, segs } = it.el.closest("[hidden]") ? { text: "", segs: [] } : collect(it.el);
     for (const [s, e] of findAll(text, pattern, MATCH_LIMIT - matches.length)) {
       const a = at(segs, s);
       const b = at(segs, e - 1);

@@ -1479,3 +1479,14 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [x] docs/components/06-session.md・docs/13 を合わせた
 - [x] 確認：`npm run check`
 - [ ] 未確認：アプリ本体（WKWebView）での表示・ホバー・クリップボードと各配色での見え方
+
+## チャットのツールの札をまとめる（2026-12-15、DEC-203）
+
+ユーザーの指摘：Bash などのツールの札が多く、チャットが見にくい。
+
+- [x] 続けて呼んだツール（2件以上。間の思考を含む）を「✓ Bash 4・Read 1」の1行にまとめ、押すと中の札を並べる。実行中・承認待ちの間と、いま動いている最後のまとまりは開く。サブエージェント・スキルの札はまとめない（`toolGroups.ts`・`ChatView.tsx`）
+- [x] ⌘F の検索で、たたんだまとまりの中も見つけ、移ると開く（`find/dom.ts` は隠した要素の中を画面の文として扱わない）
+- [x] Bash の札の見出しを、呼出に添えた目的の1行（Claude Code の `description`）にした。ないとき（Codex・古い会話）は先頭の `cd …;` を省く。元のコマンドはホバーと開いた中（`transcript.rs` の `ToolCall.description`）
+- [x] docs/components/06-session.md・docs/14・docs/13 を合わせた
+- [x] 確認：`npm run check`・`npm run lint:rust`、vitest（toolGroups.test.ts）、Rust（claude_bash_description_is_kept_for_the_headline）
+- [ ] 未確認：アプリ本体（WKWebView）での表示・開閉・⌘F で開く動き、各配色での見え方
