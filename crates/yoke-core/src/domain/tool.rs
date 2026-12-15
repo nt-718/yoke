@@ -291,7 +291,7 @@ pub fn validate(
 }
 
 /// 改行とタブ以外の制御文字を除く
-fn clean_text(s: &str) -> String {
+pub(crate) fn clean_text(s: &str) -> String {
     s.replace("\r\n", "\n")
         .chars()
         .filter(|c| !c.is_control() || matches!(c, '\n' | '\t'))
@@ -301,7 +301,7 @@ fn clean_text(s: &str) -> String {
 }
 
 /// 秘密の値そのものらしい語があるか（`--token=$TOKEN` のような名前の参照は通す）
-fn has_secret(text: &str) -> bool {
+pub(crate) fn has_secret(text: &str) -> bool {
     text.split(|c: char| c.is_whitespace() || "=\"'`,;:()".contains(c))
         .any(|w| w.len() >= 16 && looks_like_secret(w))
 }

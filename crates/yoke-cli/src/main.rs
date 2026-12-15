@@ -67,6 +67,9 @@ enum Cmd {
     #[command(about = tr!("ツール（AIが使うスクリプト・OpenAPI。ファイルを参照するだけで、写さない・実行しない）", "Tools (scripts and OpenAPI definitions AI uses; files are referenced only, never copied or run)"))]
     #[command(subcommand)]
     Tool(ToolCmd),
+    #[command(about = tr!("プレイブック（作業の進め方の型：段・終わりの条件。読むだけ。作成・変更は画面で）", "Playbooks (how a piece of work proceeds: steps and done-when conditions. Read only; create and edit them in the app)"))]
+    #[command(subcommand)]
+    Playbook(PlaybookCmd),
     #[command(about = tr!("セッション（CLIの起動・依頼の送信・待機・停止）", "Sessions (launch CLIs, send requests, wait, stop)"))]
     #[command(subcommand)]
     Session(SessionCmd),
@@ -834,6 +837,20 @@ enum ContextCmd {
 }
 
 #[derive(Subcommand)]
+enum PlaybookCmd {
+    List {
+        #[arg(help = tr!("名前・使う場面・段で探す", "Search by name, use-when text, or steps"))]
+        #[arg(long)]
+        query: Option<String>,
+        #[arg(help = tr!("アーカイブしたものも出す", "Include archived ones"))]
+        #[arg(long)]
+        archived: bool,
+    },
+    #[command(about = tr!("詳細（段と終わりの条件）。プレイブックはIDか名前で指す", "Details (steps and done-when conditions). Refer to playbooks by ID or name"))]
+    Get { playbook: String },
+}
+
+#[derive(Subcommand)]
 enum ToolCmd {
     List {
         #[arg(help = tr!("名前・用途・場所で探す", "Search by name, purpose, or path"))]
@@ -1125,6 +1142,7 @@ enum ScreenName {
     Memory,
     Skills,
     Tools,
+    Playbooks,
     Agents,
     Automations,
     Settings,
@@ -1768,6 +1786,7 @@ fn execute(cmd: Cmd) -> Result<(Value, Printer), Fail> {
         Cmd::Attention(AttentionCmd::List) => (call("attention_list", json!({}))?, print_attention),
         Cmd::Skill(c) => skill_cmd(c)?,
         Cmd::Tool(c) => tool_cmd(c)?,
+        Cmd::Playbook(c) => playbook_cmd(c)?,
         Cmd::Context(ContextCmd::Recent { days, limit }) => (
             call("context_recent", json!({ "days": days, "limit": limit }))?,
             print_context_recent,
@@ -2216,6 +2235,22 @@ fn abs_path(path: &Path) -> Result<String, Fail> {
                 path.display()
             ))
         })
+}
+
+fn playbook_cmd(c: PlaybookCmd) -> Result<(Value, Printer), Fail> {
+    Ok(match c {
+        PlaybookCmd::List { query, archived } => (
+            call(
+                "playbook_list",
+                json!({ "q": query, "includeArchived": archived }),
+            )?,
+            print_playbooks,
+        ),
+        PlaybookCmd::Get { playbook } => (
+            call("playbook_get", json!({ "playbook": playbook }))?,
+            print_playbook,
+        ),
+    })
 }
 
 fn tool_cmd(c: ToolCmd) -> Result<(Value, Printer), Fail> {
@@ -3512,6 +3547,64 @@ fn tool_file_label(v: &Value) -> String {
             ""
         }
     )
+}
+
+fn print_playbooks(v: &Value) {
+    let rows = v
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|b| {
+            vec![
+                s(&b["id"]),
+                format!(
+                    "{}{}",
+                    s(&b["name"]),
+                    if b["archivedAt"].is_null() {
+                        ""
+                    } else {
+                        tr!("（アーカイブ済み）", " (archived)")
+                    }
+                ),
+                s(&b["stepCount"]),
+                s(&b["useWhen"]),
+            ]
+        })
+        .collect();
+    table(
+        &[
+            "ID",
+            tr!("名前", "Name"),
+            tr!("段", "Steps"),
+            tr!("使う場面", "Use when"),
+        ],
+        rows,
+    );
+}
+
+fn print_playbook(v: &Value) {
+    kv(&[
+        (tr!("名前", "Name"), s(&v["name"])),
+        ("ID", s(&v["id"])),
+        (tr!("使う場面", "Use when"), s(&v["useWhen"])),
+        (tr!("エージェント", "Agent"), s(&v["profileName"])),
+        (tr!("終わりの条件", "Done when"), s(&v["doneWhen"])),
+        (tr!("版", "Revision"), s(&v["revision"])),
+    ]);
+    println!();
+    for (i, st) in v["steps"].as_array().into_iter().flatten().enumerate() {
+        let mut line = format!("{}. {}", i + 1, s(&st["text"]));
+        if let Some(k) = st["skill"].as_str() {
+            line.push_str(&format!(" [{}: {k}]", tr!("スキル", "skill")));
+        }
+        if let Some(d) = st["doneWhen"].as_str().filter(|d| !d.is_empty()) {
+            line.push_str(&format!(" — {}: {d}", tr!("終わり", "done when")));
+        }
+        println!("{line}");
+    }
+    if let Some(r) = v["request"].as_str().filter(|r| !r.is_empty()) {
+        println!("\n{}\n{r}", tr!("頼むことのひな形：", "Request template:"));
+    }
 }
 
 fn print_tools(v: &Value) {

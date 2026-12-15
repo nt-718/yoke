@@ -24,6 +24,7 @@ pub mod knowledge;
 pub mod main_test;
 pub mod maint;
 pub mod observe;
+pub mod playbooks;
 pub mod profiles;
 pub mod project_files;
 pub mod project_repos;

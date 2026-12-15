@@ -816,6 +816,14 @@ fn skill_source_add_dialog(
     )))
 }
 
+// ---- プレイブック（DEC-204） ----
+
+command!(playbook_list(filter: Option<Value>) |core| core.playbook_list(&filter.unwrap_or(json!({}))));
+command!(playbook_get(id: String) |core| core.playbook_get(&id));
+command!(playbook_create(value: Value) |core| core.playbook_create(&value));
+command!(playbook_save(id: String, value: Value, expected_revision: i64) |core| core.playbook_save(&id, &value, expected_revision));
+command!(playbook_archive(id: String, expected_revision: i64, archived: bool) |core| core.playbook_archive(&id, expected_revision, archived));
+
 // ---- ツール（DEC-113） ----
 // パスはネイティブのファイル選択から受け取り、画面からは受け取らない。
 
@@ -1408,6 +1416,11 @@ pub fn run() {
             profile_restore,
             profile_template,
             skill_install_bundled,
+            playbook_list,
+            playbook_get,
+            playbook_create,
+            playbook_save,
+            playbook_archive,
             tool_list,
             tool_get,
             tool_read,

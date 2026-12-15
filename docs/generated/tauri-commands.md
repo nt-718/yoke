@@ -4,7 +4,7 @@
 
 画面から渡すキーはcamelCase。型はRustの宣言に従い、`?`（Option）は省略可能。AppHandle・Stateはホストが注入するため引数に含めない。Valueの中身・結果・権限は [IPC契約](../14-ipc-contract.md) を参照。
 
-公開コマンド：217件。
+公開コマンド：222件。
 
 | コマンド | JavaScriptから渡す引数（型はRust表記） | 実装 |
 | --- | --- | --- |
@@ -22,8 +22,8 @@
 | `app_set_mode` | `mode: Mode` | [Rust](../../src-tauri/src/lib.rs#L185) |
 | `approval_answer` | `runId: String, id: String, answer: yoke_core::app::approvals::AnswerRequest` | [Rust](../../src-tauri/src/lib.rs#L582) |
 | `approval_pending` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L581) |
-| `assistant_start` | `request: Value` | [Rust](../../src-tauri/src/lib.rs#L881) |
-| `assistant_state` | `—` | [Rust](../../src-tauri/src/lib.rs#L880) |
+| `assistant_start` | `request: Value` | [Rust](../../src-tauri/src/lib.rs#L889) |
+| `assistant_state` | `—` | [Rust](../../src-tauri/src/lib.rs#L888) |
 | `attention_dismiss` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L580) |
 | `attention_list` | `includeClosed?: Option<bool>` | [Rust](../../src-tauri/src/lib.rs#L579) |
 | `automation_create` | `request: Value` | [Rust](../../src-tauri/src/lib.rs#L634) |
@@ -34,11 +34,11 @@
 | `automation_run_now` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L638) |
 | `automation_set_enabled` | `id: String, enabled: bool` | [Rust](../../src-tauri/src/lib.rs#L636) |
 | `automation_update` | `id: String, expectedRevision: i64, request: Value` | [Rust](../../src-tauri/src/lib.rs#L635) |
-| `backup_create` | `label?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L904) |
-| `backup_list` | `—` | [Rust](../../src-tauri/src/lib.rs#L905) |
-| `backup_restore` | `backupId: String` | [Rust](../../src-tauri/src/lib.rs#L906) |
-| `cli_link_install` | `—` | [Rust](../../src-tauri/src/lib.rs#L896) |
-| `cli_link_status` | `—` | [Rust](../../src-tauri/src/lib.rs#L888) |
+| `backup_create` | `label?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L912) |
+| `backup_list` | `—` | [Rust](../../src-tauri/src/lib.rs#L913) |
+| `backup_restore` | `backupId: String` | [Rust](../../src-tauri/src/lib.rs#L914) |
+| `cli_link_install` | `—` | [Rust](../../src-tauri/src/lib.rs#L904) |
+| `cli_link_status` | `—` | [Rust](../../src-tauri/src/lib.rs#L896) |
 | `codex_account_refresh` | `—` | [Rust](../../src-tauri/src/lib.rs#L539) |
 | `context_analysis` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L556) |
 | `context_check` | `request: Value` | [Rust](../../src-tauri/src/lib.rs#L551) |
@@ -47,9 +47,9 @@
 | `context_pack` | `ids: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L711) |
 | `context_pack_send` | `runId: String, ids: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L712) |
 | `context_recent` | `request?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L560) |
-| `control_audit_list` | `limit?: Option<i64>` | [Rust](../../src-tauri/src/lib.rs#L878) |
-| `control_confirm_answer` | `id: String, allow: bool, remember: bool` | [Rust](../../src-tauri/src/lib.rs#L877) |
-| `control_confirm_list` | `—` | [Rust](../../src-tauri/src/lib.rs#L875) |
+| `control_audit_list` | `limit?: Option<i64>` | [Rust](../../src-tauri/src/lib.rs#L886) |
+| `control_confirm_answer` | `id: String, allow: bool, remember: bool` | [Rust](../../src-tauri/src/lib.rs#L885) |
+| `control_confirm_list` | `—` | [Rust](../../src-tauri/src/lib.rs#L883) |
 | `conversation_agent_read` | `runId: String, agentId: String, knownRev?: Option<u64>` | [Rust](../../src-tauri/src/lib.rs#L721) |
 | `conversation_agents` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L720) |
 | `conversation_image` | `runId: String, itemId: String, index: u32` | [Rust](../../src-tauri/src/lib.rs#L725) |
@@ -58,7 +58,7 @@
 | `deployment_apply` | `planId: String` | [Rust](../../src-tauri/src/lib.rs#L709) |
 | `deployment_list` | `artifactId?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L710) |
 | `deployment_plan` | `request: Value` | [Rust](../../src-tauri/src/lib.rs#L708) |
-| `diagnostics` | `—` | [Rust](../../src-tauri/src/lib.rs#L914) |
+| `diagnostics` | `—` | [Rust](../../src-tauri/src/lib.rs#L922) |
 | `docs_pick_files` | `—` | [Rust](../../src-tauri/src/lib.rs#L642) |
 | `editor_open` | `target: String, rows?: Option<u16>, cols?: Option<u16>, path?: Option<String>, line?: Option<u32>` | [Rust](../../src-tauri/src/lib.rs#L482) |
 | `editor_open_file` | `target: String, path: String, line?: Option<u32>` | [Rust](../../src-tauri/src/lib.rs#L483) |
@@ -103,13 +103,18 @@
 | `main_test_status` | `workspaceId: String, repo?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L497) |
 | `open_external` | `url: String` | [Rust](../../src-tauri/src/lib.rs#L413) |
 | `open_in_app` | `target: String, app?: Option<String>, kind?: Option<String>, path?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L474) |
-| `profile_archive` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L868) |
-| `profile_check` | `config: ProfileConfig` | [Rust](../../src-tauri/src/lib.rs#L866) |
-| `profile_get` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L865) |
-| `profile_list` | `includeArchived?: Option<bool>` | [Rust](../../src-tauri/src/lib.rs#L864) |
-| `profile_restore` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L869) |
-| `profile_save` | `id?: Option<String>, name: String, config: ProfileConfig, expectedRevision?: Option<i64>` | [Rust](../../src-tauri/src/lib.rs#L867) |
-| `profile_template` | `—` | [Rust](../../src-tauri/src/lib.rs#L870) |
+| `playbook_archive` | `id: String, expectedRevision: i64, archived: bool` | [Rust](../../src-tauri/src/lib.rs#L825) |
+| `playbook_create` | `value: Value` | [Rust](../../src-tauri/src/lib.rs#L823) |
+| `playbook_get` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L822) |
+| `playbook_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L821) |
+| `playbook_save` | `id: String, value: Value, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L824) |
+| `profile_archive` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L876) |
+| `profile_check` | `config: ProfileConfig` | [Rust](../../src-tauri/src/lib.rs#L874) |
+| `profile_get` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L873) |
+| `profile_list` | `includeArchived?: Option<bool>` | [Rust](../../src-tauri/src/lib.rs#L872) |
+| `profile_restore` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L877) |
+| `profile_save` | `id?: Option<String>, name: String, config: ProfileConfig, expectedRevision?: Option<i64>` | [Rust](../../src-tauri/src/lib.rs#L875) |
+| `profile_template` | `—` | [Rust](../../src-tauri/src/lib.rs#L878) |
 | `project_add_detected` | `id: String, repos: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L456) |
 | `project_add_repos` | `id: String, pickId: String, repos: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L455) |
 | `project_archive` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L462) |
@@ -129,19 +134,19 @@
 | `project_sources` | `—` | [Rust](../../src-tauri/src/lib.rs#L452) |
 | `project_update` | `id: String, expectedRevision: i64, patch: Value` | [Rust](../../src-tauri/src/lib.rs#L461) |
 | `prompt_suggestion_get` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L717) |
-| `proposal_apply` | `id: String, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L883) |
-| `proposal_apply_memory` | `id: String, expectedRevision: i64, title: String, body: String, agentIds: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L884) |
-| `proposal_edit` | `id: String, expectedRevision: i64, patch: Value` | [Rust](../../src-tauri/src/lib.rs#L886) |
-| `proposal_handoff` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L887) |
-| `proposal_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L882) |
-| `proposal_reject` | `id: String, reason?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L885) |
+| `proposal_apply` | `id: String, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L891) |
+| `proposal_apply_memory` | `id: String, expectedRevision: i64, title: String, body: String, agentIds: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L892) |
+| `proposal_edit` | `id: String, expectedRevision: i64, patch: Value` | [Rust](../../src-tauri/src/lib.rs#L894) |
+| `proposal_handoff` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L895) |
+| `proposal_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L890) |
+| `proposal_reject` | `id: String, reason?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L893) |
 | `quota_list` | `—` | [Rust](../../src-tauri/src/lib.rs#L676) |
-| `retention_run` | `—` | [Rust](../../src-tauri/src/lib.rs#L913) |
+| `retention_run` | `—` | [Rust](../../src-tauri/src/lib.rs#L921) |
 | `run_activity` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L714) |
 | `run_context` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L555) |
 | `run_guidance` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L557) |
 | `run_terminate_leftovers` | `runId: String` | [Rust](../../src-tauri/src/lib.rs#L578) |
-| `screen_reply` | `id: String, ok: bool, data: Value, message?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L876) |
+| `screen_reply` | `id: String, ok: bool, data: Value, message?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L884) |
 | `session_ack` | `runId: String, bytes: usize` | [Rust](../../src-tauri/src/lib.rs#L576) |
 | `session_attach` | `runId: String, onOutput: Channel<InvokeResponseBody>` | [Rust](../../src-tauri/src/lib.rs#L586) |
 | `session_attach_data` | `runId: String, data: String, name?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L723) |
@@ -180,7 +185,7 @@
 | `skill_duplicate` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L778) |
 | `skill_file_read` | `id: String, path: String` | [Rust](../../src-tauri/src/lib.rs#L775) |
 | `skill_get` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L774) |
-| `skill_install_bundled` | `—` | [Rust](../../src-tauri/src/lib.rs#L871) |
+| `skill_install_bundled` | `—` | [Rust](../../src-tauri/src/lib.rs#L879) |
 | `skill_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L773) |
 | `skill_save_file` | `id: String, path: String, content: String, expectedHash?: Option<String>` | [Rust](../../src-tauri/src/lib.rs#L779) |
 | `skill_scan` | `—` | [Rust](../../src-tauri/src/lib.rs#L772) |
@@ -198,13 +203,13 @@
 | `task_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L513) |
 | `task_set_favorite` | `id: String, on: bool` | [Rust](../../src-tauri/src/lib.rs#L764) |
 | `task_update` | `id: String, expectedRevision: i64, patch: Value` | [Rust](../../src-tauri/src/lib.rs#L511) |
-| `tool_archive` | `id: String, expectedRevision: i64, archived: bool` | [Rust](../../src-tauri/src/lib.rs#L826) |
-| `tool_get` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L823) |
-| `tool_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L822) |
-| `tool_read` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L824) |
-| `tool_register_dialog` | `—` | [Rust](../../src-tauri/src/lib.rs#L839) |
-| `tool_relink_dialog` | `id: String, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L848) |
-| `tool_save` | `id: String, patch: Value, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L825) |
+| `tool_archive` | `id: String, expectedRevision: i64, archived: bool` | [Rust](../../src-tauri/src/lib.rs#L834) |
+| `tool_get` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L831) |
+| `tool_list` | `filter?: Option<Value>` | [Rust](../../src-tauri/src/lib.rs#L830) |
+| `tool_read` | `id: String` | [Rust](../../src-tauri/src/lib.rs#L832) |
+| `tool_register_dialog` | `—` | [Rust](../../src-tauri/src/lib.rs#L847) |
+| `tool_relink_dialog` | `id: String, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L856) |
+| `tool_save` | `id: String, patch: Value, expectedRevision: i64` | [Rust](../../src-tauri/src/lib.rs#L833) |
 | `ui_apply_appearance` | `—` | [Rust](../../src-tauri/src/lib.rs#L327) |
 | `ui_set_unsaved_drafts` | `count: usize` | [Rust](../../src-tauri/src/lib.rs#L244) |
 | `unit_attach_docs` | `unitId: String, pickIds: Vec<String>` | [Rust](../../src-tauri/src/lib.rs#L624) |

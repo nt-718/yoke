@@ -33,6 +33,8 @@ export interface NewWorkFields {
   deferWorkspace: boolean;
   /** タスクの起動の設定（エージェント・モデル・権限モード。空は既定。DEC-138） */
   launch: LaunchFields;
+  /** プレイブック（空なら使わない。DEC-204）。作成時にタスクへ写す */
+  playbookId: string;
 }
 
 export const EMPTY_NEW_WORK: NewWorkFields = {
@@ -50,6 +52,7 @@ export const EMPTY_NEW_WORK: NewWorkFields = {
   newFolder: false,
   deferWorkspace: false,
   launch: EMPTY_LAUNCH,
+  playbookId: "",
 };
 
 /** 捨てると困る内容があるか（終了前の確認に使う） */

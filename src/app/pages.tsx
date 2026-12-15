@@ -25,6 +25,7 @@ export function renderPage(route: Route) {
     case "knowledge":
     case "skills":
     case "tools":
+    case "playbooks":
       return <Library tab={libraryTab(route)} />;
     case "profiles":
       return <Profiles />;

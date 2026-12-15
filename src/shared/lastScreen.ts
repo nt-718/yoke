@@ -3,7 +3,7 @@
 import type { Route, Screen } from "./store";
 
 const KEY = "yoke.ui.lastScreen";
-const TOP: Screen[] = ["dashboard", "workspace", "projects", "usage", "knowledge", "skills", "tools", "profiles", "automations", "settings"];
+const TOP: Screen[] = ["dashboard", "workspace", "projects", "usage", "knowledge", "skills", "tools", "playbooks", "profiles", "automations", "settings"];
 
 /** 復元してよい画面。個別のプロジェクト・タスクは消えている場合があるので一覧へ、セッションはワークスペースへ寄せる */
 export function restorableRoute(r: Route | null | undefined): Route {

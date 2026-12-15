@@ -17,6 +17,7 @@ export type Screen =
   | "knowledge"
   | "skills"
   | "tools"
+  | "playbooks"
   | "profiles"
   | "automations"
   | "settings";

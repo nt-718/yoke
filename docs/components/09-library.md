@@ -1,21 +1,21 @@
 # ライブラリ（Library） `lib`
 
-書き方は [INDEX.md](INDEX.md) §4。2026-12-12 のコード（main b1ee258）に合わせて書いています。エージェントに持たせるもの（ルール・スキル・ツール・メモリ）を、1つの画面のタブにまとめたものです（DEC-79・113。名前はユーザーが選んだ）。
+書き方は [INDEX.md](INDEX.md) §4。2026-12-12 のコード（main b1ee258）に合わせて書いています。エージェントに持たせるもの（ルール・スキル・ツール・メモリ）と、作業の進め方の型（プレイブック）を、1つの画面のタブにまとめたものです（DEC-79・113・204。名前はユーザーが選んだ）。
 
 | 項目 | 内容 |
 | --- | --- |
-| ルート | ルール `{ screen: "knowledge", id: "rule" }`・メモリ `{ screen: "knowledge", id: "memory" }`・スキル `{ screen: "skills" }`・ツール `{ screen: "tools" }` |
-| コード | `src/features/library/Library.tsx` › `Library`・`libraryTab`。`knowledge/Knowledge.tsx` › `Knowledge`・`Editor`・`History`・`ConflictModal`・`DeployModal`・`NativeRegister`・`PackModal`。`skills/Skills.tsx` › `Skills`・`SkillDetail`・`SkillFile`・`SkillDeployModal`・`ToggleModal`・`SourceModal`・`CreateSkill`。`tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content` |
-| 入口 | サイドメニューの「ライブラリ」・g r（ルール）・g s（スキル）・g t（ツール）・g m（メモリ）・エージェントの画面のリンク・チャットのスキル名 |
-| データ | `knowledge_*`・`deployment_plan`・`deployment_apply`・`context_pack`・`context_pack_send`・`skill_*`・`tool_*`・`project_list`・`session_list` |
+| ルート | ルール `{ screen: "knowledge", id: "rule" }`・メモリ `{ screen: "knowledge", id: "memory" }`・スキル `{ screen: "skills" }`・ツール `{ screen: "tools" }`・プレイブック `{ screen: "playbooks" }` |
+| コード | `src/features/library/Library.tsx` › `Library`・`libraryTab`。`knowledge/Knowledge.tsx` › `Knowledge`・`Editor`・`History`・`ConflictModal`・`DeployModal`・`NativeRegister`・`PackModal`。`skills/Skills.tsx` › `Skills`・`SkillDetail`・`SkillFile`・`SkillDeployModal`・`ToggleModal`・`SourceModal`・`CreateSkill`。`tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`。`playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`（形は `playbooks/model.ts`） |
+| 入口 | サイドメニューの「ライブラリ」・g r（ルール）・g s（スキル）・g t（ツール）・g m（メモリ）・g b（プレイブック）・エージェントの画面のリンク・チャットのスキル名 |
+| データ | `knowledge_*`・`deployment_plan`・`deployment_apply`・`context_pack`・`context_pack_send`・`skill_*`・`tool_*`・`playbook_*`・`project_list`・`session_list` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S05・S06、docs/07・docs/08。DEC-28・29・79・113・114・158・164 |
+| 要件 | docs/02 S05・S06・S06b、docs/07・docs/08。DEC-28・29・79・113・114・158・164・204 |
 
 ## 領域の並び
 
 ```text
 ライブラリ
-├ タブ lib.tabs                   … ルール・スキル・ツール・メモリ（未保存のバッジ）
+├ タブ lib.tabs                   … ルール・スキル・ツール・メモリ・プレイブック（未保存のバッジ）
 ├ ルール・メモリ（同じ部品）
 │ ├ 見出し行 lib.k.head           … パック・登録・作成
 │ ├ 左：絞り込み lib.k.filter     … 種類・範囲・状態・タグ・アーカイブ済み
@@ -30,6 +30,10 @@
   ├ 見出し行 lib.t.head           … 登録
   ├ 左：絞り込み・中：一覧 lib.t.list
   └ 右：詳細 lib.t.detail         … 設定・エンドポイント・中身
+└ プレイブック
+  ├ 見出し行 lib.p.head           … 作成
+  ├ 左：絞り込み・中：一覧 lib.p.list
+  └ 右：編集 lib.p.detail         … 名前・使う場面・段・終わりの条件・頼むことのひな形・エージェント
 
 ダイアログ：競合 lib.k.conflict・CLIへ反映 lib.k.deploy・登録 lib.k.register・パック lib.k.pack・配置 lib.s.deploy・有効化/無効化 lib.s.toggle・登録 lib.s.register・新しいスキル lib.s.create・補助ファイル lib.s.file
 ```
@@ -212,6 +216,32 @@ AI が使うスクリプト・OpenAPI です。元の場所のファイルを参
 | `lib.t.detail.agents` | 「エージェント」 | 表示 | — | このツールを持たせているエージェント。なければ「なし」 |
 | `lib.t.detail.endpoints` | エンドポイントの一覧・「検索」 | 表示・入力欄 | 書く → 絞る | 0件は「なし」 |
 | `lib.t.detail.content` | 中身 | 表示 | — | 大きさ。途中までなら「途中まで」。バイナリは「バイナリ」 |
+
+### プレイブック（Playbooks） `lib.p.head`・`lib.p.list`・`lib.p.detail`
+
+作業の進め方の型です。段・終わりの条件・エージェント・頼むことのひな形を持ち、手順の本文はスキルに置いて段から選びます。「新しい作業」で選ぶとタスクへ写し、計画の「残り」に段が入ります（DEC-204）。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`。編集の形・比較・「新しい作業」へ入れる値は `playbooks/model.ts` |
+| データ | `playbook_list`・`playbook_get`・`playbook_create`・`playbook_save`・`playbook_archive`・`skill_list`・`profile_list` |
+| 状態 | 編集中の内容は画面を移っても残す（キー `playbook:<ID>`、新規は `playbook:new`） |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `lib.p.head.create` | 「作成」 | ボタン（主） | 押す → 右に新しいプレイブックの編集 | |
+| `lib.p.filter.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたものも出す | 下に使い方の説明 |
+| `lib.p.list.search` | 「検索」 | 入力欄 | 書く → 名前・使う場面・段で絞る | |
+| `lib.p.list.item` | プレイブックの行 | 行 | 押す → 右に編集 | 「段 n」・エージェント・「スキルなし」・「未保存」・「アーカイブ済み」 |
+| `lib.p.detail.name` | 「名前」 | 入力欄 | 書く | |
+| `lib.p.detail.use-when` | 「使う場面」 | 入力欄 | 書く（「新しい作業」で選ぶときの説明） | |
+| `lib.p.detail.steps` | 「段」：やること・スキル・終わりの条件、↑↓×、「段を足す」 | 入力欄・選択・ボタン | 書く・選ぶ・並べ替える・外す | 1段は外せない。30段まで。見つからないスキルは「（見つかりません）」 |
+| `lib.p.detail.done-when` | 「終わりの条件」 | 入力欄 | 書く（計画の「Done when」に入る） | |
+| `lib.p.detail.request` | 「頼むことのひな形」 | 入力欄 | 書く（「新しい作業」の頼むことが空のときに入る） | |
+| `lib.p.detail.agent` | 「エージェント」 | 選択 | 選ぶ（「新しい作業」でエージェントが既定のときに選ぶ） | 「指定しない」も選べる |
+| `lib.p.detail.save` | 「作成」／「保存」・「未保存」「破棄」 | ボタン | 押す → 作成・保存（始めた作業には影響しない）。失敗はトースト | 名前と段がないと押せない |
+| `lib.p.detail.tasks` | 「タスク n」 | 表示 | — | このプレイブックで始めた、アーカイブしていないタスク |
+| `lib.p.detail.archive` | 「アーカイブ」／「戻す」 | ボタン | 押す → アーカイブ／戻す（写したタスクはそのまま） | |
 
 ## 点検メモ
 

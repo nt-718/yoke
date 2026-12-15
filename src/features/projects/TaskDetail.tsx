@@ -1,10 +1,11 @@
-// タスク詳細：計画（DEC-180）・依頼文・アーカイブ（DEC-58）・成果物リンク・関連セッション・作業開始。
+// タスク詳細：計画（DEC-180）・プレイブック（DEC-204）・依頼文・アーカイブ（DEC-58）・成果物リンク・関連セッション・作業開始。
 import { useEffect, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { notifyOnFail } from "../../shared/notify";
 import { useQuery } from "../../shared/useQuery";
 import { useUi, type LaunchInitial } from "../../shared/store";
 import { askDiscard } from "../../shared/confirm";
+import { useDrafts } from "../../shared/drafts";
 import { Button, Card, Empty, ErrorBox, Field, Loading, Pill, StatusDot, PageHead } from "../../shared/ui";
 import { ADAPTER, effectiveActivity, fmtDuration, fmtTime } from "../../shared/format";
 import { LaunchDialog } from "./LaunchDialog";
@@ -172,9 +173,43 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
               </div>
             )}
           </Card>
+          {t.playbook && <TaskPlaybook p={t.playbook} />}
         </div>
       </div>
       {launch && <LaunchDialog task={t} resumeSessionId={launch.resumeSessionId} defaultUnitId={launch.unitId} initial={launch.initial} onClose={() => setLaunch(null)} />}
     </div>
+  );
+}
+
+/** 作成時に写したプレイブック（DEC-204）。後でプレイブックを直しても、ここは変わらない */
+function TaskPlaybook({ p }: { p: any }) {
+  const navigate = useUi((s) => s.navigate);
+  const open = () => {
+    useDrafts.getState().setView("playbooks.sel", p.id);
+    navigate({ screen: "playbooks" });
+  };
+  return (
+    <Card
+      title={tr("プレイブック", "Playbook")}
+      actions={
+        <Button size="sm" variant="ghost" onClick={open} title={tr("ライブラリで開きます（今の版）", "Opens it in the Library (current revision)")}>
+          {p.name}
+        </Button>
+      }
+    >
+      <div className="dim small" style={{ marginBottom: 6 }}>
+        {tr(`作成時の段（r${p.revision}）。初めて作業フォルダで起動したときに、計画の「残り」に入ります`, `Steps when created (r${p.revision}). They go into the plan's “Next” on the first launch in a working folder`)}
+      </div>
+      <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
+        {(p.steps ?? []).map((s: any, i: number) => (
+          <li key={i}>
+            {s.text || s.skill}
+            {s.skill && <span className="dim"> · {tr(`スキル ${s.skill}`, `skill ${s.skill}`)}</span>}
+            {s.doneWhen && <span className="dim"> · {tr(`終わり: ${s.doneWhen}`, `done when: ${s.doneWhen}`)}</span>}
+          </li>
+        ))}
+      </ol>
+      {p.doneWhen && <div className="small" style={{ marginTop: 6 }}>{tr(`全体の終わり: ${p.doneWhen}`, `Done when: ${p.doneWhen}`)}</div>}
+    </Card>
   );
 }

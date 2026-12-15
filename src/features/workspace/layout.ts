@@ -25,7 +25,7 @@ export type ViewRef =
   /** ページ（DEC-127）。ワークスペース以外の画面をペインで表示する。id はプロジェクト・タスクの画面のもの */
   | { type: "page"; screen: PageScreen; id?: string; label: string; projectId: string; projectName: string };
 /** ペインで開けるページ（ワークスペースの画面そのものは入れない） */
-export const PAGE_SCREENS = ["dashboard", "projects", "project", "task", "usage", "knowledge", "skills", "tools", "profiles", "automations", "settings"] as const;
+export const PAGE_SCREENS = ["dashboard", "projects", "project", "task", "usage", "knowledge", "skills", "tools", "playbooks", "profiles", "automations", "settings"] as const;
 export type PageScreen = (typeof PAGE_SCREENS)[number];
 export function isPageScreen(s: string): s is PageScreen {
   return (PAGE_SCREENS as readonly string[]).includes(s);
@@ -40,6 +40,7 @@ export const PAGE_LABEL: Record<PageScreen, string> = labels(() => ({
   knowledge: tr("ライブラリ", "Library"),
   skills: tr("スキル", "Skills"),
   tools: tr("ツール", "Tools"),
+  playbooks: tr("プレイブック", "Playbooks"),
   profiles: tr("エージェント", "Agents"),
   automations: tr("自動化", "Automations"),
   settings: tr("設定", "Settings"),

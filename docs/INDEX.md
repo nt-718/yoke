@@ -6,7 +6,7 @@
 | [01-functional-requirements.md](01-functional-requirements.md) | 要件IDと優先度 |
 | [02-screens-and-flows.md](02-screens-and-flows.md) | UIと操作フロー |
 | [03-architecture.md](03-architecture.md) | 技術アーキテクチャ図・起動と端末のシーケンス図・表示と保存のデータフロー図 |
-| [04-data-and-events.md](04-data-and-events.md) | ER図（実装schema v20）・観測データのフロー・ドメインとイベント集約 |
+| [04-data-and-events.md](04-data-and-events.md) | ER図（実装schema v21）・観測データのフロー・ドメインとイベント集約 |
 | [05-cli-adapters.md](05-cli-adapters.md) | Claude Code / Codexの連携 |
 | [06-usage-and-dashboard.md](06-usage-and-dashboard.md) | トークン、利用枠、費用の意味 |
 | [07-memory-and-rules.md](07-memory-and-rules.md) | メモリ・指示の管理 |

@@ -244,9 +244,24 @@ impl Core {
     }
 
     /// タスクの更新。patch: title・objective・archived（true でアーカイブ、false で戻す。DEC-58）・artifactLinks・
-    /// launch（起動の設定 {profileId, model, permissionMode}。null で既定。DEC-138）
+    /// launch（起動の設定 {profileId, model, permissionMode}。null で既定。DEC-138）・
+    /// playbookId（プレイブックを写す。null で外す。DEC-204）
     pub fn task_update(&self, id: &str, expected_revision: i64, patch: &Value) -> Result<Value> {
         let now = now_str();
+        // プレイブック（DEC-204）：その時点の中身を写す。null で外す。DB の取引の前に読む
+        let playbook: Option<Option<String>> = match patch.get("playbookId") {
+            None => None,
+            Some(Value::Null) => Some(None),
+            Some(Value::String(pid)) if !pid.trim().is_empty() => Some(Some(
+                serde_json::to_string(&self.playbook_snapshot(pid.trim())?)?,
+            )),
+            Some(_) => {
+                return Err(AppError::validation(tr!(
+                    "playbookId は文字列か null で指定してください",
+                    "playbookId must be a string or null"
+                )));
+            }
+        };
         self.db.tx(|tx| {
             let rev: i64 = tx
                 .query_row("SELECT revision FROM tasks WHERE id=?1", [id], |r| r.get(0))
@@ -323,6 +338,12 @@ impl Core {
                     params![id, stored],
                 )?;
             }
+            if let Some(stored) = &playbook {
+                tx.execute(
+                    "UPDATE tasks SET playbook_json=?2 WHERE id=?1",
+                    params![id, stored],
+                )?;
+            }
             if let Some(links) = patch.get("artifactLinks") {
                 let arr = links.as_array().ok_or_else(|| {
                     AppError::validation(tr!(
@@ -383,7 +404,7 @@ impl Core {
             .with(|c| {
                 query_one_json(
                     c,
-                    "SELECT t.id, t.project_id, t.title, t.objective, t.archived_at, t.artifact_links_json, t.launch_json, t.favorite_at, t.revision, t.created_at, t.updated_at,
+                    "SELECT t.id, t.project_id, t.title, t.objective, t.archived_at, t.artifact_links_json, t.launch_json, t.playbook_json, t.favorite_at, t.revision, t.created_at, t.updated_at,
                             p.display_name AS project_name, p.canonical_path AS project_path
                      FROM tasks t JOIN projects p ON p.id=t.project_id WHERE t.id=?1",
                     [id],
@@ -412,7 +433,7 @@ impl Core {
         self.db.with(|c| {
             query_json(
                 c,
-                &format!("SELECT t.id, t.project_id, t.title, t.objective, t.archived_at, t.launch_json, t.favorite_at, t.revision, t.created_at, t.updated_at,
+                &format!("SELECT t.id, t.project_id, t.title, t.objective, t.archived_at, t.launch_json, t.playbook_json, t.favorite_at, t.revision, t.created_at, t.updated_at,
                         p.display_name AS project_name,
                         (SELECT count(*) FROM sessions s WHERE s.task_id=t.id) AS session_count,
                         (SELECT count(*) FROM runs r JOIN sessions s ON s.id=r.session_id WHERE s.task_id=t.id AND r.process_state IN ('starting','running','stopping')) AS live_runs,

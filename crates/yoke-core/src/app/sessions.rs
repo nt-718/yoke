@@ -346,6 +346,16 @@ impl Core {
                 });
             }
         }
+        // プレイブックの段で参照したスキルを、エージェントのスキルに足す（DEC-204）。再開（snapshot）には足さない
+        if snapshot_cfg.is_none()
+            && let Some(pb) = self.task_playbook(task_id)
+        {
+            for id in pb.skill_ids() {
+                if !cfg.skill_ids.contains(&id) {
+                    cfg.skill_ids.push(id);
+                }
+            }
+        }
         if let Some(i) = req.get("integration")
             && let Ok(over) = serde_json::from_value::<IntegrationSettings>(i.clone())
         {
@@ -2066,7 +2076,7 @@ fn public_argv(
 impl Core {
     /// 作業場所の案内の対象（DEC-124）。設定でオフ・Gitのリポジトリがない場所では None。
     /// target は yoke-cli に渡す対象（起動時は `run:<ID>`）。
-    /// 作業の計画の雛形を置く（DEC-188）。すでにあれば触らない（AI と人が書いたものを上書きしない）。
+    /// 作業の計画の雛形を置く（DEC-180。プレイブックの段は DEC-204）。すでにあれば触らない（AI と人が書いたものを上書きしない）。
     /// 置けなくても起動は止めない（AI が自分で作れる）。
     fn ensure_work_plan(&self, root: &Path, task_id: &str) {
         let file = root.join(work_plan::file_rel(task_id));
@@ -2085,7 +2095,11 @@ impl Core {
                 .unwrap_or_default())
             })
             .unwrap_or_default();
-        let text = work_plan::skeleton(&title, &objective);
+        // プレイブックを写したタスクは、段を Next に入れる（DEC-204）
+        let seed = self
+            .task_playbook(task_id)
+            .map(|p| crate::domain::playbook::plan_seed(&p));
+        let text = work_plan::skeleton_with(&title, &objective, seed.as_ref());
         let ok = file
             .parent()
             .map(|d| std::fs::create_dir_all(d).is_ok())

@@ -31,14 +31,15 @@
 | --- | --- |
 | コード | `NewWork.tsx` › `NewWork`（目印：`.newwork-summary`）。書きかけは `newWorkStore.ts`、名前の自動生成は `newWorkDraft.ts` |
 | 部品 | `ui.Modal`（wide）・`ui.Field`・`ui.Hint`・`ui.Pill`・`ui.Button`・`projects/ProjectRepos` › `StartFromFolder` |
-| データ | `project_list`・`project_get`・`project_repo_branches`・`docs_pick_files`・`unit_plan`・`unit_create`・`unit_attach_docs`・`unit_attach_issues`・`task_create`・`task_update`・`session_plan_launch`・`session_launch` |
+| データ | `project_list`・`project_get`・`playbook_list`・`project_repo_branches`・`docs_pick_files`・`unit_plan`・`unit_create`・`unit_attach_docs`・`unit_attach_issues`・`task_create`・`task_update`・`session_plan_launch`・`session_launch` |
 | 状態 | 計画に問題があれば、下の行に理由をアンバーで出して作れない。確認が要る点があれば「続けて作成」「続けて開始」になる。作成中は「作成中…」、入力・両方の実行ボタン・閉じる操作を止める。プロジェクトの取得失敗は表示し、切替中は前の作業場所で作らない |
-| 関連 | DEC-39・DEC-41・DEC-44・DEC-77・DEC-79・DEC-138・DEC-184・DEC-192 |
+| 関連 | DEC-39・DEC-41・DEC-44・DEC-77・DEC-79・DEC-138・DEC-184・DEC-192・DEC-204 |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `dlg.new-work.by` | 「入力：…」 | 表示 | — | アシスタント・課題などが中身を入れたとき |
 | `dlg.new-work.no-project` | 「プロジェクトなし」・「プロジェクトを作成」 | 表示・ボタン | 押す → 新しいプロジェクト | プロジェクトがないとき |
+| `dlg.new-work.playbook` | 「プレイブック」 | 選択 | 選ぶ → 頼むことが空ならひな形、エージェントが既定ならプレイブックのエージェントを入れる。作成時にタスクへ写す（DEC-204） | プレイブックが1件以上あるとき。「使わない」も選べる |
 | `dlg.new-work.request` | 「頼むこと」 | 入力欄 | 書く | タスク名か頼むことのどちらかが必要 |
 | `dlg.new-work.where` | 作業場所の要約の行 | 切替（開閉） | 押す → 詳しい欄を開く／たたむ | プロジェクト・作業フォルダ・ブランチを1行で |
 | `dlg.new-work.launch` | 「起動」の要約の行 | 切替（開閉） | 押す → 同上 | エージェント・モデル・権限モードを1行で |

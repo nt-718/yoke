@@ -98,7 +98,7 @@
 | [06-session.md](06-session.md) | セッションペイン（見出し・⋯メニュー・帯・チャット・承認カード・入力欄・コンテキストの内訳・状態行・活動履歴・詳細・新しいセッションで続ける）と右パネル（変更・Git） | `pane` | `features/sessions`・`features/context` | S03 |
 | [07-viewers.md](07-viewers.md) | ファイル・変更レビュー・ページ・シェルのペイン、検索バー、コメント | `view` | `features/viewer`・`find`・`comments`・`workspace/ShellPane.tsx`・`ViewPane.tsx` | S03 |
 | [08-usage.md](08-usage.md) | 使用量 | `usage` | `features/usage`・`dashboard/Dashboard.tsx` › `DailyChart`・`QuotaList` | S04 |
-| [09-library.md](09-library.md) | ライブラリ（ルール・スキル・ツール・メモリ） | `lib` | `features/library`・`knowledge`・`skills`・`tools` | S05・S06 |
+| [09-library.md](09-library.md) | ライブラリ（ルール・スキル・ツール・メモリ・プレイブック） | `lib` | `features/library`・`knowledge`・`skills`・`tools`・`playbooks` | S05・S06・S06b |
 | [10-agents.md](10-agents.md) | エージェント | `agent` | `features/profiles` | S07 |
 | [11-automations.md](11-automations.md) | 自動化 | `auto` | `features/automations` | — |
 | [12-settings.md](12-settings.md) | 設定 | `set` | `features/settings` | S07 |

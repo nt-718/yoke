@@ -39,7 +39,7 @@ class DocumentationValidationTests(unittest.TestCase):
 
     def test_wrong_table_count_is_rejected(self):
         with self.assertRaisesRegex(AssertionError, "table count"):
-            validation.check_er_diagrams(self.db, self.document.replace("全46テーブル", "全1テーブル"), self.sources)
+            validation.check_er_diagrams(self.db, self.document.replace("全47テーブル", "全1テーブル"), self.sources)
 
     def test_schema_dependency_is_required(self):
         real_import = __import__

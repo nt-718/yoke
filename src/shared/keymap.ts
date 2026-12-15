@@ -33,6 +33,7 @@ export const GO_KEYS: Record<string, string> = {
   s: "skills",
   t: "tools",
   m: "memory",
+  b: "playbooks",
   f: "profiles",
   a: "automations",
   ",": "settings",

@@ -22,7 +22,8 @@
 | 右パネル | Right panel | フォーカス中のセッションの変更と Git の操作 | |
 | アシスタント | Assistant | yoke を操作する AI（右端のパネル） | |
 | 変更案 | Proposal | アシスタント・エージェントが出し、人が確かめて適用する変更 | |
-| ライブラリ | Library | ルール・スキル・ツール・メモリ（ユーザーが選んだ名前。DEC-113） | |
+| ライブラリ | Library | ルール・スキル・ツール・メモリ・プレイブック（ユーザーが選んだ名前。DEC-113・204） | 種類は中身で分ける：ルール＝守ること、メモリ＝作業から分かったこと、スキル＝1つの作業のやり方、ツール＝AI が使うスクリプト・API、プレイブック＝作業全体の進め方 |
+| プレイブック | Playbook | 作業の進め方の型：段・終わりの条件・エージェント・頼むことのひな形（DEC-204） | 「手順」「レシピ」「ワークフロー」は出さない。手順の本文はスキルに書く |
 | 作業中・承認待ち・入力待ち・応答終了・途切れた | Working, Needs approval, Needs input, Response finished, Interrupted | セッションの状態 | 「途切れた」は yoke の再起動などで yoke の管理から外れたもの。「管理外」「lost」は出さない |
 | 〜済み（アーカイブ済み） | Archived | 状態のバッジと、それを出す絞り込みの切替 | ボタン（操作）は「アーカイブ」、戻すのは「戻す」。状態に操作の言葉を使わない（DEC-195）。プロジェクトの「登録解除」は「アーカイブ」に改名した（DEC-199） |
 | 計測：承認待ち・応答終了／コンテキスト・利用枠／トークン・推定費用 | Approval requests and finished responses / Context and usage limits / Tokens and estimated cost | CLI から受け取る3つの計測の切替の名前 | どの画面でも `shared/integration.ts` の名前を使う。仕組み（hooks・status line・OpenTelemetry）は補足だけ（DEC-195） |

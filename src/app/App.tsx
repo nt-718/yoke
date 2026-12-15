@@ -86,8 +86,8 @@ const nav = (): { screen: Route["screen"]; label: string; icon: string; en: stri
   { screen: "workspace", label: tr("ワークスペース", "Workspace"), icon: "workspace", en: "workspace tabs panes terminal" },
   { screen: "projects", label: WL.PAGE_LABEL.projects, icon: "folder", en: "projects repositories" },
   { screen: "usage", label: WL.PAGE_LABEL.usage, icon: "chart", en: "usage tokens cost" },
-  // ルール・スキル・ツール・メモリは1つの画面のタブ（DEC-79・113）。"skills"・"tools" はその中のタブのルート
-  { screen: "knowledge", label: WL.PAGE_LABEL.knowledge, icon: "book", en: "library rules skills tools memory knowledge" },
+  // ルール・スキル・ツール・メモリ・プレイブックは1つの画面のタブ（DEC-79・113・204）。"skills"・"tools"・"playbooks" はその中のタブのルート
+  { screen: "knowledge", label: WL.PAGE_LABEL.knowledge, icon: "book", en: "library rules skills tools memory playbooks knowledge" },
   { screen: "profiles", label: WL.PAGE_LABEL.profiles, icon: "brain", en: "agents profiles roles" },
   { screen: "automations", label: WL.PAGE_LABEL.automations, icon: "automation", en: "automations schedule cron triggers" },
   { screen: "settings", label: WL.PAGE_LABEL.settings, icon: "settings", en: "settings preferences config" },
@@ -495,6 +495,8 @@ function screenName(r: Route): string {
       return tr("スキル", "Skills");
     case "tools":
       return tr("ツール", "Tools");
+    case "playbooks":
+      return tr("プレイブック", "Playbooks");
     default:
       return tr("ワークスペース", "Workspace");
   }
@@ -1111,6 +1113,7 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
       { label: tr("画面: スキル", "Go to: Skills"), hint: "", en: "go screen skills", keys: "g s", go: { screen: "skills" } as Route },
       { label: tr("画面: ツール", "Go to: Tools"), hint: "", en: "go screen tools scripts openapi", keys: "g t", go: { screen: "tools" } as Route },
       { label: tr("画面: メモリ", "Go to: Memory"), hint: "", en: "go screen memory", keys: "g m", go: { screen: "knowledge", id: "memory" } as Route },
+      { label: tr("画面: プレイブック", "Go to: Playbooks"), hint: "", en: "go screen playbooks steps workflow", keys: "g b", go: { screen: "playbooks" } as Route },
       { label: tr("ヘルプ: キー一覧", "Help: Keyboard shortcuts"), hint: "", en: "help keyboard shortcuts keybindings", keys: "?", run: () => setHelp(true) },
       {
         label: tr(`設定: vim キー${vimKeys ? "オフ" : "オン"}`, `Settings: Turn vim keys ${vimKeys ? "off" : "on"}`),

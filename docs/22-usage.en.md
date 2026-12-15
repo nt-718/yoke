@@ -2,7 +2,7 @@
 
 [日本語](22-usage.md)
 
-A macOS desktop app for launching and managing the Claude Code and Codex CLIs by project and task. It covers a dashboard, terminals, usage, change review, a library of rules, skills, tools, and memories, agents, and automations. yoke doesn't build its own agent, terminal engine, or authentication: it uses the CLIs you have installed and logged in to.
+A macOS desktop app for launching and managing the Claude Code and Codex CLIs by project and task. It covers a dashboard, terminals, usage, change review, a library of rules, skills, tools, memories, and playbooks, agents, and automations. yoke doesn't build its own agent, terminal engine, or authentication: it uses the CLIs you have installed and logged in to.
 
 The specifications, decision records, and code comments in this repository are in Japanese.
 
