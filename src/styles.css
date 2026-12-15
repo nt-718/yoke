@@ -5501,6 +5501,14 @@ button.seg-item:focus-visible {
 .csv-scroll td.on {
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+/* 選んだセルの行。行番号も含めて行全体を色付けする */
+.csv-scroll tr.sel td {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+.csv-scroll tr.sel td.csv-num {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 28%, var(--panel-2));
+}
 .csv-scroll .csv-num {
   position: sticky;
   left: 0;

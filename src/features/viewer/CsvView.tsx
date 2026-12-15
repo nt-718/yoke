@@ -81,7 +81,7 @@ export function CsvView({ path, text }: { path: string; text: string }) {
             <tbody>
               {first > 0 && <Spacer rows={first} cols={table.cols + 1} />}
               {rows.slice(first, last).map((r, i) => (
-                <tr key={r} className={(first + i) % 2 ? "odd" : ""} style={{ height: ROW_H }}>
+                <tr key={r} className={`${(first + i) % 2 ? "odd" : ""} ${cell?.row === r ? "sel" : ""}`} aria-selected={cell?.row === r} style={{ height: ROW_H }}>
                   <td className="csv-num">{r + 1}</td>
                   {heads.map((_, c) => (
                     <td key={c} className={`${numeric[c] ? "num" : ""} ${cell?.row === r && cell.col === c ? "on" : ""}`} onClick={() => setCell({ row: r, col: c })}>

@@ -1460,3 +1460,13 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [x] `tools/lib/decisions.mjs` を check:docs に足した（front matter・見出しの順・amends の往復・一覧との一致）。回帰テストは tooling.test.mjs
 - [x] 古い DEC（01〜200）に「採用：…」の1文、Considered Options、Consequences、Pros and Cons を各 DEC の文から補った。採用しなかった案のラベル付き段落は Pros and Cons へ移した。守る節（front matter・Context・Confirmation・More Information）が変わっていないこと、Decision Outcome の元の文が残ることを全件で確かめた
 - [ ] 未確認：アプリ内の Markdown 表示での front matter の見え方
+
+## CSV ビューで選んだ行を色付けする（2026-12-15）
+
+ユーザーの要望：CSV ビューで、今選んでいる行をハイライトする。
+
+- [x] `CsvView` でセルを押したとき、その行の `tr` に `sel`（と `aria-selected`）を付け、`styles.css` で行全体を強調色で塗る。行番号のセルも色を変える。選んだセルの枠（`td.on`）はそのまま
+- [x] 「セルの内容を閉じる」で選択を外すと色も消える。並べ替え・絞り込みのあとも、同じデータの行を指したまま
+- [x] docs/components/07-viewers.md を合わせた
+- [x] 確認：`npm run check`・`npm run lint:rust`（Rust の結合テストは、Claude Code の中から実行すると `CLAUDE_CODE_ENABLE_TELEMETRY`・`CLAUDE_CODE_DISABLE_AUTO_MEMORY` を引き継いで落ちるため、外して実行）
+- [ ] 未確認：アプリ本体（WKWebView）での表示と各配色での見え方
