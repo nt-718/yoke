@@ -61,6 +61,9 @@ pub struct ToolCall {
     pub name: String,
     /// 1行の要約（コマンド・ファイル・検索語など）
     pub title: String,
+    /// 呼出に AI が添えた目的の1行（Claude Code の Bash の `description`）。札の見出しに使う（DEC-203）
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
     pub input: Option<String>,
     pub output: Option<String>,
     pub is_error: bool,
@@ -1095,6 +1098,8 @@ fn claude_tool(call_id: String, name: String, input: &Value) -> ToolCall {
         "Bash" => {
             let cmd = str_field(input, "command");
             t.title = one_line(cmd, 160);
+            let desc = one_line(str_field(input, "description"), 160);
+            t.description = (!desc.is_empty()).then_some(desc);
             t.input = Some(clip(cmd, MAX_TOOL_IO));
             if input.get("run_in_background").and_then(Value::as_bool) == Some(true) {
                 t.background = Some(Background::default());
@@ -1785,9 +1790,22 @@ mod tests {
         );
         let t = c.items[0].tool.as_ref().unwrap();
         assert_eq!(t.title, "npm test…");
+        assert_eq!(t.description, None, "description がない呼出は None");
         assert!(t.is_error && t.done);
         assert!(!t.rejected, "失敗は拒否ではない");
         assert_eq!(t.output.as_deref(), Some("FAIL"));
+    }
+
+    #[test]
+    fn claude_bash_description_is_kept_for_the_headline() {
+        let mut c = Conversation::new(Format::Claude);
+        feed(
+            &mut c,
+            json!({"type":"assistant","uuid":"a1","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"cd /r; git status","description":"Show working tree\nstatus"}}]}}),
+        );
+        let t = c.items[0].tool.as_ref().unwrap();
+        assert_eq!(t.title, "cd /r; git status");
+        assert_eq!(t.description.as_deref(), Some("Show working tree…"));
     }
 
     #[test]
