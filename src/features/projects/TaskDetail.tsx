@@ -1,4 +1,4 @@
-// タスク詳細：計画（DEC-180）・プレイブック（DEC-204）・依頼文・アーカイブ（DEC-58）・成果物リンク・関連セッション・作業開始。
+// タスク詳細：計画（DEC-180）・プレイブック（DEC-204）・依頼文・アーカイブ（DEC-58）・成果物リンク・関連セッション・ブックマーク（DEC-209）・作業開始。
 import { useEffect, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { notifyOnFail } from "../../shared/notify";
@@ -20,6 +20,7 @@ import { LaunchSelects, useLaunchContext } from "./LaunchFields";
 import { FavoriteToggle } from "./FavoriteToggle";
 import { EMPTY_LAUNCH, launchPatch } from "./taskLaunch";
 import { TaskPlan } from "../sessions/RunGuidance";
+import { bookmarkLabel, useBookmarkJump, useBookmarks } from "../sessions/bookmarks";
 
 export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; ctx?: PaneCtx }) {
   const navigate = useUi((s) => s.navigate);
@@ -135,6 +136,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
               })
             )}
           </Card>
+          <TaskBookmarks taskId={id} />
         </div>
         <div>
           <Card title={tr("タスク", "Task")}>
@@ -210,6 +212,41 @@ function TaskPlaybook({ p }: { p: any }) {
         ))}
       </ol>
       {p.doneWhen && <div className="small" style={{ marginTop: 6 }}>{tr(`全体の終わり: ${p.doneWhen}`, `Done when: ${p.doneWhen}`)}</div>}
+    </Card>
+  );
+}
+
+/** このタスクの全会話のブックマーク（DEC-209）。押すとその会話を開き、その発言へ飛ぶ。1件もなければ出さない */
+function TaskBookmarks({ taskId }: { taskId: string }) {
+  const navigate = useUi((s) => s.navigate);
+  const { list } = useBookmarks({ taskId });
+  if (list.length === 0) return null;
+  return (
+    <Card title={tr("ブックマーク", "Bookmarks")} actions={<span className="dim small">{list.length}</span>}>
+      {list.map((b) => (
+        <div
+          key={b.id}
+          className="row small task-bookmark"
+          role="button"
+          tabIndex={0}
+          title={tr("会話を開いて、この発言へ移ります", "Opens the conversation and goes to this message")}
+          onClick={() => {
+            if (!b.runId) return;
+            useBookmarkJump.getState().request(b.runId, b.itemId);
+            navigate({ screen: "session", id: b.runId });
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !b.runId) return;
+            useBookmarkJump.getState().request(b.runId, b.itemId);
+            navigate({ screen: "session", id: b.runId });
+          }}
+        >
+          <span className="dim">{b.role === "user" ? tr("自分", "You") : "AI"}</span>
+          <span className="ellipsis grow">{bookmarkLabel(b)}</span>
+          {b.sessionTitle && <span className="dim ellipsis">{b.sessionTitle}</span>}
+          {b.itemTs && <span className="dim">{fmtTime(b.itemTs)}</span>}
+        </div>
+      ))}
     </Card>
   );
 }

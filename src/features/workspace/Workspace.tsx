@@ -411,14 +411,20 @@ function ArrangeControl() {
 /**
  * 一覧表示：タブを格子に並べる。セルはタブのIDで固定した平らな並び（CSS grid）にして、
  * 並べ方が変わってもペイン（xterm）を作り直さない。最終行が埋まらないときは最後のセルを横に広げる。
+ * 列・行の境目はドラッグで動かせる（DEC-206。ダブルクリックで均等）。
  */
 function Overview({ tabs, active, arrange, aspect, data }: { tabs: L.Tab[]; active: string | null; arrange: L.Arrange; aspect: number; data: Data }) {
+  const ws = useWorkspace((s) => s.ws);
+  const ref = useRef<HTMLDivElement>(null);
   const rows = L.overviewRows(tabs, arrange, aspect);
   const cols = Math.max(1, ...rows.map((r) => r.length));
   const lastRow = rows[rows.length - 1] ?? [];
   const spare = cols - lastRow.length;
+  const sizes = L.overviewSizes(ws, cols, rows.length);
+  const fr = (xs: number[]) => xs.map((x) => `minmax(0, ${x}fr)`).join(" ");
+  const sum = (xs: number[], n: number) => xs.slice(0, n).reduce((a, b) => a + b, 0);
   return (
-    <div className="wov" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${rows.length}, minmax(0, 1fr))` }}>
+    <div className="wov" ref={ref} style={{ gridTemplateColumns: fr(sizes.cols), gridTemplateRows: fr(sizes.rows) }}>
       {tabs.map((t) => {
         const isLast = t.id === lastRow[lastRow.length - 1]?.id;
         return (
@@ -427,7 +433,65 @@ function Overview({ tabs, active, arrange, aspect, data }: { tabs: L.Tab[]; acti
           </div>
         );
       })}
+      {/* 列の境目：最終行が短いときは、その行（横に広げたセル）にかからない高さにする */}
+      {sizes.cols.slice(0, -1).map((_, i) => {
+        const fullRows = rows.filter((r) => r.length > i + 1).length;
+        return <OverviewDivider key={`c${i}`} box={ref} axis="cols" index={i} sizes={sizes.cols} other={rows.length} style={{ left: `${sum(sizes.cols, i + 1) * 100}%`, top: 0, height: `${sum(sizes.rows, fullRows) * 100}%` }} />;
+      })}
+      {sizes.rows.slice(0, -1).map((_, i) => (
+        <OverviewDivider key={`r${i}`} box={ref} axis="rows" index={i} sizes={sizes.rows} other={cols} style={{ top: `${sum(sizes.rows, i + 1) * 100}%`, left: 0, width: "100%" }} />
+      ))}
     </div>
+  );
+}
+
+/** 一覧表示の列・行の境目（DEC-206）。タブの中の分割の境目（Divider）と同じ操作：ドラッグ・ダブルクリックで均等・矢印キー */
+function OverviewDivider({ box, axis, index, sizes, other, style }: { box: React.RefObject<HTMLDivElement | null>; axis: "cols" | "rows"; index: number; sizes: number[]; other: number; style: React.CSSProperties }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const vertical = axis === "cols";
+  const apply = (next: number[]) => wsApply((w) => L.setOverviewSizes(w, axis, next, other));
+  const onPointerDown = (e: React.PointerEvent) => {
+    const el = ref.current;
+    const rect = box.current?.getBoundingClientRect();
+    if (!el || !rect || e.button !== 0) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    const start = vertical ? e.clientX : e.clientY;
+    const total = vertical ? rect.width : rect.height;
+    const startSizes = [...sizes];
+    document.body.classList.add(vertical ? "resizing-col" : "resizing-row");
+    const move = (ev: PointerEvent) => apply(L.resizeSizes(startSizes, index, ((vertical ? ev.clientX : ev.clientY) - start) / Math.max(1, total)));
+    const up = () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerup", up);
+      el.removeEventListener("pointercancel", up);
+      document.body.classList.remove("resizing-col", "resizing-row");
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  };
+  return (
+    <div
+      ref={ref}
+      className={`wov-divider wov-divider-${axis}`}
+      style={style}
+      role="separator"
+      aria-orientation={vertical ? "vertical" : "horizontal"}
+      tabIndex={0}
+      title={tr("ドラッグでタブの大きさを変更（ダブルクリックで均等）", "Drag to resize the tabs (double-click to even out)")}
+      onPointerDown={onPointerDown}
+      onDoubleClick={() => apply(sizes.map(() => 1))}
+      onKeyDown={(e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const keys: Record<string, number> = vertical ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 };
+        const step = keys[e.key];
+        if (e.key !== "Home" && !step) return;
+        e.preventDefault();
+        e.stopPropagation();
+        apply(e.key === "Home" ? sizes.map(() => 1) : L.resizeSizes(sizes, index, step * 0.05));
+      }}
+    />
   );
 }
 

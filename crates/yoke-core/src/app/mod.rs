@@ -8,6 +8,7 @@ pub mod approvals;
 pub mod assistant;
 pub mod attachments;
 pub mod automations;
+pub mod bookmarks;
 pub mod context;
 pub mod control;
 pub mod conversation;

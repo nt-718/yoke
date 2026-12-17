@@ -50,17 +50,26 @@ function keyFor(mode: string, dataDir = "") {
 }
 let timer: ReturnType<typeof setTimeout> | null = null;
 
+function writeNow() {
+  const s = useWorkspace.getState();
+  if (!s.storageKey) return;
+  try {
+    localStorage.setItem(s.storageKey, JSON.stringify({ ws: s.ws, sideOpen: s.sideOpen }));
+  } catch {
+    /* 保存できない環境では次回は空から始める */
+  }
+}
+
 function persist() {
   if (timer) clearTimeout(timer);
-  timer = setTimeout(() => {
-    const s = useWorkspace.getState();
-    if (!s.storageKey) return;
-    try {
-      localStorage.setItem(s.storageKey, JSON.stringify({ ws: s.ws, sideOpen: s.sideOpen }));
-    } catch {
-      /* 保存できない環境では次回は空から始める */
-    }
-  }, 300);
+  timer = setTimeout(writeNow, 300);
+}
+
+/** 待たずに保存する（別ウィンドウを開く前など。DEC-210） */
+export function flushPersist() {
+  if (timer) clearTimeout(timer);
+  timer = null;
+  writeNow();
 }
 
 export const useWorkspace = create<WsState>((set, get) => ({
@@ -88,7 +97,8 @@ export const useWorkspace = create<WsState>((set, get) => ({
     persist();
     // ワークスペースから外れたシェルは終了する（閉じる操作は事前に実行中プロセスを確認している）。
     // シェルは一覧に出ないため、表示されないまま動き続けないようにする
-    const gone = L.allShellIds(cur).filter((id) => !L.allShellIds(next).includes(id));
+    // 別ウィンドウ（DEC-210）へ移したシェルは終了しない
+    const gone = L.allShellIdsWithWindows(cur).filter((id) => !L.allShellIdsWithWindows(next).includes(id));
     for (const id of gone) {
       call("shell_close", { id, force: true }).catch(() => {});
       reg.dispose(id);
@@ -167,7 +177,14 @@ export function wsApply(f: (ws: L.Workspace) => L.Workspace) {
   useWorkspace.getState().apply(f);
 }
 
+/** 別ウィンドウ（DEC-210）で表示している run なら、そのウィンドウを前に出す（同じ端末を2か所に出さない）。出したら true */
+let focusWindowOfRun: (runId: string) => boolean = () => false;
+export function setWindowFocuser(f: (runId: string) => boolean) {
+  focusWindowOfRun = f;
+}
+
 export function openRunInWorkspace(runId: string, where: L.OpenWhere = "auto", into?: { tabId: string; paneId: string } | null, continues?: string[]) {
+  if (focusWindowOfRun(runId)) return;
   wsApply((ws) => L.openRun(ws, runId, where, into, continues));
 }
 

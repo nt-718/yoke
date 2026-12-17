@@ -1506,3 +1506,21 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [ ] 未確認：アプリ本体（WKWebView）でのタブ・編集・並べ替え、「新しい作業」での選択、各配色での見え方
 - [ ] 未確認：実際のモデルが計画の段と終わりの条件に沿って進めること。Codex では段のスキルを起動時に読み込めない（エージェントのスキルと同じ）
 - [ ] 残り：自動化の「タスクを作って起動」からプレイブックを選ぶ。頼むことからプレイブックを提案する、プラグイン一式の取り込みは別の作業
+
+## memo.md の対応（2026-12-18、DEC-205〜210）
+
+ユーザーのメモ8件のうち、Lean の導入は今回は外した（ユーザーの判断）。「タスク開始までに3回モーダル」は再現して調べた（下）。
+
+- [x] effort（DEC-205）：タスクの起動設定・起動の確認・「新しい作業」に effort（low〜max）。起動時に Claude Code の `--effort`（起動時の指定 > タスク。追加の引数にあれば・CLI のヘルプになければ渡さず理由を出す。Codex は渡さない。再開には当てない）。チャットの入力欄の下の effort で `/effort` を送る（表示は送った値）。yoke-cli `task update --effort`・`session plan --effort`（`session launch --yes` も同じ）
+- [x] 一覧表示のタブ同士の大きさ（DEC-206）：列・行の境目をドラッグ・ダブルクリックで均等・矢印キー。ワークスペースに `overview` の比率を保存
+- [x] ツールの見出し（DEC-207）：Read・Write・Edit・Grep・Glob・WebFetch・WebSearch・TodoWrite の札に、入力から作る「何をしたか」の文（`ToolCall.action`）。まとめた行に Bash の目的を並べる（DEC-203 の一部を変更）
+- [x] Finder で表示（DEC-208）：ファイルの表示で、どの種類でも見出しに「Finder で表示」
+- [x] チャットのブックマーク（DEC-209）：スキーマ v22 の `chat_bookmarks`、IPC `bookmark_list / add / remove`、`session_tail` の項目に `id`、yoke-cli `bookmark list / add / remove`。発言の右上の栞、チャットの右上の一覧、タスク画面の「ブックマーク」カード
+- [x] タブの別ウィンドウ（DEC-210）：タブの右クリック「別ウィンドウで開く」／「メインのウィンドウに戻す」。閉じるとメインへ戻る（セッションは止めない）。メインのワークスペースの `windows` に保存し、再起動で同じ位置に開き直す。IPC `tab_window_*`、ウィンドウのラベル `tab-<id>`（権限はメインと同じ）
+- [x] 仕様：docs/04（v22・ER図）・13・14・22（日英）、docs/components（01・04・05・06・07・14）、yoke-cli のスキル（日英）
+- [x] 確認：Rust（task_launch・transcript・bookmarks の単体、結合 `task_launch_settings_apply_to_launches`・`chat_bookmarks_follow_the_session_and_task`、`tab_windows`）、vitest（layout・toolGroups・bookmarks・taskLaunch・switchModes）、`npm run lint:rust`・`test:rust`・typecheck・check:i18n・check:components・check:docs
+- [x] 3回のモーダルの調査：別 identifier のデバッグビルドと fixture の CLI で、きれいな状態からは「新しい作業」→「開始」の1回で起動した。条件つきで増える確認は、起動の警告（共有フォルダで動いているセッション・fetch の失敗）・連携や権限モードの警告・「起動内容を確認」・Claude Code 自身のフォルダの信頼の確認。worktree は毎回新しいフォルダなので、Claude Code の信頼の確認が作業ごとに出る（`~/.claude.json` はフォルダごとに記録）。auto モードでは yoke の起動内容の確認が1回増えていた（DEC-138）
+- [x] DEC-211：タスクで人が選んだ auto は「開始」で確認を挟まない（`profileIssues[].origin: "task"`。エージェントの引数・起動時の指定の auto は今のまま）。Claude Code の信頼は、置き場を1回信頼すれば中のフォルダで出ないことを実 CLI 2.1.348（仮の API・一時の設定）で確かめ、手順を docs/22（日英）に書いた（yoke は `~/.claude.json` を書かない。ユーザーの選択）
+- [ ] 未確認：実 CLI での `/effort` の着地、実通信での `--effort` 起動
+- [x] GUI（別 identifier のデバッグビルド・一時データ・fixture。AX の操作だけ）：別ウィンドウへ出す・メニューで戻す・閉じて戻す・終了して起動し直すと同じ位置で開き直す。別ウィンドウの中のチャット・ツールの見出し・ブックマークの付け外しと一覧・タスク画面のブックマーク。一覧のボタンが先頭の発言の操作を隠していたのを直した
+- [ ] 未確認：一覧表示の境目のドラッグ（HID を使わない）、別ウィンドウでの ⌘W・⌘T、別ウィンドウにある会話へ飛ぶ（前に出すとフォーカスを奪うため止めた）、ブックマークから長い会話の発言へスクロールすること

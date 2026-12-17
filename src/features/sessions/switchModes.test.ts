@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blockedMessage, canSwitchModel, modeLabel, modelCommand } from "./switchModes";
+import { blockedMessage, canSwitchModel, effortCommand, modeLabel, modelCommand } from "./switchModes";
 
 describe("modelCommand", () => {
   it("only builds a command for known aliases", () => {
@@ -32,5 +32,13 @@ describe("modeLabel", () => {
   it("falls back to the raw value", () => {
     expect(modeLabel("plan")).toContain("plan");
     expect(modeLabel("something")).toBe("something");
+  });
+});
+
+describe("effort の切り替え（DEC-205）", () => {
+  it("決まった値だけ /effort にする", () => {
+    expect(effortCommand("xhigh")).toBe("/effort xhigh");
+    expect(effortCommand("high; rm")).toBeNull();
+    expect(effortCommand("")).toBeNull();
   });
 });

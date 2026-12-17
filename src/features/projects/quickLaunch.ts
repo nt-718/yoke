@@ -17,11 +17,17 @@ export function quickLaunchRequest(taskId: string, unitId: string, project: { de
   };
 }
 
-/** ダイアログを省けない理由（空ならそのまま起動してよい）。連携の警告、エージェントの注意、依頼文を送れない理由 */
+/**
+ * ダイアログを省けない理由（空ならそのまま起動してよい）。連携の警告、エージェントの注意、依頼文を送れない理由。
+ * タスクで人が選んだ権限モード（auto など。出どころ task）の注意は、選ぶ欄に書いてあるので止めない（DEC-211）
+ */
 export function quickLaunchBlockers(preview: any, hasObjective: boolean): string[] {
   const out: string[] = [];
   for (const w of preview?.integration?.warnings ?? []) out.push(String(w));
-  for (const i of preview?.profileIssues ?? []) if (i?.severity === "warning" || i?.severity === "error") out.push(String(i.message));
+  for (const i of preview?.profileIssues ?? []) {
+    if (i?.severity === "error") out.push(String(i.message));
+    else if (i?.severity === "warning" && i?.origin !== "task") out.push(String(i.message));
+  }
   const ip = preview?.initialPrompt;
   if (hasObjective && ip && !ip.send) out.push(tr(`頼むことを送れません（${ip.reason ?? "理由不明"}）`, `The request can't be sent (${ip.reason ?? "unknown reason"})`));
   return out;

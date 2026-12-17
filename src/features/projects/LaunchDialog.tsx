@@ -480,6 +480,7 @@ function LaunchPreview({ p }: { p: any }) {
           [tr("エージェント", "Agent"), p.profileName ?? "—"],
           [tr("モデル", "Model"), p.model ?? tr("CLIの既定", "CLI default")],
           ...(p.permissionMode ? [[tr("権限モード", "Permission mode"), modeLabel(p.permissionMode)] as [string, string]] : []),
+          ...(p.effort ? [["effort", String(p.effort)] as [string, string]] : []),
           ...(p.instructionsChars > 0 ? [[tr("役割の指示", "Role instructions"), tr(`${p.instructionsChars}文字`, `${plural(p.instructionsChars, "character")}`)] as [string, string]] : []),
           ...(p.autocompact?.applied ? [[tr("自動で圧縮", "Auto-compact"), `${autocompactLabel(p.autocompact.tokens)}${p.autocompact.source === "agent" ? tr("（エージェント）", " (agent)") : tr("（設定）", " (Settings)")}`] as [string, string]] : []),
           [tr("会話", "Conversation"), p.resume ? tr("再開", "Resumed") : tr("新規", "New")],

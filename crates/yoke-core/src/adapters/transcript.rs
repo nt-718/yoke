@@ -64,6 +64,9 @@ pub struct ToolCall {
     /// 呼出に AI が添えた目的の1行（Claude Code の Bash の `description`）。札の見出しに使う（DEC-203）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
+    /// Bash 以外の呼出の「何をしたか」の1文（「src/a.ts を読む（10–50行）」）。CLI が目的を渡さない札の見出しに使う（DEC-207）
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub action: Option<String>,
     pub input: Option<String>,
     pub output: Option<String>,
     pub is_error: bool,
@@ -735,7 +738,12 @@ impl Conversation {
                                 .and_then(Value::as_str)
                                 .unwrap_or("tool")
                                 .to_string();
-                            let tool = claude_tool(call_id, name, &b["input"]);
+                            let mut tool = claude_tool(call_id, name, &b["input"]);
+                            tool.action = tool_action(
+                                &tool.name,
+                                &b["input"],
+                                v.get("cwd").and_then(Value::as_str),
+                            );
                             let id = id.unwrap_or_else(|| self.next_id("t"));
                             self.push(ConvItem {
                                 id,
@@ -1075,6 +1083,83 @@ fn pretty(v: &Value) -> Option<String> {
     serde_json::to_string_pretty(v)
         .ok()
         .map(|s| clip(&s, MAX_TOOL_IO))
+}
+
+/// 作業フォルダの中のパスは相対にする（札に出す文を短くする）
+fn rel_path<'a>(path: &'a str, cwd: Option<&str>) -> &'a str {
+    cwd.map(|c| c.trim_end_matches('/'))
+        .filter(|c| !c.is_empty())
+        .and_then(|c| path.strip_prefix(c))
+        .and_then(|r| r.strip_prefix('/'))
+        .filter(|r| !r.is_empty())
+        .unwrap_or(path)
+}
+
+/// Bash 以外の呼出の「何をしたか」の1文（DEC-207）。CLI は Read・Edit・Grep などに目的を添えないため、
+/// 入力から動作を言い表す。目的（description）の代わりではなく、なければ見出しに使う。分からない呼出は None
+pub fn tool_action(name: &str, input: &Value, cwd: Option<&str>) -> Option<String> {
+    let f = |k: &str| str_field(input, k).trim();
+    let short = |s: &str| one_line(s, 80);
+    let path = rel_path(f("file_path"), cwd);
+    let s = match name {
+        "Read" | "NotebookRead" if !path.is_empty() => {
+            let from = input.get("offset").and_then(Value::as_u64);
+            let limit = input.get("limit").and_then(Value::as_u64);
+            match (from, limit) {
+                (Some(a), Some(n)) if n > 0 => {
+                    let a = a.max(1);
+                    let b = a + n - 1;
+                    trf!("{path} を読む（{a}–{b}行）", "Read {path} (lines {a}–{b})")
+                }
+                (Some(a), None) => {
+                    trf!("{path} を読む（{a}行から）", "Read {path} (from line {a})")
+                }
+                _ => trf!("{path} を読む", "Read {path}"),
+            }
+        }
+        "Write" if !path.is_empty() => trf!("{path} を書く", "Write {path}"),
+        "Edit" | "MultiEdit" | "NotebookEdit" if !path.is_empty() => {
+            trf!("{path} を編集", "Edit {path}")
+        }
+        "Grep" if !f("pattern").is_empty() => {
+            let pat = short(f("pattern"));
+            let dir = rel_path(f("path"), cwd);
+            if dir.is_empty() {
+                trf!("「{pat}」を探す", "Search for “{pat}”")
+            } else {
+                trf!("「{pat}」を {dir} で探す", "Search {dir} for “{pat}”")
+            }
+        }
+        "Glob" if !f("pattern").is_empty() => {
+            let pat = short(f("pattern"));
+            let dir = rel_path(f("path"), cwd);
+            if dir.is_empty() {
+                trf!("{pat} に合うファイルを探す", "Find files matching {pat}")
+            } else {
+                trf!(
+                    "{pat} に合うファイルを {dir} で探す",
+                    "Find files matching {pat} in {dir}"
+                )
+            }
+        }
+        "WebFetch" if !f("url").is_empty() => {
+            let url = short(f("url"));
+            trf!("{url} を読む", "Fetch {url}")
+        }
+        "WebSearch" if !f("query").is_empty() => {
+            let q = short(f("query"));
+            trf!("「{q}」をウェブで検索", "Search the web for “{q}”")
+        }
+        "TodoWrite" => {
+            let n = input
+                .get("todos")
+                .and_then(Value::as_array)
+                .map_or(0, Vec::len);
+            trf!("TODO を更新（{n}件）", "Update the to-do list ({n} items)")
+        }
+        _ => return None,
+    };
+    Some(s)
 }
 
 fn claude_tool(call_id: String, name: String, input: &Value) -> ToolCall {
@@ -1794,6 +1879,45 @@ mod tests {
         assert!(t.is_error && t.done);
         assert!(!t.rejected, "失敗は拒否ではない");
         assert_eq!(t.output.as_deref(), Some("FAIL"));
+    }
+
+    #[test]
+    fn tool_action_describes_what_non_bash_tools_did() {
+        let a = |n: &str, i: Value| {
+            yoke_i18n::with_lang(yoke_i18n::Lang::Ja, || tool_action(n, &i, Some("/r")))
+        };
+        assert_eq!(
+            a(
+                "Read",
+                json!({"file_path": "/r/src/a.ts", "offset": 10, "limit": 41})
+            )
+            .as_deref(),
+            Some("src/a.ts を読む（10–50行）")
+        );
+        assert_eq!(
+            a("Read", json!({"file_path": "/other/b.ts"})).as_deref(),
+            Some("/other/b.ts を読む"),
+            "作業フォルダの外はそのまま"
+        );
+        assert_eq!(
+            a("Grep", json!({"pattern": "loadConfig", "path": "/r/src"})).as_deref(),
+            Some("「loadConfig」を src で探す")
+        );
+        assert_eq!(
+            a("Edit", json!({"file_path": "/r/x.rs"})).as_deref(),
+            Some("x.rs を編集")
+        );
+        let en = yoke_i18n::with_lang(yoke_i18n::Lang::En, || {
+            tool_action("Glob", &json!({"pattern": "**/*.ts"}), None)
+        });
+        assert_eq!(en.as_deref(), Some("Find files matching **/*.ts"));
+        assert_eq!(
+            a("Bash", json!({"command": "ls"})),
+            None,
+            "Bash は description を使う"
+        );
+        assert_eq!(a("Read", json!({})), None);
+        assert_eq!(a("mcp__x__y", json!({})), None);
     }
 
     #[test]

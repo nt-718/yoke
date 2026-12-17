@@ -48,6 +48,7 @@ import { FavoriteToggle } from "../features/projects/FavoriteToggle";
 import { AssistantPanel } from "../features/assistant/AssistantPanel";
 import { useAssistant } from "../features/assistant/store";
 import { toggleAssistant, useSuspendedPanel } from "../features/workspace/panels";
+import { reopenWindows, startMainWindow } from "../features/workspace/windows";
 
 /** ナビの項目に、その画面（またはその中のタブ・詳細）を開いているか */
 const NAV_OF: Record<string, string> = { skills: "knowledge", tools: "knowledge", project: "projects", task: "projects", session: "workspace" };
@@ -141,7 +142,12 @@ export function App() {
       const r = readLastRoute();
       wsApply((w) => WL.placePage(w, WL.pageView(WL.isPageScreen(r.screen) ? r.screen : "dashboard")));
     }
+    // 前回の別ウィンドウ（DEC-210）を同じ位置に開き直す
+    reopenWindows();
   }, [info.data?.mode, info.data?.dataDir, setMode]);
+
+  // 別ウィンドウ（DEC-210）からの知らせ（中身の変化・閉じた・位置）を受ける
+  useEffect(() => startMainWindow(), []);
 
   // 配色（DEC-48）・デザインと背景透過（DEC-66）：設定がシステムに合わせるなら、macOSの外観の変更にも追従する
   const sd = settings.data;
@@ -207,7 +213,8 @@ export function App() {
       listen<{ runId: string; reason: string }>("terminal:detached", (e) => markDetached(e.payload.runId, e.payload.reason)),
       listen<{ title: string; body: string }>("app:toast", (e) => toast("info", `${e.payload.title}: ${e.payload.body}`)),
       // ネイティブメニュー（⌘T・⌘D・⌘W・⌘J等）からのワークスペース操作
-      listen<{ action: WsCommand }>("menu:workspace", (e) => runWsCommand(e.payload.action)),
+      // 別ウィンドウが前のときは、そのウィンドウ宛て（to）なので受けない（DEC-210）
+      listen<{ action: WsCommand; to?: string }>("menu:workspace", (e) => (e.payload.to ?? "main") === "main" && runWsCommand(e.payload.action)),
       // どこからでも yoke を呼ぶキー（DEC-108）
       listen<{ front: boolean }>("hotkey:pressed", (e) => void onHotkey(e.payload.front)),
       // yoke-cli の screen・workspace（画面の操作。DEC-86）

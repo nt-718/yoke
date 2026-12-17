@@ -1,11 +1,14 @@
-// チャットの入力欄の下：モデルと権限モードの切り替え（Claude Codeのみ。DEC-118）。
+// チャットの入力欄の下：モデル・effort・権限モードの切り替え（Claude Codeのみ。DEC-118・DEC-205）。
 // 出すかどうかは session_mode_get の能力（modelSwitch・supported）で決める（DEC-175）。
 import { useEffect, useState } from "react";
 import { call, errorMessage, onDomainChanged } from "../../shared/ipc";
 import { useUi } from "../../shared/store";
 import { tr } from "../../shared/i18n";
 import { MODEL_ALIASES } from "../assistant/context";
-import { blockedMessage, canSwitchModel, modeLabel, modelCommand, type ModeInfo } from "./switchModes";
+import { EFFORT_LEVELS, blockedMessage, canSwitchModel, effortCommand, modeLabel, modelCommand, type ModeInfo } from "./switchModes";
+
+/** このアプリで送った effort（run ごと）。CLI の今の値は読めないため、送ったものを「送った値」として出す（DEC-205） */
+const sentEffort = new Map<string, string>();
 
 export function SessionControls({ runId, modelLabel, disabled }: { runId: string; modelLabel: string | null; disabled: boolean }) {
   const toast = useUi((s) => s.toast);
@@ -38,6 +41,23 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
     try {
       await call("session_send_prompt", { runId, text: cmd, attachments: [] });
       toast("info", tr(`${alias} への切り替えを送りました（反映は表示のモデル名で確認できます）`, `Sent the switch to ${alias} (check the model name shown here)`));
+    } catch (e) {
+      toast("error", errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const [effort, setEffort] = useState<string | null>(() => sentEffort.get(runId) ?? null);
+  useEffect(() => setEffort(sentEffort.get(runId) ?? null), [runId]);
+  const switchEffort = async (level: string) => {
+    const cmd = effortCommand(level);
+    if (!cmd) return;
+    setBusy(true);
+    try {
+      await call("session_send_prompt", { runId, text: cmd, attachments: [] });
+      sentEffort.set(runId, level);
+      setEffort(level);
+      toast("info", tr(`effort を ${level} にする指示を送りました`, `Sent the switch to effort ${level}`));
     } catch (e) {
       toast("error", errorMessage(e));
     } finally {
@@ -81,6 +101,23 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
           {MODEL_ALIASES.map((m) => (
             <option key={m} value={m}>
               {m}
+            </option>
+          ))}
+        </select>
+      )}
+      {canSwitchModel(info) && (
+        <select
+          className="composer-select"
+          aria-label={tr("effort を切り替える", "Switch effort")}
+          title={offWhy ?? tr("推論の労力。選ぶと /effort を送ります（表示はこの画面から送った値。起動時の値や端末で変えた値は出ません）", "Reasoning effort. Choosing one sends /effort (shows the value sent from here; values set at launch or in the terminal aren't shown)")}
+          value=""
+          disabled={off}
+          onChange={(e) => void switchEffort(e.target.value)}
+        >
+          <option value="">{effort ? `effort ${effort}` : "effort"}</option>
+          {EFFORT_LEVELS.map((x) => (
+            <option key={x} value={x}>
+              {x}
             </option>
           ))}
         </select>

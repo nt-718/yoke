@@ -13,6 +13,7 @@ erDiagram
     runs o|..o{ runs : parent_run_id
     sessions ||--o| session_forks : session_id
     runs o|..o{ session_forks : source_run_id
+    sessions ||..o{ chat_bookmarks : session_id
     runs ||..o{ attention_requests : run_id
     runs ||--o{ run_gauges : run_id
     runs ||--o{ run_instruction_loads : run_id
@@ -76,6 +77,13 @@ erDiagram
         TEXT session_id PK, FK
         TEXT source_run_id FK "nullable"
         TEXT source_item_id
+    }
+    chat_bookmarks {
+        TEXT id PK
+        TEXT session_id FK
+        TEXT item_id
+        TEXT role
+        TEXT excerpt
     }
     attention_requests {
         TEXT id PK

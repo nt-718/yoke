@@ -11,6 +11,7 @@ import { openFilePicker } from "../features/viewer/FilePicker";
 import { selectionIn } from "../features/terminal/registry";
 import { paneMenuAt, type PaneMenuItem } from "../features/workspace/paneMenu";
 import { commentMenuAction } from "../features/comments/Comments";
+import { currentWindowId, detachTab, returnTabToMain } from "../features/workspace/windows";
 
 const ALL = "__all__";
 
@@ -41,8 +42,18 @@ function editable(el: Element | null): boolean {
 
 const copyItem = (text: string): Item => ({ label: tr("コピー", "Copy"), icon: "copy", hint: "⌘C", run: () => void navigator.clipboard?.writeText(text).catch(() => {}) });
 
-/** pane：右クリックしたペインの項目（パスなどのコピー・Finder。DEC-105）。comment：選んだ文字にコメントを付ける（DEC-129） */
-function items(selection: string, pane: PaneMenuItem[], comment: (() => void) | null): Item[] {
+/** タブの上の右クリック：メインでは別ウィンドウへ出し、別ウィンドウではメインへ戻す（DEC-210） */
+function tabItems(el: Element | null): Item[] {
+  const tabId = el?.closest("[data-tab-id]")?.getAttribute("data-tab-id");
+  if (!tabId) return [];
+  const win = currentWindowId();
+  return win
+    ? [{ label: tr("メインのウィンドウに戻す", "Move back to the main window"), icon: "back", run: () => void returnTabToMain(win, tabId) }, "sep"]
+    : [{ label: tr("別ウィンドウで開く", "Open in a separate window"), icon: "external", title: tr("このタブを新しいウィンドウへ移します。閉じるとメインのウィンドウに戻ります", "Moves this tab to a new window. Closing the window moves it back to the main window"), run: () => detachTab(tabId) }, "sep"];
+}
+
+/** pane：右クリックしたペインの項目（パスなどのコピー・Finder。DEC-105）。comment：選んだ文字にコメントを付ける（DEC-129）。tab：タブの項目 */
+function items(selection: string, pane: PaneMenuItem[], comment: (() => void) | null, tab: Item[] = []): Item[] {
   const ui = useUi.getState();
   const list: Item[] = [
     { label: tr("ターミナルを開く（プロジェクトのルート）", "Open terminal (project root)"), icon: "terminal", run: () => void openRootTerminal() },
@@ -57,6 +68,7 @@ function items(selection: string, pane: PaneMenuItem[], comment: (() => void) | 
     { label: tr("コマンドパレット", "Command palette"), icon: "search", run: () => ui.setPalette(true, "command") },
     "sep",
   ];
+  if (tab.length) list.unshift(...tab);
   if (selection) {
     list.unshift(copyItem(selection), ...(comment ? [{ label: tr("コメント", "Comment"), icon: "comment", run: comment }] : []), "sep");
   }
@@ -88,7 +100,7 @@ export function ContextMenuHost() {
       e.preventDefault();
       // 端末の選択はDOMの選択ではないので、端末に聞く
       const sel = selectionIn(el) || (window.getSelection()?.toString().trim() ?? "");
-      setMenu({ x: e.clientX, y: e.clientY, items: items(sel, paneMenuAt(el), commentMenuAction()) });
+      setMenu({ x: e.clientX, y: e.clientY, items: items(sel, paneMenuAt(el), commentMenuAction(), tabItems(el)) });
     };
     window.addEventListener("contextmenu", onContext);
     return () => window.removeEventListener("contextmenu", onContext);

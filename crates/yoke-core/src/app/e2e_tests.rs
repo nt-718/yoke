@@ -4622,7 +4622,21 @@ fn task_launch_settings_apply_to_launches() {
     let p = plan(json!({ "taskId": tid, "profileId": null }));
     assert!(p["profileName"].is_null());
     assert_eq!(p["modelSource"], "task");
-    // auto は権限を緩める注意（起動内容の確認を挟む。DEC-84）
+    // effort（DEC-205）：タスクの値を --effort で渡す。起動時の指定が先。不正な値は保存できない
+    set(json!({ "effort": "high" })).unwrap();
+    let p = plan(json!({ "taskId": tid }));
+    assert_eq!(p["effort"], "high");
+    assert!(
+        p["argvPublic"]
+            .to_string()
+            .contains("\"--effort\",\"high\""),
+        "{}",
+        p["argvPublic"]
+    );
+    let p = plan(json!({ "taskId": tid, "effort": "max" }));
+    assert_eq!(p["effort"], "max");
+    assert!(set(json!({ "effort": "huge" })).is_err());
+    // auto は権限を緩める注意（DEC-84）。タスクで選んだものは出どころ task（「開始」は確認を挟まない。DEC-211）
     set(json!({ "permissionMode": "auto" })).unwrap();
     let p = plan(json!({ "taskId": tid }));
     assert!(
@@ -4630,7 +4644,22 @@ fn task_launch_settings_apply_to_launches() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|i| i["severity"] == "warning" && i["category"] == "permission"),
+            .any(|i| i["severity"] == "warning"
+                && i["category"] == "permission"
+                && i["origin"] == "task"),
+        "{}",
+        p["profileIssues"]
+    );
+    // 起動時の指定（yoke-cli の --mode など）は出どころを付けない（確認を挟む）
+    let p = plan(json!({ "taskId": tid, "permissionMode": "auto" }));
+    assert!(
+        p["profileIssues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["severity"] == "warning"
+                && i["category"] == "permission"
+                && i.get("origin").is_none()),
         "{}",
         p["profileIssues"]
     );
@@ -11583,4 +11612,98 @@ fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
         )
         .unwrap();
     assert_eq!(t["playbook"], Value::Null);
+}
+
+/// チャットのブックマーク（DEC-209）：発言に付け、会話・タスクで一覧し、外せる。発言以外・知らない項目には付けない
+#[test]
+fn chat_bookmarks_follow_the_session_and_task() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (c, _) = core(&tmp.path().join("data"));
+    let repo = repo(tmp.path());
+    let pid = c.project_register(&repo).unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let tid = c.task_create(&pid, "印の確認", "依頼").unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    c.agent_register_manual(Adapter::ClaudeCode, &fixture_loop_cli(tmp.path()))
+        .unwrap();
+    let sid = format!("fx-bkm-{}", std::process::id());
+    std::fs::write(repo.join(".git/fx-sid"), &sid).unwrap();
+    let plan = c
+        .session_plan_launch(
+            &json!({ "taskId": tid, "adapter": "claude_code", "workspace": { "kind": "project" } }),
+        )
+        .unwrap();
+    let run = c
+        .session_launch("bkm", plan["planId"].as_str().unwrap())
+        .unwrap()["runId"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let output = capture(&c, &run);
+    assert!(wait_until(15, || text(&output).contains("TURN_DONE[1]")));
+    assert!(wait_until(5, || run_row(&c, &run)["nativeSessionId"] == sid));
+    let cwd = run_row(&c, &run)["cwd"].as_str().unwrap().to_string();
+    let dir = crate::adapters::claude::config_dir()
+        .join("projects")
+        .join(crate::adapters::transcript::claude_project_dir_name(&cwd));
+    std::fs::create_dir_all(&dir).unwrap();
+    let logs = [
+        json!({"type":"user","uuid":"u1","timestamp":"2026-12-18T01:00:00Z","message":{"role":"user","content":"最初の依頼"}}),
+        json!({"type":"assistant","uuid":"a1","timestamp":"2026-12-18T01:00:05Z","message":{"role":"assistant","content":[{"type":"text","text":"## 設計の方針\n本文"},{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"/x"}}]}}),
+    ].iter().map(Value::to_string).collect::<Vec<_>>().join("\n") + "\n";
+    std::fs::write(dir.join(format!("{sid}.jsonl")), &logs).unwrap();
+
+    let b = c.bookmark_add(&run, "a1-0").unwrap();
+    assert_eq!(
+        (b["role"].clone(), b["excerpt"].clone()),
+        (json!("assistant"), json!("設計の方針"))
+    );
+    assert_eq!(b["runId"], run);
+    assert_eq!(b["taskId"], tid);
+    // 同じ発言は1つ
+    let again = c.bookmark_add(&run, "a1-0").unwrap();
+    assert_eq!(again["id"], b["id"]);
+    c.control_call(
+        None,
+        "bookmark_add",
+        &json!({ "runId": run, "itemId": "u1" }),
+    )
+    .unwrap();
+    assert!(c.bookmark_add(&run, "a1-1").is_err(), "ツールには付けない");
+    assert!(c.bookmark_add(&run, "missing").is_err());
+    let in_run = c.bookmark_list(&json!({ "runId": run })).unwrap();
+    assert_eq!(
+        in_run
+            .iter()
+            .map(|x| x["itemId"].clone())
+            .collect::<Vec<_>>(),
+        vec![json!("u1"), json!("a1-0")],
+        "発言の順"
+    );
+    assert_eq!(c.bookmark_list(&json!({ "taskId": tid })).unwrap().len(), 2);
+    assert!(c.bookmark_list(&json!({})).is_err());
+    // yoke-cli の一覧・削除
+    let (code, v) = cli(&c, None, &["bookmark", "list", "--task", &tid]);
+    assert_eq!(code, 0, "{v}");
+    c.bookmark_remove(b["id"].as_str().unwrap()).unwrap();
+    assert!(c.bookmark_remove(b["id"].as_str().unwrap()).is_err());
+    assert_eq!(c.bookmark_list(&json!({ "runId": run })).unwrap().len(), 1);
+    // session tail は項目の ID を返す（yoke-cli から印を付けるため）
+    let tail = c
+        .control_call(None, "session_tail", &json!({ "runId": run }))
+        .unwrap();
+    assert!(
+        tail["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|i| i["id"] == "a1-0")
+    );
+    c.session_stop(&run, crate::adapters::pty::StopMode::Force)
+        .unwrap();
+    c.shutdown();
 }

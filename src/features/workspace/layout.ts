@@ -100,6 +100,21 @@ export interface Workspace {
   active: string | null;
   /** 省略は tab（保存形式の互換のため任意） */
   arrange?: Arrange;
+  /** 一覧表示の列・行の大きさ（割合）。並びの数が変わったら均等に戻す（DEC-206） */
+  overview?: OverviewSizes;
+  /** 別ウィンドウに出したタブ（DEC-210）。ウィンドウを閉じるとメインのタブへ戻る。アプリを開き直したら同じ位置に出し直す */
+  windows?: TabWindow[];
+}
+/** 別ウィンドウ（DEC-210）。中のタブ・選んでいるタブ・ウィンドウの位置と大きさ（論理座標） */
+export interface TabWindow {
+  id: string;
+  tabs: Tab[];
+  active: string | null;
+  bounds?: Rect | null;
+}
+export interface OverviewSizes {
+  cols: number[];
+  rows: number[];
 }
 export interface Rect {
   x: number;
@@ -164,6 +179,18 @@ export function visibleTabs(ws: Workspace): Tab[] {
   const idx = Math.max(0, ws.tabs.findIndex((t) => t.id === ws.active));
   const from = Math.max(0, Math.min(ws.tabs.length - MAX_OVERVIEW_TABS, idx - Math.floor(MAX_OVERVIEW_TABS / 2)));
   return ws.tabs.slice(from, from + MAX_OVERVIEW_TABS);
+}
+
+/** 一覧表示の列・行の大きさ（合計1の割合）。保存した数と並びの数が違えば均等にする（DEC-206） */
+export function overviewSizes(ws: Workspace, cols: number, rows: number): OverviewSizes {
+  return { cols: normSizes(ws.overview?.cols ?? [], cols), rows: normSizes(ws.overview?.rows ?? [], rows) };
+}
+
+/** 一覧表示の列（cols）か行（rows）の大きさを変える。もう一方は今の並びの数で保つ */
+export function setOverviewSizes(ws: Workspace, axis: keyof OverviewSizes, sizes: number[], other: number): Workspace {
+  const cur = ws.overview ?? { cols: [], rows: [] };
+  const next = axis === "cols" ? { cols: normSizes(sizes, sizes.length), rows: normSizes(cur.rows, other) } : { cols: normSizes(cur.cols, other), rows: normSizes(sizes, sizes.length) };
+  return { ...ws, overview: next };
 }
 
 /** 一覧表示の行（各行に並べるタブ）。row＝1行、col＝1タブずつの行、auto＝縦横比から列数を決めた格子。 */
@@ -369,6 +396,94 @@ export function allRunIds(ws: Workspace): string[] {
   const out: string[] = [];
   for (const t of ws.tabs) for (const p of panesOf(t.root)) if (p.runId && !out.includes(p.runId)) out.push(p.runId);
   return out;
+}
+
+// ---- 別ウィンドウ（DEC-210） ----
+
+export const MAX_TAB_WINDOWS = 8;
+
+function windowsOf(ws: Workspace): TabWindow[] {
+  return ws.windows ?? [];
+}
+
+/** メインと別ウィンドウのすべてのシェル。メインから外れても別ウィンドウにあるシェルは終了しない */
+export function allShellIdsWithWindows(ws: Workspace): string[] {
+  const out = allShellIds(ws);
+  for (const w of windowsOf(ws)) for (const id of allShellIds({ version: 1, tabs: w.tabs, active: w.active })) if (!out.includes(id)) out.push(id);
+  return out;
+}
+
+/** その run を表示している別ウィンドウ（なければ null） */
+export function windowOfRun(ws: Workspace, runId: string): TabWindow | null {
+  return windowsOf(ws).find((w) => w.tabs.some((t) => panesOf(t.root).some((p) => p.runId === runId))) ?? null;
+}
+
+/** タブを新しい別ウィンドウへ移す。メインでは次のタブを選ぶ。上限に達していれば何もしない */
+export function detachTab(ws: Workspace, tabId: string, windowId: string = newId("w")): { ws: Workspace; windowId: string | null } {
+  const tab = ws.tabs.find((t) => t.id === tabId);
+  if (!tab || windowsOf(ws).length >= MAX_TAB_WINDOWS) return { ws, windowId: null };
+  const idx = ws.tabs.indexOf(tab);
+  const tabs = ws.tabs.filter((t) => t.id !== tabId);
+  const active = ws.active === tabId ? (tabs[Math.min(idx, tabs.length - 1)]?.id ?? null) : ws.active;
+  return { ws: { ...ws, tabs, active, windows: [...windowsOf(ws), { id: windowId, tabs: [tab], active: tab.id, bounds: null }] }, windowId };
+}
+
+/** 別ウィンドウの中身を、そのウィンドウから届いた状態に置き換える。タブがなくなったら別ウィンドウごと消す */
+export function setWindowTabs(ws: Workspace, windowId: string, tabs: Tab[], active: string | null): Workspace {
+  const list = windowsOf(ws);
+  const w = list.find((x) => x.id === windowId);
+  if (!w) return ws;
+  if (tabs.length === 0) return { ...ws, windows: list.filter((x) => x.id !== windowId) };
+  const act = tabs.some((t) => t.id === active) ? active : tabs[0].id;
+  return { ...ws, windows: list.map((x) => (x.id === windowId ? { ...x, tabs, active: act } : x)) };
+}
+
+export function setWindowBounds(ws: Workspace, windowId: string, bounds: Rect): Workspace {
+  const list = windowsOf(ws);
+  const ok = [bounds.x, bounds.y, bounds.w, bounds.h].every(Number.isFinite) && bounds.w > 0 && bounds.h > 0;
+  if (!ok || !list.some((x) => x.id === windowId)) return ws;
+  return { ...ws, windows: list.map((x) => (x.id === windowId ? { ...x, bounds } : x)) };
+}
+
+/**
+ * 別ウィンドウのタブをメインへ戻す（ウィンドウを閉じた・「メインに戻す」）。tabId を省くとそのウィンドウのすべて。
+ * メインで同じ run・シェルを開いていれば、そのペインは戻さない（1つの端末は1か所にだけ表示する）。戻したタブを選ぶ
+ */
+export function returnTabs(ws: Workspace, windowId: string, tabId?: string): Workspace {
+  const list = windowsOf(ws);
+  const w = list.find((x) => x.id === windowId);
+  if (!w) return ws;
+  const moving = tabId ? w.tabs.filter((t) => t.id === tabId) : w.tabs;
+  const rest = tabId ? w.tabs.filter((t) => t.id !== tabId) : [];
+  const shownRuns = new Set(allRunIds(ws));
+  const shownShells = new Set(allShellIds(ws));
+  const back: Tab[] = [];
+  for (const t of moving) {
+    const dup = panesOf(t.root).filter((p) => (p.runId && shownRuns.has(p.runId)) || (p.shell && shownShells.has(p.shell.id)));
+    let root: LayoutNode | null = t.root;
+    for (const p of dup) root = root ? removePane(root, p.id) : null;
+    if (!root) continue;
+    const ps = panesOf(root);
+    back.push({ ...t, root, focus: ps.some((p) => p.id === t.focus) ? t.focus : ps[0].id, zoom: ps.some((p) => p.id === t.zoom) ? t.zoom : null });
+  }
+  const windows = rest.length ? list.map((x) => (x.id === windowId ? { ...x, tabs: rest, active: rest.some((t) => t.id === x.active) ? x.active : rest[0].id } : x)) : list.filter((x) => x.id !== windowId);
+  const next: Workspace = { ...ws, tabs: [...ws.tabs, ...back], windows };
+  return back.length ? { ...next, active: back[back.length - 1].id } : next;
+}
+
+/** 別ウィンドウから中身ごと届いたタブをメインへ戻す（その別ウィンドウの写しにあれば外す） */
+export function returnTab(ws: Workspace, windowId: string, tab: Tab): Workspace {
+  if (!tab || typeof tab.id !== "string" || !tab.root || panesOf(tab.root).length === 0) return ws;
+  const list = windowsOf(ws);
+  const w = list.find((x) => x.id === windowId);
+  const withTab: TabWindow = w ? { ...w, tabs: [...w.tabs.filter((t) => t.id !== tab.id), tab] } : { id: windowId, tabs: [tab], active: tab.id };
+  const ws2: Workspace = { ...ws, windows: w ? list.map((x) => (x.id === windowId ? withTab : x)) : [...list, withTab] };
+  return returnTabs(ws2, windowId, tab.id);
+}
+
+/** 別ウィンドウの中身を、そのウィンドウだけのワークスペースとして扱う（別ウィンドウの画面が使う） */
+export function windowWorkspace(w: Pick<TabWindow, "tabs" | "active">): Workspace {
+  return { version: 1, tabs: w.tabs, active: w.active ?? w.tabs[0]?.id ?? null, arrange: "tab" };
 }
 
 export function locateRun(ws: Workspace, runId: string): { tabId: string; paneId: string } | null {
@@ -936,5 +1051,29 @@ export function deserialize(v: unknown): Workspace {
   const arrange = (v as any).arrange;
   // 旧形式の "manual"（タブ内の並べ替え）はタブ表示として読む
   ws.arrange = ARRANGES.includes(arrange) ? arrange : "tab";
+  // 別ウィンドウ（DEC-210）。メインと同じ run・ペインは二重に持たない（先に読んだメインが優先）
+  const wins = Array.isArray((v as any).windows) ? (v as any).windows.slice(0, MAX_TAB_WINDOWS) : [];
+  const seenWins = new Set<string>();
+  for (const w of wins) {
+    if (!w || typeof w.id !== "string" || !w.id || seenWins.has(w.id) || !Array.isArray(w.tabs)) continue;
+    const tabs: Tab[] = [];
+    for (const t of w.tabs.slice(0, 50)) {
+      const root = readNode(t?.root, seenPanes, seenRuns, 0);
+      if (!root) continue;
+      const ps = panesOf(root);
+      let id = typeof t.id === "string" && t.id ? t.id : newId("t");
+      if (seenTabs.has(id)) id = newId("t");
+      seenTabs.add(id);
+      tabs.push({ id, root, focus: ps.some((p) => p.id === t.focus) ? t.focus : ps[0].id, zoom: ps.length > 1 && ps.some((p) => p.id === t.zoom) ? t.zoom : null });
+    }
+    if (tabs.length === 0) continue;
+    seenWins.add(w.id);
+    const b = w.bounds;
+    const bounds = b && [b.x, b.y, b.w, b.h].every((n: unknown) => typeof n === "number" && Number.isFinite(n)) && b.w > 0 && b.h > 0 ? { x: b.x, y: b.y, w: b.w, h: b.h } : null;
+    (ws.windows ??= []).push({ id: w.id, tabs, active: tabs.some((t) => t.id === w.active) ? w.active : tabs[0].id, bounds });
+  }
+  const ov = (v as any).overview;
+  const okSizes = (x: unknown): x is number[] => Array.isArray(x) && x.length > 0 && x.length <= MAX_OVERVIEW_TABS && x.every((n) => typeof n === "number" && Number.isFinite(n) && n > 0);
+  if (ov && okSizes(ov.cols) && okSizes(ov.rows)) ws.overview = { cols: [...ov.cols], rows: [...ov.rows] };
   return ws;
 }

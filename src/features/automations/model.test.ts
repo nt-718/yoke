@@ -43,10 +43,10 @@ describe("自動化のフォーム", () => {
   it("タスクを指定せずに作るときは、プロジェクトにタスクを作って起動が既定", () => {
     const f = emptyForm();
     expect(f.actionKind).toBe("create_task");
-    const r = requestFromForm({ ...f, name: "朝", aProjectId: "prj_1", prompt: "依存関係を確認", launch: { profileId: "", model: "opus", permissionMode: "plan" } });
-    expect(r.action).toEqual({ kind: "create_task", projectId: "prj_1", prompt: "依存関係を確認", launch: { profileId: null, model: "opus", permissionMode: "plan" } });
+    const r = requestFromForm({ ...f, name: "朝", aProjectId: "prj_1", prompt: "依存関係を確認", launch: { profileId: "", model: "opus", permissionMode: "plan", effort: "" } });
+    expect(r.action).toEqual({ kind: "create_task", projectId: "prj_1", prompt: "依存関係を確認", launch: { profileId: null, model: "opus", permissionMode: "plan", effort: null } });
     // Codex のエージェントならモデル・モードは送らない。すべて既定なら空
-    const codex = requestFromForm({ ...f, aProjectId: "prj_1", launch: { profileId: "prf_x", model: "opus", permissionMode: "plan" } }, true);
+    const codex = requestFromForm({ ...f, aProjectId: "prj_1", launch: { profileId: "prf_x", model: "opus", permissionMode: "plan", effort: "" } }, true);
     expect(codex.action).toMatchObject({ launch: { profileId: "prf_x", model: null, permissionMode: null } });
     expect(requestFromForm({ ...f, aProjectId: "p", launch: EMPTY_LAUNCH }).action).toMatchObject({ launch: {} });
   });
@@ -69,7 +69,7 @@ describe("自動化のフォーム", () => {
       name: "レビュー",
       enabled: true,
       trigger: { kind: "github", watch: "review_requested", minutes: 15, scope: "project" },
-      action: { kind: "create_task", projectId: "p1", prompt: "見て", launch: { profileId: null, model: "opus", permissionMode: null } },
+      action: { kind: "create_task", projectId: "p1", prompt: "見て", launch: { profileId: null, model: "opus", permissionMode: null, effort: null } },
       options: { maxPerRun: 3, maxPerHour: 6, catchUp: false },
     };
     const f = formFromAutomation(saved);

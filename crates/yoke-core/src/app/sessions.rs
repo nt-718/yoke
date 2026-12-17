@@ -308,6 +308,9 @@ impl Core {
             "cli"
         };
         // 権限モード（DEC-138）：起動時の指定 > タスク。Claude Code の --permission-mode でエージェントの引数に入れる
+        // 起動時に指定がなければタスクの設定（人が画面で選んだもの。DEC-211）
+        let mode_from_task =
+            !matches!(req.get("permissionMode"), Some(Value::String(m)) if !m.trim().is_empty());
         let mode = match req.get("permissionMode") {
             Some(Value::String(m)) if !m.trim().is_empty() => {
                 task_launch::parse(&json!({ "permissionMode": m }))
@@ -331,6 +334,7 @@ impl Core {
                             severity: "warning".into(),
                             message: e,
                             category: None,
+                            origin: None,
                         })
                     }
                 }
@@ -343,6 +347,7 @@ impl Core {
                     )
                     .into(),
                     category: None,
+                    origin: None,
                 });
             }
         }
@@ -396,6 +401,59 @@ impl Core {
             return Err(AppError::validation(e.message.clone()));
         }
         issues.extend(mode_note);
+        // タスクで選んだ権限モード（auto など）の注意には出どころを付ける。「開始」はこれだけでは確認を挟まない（DEC-211）
+        if let (Some(m), true) = (&permission_mode, mode_from_task) {
+            let mut only = cfg.clone();
+            only.extra_argv = vec!["--permission-mode".into(), m.clone()];
+            let mine = profile::permission_issues(&only);
+            for i in issues.iter_mut().filter(|i| mine.contains(i)) {
+                i.origin = Some("task".into());
+            }
+        }
+        // 推論の労力（DEC-205）：起動時の指定 > タスク。Claude Code の --effort。再開（snapshot）には当てない
+        let effort_req = match req.get("effort") {
+            Some(Value::String(e)) if !e.trim().is_empty() => {
+                task_launch::parse(&json!({ "effort": e }))
+                    .map_err(AppError::validation)?
+                    .effort
+            }
+            // 保存時に確かめた値だが、引数に入れるので使える値だけにする
+            _ => tl
+                .effort
+                .as_deref()
+                .and_then(task_launch::normalize_effort)
+                .map(str::to_string),
+        }
+        .filter(|_| snapshot_cfg.is_none());
+        let mut effort: Option<String> = None;
+        if let Some(e) = effort_req {
+            let note = if cfg.adapter == Adapter::ClaudeCode {
+                match task_launch::with_effort(&cfg.extra_argv, &e, &known) {
+                    Ok(a) => {
+                        cfg.extra_argv = a;
+                        effort = Some(e);
+                        None
+                    }
+                    Err(m) => Some(m),
+                }
+            } else {
+                Some(
+                    tr!(
+                        "Codex ではタスクの effort を使いません",
+                        "The task's effort isn't used with Codex"
+                    )
+                    .to_string(),
+                )
+            };
+            if let Some(message) = note {
+                issues.push(profile::ProfileIssue {
+                    severity: "info".into(),
+                    message,
+                    category: None,
+                    origin: None,
+                });
+            }
+        }
 
         // 作業フォルダ
         // 指定がなければプロジェクトの既定の作業フォルダ（DEC-125）、なければプロジェクト（本線のクローン・基準フォルダ）
@@ -573,6 +631,7 @@ impl Core {
                     "{on_demand_fallback} “only when needed” knowledge items are passed in full, because this CLI can't load session-only skills"
                 ),
                 category: None,
+                origin: None,
             });
         }
 
@@ -590,6 +649,7 @@ impl Core {
             severity: "warning".into(),
             message,
             category: None,
+            origin: None,
         }));
 
         // 圧縮の後に戻す依頼（DEC-147）：最初のメッセージ、なければタスクの依頼文
@@ -669,6 +729,7 @@ impl Core {
                 severity: "info".into(),
                 message: n,
                 category: None,
+                origin: None,
             });
         }
         // 作業場所の案内（DEC-124）。対象の run ID は起動時に決まるので、ここでは渡すかどうかだけ
@@ -776,6 +837,7 @@ impl Core {
             "model": cfg.model,
             "modelSource": model_source,
             "permissionMode": permission_mode,
+            "effort": effort,
             "cwd": cwd.to_string_lossy(),
             "cwdDisplay": crate::util::display_path(&cwd),
             "worktreeId": worktree_id,

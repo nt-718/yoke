@@ -24,12 +24,13 @@
 │ ├ タブ表示：選んだタブの分割 ws.split
 │ │ └ ペイン ws.pane（中身はセッション・シェル・エディタ・ページなど）
 │ │   └ ペインの共通操作 ws.pane-tools
-│ ├ 一覧表示：複数のタブを格子に並べる ws.overview
+│ ├ 一覧表示：複数のタブを格子に並べる ws.overview … 列・行の境目 ws.overview.divider
 │ └ タブがないとき ws.empty
 ├ 右パネル ws.side                 … 中身は 06-session.md（セッション）・07-viewers.md（シェル）
 └ 閉じる前の確認 ws.close-confirm
 
 ほかの画面に出すもの：開く場所のメニュー ws.open-menu
+別のウィンドウ：タブの別ウィンドウ ws.window（タブ列と本体だけ）
 ```
 
 ## 領域
@@ -69,8 +70,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Workspace.tsx` › `ArrangeControl`（目印：`.seg-icons`）。並べ方の計算は `layout.ts` › `overviewRows` |
-| データ | `useWorkspace` の arrange・aspect（本体の縦横比） |
+| コード | `Workspace.tsx` › `ArrangeControl`（目印：`.seg-icons`）・`Overview`・`OverviewDivider`（目印：`.wov-divider`）。並べ方の計算は `layout.ts` › `overviewRows`・`overviewSizes` |
+| データ | `useWorkspace` の arrange・aspect（本体の縦横比）・overview（列・行の比率。DEC-206） |
 | 状態 | 一覧は最大 `MAX_OVERVIEW_TABS` タブ |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
@@ -79,6 +80,7 @@
 | `ws.arrange.auto` | 「一覧（自動）」 | 切替 | 押す → 縦横比に合わせて横・縦・格子に並べる | |
 | `ws.arrange.row` | 「一覧（横）」 | 切替 | 押す → 横一列に並べる | |
 | `ws.arrange.col` | 「一覧（縦）」 | 切替 | 押す → 縦一列に並べる | |
+| `ws.overview.divider` | 列・行の境目 | 区切り（ドラッグ） | ドラッグ → 隣り合うタブの大きさを変える。ダブルクリック・Home → 均等。矢印キー → 少しずつ動かす | 一覧表示でタブが2つ以上のとき。最終行が埋まらないときは、列の境目を最終行の手前で止める。ホバー → 「ドラッグでタブの大きさを変更（ダブルクリックで均等）」。列・行の数が変わると均等に戻る（DEC-206） |
 
 ### 分割とペイン（Splits and panes） `ws.split`
 
@@ -217,6 +219,24 @@
 | `ws.open-menu.open` | 「開く」（呼ぶ側の名前） | ボタン | 押す → 置き場所を自動で決めて開く | |
 | `ws.open-menu.where` | 開く場所 ▾ | メニュー | 「新しいタブ」「右に分割」「下に分割」 | |
 
+### タブの別ウィンドウ（Tab window） `ws.window`
+
+タブを新しいウィンドウへ移します。閉じるとタブはメインのウィンドウへ戻り、セッションは止めません。アプリを再起動すると、同じ位置に開き直します（DEC-210）。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `app/DetachedApp.tsx` › `DetachedApp`（目印：`.app-detached`）。`workspace/windows.ts` › `detachTab`・`returnTabToMain`・`startMainWindow`・`startTabWindow`。`layout.ts` › `detachTab`・`returnTabs`・`returnTab` |
+| データ | `tab_window_open`・`tab_window_state`・`tab_window_sync`・`tab_window_return`・`tab_window_close`。メインのワークスペースの `windows`（タブ・前のタブ・位置と大きさ） |
+| 出る条件 | メインのタブの右クリック「別ウィンドウで開く」（`app.context.tab-window`）。8つまで（超えると「別ウィンドウは8つまでです…」） |
+| 状態 | サイドメニュー・ステータス行は出さない。見た目はメインと同じ設定。ウィンドウの題名は前のタブの名前。保存はメインだけが行う |
+| 関連 | DEC-210 |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `ws.window.tabs` | タブ列・本体 | 表示 | メインと同じ（`ws.tabs`・`ws.split`・`ws.pane-tools`）。⌘T・⌘W・⌃Tab・⌘1〜9・⌥⌘矢印も効く | |
+| `ws.window.return` | 「メインのウィンドウに戻す」 | メニュー項目 | タブを右クリック → 押す → そのタブをメインへ戻す。最後のタブならウィンドウを閉じる | 別ウィンドウのタブの上 |
+| `ws.window.close` | ウィンドウを閉じる（赤いボタン・⌘W） | 操作 | 閉じる → 中のタブをメインへ戻す。同じセッション・シェルがすでにメインにあれば、そのペインは戻さない | |
+
 ## キー
 
 ワークスペースで効くキーです。キーの一覧（?）は [01-app-shell.md](01-app-shell.md) に書きます。
@@ -226,7 +246,7 @@
 | ⌘T | 新しいタブ | `actions.ts` › `runWsCommand("new-tab")` |
 | ⌘D・⇧⌘D | 右に分割・下に分割 | `split-row`・`split-col` |
 | ⇧⌘↩ | 最大化・元に戻す | `zoom` |
-| ⌘W | ペインを閉じる（最後の1つならタブ） | `close` |
+| ⌘W | ペインを閉じる（最後の1つならタブ）。タブがなければ、別ウィンドウは閉じ、メインは隠す | `close`（ネイティブメニューは前にあるウィンドウへ送る。DEC-210） |
 | ⌘1〜8・⌘9 | そのタブへ（⌘9 は最後） | `TabBar` |
 | ⌃Tab・⌃⇧Tab・⇧⌘]・⇧⌘[ | 次・前のタブ | `next-tab`・`prev-tab`（タブの並べ替えは `move-tab-left`・`move-tab-right`。DEC-163） |
 | ⌥⌘←→↑↓ | 隣のペインへ | `workspace/layout.ts` › `focusDirection`（キーは `App.tsx`） |

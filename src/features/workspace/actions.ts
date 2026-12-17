@@ -12,6 +12,7 @@ import { tr } from "../../shared/i18n";
 import { openFind } from "../find/store";
 import { cyclePageTabs, focusScreenSearch } from "../../shared/listnav";
 import { toggleHints } from "../hints/Hints";
+import { currentWindowId } from "./windows";
 
 export type WsCommand =
   | "new-tab"
@@ -94,7 +95,11 @@ export function runWsCommand(cmd: WsCommand) {
       const ws = useWorkspace.getState().ws;
       const t = L.activeTab(ws);
       if (t && !modalOpen()) void requestClosePanes(t.id, [t.focus]);
-      else if (!modalOpen()) call("window_hide").catch(() => {});
+      else if (!modalOpen()) {
+        // 別ウィンドウ（DEC-210）は閉じる（タブがあればメインへ戻る）。メインは隠す
+        const win = currentWindowId();
+        call(win ? "tab_window_close" : "window_hide", win ? { id: win } : undefined).catch(() => {});
+      }
       break;
     }
     case "view-file": {

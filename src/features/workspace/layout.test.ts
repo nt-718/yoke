@@ -691,3 +691,79 @@ describe("タブバーへのドラッグ（DEC-132）", () => {
     expect(firsts(next)).toEqual(["a", "dashboard", "b", "c"]);
   });
 });
+
+describe("一覧表示の列・行の大きさ（DEC-206）", () => {
+  it("保存がないとき・並びの数が違うときは均等", () => {
+    const ws = L.emptyWorkspace();
+    expect(L.overviewSizes(ws, 2, 1)).toEqual({ cols: [0.5, 0.5], rows: [1] });
+    const moved = L.setOverviewSizes(ws, "cols", [0.7, 0.3], 1);
+    expect(L.overviewSizes(moved, 2, 1).cols).toEqual([0.7, 0.3]);
+    // タブが増えて3列になったら均等に戻す
+    expect(L.overviewSizes(moved, 3, 1).cols.map((x) => x.toFixed(3))).toEqual(["0.333", "0.333", "0.333"]);
+  });
+  it("行を変えても列は保つ", () => {
+    let ws = L.setOverviewSizes(L.emptyWorkspace(), "cols", [3, 1], 2);
+    ws = L.setOverviewSizes(ws, "rows", [1, 3], 2);
+    expect(ws.overview).toEqual({ cols: [0.75, 0.25], rows: [0.25, 0.75] });
+  });
+  it("読み込みで壊れた値は捨てる", () => {
+    const base = { version: 1, tabs: [], active: null };
+    expect(L.deserialize({ ...base, overview: { cols: [0.6, 0.4], rows: [1] } }).overview).toEqual({ cols: [0.6, 0.4], rows: [1] });
+    expect(L.deserialize({ ...base, overview: { cols: [-1, 2], rows: [1] } }).overview).toBeUndefined();
+    expect(L.deserialize({ ...base, overview: "x" }).overview).toBeUndefined();
+  });
+});
+
+describe("タブの別ウィンドウ（DEC-210）", () => {
+  const two = () => L.openRun(L.openRun(L.emptyWorkspace(), "r1", "tab"), "r2", "tab");
+  it("タブを別ウィンドウへ移し、メインでは残りのタブを選ぶ", () => {
+    const ws = two();
+    const t2 = ws.tabs[1].id;
+    const { ws: next, windowId } = L.detachTab(ws, t2, "w1");
+    expect(windowId).toBe("w1");
+    expect(next.tabs.map((t) => t.id)).toEqual([ws.tabs[0].id]);
+    expect(next.active).toBe(ws.tabs[0].id);
+    expect(L.windowOfRun(next, "r2")?.id).toBe("w1");
+    expect(L.allRunIds(next)).toEqual(["r1"]);
+  });
+  it("別ウィンドウのシェルは、メインから外れても終了の対象にしない", () => {
+    let ws = L.openShell(L.emptyWorkspace(), { id: "sh1", target: "project:p", label: "p" }, "tab");
+    ws = L.detachTab(ws, ws.tabs[0].id, "w1").ws;
+    expect(L.allShellIds(ws)).toEqual([]);
+    expect(L.allShellIdsWithWindows(ws)).toEqual(["sh1"]);
+  });
+  it("閉じたらメインへ戻す。メインで同じ run を開いていれば、そのペインは戻さない", () => {
+    const base = two();
+    let ws = L.detachTab(base, base.tabs[1].id, "w1").ws;
+    // 別ウィンドウの中で分割して r3 を足した
+    const w = ws.windows![0];
+    const split = L.splitPane(L.windowWorkspace(w), w.tabs[0].id, w.tabs[0].focus, "row", "r3");
+    ws = L.setWindowTabs(ws, "w1", split.tabs, split.active);
+    // メインでも r3 を開いた（競合）
+    ws = L.openRun(ws, "r3", "tab");
+    const back = L.returnTabs(ws, "w1");
+    expect(back.windows).toEqual([]);
+    expect(L.allRunIds(back).sort()).toEqual(["r1", "r2", "r3"]);
+    expect(L.panesOf(back.tabs[back.tabs.length - 1].root).map((p) => p.runId)).toEqual(["r2"]);
+  });
+  it("タブがなくなった別ウィンドウは消え、壊れた位置は捨てて読む", () => {
+    const base = two();
+    let ws = L.detachTab(base, base.tabs[0].id, "w1").ws;
+    ws = L.setWindowBounds(ws, "w1", { x: 10, y: 20, w: 800, h: 600 });
+    const saved = L.deserialize(JSON.parse(JSON.stringify(ws)));
+    expect(saved.windows?.[0].bounds).toEqual({ x: 10, y: 20, w: 800, h: 600 });
+    expect(L.deserialize({ ...ws, windows: [{ ...ws.windows![0], bounds: { x: 0, y: 0, w: -1, h: 1 } }] }).windows?.[0].bounds).toBeNull();
+    expect(L.setWindowTabs(ws, "w1", [], null).windows).toEqual([]);
+  });
+  it("中身ごと届いたタブは、写しから消えていても戻せる", () => {
+    const base = two();
+    const t2 = base.tabs[1];
+    let ws = L.detachTab(base, t2.id, "w1").ws;
+    ws = L.setWindowTabs(ws, "w1", [], null);
+    expect(ws.windows).toEqual([]);
+    const back = L.returnTab(ws, "w1", t2);
+    expect(back.tabs.map((t) => t.id)).toEqual([base.tabs[0].id, t2.id]);
+    expect(back.active).toBe(t2.id);
+    expect(back.windows).toEqual([]);
+  });
+});

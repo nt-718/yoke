@@ -32,7 +32,7 @@ yoke 本体が起動しているときだけ使える（本体が開いた制御
 | `yoke-cli main-test status\|start\|end <target> [--repo <名前>]`（end は `--forget`） | 本線で試す。作業フォルダの今の状態（未コミット・未追跡を含む）を本線のクローンへ持ち込み（docker など本線でしか動かないテスト用）、終わったら本線を元のブランチへ戻す。直すのは作業フォルダで、本線では直さない。start・end は人の確認が出る |
 | `yoke-cli task list [--project <id>] [--archived]` / `task get <id>` | タスク |
 | `yoke-cli task create --project <id> --title <題> [--objective <依頼>]` | タスクを作る |
-| `yoke-cli task update <id> --expected-revision <版> [--title …] [--objective …]` / `task archive <id>` | タスクの更新（版が違えば 2） |
+| `yoke-cli task update <id> --expected-revision <版> [--title …] [--objective …] [--effort low\|medium\|high\|xhigh\|max]` / `task archive <id>` | タスクの更新（版が違えば 2） |
 | `yoke-cli knowledge list` / `knowledge get <id>` / `knowledge import <file.md> [--title …] [--project <id>]` | メモリ・ルール |
 | `yoke-cli tool list [--query …] [--kind script\|openapi\|other]` / `tool get <名前かID>` | ツール（AIが使うスクリプト・OpenAPI）の一覧・詳細（OpenAPI はエンドポイントの一覧つき） |
 | `yoke-cli playbook list [--query …]` / `playbook get <名前かID>` | プレイブック（作業の進め方の型：段・終わりの条件）の一覧・詳細。読むだけ（作成・変更は画面） |
@@ -46,11 +46,12 @@ yoke 本体が起動しているときだけ使える（本体が開いた制御
 | `yoke-cli skill file get <s> [path]` / `skill file put <s> <path> --from <file> --expected-hash <hash>` | スキルのファイルの表示・保存（hash が違えば 2） |
 | `yoke-cli settings default-model [--cli claude_code\|codex] [<モデル>]` | モデルの既定（エージェントにモデルがないとき起動時に使う。"" でCLIの既定） |
 | `yoke-cli session list [--live] [--agent <名前かID>] [--task <id>]` / `session get <sessionId>` | セッション |
-| `yoke-cli session plan --task <id> [--agent <名前かID>] [--workspace project] [--prompt]` | 起動のプレビュー（起動しない）。`planId` を返す |
+| `yoke-cli session plan --task <id> [--agent <名前かID>] [--workspace project] [--prompt] [--effort …]` | 起動のプレビュー（起動しない）。`planId` を返す |
 | `yoke-cli session launch --plan <planId>` | プレビューした計画で起動する |
 | `yoke-cli session send <runId> <依頼> [--wait] [--timeout 秒]` | 応答終了の Claude Code へ依頼を送る。`--wait` で次の応答終了まで待つ |
 | `yoke-cli session wait <runId> --until response_finished\|exited [--timeout 秒]` | 状態になるまで待つ（すでにその状態ならすぐ返る） |
 | `yoke-cli session tail <runId> [--limit N]` | 会話ログの直近の発言 |
+| `yoke-cli bookmark list --task <id>\|--run <runId>` / `bookmark add --run <runId> --item <発言のID>` / `bookmark remove <id>` | チャットのブックマーク（発言のIDは `session tail --json` の `id`） |
 | `yoke-cli session stop <runId> [--mode interrupt\|graceful\|force]` / `session resume <sessionId>` / `session rename <sessionId> <名前>` | 停止・再開・名前 |
 | `yoke-cli context check --project <id> [--agent <名前>]` / `context fix <ID> --project <id> [--yes]` | CLI が読む指示ファイル（CLAUDE.md・ルール）の大きさと見直しの候補。直すのは --yes のとき（重複・見つからない取り込みを消す、大きな節をライブラリの「必要なときだけ」へ移す） |
 | `yoke-cli session context <runId>` / `context recent` | 文脈の振り返り（起動時・最大・圧縮の回数・読まれた指示ファイル・大きかったツールの出力）／最近の重い会話 |

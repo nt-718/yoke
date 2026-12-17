@@ -155,6 +155,10 @@ pub static METHODS: &[Method] = &[
     m("task_update", Level::Write, task_update),
     m("task_archive", Level::Write, task_archive),
     m("task_set_favorite", Level::Write, task_set_favorite),
+    // チャットのブックマーク（DEC-209）。yoke の中の印だけで、会話ログは変えない
+    m("bookmark_list", Level::Read, bookmark_list),
+    m("bookmark_add", Level::Write, bookmark_add),
+    m("bookmark_remove", Level::Write, bookmark_remove),
     m("knowledge_list", Level::Read, knowledge_list),
     m("knowledge_get", Level::Read, knowledge_get),
     m("knowledge_import", Level::Act, knowledge_import),
@@ -635,13 +639,25 @@ fn task_update(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
                         _ => Value::Null,
                     }
                 }
-                "model" | "permissionMode" | "profileId" => cur[k.as_str()] = v,
+                "model" | "permissionMode" | "effort" | "profileId" => cur[k.as_str()] = v,
                 _ => {}
             }
         }
         patch["launch"] = cur;
     }
     c.task_update(id, rev, &patch)
+}
+
+fn bookmark_list(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
+    Ok(json!(c.bookmark_list(&obj(p))?))
+}
+
+fn bookmark_add(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
+    c.bookmark_add(req_str(p, "runId")?, req_str(p, "itemId")?)
+}
+
+fn bookmark_remove(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
+    c.bookmark_remove(req_str(p, "id")?)
 }
 
 /// お気に入りの付け外し（DEC-139）。on を省くと付ける
@@ -1166,7 +1182,8 @@ fn session_tail(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
                 ),
                 _ => i["text"].as_str().unwrap_or("").to_string(),
             };
-            json!({ "kind": i["kind"], "ts": i["ts"], "text": truncate(&text, 8000) })
+            // id はブックマーク（DEC-209）に使う
+            json!({ "id": i["id"], "kind": i["kind"], "ts": i["ts"], "text": truncate(&text, 8000) })
         })
         .collect();
     let skip = items.len().saturating_sub(limit);

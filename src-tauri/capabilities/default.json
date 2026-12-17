@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "メインウィンドウ。アプリ定義のドメインコマンドとイベント購読のみ。汎用のshell/fs/dialogはWebViewへ公開しない。ウィンドウの移動・ダブルクリックで拡大はタイトルバーを隠したときのドラッグ領域用（DEC-68）。",
-  "windows": ["main"],
+  "description": "メインウィンドウ。アプリ定義のドメインコマンドとイベント購読のみ。汎用のshell/fs/dialogはWebViewへ公開しない。ウィンドウの移動・ダブルクリックで拡大はタイトルバーを隠したときのドラッグ領域用（DEC-68）。tab-* はタブの別ウィンドウ（DEC-210）で、メインと同じ権限。",
+  "windows": ["main", "tab-*"],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",

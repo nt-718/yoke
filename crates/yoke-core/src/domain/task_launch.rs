@@ -3,6 +3,7 @@
 //!
 //! 値がない項目は「既定」（エージェントはプロジェクトの既定、モデルは DEC-73 の順、モードは CLI の既定）。
 //! 権限モードは Claude Code の `--permission-mode` で渡す。確認をすべて省くモード（bypassPermissions）は選べない。
+//! 推論の労力（effort）は Claude Code の `--effort` で渡す（DEC-205）。
 
 use super::permission_mode::{TARGETS, launched_with_bypass, normalize};
 use super::types::valid_model;
@@ -19,12 +20,27 @@ pub struct TaskLaunch {
     pub model: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permission_mode: Option<String>,
+    /// 推論の労力（DEC-205）。EFFORT_LEVELS のどれか
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub effort: Option<String>,
 }
 
 impl TaskLaunch {
     pub fn is_empty(&self) -> bool {
-        self.profile_id.is_none() && self.model.is_none() && self.permission_mode.is_none()
+        self.profile_id.is_none()
+            && self.model.is_none()
+            && self.permission_mode.is_none()
+            && self.effort.is_none()
     }
+}
+
+/// Claude Code の `--effort`・`/effort` が受け付ける値（2.1.348 の `--help` で確認。DEC-205）
+pub const EFFORT_LEVELS: &[&str] = &["low", "medium", "high", "xhigh", "max"];
+
+/// effort の値を確かめる（大文字小文字は問わない）。使えない値は None
+pub fn normalize_effort(s: &str) -> Option<&'static str> {
+    let t = s.trim().to_ascii_lowercase();
+    EFFORT_LEVELS.iter().copied().find(|l| *l == t)
 }
 
 fn text(v: Option<&Value>, key: &str) -> Result<Option<String>, String> {
@@ -67,11 +83,56 @@ pub fn parse(v: &Value) -> Result<TaskLaunch, String> {
             }
         },
     };
+    let effort = match text(v.get("effort"), "effort")? {
+        None => None,
+        Some(e) => match normalize_effort(&e) {
+            Some(n) => Some(n.to_string()),
+            None => {
+                return Err(trf!(
+                    "effort は {} のどれかです（{e}）",
+                    "effort must be one of {} ({e})",
+                    EFFORT_LEVELS.join(tr!("・", ", "))
+                ));
+            }
+        },
+    };
     Ok(TaskLaunch {
         profile_id: text(v.get("profileId"), "profileId")?,
         model,
         permission_mode: mode,
+        effort,
     })
+}
+
+/// 起動の引数に `--effort <level>` を足す（DEC-205）。足さないときは理由を返す：
+/// 追加の引数に同じ指定がある（そちらを使う）・検出した CLI のヘルプに `--effort` がない。
+/// known が空（ヘルプを読めていない）なら足す（権限モードと同じく、CLI が知らなければ起動時に CLI が知らせる）
+pub fn with_effort(
+    argv: &[String],
+    level: &str,
+    known: &std::collections::BTreeSet<String>,
+) -> Result<Vec<String>, String> {
+    if argv
+        .iter()
+        .any(|a| a == "--effort" || a.starts_with("--effort="))
+    {
+        return Err(tr!(
+            "エージェントの追加の引数の --effort を使います",
+            "Uses --effort from the agent's Additional arguments"
+        )
+        .into());
+    }
+    if !known.is_empty() && !known.contains("--effort") {
+        return Err(tr!(
+            "この CLI は --effort に対応していないため、effort を渡しません",
+            "This CLI doesn't support --effort, so the effort isn't passed"
+        )
+        .into());
+    }
+    let mut out = argv.to_vec();
+    out.push("--effort".into());
+    out.push(level.into());
+    Ok(out)
 }
 
 /// エージェントの追加の引数に権限モードを入れる。もとの `--permission-mode` は置き換える。
@@ -133,6 +194,35 @@ mod tests {
         );
         assert!(parse(&json!({ "model": "opus; rm" })).is_err());
         assert!(parse(&json!("x")).is_err());
+    }
+
+    #[test]
+    fn effort_is_one_of_the_levels() {
+        let t = parse(&json!({ "effort": "XHigh" })).unwrap();
+        assert_eq!(t.effort.as_deref(), Some("xhigh"));
+        assert!(!t.is_empty());
+        assert!(parse(&json!({ "effort": "huge" })).is_err());
+        assert!(parse(&json!({ "effort": "" })).unwrap().is_empty());
+    }
+
+    #[test]
+    fn effort_args_respect_the_agent_and_the_cli() {
+        let known: std::collections::BTreeSet<String> =
+            ["--effort".to_string()].into_iter().collect();
+        assert_eq!(
+            with_effort(&v(&["--verbose"]), "high", &known).unwrap(),
+            v(&["--verbose", "--effort", "high"])
+        );
+        assert!(with_effort(&v(&["--effort=low"]), "high", &known).is_err());
+        let old: std::collections::BTreeSet<String> = ["--model".to_string()].into_iter().collect();
+        assert!(
+            with_effort(&[], "high", &old).is_err(),
+            "古い CLI には渡さない"
+        );
+        assert_eq!(
+            with_effort(&[], "max", &Default::default()).unwrap(),
+            v(&["--effort", "max"])
+        );
     }
 
     #[test]

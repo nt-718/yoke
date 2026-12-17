@@ -11,6 +11,7 @@ case "$1" in
     echo "  -r, --resume [value]        Resume"
     echo "  --model <model>             Model"
     echo "  --permission-mode <mode>    Permission mode to use for the session"
+    echo "  --effort <level>            Effort level for the current session"
     echo "  --append-system-prompt <p>  Append"
     echo "  --plugin-dir <path>         Load a plugin from a directory"
     echo "  --setting-sources <sources> Comma-separated list of setting sources"
@@ -36,6 +37,7 @@ while [ $# -gt 0 ]; do
     --setting-sources) SOURCES="$2"; shift 2 ;;
     --strict-mcp-config) STRICT=1; shift ;;
     --permission-mode) MODE="$2"; shift 2 ;;
+    --effort) shift 2 ;;
     --autocompact) AUTOCOMPACT="$2"; shift 2 ;;
     --) PROMPT="$2"; break ;;
     *) shift ;;

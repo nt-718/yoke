@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collapsedText, groupItems, summarize, toolHeadline, type GroupableItem } from "./toolGroups";
+import { collapsedText, groupHeadline, groupItems, summarize, toolHeadline, type GroupableItem } from "./toolGroups";
 
 const tool = (id: string, name: string, over: Partial<NonNullable<GroupableItem["tool"]>> = {}): GroupableItem => ({
   id,
@@ -60,5 +60,23 @@ describe("collapsedText", () => {
     const t = tool("1", "Bash", { title: "cd /r; npm test", description: "Run tests", input: "cd /r; npm test", output: "PASS" });
     expect(collapsedText(t)).toBe("Bash\nRun tests\ncd /r; npm test\ncd /r; npm test\nPASS");
     expect(collapsedText(msg("思考の文", "thinking"))).toBe("思考の文");
+  });
+});
+
+describe("Bash 以外の見出しとまとめた行の見出し（DEC-207）", () => {
+  const tool = (name: string, x: { description?: string; action?: string; title?: string } = {}) => ({
+    id: `${name}${Math.random()}`,
+    kind: "tool",
+    text: null,
+    tool: { name, title: x.title ?? name, description: x.description ?? null, action: x.action ?? null, input: null, output: null, isError: false, done: true, diff: null, additions: 0, deletions: 0 },
+  });
+  it("目的がなければ何をしたかの1文を見出しにする", () => {
+    expect(toolHeadline({ title: "/r/a.ts", action: "a.ts を読む" })).toBe("a.ts を読む");
+    expect(toolHeadline({ title: "cd /r && ls", description: "一覧を見る", action: "x" })).toBe("一覧を見る");
+  });
+  it("まとめた行は中の目的を重ねずに並べ、なければ最初の呼出の見出し", () => {
+    expect(groupHeadline([tool("Bash", { description: "テストを実行" }), tool("Read", { action: "a.ts を読む" }), tool("Bash", { description: "テストを実行" }), tool("Bash", { description: "型を確かめる" })])).toBe("テストを実行 · 型を確かめる");
+    expect(groupHeadline([tool("Read", { action: "a.ts を読む" }), tool("Grep", { action: "「x」を探す" })])).toBe("a.ts を読む");
+    expect(groupHeadline([{ id: "t", kind: "thinking", text: "…", tool: null }])).toBeNull();
   });
 });

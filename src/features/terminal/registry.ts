@@ -277,10 +277,11 @@ export function focus(runId: string) {
   entries.get(runId)?.term.focus();
 }
 
-export function dispose(runId: string) {
+/** detach=false：別のウィンドウへ渡すとき（DEC-210）。購読は渡した先が付け直すので、ここでは外さない */
+export function dispose(runId: string, detach = true) {
   const e = entries.get(runId);
   if (!e) return;
-  call("session_detach", { runId }).catch(() => {});
+  if (detach) call("session_detach", { runId }).catch(() => {});
   e.term.dispose();
   e.el.remove();
   entries.delete(runId);

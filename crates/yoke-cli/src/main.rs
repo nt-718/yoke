@@ -70,6 +70,9 @@ enum Cmd {
     #[command(about = tr!("プレイブック（作業の進め方の型：段・終わりの条件。読むだけ。作成・変更は画面で）", "Playbooks (how a piece of work proceeds: steps and done-when conditions. Read only; create and edit them in the app)"))]
     #[command(subcommand)]
     Playbook(PlaybookCmd),
+    #[command(about = tr!("チャットのブックマーク（発言に付けた印。DEC-209）", "Chat bookmarks (marks on messages. DEC-209)"))]
+    #[command(subcommand)]
+    Bookmark(BookmarkCmd),
     #[command(about = tr!("セッション（CLIの起動・依頼の送信・待機・停止）", "Sessions (launch CLIs, send requests, wait, stop)"))]
     #[command(subcommand)]
     Session(SessionCmd),
@@ -583,6 +586,9 @@ enum TaskCmd {
         #[arg(help = tr!("起動に使う権限モード: default・acceptEdits・plan・auto（\"\" で既定。Claude Code のみ）", "Permission mode used to launch: default, acceptEdits, plan, auto (\"\" for the default; Claude Code only)"))]
         #[arg(long)]
         mode: Option<String>,
+        #[arg(help = tr!("起動に使う推論の労力: low・medium・high・xhigh・max（\"\" で既定。Claude Code のみ。DEC-205）", "Reasoning effort used to launch: low, medium, high, xhigh, max (\"\" for the default; Claude Code only. DEC-205)"))]
+        #[arg(long)]
+        effort: Option<String>,
     },
     Archive {
         id: String,
@@ -837,6 +843,28 @@ enum ContextCmd {
 }
 
 #[derive(Subcommand)]
+enum BookmarkCmd {
+    #[command(about = tr!("一覧（--task か --run のどちらかを指定）", "List (give --task or --run)"))]
+    List {
+        #[arg(help = tr!("このタスクの全会話のブックマーク", "Bookmarks across all of this task's conversations"))]
+        #[arg(long, conflicts_with = "run", required_unless_present = "run")]
+        task: Option<String>,
+        #[arg(help = tr!("この run の会話のブックマーク", "Bookmarks in this run's conversation"))]
+        #[arg(long)]
+        run: Option<String>,
+    },
+    #[command(about = tr!("発言に印を付ける（項目の ID は session tail --json の items[].id）", "Bookmark a message (the item ID is items[].id from session tail --json)"))]
+    Add {
+        #[arg(long)]
+        run: String,
+        #[arg(long)]
+        item: String,
+    },
+    #[command(about = tr!("印を外す", "Remove a bookmark"))]
+    Remove { id: String },
+}
+
+#[derive(Subcommand)]
 enum PlaybookCmd {
     List {
         #[arg(help = tr!("名前・使う場面・段で探す", "Search by name, use-when text, or steps"))]
@@ -972,6 +1000,9 @@ struct PlanArgs {
     #[arg(help = tr!("権限モード: default・acceptEdits・plan・auto（省略時はタスクの設定。Claude Code のみ）", "Permission mode: default, acceptEdits, plan, auto (defaults to the task's setting; Claude Code only)"))]
     #[arg(long)]
     mode: Option<String>,
+    #[arg(help = tr!("推論の労力: low・medium・high・xhigh・max（省略時はタスクの設定。Claude Code のみ。DEC-205）", "Reasoning effort: low, medium, high, xhigh, max (defaults to the task's setting; Claude Code only. DEC-205)"))]
+    #[arg(long)]
+    effort: Option<String>,
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -1347,6 +1378,9 @@ fn plan_params(a: &PlanArgs) -> Result<Value, Fail> {
     if let Some(m) = &a.mode {
         p["permissionMode"] = json!(m);
     }
+    if let Some(e) = &a.effort {
+        p["effort"] = json!(e);
+    }
     Ok(p)
 }
 
@@ -1501,6 +1535,7 @@ fn execute(cmd: Cmd) -> Result<(Value, Printer), Fail> {
                 agent,
                 model,
                 mode,
+                effort,
             } => {
                 let mut patch = json!({});
                 if let Some(t) = title {
@@ -1520,14 +1555,17 @@ fn execute(cmd: Cmd) -> Result<(Value, Printer), Fail> {
                 if let Some(m) = mode {
                     launch["permissionMode"] = json!(m);
                 }
+                if let Some(x) = effort {
+                    launch["effort"] = json!(x);
+                }
                 if launch.as_object().is_some_and(|m| !m.is_empty()) {
                     patch["launch"] = launch;
                 }
                 if patch.as_object().is_some_and(|m| m.is_empty()) {
                     return Err(Fail::Local(
                         tr!(
-                            "変更する項目（--title・--objective・--agent・--model・--mode）を指定してください",
-                            "Specify what to change (--title, --objective, --agent, --model, --mode)"
+                            "変更する項目（--title・--objective・--agent・--model・--mode・--effort）を指定してください",
+                            "Specify what to change (--title, --objective, --agent, --model, --mode, --effort)"
                         )
                         .into(),
                     ));
@@ -1787,6 +1825,7 @@ fn execute(cmd: Cmd) -> Result<(Value, Printer), Fail> {
         Cmd::Skill(c) => skill_cmd(c)?,
         Cmd::Tool(c) => tool_cmd(c)?,
         Cmd::Playbook(c) => playbook_cmd(c)?,
+        Cmd::Bookmark(c) => bookmark_cmd(c)?,
         Cmd::Context(ContextCmd::Recent { days, limit }) => (
             call("context_recent", json!({ "days": days, "limit": limit }))?,
             print_context_recent,
@@ -2235,6 +2274,59 @@ fn abs_path(path: &Path) -> Result<String, Fail> {
                 path.display()
             ))
         })
+}
+
+fn bookmark_cmd(c: BookmarkCmd) -> Result<(Value, Printer), Fail> {
+    Ok(match c {
+        BookmarkCmd::List { task, run } => (
+            call("bookmark_list", json!({ "taskId": task, "runId": run }))?,
+            print_bookmarks,
+        ),
+        BookmarkCmd::Add { run, item } => (
+            call("bookmark_add", json!({ "runId": run, "itemId": item }))?,
+            print_bookmark_one,
+        ),
+        BookmarkCmd::Remove { id } => (call("bookmark_remove", json!({ "id": id }))?, print_json),
+    })
+}
+
+fn bookmark_role(v: &Value) -> &'static str {
+    if v["role"] == "user" {
+        tr!("自分", "You")
+    } else {
+        "AI"
+    }
+}
+
+fn print_bookmarks(v: &Value) {
+    let rows = v
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|b| {
+            vec![
+                s(&b["id"]),
+                s(&b["runId"]),
+                s(&b["itemId"]),
+                bookmark_role(b).to_string(),
+                s(&b["excerpt"]),
+            ]
+        })
+        .collect();
+    table(
+        &[
+            "ID",
+            "run",
+            tr!("項目", "Item"),
+            tr!("発言", "From"),
+            tr!("要約", "Excerpt"),
+        ],
+        rows,
+    );
+}
+
+fn print_bookmark_one(v: &Value) {
+    println!("{} {} {}", s(&v["id"]), bookmark_role(v), s(&v["excerpt"]));
 }
 
 fn playbook_cmd(c: PlaybookCmd) -> Result<(Value, Printer), Fail> {

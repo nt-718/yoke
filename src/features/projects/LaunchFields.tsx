@@ -1,11 +1,11 @@
-// タスクの起動の設定（DEC-138）の欄：エージェント・モデル・権限モード。新しい作業とタスク詳細で使う。
+// タスクの起動の設定（DEC-138）の欄：エージェント・モデル・権限モード・effort（DEC-205）。新しい作業とタスク詳細で使う。
 // 空は「既定」。エージェントが Codex ならモデル・モードは出さない（この見直しでは Codex を対象にしない）。
 import { call } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";
 import { Field } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 import { modeLabel } from "../sessions/switchModes";
-import { LAUNCH_MODELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "./taskLaunch";
+import { EFFORT_LEVELS, LAUNCH_MODELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "./taskLaunch";
 
 export interface LaunchContext {
   /** 使われるエージェントの名前（選んだもの、なければプロジェクトの既定）。なしなら null */
@@ -60,12 +60,22 @@ export function LaunchSelects({ value, onChange, ctx }: { value: LaunchFields; o
               ))}
             </select>
           </Field>
-          <Field label={tr("権限モード", "Permission mode")} hint={value.permissionMode === "auto" ? tr("CLIが許可するかを判断します。起動の前に確認を出します", "The CLI decides on permissions. You'll be asked to confirm before launch") : undefined}>
+          <Field label={tr("権限モード", "Permission mode")} hint={value.permissionMode === "auto" ? tr("CLIが許可するかを判断します（人の確認を待たずに進みます）。ここで選んだら「開始」はそのまま起動します", "The CLI decides on permissions (it goes ahead without waiting for you). Chosen here, Start launches right away") : undefined}>
             <select value={value.permissionMode} onChange={(e) => onChange({ ...value, permissionMode: e.target.value })}>
               <option value="">{tr("既定（CLIの設定）", "Default (CLI setting)")}</option>
               {LAUNCH_MODES.map((m) => (
                 <option key={m} value={m}>
                   {modeLabel(m)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <Field label="effort" hint={tr("推論の労力。高いほど深く考え、時間と使用量が増えます", "Reasoning effort. Higher thinks harder and takes more time and usage")}>
+            <select value={value.effort ?? ""} onChange={(e) => onChange({ ...value, effort: e.target.value })}>
+              <option value="">{tr("既定（CLIの設定）", "Default (CLI setting)")}</option>
+              {EFFORT_LEVELS.map((x) => (
+                <option key={x} value={x}>
+                  {x}
                 </option>
               ))}
             </select>

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { call, errorMessage, onDomainChanged } from "../../shared/ipc";
 import { insertAsk } from "../assistant/context";
 import { useUi } from "../../shared/store";
-import { Button, ComposerAddButton, CopyButton, Markdown, Modal, SendButton, Spinner, StopButton, type CodeLink } from "../../shared/ui";
+import { Button, ComposerAddButton, CopyButton, Icon, Markdown, Modal, SendButton, Spinner, StopButton, type CodeLink } from "../../shared/ui";
 import { useFileLink } from "./fileLink";
 import { applyCompletion, enterAction, rankCommands, slashQuery, type SlashCommand, type SlashList } from "./slash";
 import { applyMention, mentionQuery, rankSubagents, type Subagent, type SubagentList } from "./mention";
@@ -21,7 +21,7 @@ import { useNow } from "./now";
 import { NowLine } from "./NowLine";
 import { useFind, useFindSurface } from "../find/store";
 import { hiddenTextOf } from "./chatFindText";
-import { collapsedText, groupItems, summarize, toolHeadline, type ChatEntry } from "./toolGroups";
+import { collapsedText, groupHeadline, groupItems, summarize, toolHeadline, type ChatEntry } from "./toolGroups";
 import { fmtTime } from "../../shared/format";
 import { cmtAttrs } from "../comments/dom";
 import { CommentChips, useCommentable, useCommentPaint } from "../comments/Comments";
@@ -34,6 +34,7 @@ import type { RunFeatures } from "./runFeatures";
 import { effectiveGauge, lastCtxTokens, type ConvCtx, type CtxGauge } from "../context/gauge";
 import { useQuery } from "../../shared/useQuery";
 import { fmtTokens } from "../../shared/format";
+import { bookmarkLabel, byItem, toggleBookmark, useBookmarkJump, useBookmarks, type Bookmark } from "./bookmarks";
 
 interface DiffLine {
   tag: string;
@@ -47,6 +48,8 @@ interface ToolCall {
   title: string;
   /** 呼出に添えた目的の1行（Bash の description。DEC-203） */
   description?: string | null;
+  /** Bash 以外の「何をしたか」の1文（DEC-207） */
+  action?: string | null;
   input: string | null;
   output: string | null;
   isError: boolean;
@@ -255,6 +258,23 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     },
     [reveal],
   );
+  // ブックマーク（DEC-209）：会話ログが読めるときだけ付けられる。読み込んだ範囲の外の発言へは飛べないので知らせる
+  const toast = useUi((s) => s.toast);
+  const bookmarks = useBookmarks(conv?.available ? { runId } : null);
+  const marks = useMemo(() => byItem(bookmarks.list), [bookmarks.list]);
+  const goToBookmark = useCallback(
+    (itemId: string) => {
+      if (items.some((x) => x.id === itemId)) focusItem(itemId);
+      else toast("info", tr("この発言は、読み込んだ範囲（直近の会話）の外にあります", "This message is outside the loaded part of the conversation (the most recent messages)"));
+    },
+    [items, focusItem, toast],
+  );
+  const jump = useBookmarkJump((s) => s.jump);
+  useEffect(() => {
+    if (!jump || jump.runId !== runId || !conv) return;
+    useBookmarkJump.getState().done(jump.seq);
+    if (conv.available) goToBookmark(jump.itemId);
+  }, [jump, runId, conv, goToBookmark]);
   const renderNested = useCallback(
     (list: any[]) =>
       renderEntries(groupItems(list as Item[]), revealed, false, (it) => <ChatItem key={it.id} runId={runId} it={it} pendingTool={false} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} />),
@@ -335,13 +355,14 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
           focusBack={() => rootRef.current?.querySelector<HTMLElement>("textarea")?.focus()}
         />
       )}
+      {bookmarks.list.length > 0 && <BookmarkMenu list={bookmarks.list} onGo={goToBookmark} />}
       {dragOver && (
         <div className="chat-dropzone" aria-hidden="true">
           {tr("添付", "Attachment")}
         </div>
       )}
       <div
-        className="chat-log"
+        className={`chat-log${bookmarks.list.length > 0 ? " with-bookmarks" : ""}`}
         ref={logRef}
         onScroll={(e) => {
           const el = e.currentTarget;
@@ -359,7 +380,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
         {conv && items.length === 0 && <div className="chat-empty">{tr("会話なし", "No conversation")}</div>}
         {/* 続けて呼んだツールは1行にまとめる（DEC-203）。いま動いている最後のまとまりは開いておく */}
         {renderEntries(entries, revealed, working || waiting, (it, i) => (
-          <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === openTool} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} />
+          <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === openTool} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} bookmarks={conv?.available ? marks : undefined} />
         ))}
         {/* いま動いているもの（DEC-166）：メインと、動いているサブエージェント・裏の作業 */}
         <AgentTray working={working} main={nowEntry?.step ? <NowLine step={nowEntry.step} /> : tr("作業中", "Working")} agents={runningAgents} background={runningBg} onFocus={focusItem} />
@@ -414,6 +435,7 @@ function renderEntries(entries: ChatEntry<Item>[], revealed: Record<string, numb
 /** 続けて呼んだツールのまとまり（DEC-203）。閉じていれば「✓ Bash 4・Read 1」の1行 */
 function ToolGroup({ items, active, reveal, children }: { items: Item[]; active: boolean; reveal: number; children: ReactNode }) {
   const s = useMemo(() => summarize(items), [items]);
+  const head = useMemo(() => groupHeadline(items), [items]);
   // 押して開閉したら、その後は自動で開閉しない
   const [userOpen, setUserOpen] = useState<boolean | null>(null);
   useLayoutEffect(() => {
@@ -433,7 +455,13 @@ function ToolGroup({ items, active, reveal, children }: { items: Item[]; active:
         <span className={`tool-mark tool-group-mark-${state}`} aria-label={state === "running" ? tr("実行中", "Running") : tr("完了", "Done")}>
           {state === "running" ? "…" : "✓"}
         </span>
-        <span className="tool-group-names ellipsis">
+        {/* 見出しは中の呼出の目的（なければ最初の呼出の動作）。ツールの名前と回数は右に小さく（DEC-207） */}
+        {head && (
+          <span className="tool-title tool-group-title ellipsis" title={head}>
+            {head}
+          </span>
+        )}
+        <span className={`tool-group-names ellipsis${head ? " dim" : ""}`}>
           {s.names.map((x, i) => (
             <span key={x.name}>
               {i > 0 && <span className="tool-group-sep">{tr("・", " · ")}</span>}
@@ -469,7 +497,10 @@ function lastOpenTool(items: Item[]): number {
 }
 
 /** reveal：検索で開く合図（0 は開かない） */
-function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork }: { runId: string; it: Item; pendingTool: boolean; codeLink: CodeLink; reveal: number; growth?: Growth; onFork?: (itemId: string) => void }) {
+function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bookmarks }: { runId: string; it: Item; pendingTool: boolean; codeLink: CodeLink; reveal: number; growth?: Growth; onFork?: (itemId: string) => void; bookmarks?: Map<string, Bookmark> }) {
+  const mark = bookmarks?.get(it.id);
+  const markButton = bookmarks && <BookmarkToggle runId={runId} itemId={it.id} mark={mark} />;
+  const actions = !!(onFork || bookmarks);
   const details = useRef<HTMLDetailsElement>(null);
   useLayoutEffect(() => {
     if (reveal && details.current) details.current.open = true;
@@ -477,7 +508,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork }: 
   switch (it.kind) {
     case "user":
       return (
-        <div className={`msg msg-user${onFork ? " msg-with-actions" : ""}`} data-find-id={it.id}>
+        <div className={`msg msg-user${actions ? " msg-with-actions" : ""}${mark ? " msg-marked" : ""}`} data-find-id={it.id}>
           <span className="msg-mark" aria-hidden="true">
             ❯
           </span>
@@ -491,16 +522,22 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork }: 
               +{fmtTokens(growth.delta)}
             </span>
           )}
-          {onFork && <div className="msg-actions"><Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} /></div>}
+          {actions && (
+            <div className="msg-actions">
+              {markButton}
+              {onFork && <Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} />}
+            </div>
+          )}
         </div>
       );
     case "assistant":
       return (
-        <div className="msg msg-assistant msg-with-actions" data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
+        <div className={`msg msg-assistant msg-with-actions${mark ? " msg-marked" : ""}`} data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
           <Markdown text={it.text ?? ""} codeLink={codeLink} sourceLines={0} foldHeadings revealKey={reveal} />
           {/* 返答の全文（Markdown の原文）をコピーする（DEC-202）。分岐のボタンとは縦に並べる */}
           <div className="msg-actions">
             <CopyButton className="msg-copy" text={() => it.text ?? ""} label={tr("返答をコピー", "Copy reply")} />
+            {markButton}
             {onFork && <Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} />}
           </div>
         </div>
@@ -611,6 +648,74 @@ function MsgImage({ runId, itemId, im, onOpen }: { runId: string; itemId: string
 }
 
 const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit", "apply_patch"]);
+
+/** 発言の印の切り替え（DEC-209）。付いている発言は印を常に出す（.msg-marked） */
+function BookmarkToggle({ runId, itemId, mark }: { runId: string; itemId: string; mark: Bookmark | undefined }) {
+  const [busy, setBusy] = useState(false);
+  const label = mark ? tr("ブックマークを外す", "Remove bookmark") : tr("ブックマーク", "Bookmark");
+  return (
+    <button
+      className={`iconbtn msg-bookmark${mark ? " on" : ""}`}
+      title={label}
+      aria-label={label}
+      aria-pressed={!!mark}
+      disabled={busy}
+      onClick={() => {
+        setBusy(true);
+        void toggleBookmark(runId, itemId, mark).finally(() => setBusy(false));
+      }}
+    >
+      <Icon name="bookmark" size={13} />
+    </button>
+  );
+}
+
+/** チャットの右上：この会話のブックマークの一覧。押すとその発言へ飛ぶ（DEC-209） */
+function BookmarkMenu({ list, onGo }: { list: Bookmark[]; onGo: (itemId: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", esc);
+    return () => {
+      window.removeEventListener("mousedown", close);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <div className="chat-bookmarks" ref={ref}>
+      <button className="iconbtn chat-bookmarks-btn" aria-expanded={open} title={tr(`この会話のブックマーク（${list.length}件）`, `Bookmarks in this conversation (${list.length})`)} onClick={() => setOpen(!open)}>
+        <Icon name="bookmark" size={13} />
+        {list.length}
+      </button>
+      {open && (
+        <ul className="chat-bookmarks-list" role="menu">
+          {list.map((b) => (
+            <li key={b.id}>
+              <button
+                role="menuitem"
+                className="chat-bookmarks-item"
+                onClick={() => {
+                  setOpen(false);
+                  onGo(b.itemId);
+                }}
+              >
+                <span className="dim">{b.role === "user" ? tr("自分", "You") : "AI"}</span>
+                <span className="ellipsis">{bookmarkLabel(b)}</span>
+                {b.itemTs && <span className="dim">{fmtTime(b.itemTs)}</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 function ToolCard({ id, t, pending, reveal }: { id: string; t: ToolCall; pending: boolean; reveal: number }) {
   const diffLines = t.diff?.length ?? 0;

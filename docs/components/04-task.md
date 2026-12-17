@@ -19,6 +19,7 @@
 ├ 未保存の帯 task.unsaved
 ├ 左：計画 task.plan            … 今・残り・済み（作業フォルダで動いたタスク）
 ├ 左：セッション task.sessions
+├ 左：ブックマーク task.bookmarks … このタスクの全会話の印を付けた発言
 ├ 右：タスク task.form         … タスク名・頼むこと・成果物リンク・起動の設定・保存
 └ 右：プレイブック task.playbook … 作成時に写した段・終わりの条件
 
@@ -90,6 +91,22 @@
 | `task.sessions.run` | 起動の行（状態・作業フォルダかブランチ・経過） | 行 | 押す → そのセッション | 待ちがあれば「承認待ち」 |
 | `task.sessions.run.changes` | 「変更」 ▾ | ボタン | 押す → 変更レビューを開く | |
 
+### ブックマーク（Bookmarks） `task.bookmarks`
+
+このタスクのすべての会話（終わったものも）で、印を付けた発言を並べます（DEC-209）。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `TaskDetail.tsx` › `TaskBookmarks`（目印：`.task-bookmark`）。`sessions/bookmarks.ts` › `useBookmarks`・`useBookmarkJump` |
+| 部品 | `ui.Card` |
+| データ | `bookmark_list`（`taskId`）。`bookmark` の変更で読み直す |
+| 出る条件 | 印が1件以上あるとき（0件ならカードごと出さない） |
+| 関連 | DEC-209 |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `task.bookmarks.item` | 印の行（自分／AI・抜粋・会話の名前・時刻） | 行 | 押す・Enter → そのセッションを開いて、その発言へ移る | 発言が読み込んだ範囲の外なら、移らずに知らせる |
+
 ### タスク（Task form） `task.form`
 
 | 項目 | 内容 |
@@ -97,7 +114,7 @@
 | コード | `TaskDetail.tsx` › `TaskDetail` の「タスク」カード、起動の設定は `LaunchFields.tsx` › `LaunchSelects`・`useLaunchContext` |
 | 部品 | `ui.Card`・`ui.Field`・`ui.Button` |
 | 状態 | 書きかけは画面を移っても残る（ペインごと。DEC-28） |
-| 関連 | DEC-28・DEC-41・DEC-138 |
+| 関連 | DEC-28・DEC-41・DEC-138・DEC-205 |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -106,7 +123,8 @@
 | `task.form.links` | 「成果物リンク」 | 入力欄 | 書く（1行に1つ、http / https） | |
 | `task.form.agent` | 「エージェント」 | 選択 | 選ぶ → 開始で使う | 「プロジェクトの既定（なし）」も選べる |
 | `task.form.model` | 「モデル」 | 選択 | 選ぶ | 「既定（CLIの設定）」も選べる |
-| `task.form.mode` | 「権限モード」 | 選択 | 選ぶ | 「CLIが許可するかを判断します…」の選択肢は、起動の前に確認を出す |
+| `task.form.mode` | 「権限モード」 | 選択 | 選ぶ | auto を選ぶと注意書き「CLIが許可するかを判断します…」を出す。ここで選んだ auto だけでは「開始」に起動内容の確認を挟まない（DEC-211。エージェントの引数の auto は挟む） |
+| `task.form.effort` | 「effort」 | 選択 | 選ぶ（既定・low・medium・high・xhigh・max）→ 起動で `--effort` を渡す | Claude Code のエージェントのとき（Codex では出さない。DEC-205） |
 | `task.form.save` | 「保存」 | ボタン（主） | 押す → `task_update`。結果はトースト | 書きかけがないと押せない。保存中は「保存中…」 |
 | `task.form.link` | 成果物リンク | リンク | 押す → ブラウザで開く。失敗はトースト（DEC-191） | 保存したリンクがあるとき |
 

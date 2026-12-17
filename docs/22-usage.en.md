@@ -77,6 +77,12 @@ To branch from a point in a chat, hover over a message or reply and choose **Bra
 | f / ⌘L | Hints: letters on every clickable item; type them to press it (with ⇧ for ⌘-click, with ⌥ for the right-click menu) |
 | ? | All keyboard shortcuts |
 
+**Separate windows**: right-click a tab → **Open in a separate window** to move it to a new window. Closing that window moves its tabs back to the main window; sessions keep running, and the window reopens in the same place after a restart. In the overview layouts, drag the borders between tabs to resize them (double-click to even them out).
+
+**Stop Claude Code's folder-trust prompt**: yoke creates a new working folder for each piece of work, so Claude Code asks whether you trust each one. Run `claude` once in the folder that holds them (`~/dev/worktrees` by default, or the one set in Settings) and choose **Yes, I trust this folder**; folders inside it won't ask again. Auto mode chosen on a task launches right away from **Start** (auto written in an agent's arguments still shows the launch review).
+
+**Bookmarks and effort**: hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`). Codex has no effort setting.
+
 ## yoke-cli
 
 `yoke-cli` operates a running yoke from scripts and AIs. Add it to your PATH under **Settings → CLI → yoke-cli**, then run `yoke-cli --help`. Add `--json` for machine-readable output. Operations that start processes or change things outside yoke ask for confirmation on screen when they come from a session started by yoke.

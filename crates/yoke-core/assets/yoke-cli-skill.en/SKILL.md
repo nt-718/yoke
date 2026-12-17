@@ -32,7 +32,7 @@ Available only while yoke is running (requests go to the control socket yoke ope
 | `yoke-cli main-test status\|start\|end <target> [--repo <name>]` (end takes `--forget`) | Test in main. Brings the working folder's current state (including uncommitted and untracked changes) into the main clone, for tests that only run there such as docker, then puts the main clone back on its branch. Fix things in the working folder, not in the main clone. start and end ask a person to confirm |
 | `yoke-cli task list [--project <id>] [--archived]` / `task get <id>` | Tasks |
 | `yoke-cli task create --project <id> --title <title> [--objective <request>]` | Create a task |
-| `yoke-cli task update <id> --expected-revision <revision> [--title …] [--objective …]` / `task archive <id>` | Update a task (2 if the revision differs) |
+| `yoke-cli task update <id> --expected-revision <revision> [--title …] [--objective …] [--effort low\|medium\|high\|xhigh\|max]` / `task archive <id>` | Update a task (2 if the revision differs) |
 | `yoke-cli knowledge list` / `knowledge get <id>` / `knowledge import <file.md> [--title …] [--project <id>]` | Memories and rules |
 | `yoke-cli tool list [--query …] [--kind script\|openapi\|other]` / `tool get <name or ID>` | List tools (scripts and OpenAPI definitions AI uses) and details (OpenAPI definitions include their endpoints) |
 | `yoke-cli playbook list [--query …]` / `playbook get <name or ID>` | List playbooks (how a piece of work proceeds: steps and done-when conditions) and details. Read only (create and edit them in the app) |
@@ -46,11 +46,12 @@ Available only while yoke is running (requests go to the control socket yoke ope
 | `yoke-cli skill file get <s> [path]` / `skill file put <s> <path> --from <file> --expected-hash <hash>` | Show and save skill files (2 if the hash differs) |
 | `yoke-cli settings default-model [--cli claude_code\|codex] [<model>]` | Default model (used at launch when the agent has none; "" for the CLI default) |
 | `yoke-cli session list [--live] [--agent <name or ID>] [--task <id>]` / `session get <sessionId>` | Sessions |
-| `yoke-cli session plan --task <id> [--agent <name or ID>] [--workspace project] [--prompt]` | Preview a launch (doesn't launch). Returns `planId` |
+| `yoke-cli session plan --task <id> [--agent <name or ID>] [--workspace project] [--prompt] [--effort …]` | Preview a launch (doesn't launch). Returns `planId` |
 | `yoke-cli session launch --plan <planId>` | Launch from a previewed plan |
 | `yoke-cli session send <runId> <request> [--wait] [--timeout seconds]` | Send a request to a Claude Code session whose response has finished. `--wait` waits for the next finished response |
 | `yoke-cli session wait <runId> --until response_finished\|exited [--timeout seconds]` | Wait for a state (returns at once if already in it) |
 | `yoke-cli session tail <runId> [--limit N]` | Latest messages in the conversation log |
+| `yoke-cli bookmark list --task <id>\|--run <runId>` / `bookmark add --run <runId> --item <message ID>` / `bookmark remove <id>` | Chat bookmarks (the message ID is `id` in `session tail --json`) |
 | `yoke-cli session stop <runId> [--mode interrupt\|graceful\|force]` / `session resume <sessionId>` / `session rename <sessionId> <name>` | Stop, resume, rename |
 | `yoke-cli context check --project <id> [--agent <name>]` / `context fix <ID> --project <id> [--yes]` | Size of the instruction files the CLI reads (CLAUDE.md, rules) and what to review. Fixes only with --yes (remove duplicates and missing imports, move big sections to “only when needed” library knowledge) |
 | `yoke-cli session context <runId>` / `context recent` | Context review (at start, peak, compactions, instruction files read, largest tool outputs) / recent heavy conversations |

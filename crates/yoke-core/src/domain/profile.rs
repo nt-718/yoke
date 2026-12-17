@@ -281,6 +281,10 @@ pub struct ProfileIssue {
     /// 注意の種類。権限を緩める・許可を足す引数は permission（DEC-84）
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
+    /// 出どころ。"task" はタスクの起動の設定（人が画面で選んだ権限モード）から来た注意。
+    /// 「開始」はこれだけでは起動内容の確認を挟まない（DEC-211）
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub origin: Option<String>,
 }
 
 /// 権限に関わる引数の注意の種類
@@ -298,6 +302,7 @@ pub fn permission_issues(cfg: &ProfileConfig) -> Vec<ProfileIssue> {
             .into(),
             message: trf!("{}（{}）", "{} ({})", n.message, n.arg.trim()),
             category: Some(CATEGORY_PERMISSION.into()),
+            origin: None,
         })
         .collect()
 }
@@ -307,6 +312,7 @@ fn issue(sev: &str, msg: impl Into<String>) -> ProfileIssue {
         severity: sev.into(),
         message: msg.into(),
         category: None,
+        origin: None,
     }
 }
 

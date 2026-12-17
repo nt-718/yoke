@@ -139,11 +139,11 @@ export function FileView({ target, path, back, onOpen, openLines, line, onEdit }
         {kind === "html" && (
           <Button size="sm" variant="ghost" icon="globe" title={tr("ブラウザで開く（スクリプトも動く。macOSで.htmlを開くアプリ）", "Open in the browser (scripts run; the app macOS uses for .html)")} onClick={openDefault} />
         )}
-        {textual && !(error && !file) ? (
+        {textual && !(error && !file) && (
           <Button size="sm" variant="ghost" icon="code" title={tr(`編集（${editorName} で開く）`, `Edit (open in ${editorName})`)} onClick={() => (onEdit ? onEdit(path) : void openFileInEditor(target, path))} />
-        ) : (
-          <Button size="sm" variant="ghost" icon="finder" title={tr("Finder で表示", "Show in Finder")} onClick={reveal} />
         )}
+        {/* どの種類のファイルでも、Finder でそのファイルを選んだ状態で開ける（DEC-208） */}
+        <Button size="sm" variant="ghost" icon="finder" title={tr("Finder で表示", "Show in Finder")} onClick={reveal} />
       </div>
       {error && (
         <div className="file-note" role="alert">

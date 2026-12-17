@@ -3,6 +3,7 @@
 
 mod hotkey;
 mod notify;
+mod tab_windows;
 
 use parking_lot::{Mutex, RwLock};
 use serde_json::{Value, json};
@@ -323,12 +324,61 @@ fn set_title_and_buttons_hidden(w: &tauri::WebviewWindow, hidden: bool) {
     });
 }
 
+// ---- タブの別ウィンドウ（DEC-210）。中身は tab_windows.rs ----
+
+/// 別ウィンドウを開く。開いていれば前に出す（中身は変えない）。bounds は論理座標の {x, y, w, h}。
+/// focus `{runId, itemId?}` は、開いているウィンドウの中でその run へ移り、発言へ飛ぶ
+#[tauri::command(async)]
+fn tab_window_open(
+    app: AppHandle,
+    id: String,
+    title: String,
+    tabs: Value,
+    bounds: Option<Value>,
+    focus: Option<Value>,
+) -> Cmd {
+    tab_windows::open_window(app, id, title, tabs, bounds, focus)
+}
+
+/// 別ウィンドウの中身（開いたとき・最後に同期したもの）
+#[tauri::command(async)]
+fn tab_window_state(windows: State<'_, tab_windows::TabWindows>, id: String) -> Cmd {
+    tab_windows::read_state(windows, id)
+}
+
+/// 別ウィンドウの中身をメインへ送る
+#[tauri::command(async)]
+fn tab_window_sync(
+    app: AppHandle,
+    windows: State<'_, tab_windows::TabWindows>,
+    id: String,
+    tabs: Value,
+    active: Option<String>,
+) -> Cmd {
+    tab_windows::sync(app, windows, id, tabs, active)
+}
+
+/// 別ウィンドウのタブを中身ごとメインへ戻す
+#[tauri::command(async)]
+fn tab_window_return(app: AppHandle, id: String, tab: Value) -> Cmd {
+    tab_windows::return_tab(app, id, tab)
+}
+
+/// 別ウィンドウを閉じる（中のタブはメインへ戻る）
+#[tauri::command(async)]
+fn tab_window_close(app: AppHandle, id: String) -> Cmd {
+    tab_windows::close_window(app, id)
+}
+
 /// 保存した設定をウィンドウへ当てる（設定の変更後に画面から呼ぶ。引数は受け取らない）。
 #[tauri::command]
 fn ui_apply_appearance(app: AppHandle, state: State<'_, AppState>) -> Cmd {
     let settings = state.core().settings().unwrap_or_else(|_| json!({}));
-    if let Some(w) = app.get_webview_window("main") {
-        apply_window_look(&w, &settings);
+    // 別ウィンドウ（DEC-210）にも同じ見た目を当てる
+    for (label, w) in app.webview_windows() {
+        if label == "main" || tab_windows::id_of_label(&label).is_some() {
+            apply_window_look(&w, &settings);
+        }
     }
     Ok(wrap(Ok(json!({}))))
 }
@@ -818,6 +868,10 @@ fn skill_source_add_dialog(
 
 // ---- プレイブック（DEC-204） ----
 
+// チャットのブックマーク（DEC-209）
+command!(bookmark_list(filter: Value) |core| core.bookmark_list(&filter));
+command!(bookmark_add(run_id: String, item_id: String) |core| core.bookmark_add(&run_id, &item_id));
+command!(bookmark_remove(id: String) |core| core.bookmark_remove(&id));
 command!(playbook_list(filter: Option<Value>) |core| core.playbook_list(&filter.unwrap_or(json!({}))));
 command!(playbook_get(id: String) |core| core.playbook_get(&id));
 command!(playbook_create(value: Value) |core| core.playbook_create(&value));
@@ -1187,6 +1241,7 @@ pub fn run() {
                 apply_window_look(&w, &core.settings().unwrap_or_else(|_| json!({})));
             }
             hotkey::sync(app.handle(), &core);
+            app.manage(tab_windows::TabWindows::default());
             app.manage(AppState {
                 core: RwLock::new(core),
                 base_dir: base,
@@ -1200,20 +1255,46 @@ pub fn run() {
             app.on_menu_event(|app, ev| match ev.id().as_ref() {
                 "yoke-quit" => request_quit(app),
                 "yoke-close" => {
-                    if let Some(w) = app.get_webview_window("main") {
+                    // 別ウィンドウ（DEC-210）が前なら、それを閉じる（タブはメインへ戻る）
+                    if let Some(w) = tab_windows::focused(app) {
+                        tab_windows::close(app, &w);
+                    } else if let Some(w) = app.get_webview_window("main") {
                         let _ = w.hide();
                     }
                 }
                 id if id.starts_with("ws-") => {
-                    // ⌘Wで閉じるペインがなければ、画面側がウィンドウを隠す（window_hide）
-                    bring_to_front(app);
-                    let _ = app.emit("menu:workspace", json!({ "action": &id[3..] }));
+                    // 別ウィンドウ（DEC-210）が前なら、その画面だけが受け取る（to で宛先を示す）。
+                    // ⌘Wで閉じるペインがなければ、メインの画面はウィンドウを隠す（window_hide）・別ウィンドウは閉じる
+                    let to = tab_windows::focused(app);
+                    if to.is_none() {
+                        bring_to_front(app);
+                    }
+                    let _ = app.emit(
+                        "menu:workspace",
+                        json!({ "action": &id[3..], "to": to.as_deref().unwrap_or("main") }),
+                    );
                 }
                 _ => {}
             });
             Ok(())
         })
         .on_window_event(|window, event| {
+            // 別ウィンドウ（DEC-210）：利用者が閉じたらタブをメインへ戻す（終了中は戻さず、次の起動で開き直す）。位置はメインが覚える
+            if let Some(id) = tab_windows::id_of_label(window.label()).map(str::to_string) {
+                match event {
+                    WindowEvent::CloseRequested { .. } => {
+                        let state = window.app_handle().state::<AppState>();
+                        if !state.quitting.load(Ordering::SeqCst) {
+                            tab_windows::closed(window.app_handle(), &id);
+                        }
+                    }
+                    WindowEvent::Moved(_) | WindowEvent::Resized(_) => {
+                        tab_windows::moved(window, &id)
+                    }
+                    _ => {}
+                }
+                return;
+            }
             if let WindowEvent::CloseRequested { api, .. } = event {
                 // ウィンドウを閉じてもアプリと稼働中のセッションは動き続ける（Dockから再表示）
                 let state = window.app_handle().state::<AppState>();
@@ -1416,6 +1497,14 @@ pub fn run() {
             profile_restore,
             profile_template,
             skill_install_bundled,
+            bookmark_list,
+            tab_window_open,
+            tab_window_state,
+            tab_window_sync,
+            tab_window_return,
+            tab_window_close,
+            bookmark_add,
+            bookmark_remove,
             playbook_list,
             playbook_get,
             playbook_create,

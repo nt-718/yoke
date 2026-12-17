@@ -103,6 +103,8 @@ const LINE_ICONS: Record<string, string> = {
   // サイドメニューの動いているものの数（DEC-178）：サブエージェント＝人、バックグラウンド＝回る矢印
   subagent: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
   background: "M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4",
+  // チャットのブックマーク（DEC-209）。付いているときは CSS で塗る
+  bookmark: "M6 3h12v18l-6-4-6 4z",
 };
 
 export function Icon({ name, size = 16, className }: { name: string; size?: number; className?: string }) {

@@ -29,6 +29,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (19, include_str!("migrations/019_automation_watch.sql")),
     (20, include_str!("migrations/020_session_forks.sql")),
     (21, include_str!("migrations/021_playbooks.sql")),
+    (22, include_str!("migrations/022_chat_bookmarks.sql")),
 ];
 
 pub struct Db {
@@ -234,7 +235,7 @@ mod tests {
     #[test]
     fn migrates_and_has_expected_tables() {
         let db = Db::open_in_memory().unwrap();
-        assert_eq!(db.schema_version().unwrap(), 21);
+        assert_eq!(db.schema_version().unwrap(), 22);
         let n: i64 = db
             .with(|c| Ok(c.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'knowledge_fts%'", [], |r| r.get(0))?))
             .unwrap();
@@ -258,7 +259,7 @@ mod tests {
                 INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, created_at) VALUES('p1','memory','pending','human','x','{}','{}','t');").unwrap();
         }
         let db = Db::open(&path, &backups).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 21);
+        assert_eq!(db.schema_version().unwrap(), 22);
         db.with(|c| {
             let n = |sql: &str| c.query_row(sql, [], |r| r.get::<_, i64>(0));
             assert_eq!(
@@ -334,7 +335,7 @@ mod tests {
             c.execute_batch("INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, result_json, revision, created_at) VALUES('p1','work','applied','human','題','{}','{\"a\":1}','{\"taskId\":\"t\"}',3,'t');").unwrap();
         }
         let db = Db::open(&path, &dir.path().join("backups")).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 21);
+        assert_eq!(db.schema_version().unwrap(), 22);
         db.with(|c| {
             let row: (String, String, String, i64) = c.query_row(
                 "SELECT kind, preview_json, result_json, revision FROM proposals WHERE id='p1'",
@@ -371,7 +372,7 @@ mod tests {
         }
         let backups = dir.path().join("backups");
         let db = Db::open(&path, &backups).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 21);
+        assert_eq!(db.schema_version().unwrap(), 22);
         assert!(
             std::fs::read_dir(&backups).unwrap().any(|e| e
                 .unwrap()

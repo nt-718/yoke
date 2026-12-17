@@ -17,6 +17,9 @@ describe("作成して開始", () => {
   it("連携の警告・プロファイルの警告があれば止める", () => {
     expect(quickLaunchBlockers({ ...ok, integration: { warnings: ["既存のOTel設定"] } }, true)).toEqual(["既存のOTel設定"]);
     expect(quickLaunchBlockers({ ...ok, profileIssues: [{ severity: "warning", message: "不明なフラグ" }] }, true)).toEqual(["不明なフラグ"]);
+    // タスクで選んだ権限モードの注意は止めない。エージェントの引数から来たものは止める（DEC-211）
+    expect(quickLaunchBlockers({ ...ok, profileIssues: [{ severity: "warning", category: "permission", origin: "task", message: "auto" }] }, true)).toEqual([]);
+    expect(quickLaunchBlockers({ ...ok, profileIssues: [{ severity: "warning", category: "permission", message: "auto" }] }, true)).toEqual(["auto"]);
   });
   it("依頼文があるのに送れないときは理由を出して止める。依頼文が空なら止めない", () => {
     const skip = { ...ok, initialPrompt: { requested: true, send: false, chars: 0, reason: "ヘルプのUsageに[prompt]がありません" } };

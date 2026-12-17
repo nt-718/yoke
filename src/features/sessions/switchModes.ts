@@ -23,6 +23,14 @@ export function modelCommand(alias: string): string | null {
   return MODEL_ALIASES.includes(alias) ? `/model ${alias}` : null;
 }
 
+/** 選べる effort（Claude Code 2.1.348 の --effort・/effort が受け付ける値。DEC-205） */
+export const EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
+
+/** 切り替えに使う effort の値（DEC-205。任意の文字列は送らない） */
+export function effortCommand(level: string): string | null {
+  return (EFFORT_LEVELS as readonly string[]).includes(level) ? `/effort ${level}` : null;
+}
+
 /** モデルの選択を出すか。能力が分かるまで（読み込み中・取得の失敗）は出さない */
 export function canSwitchModel(info: ModeInfo | null): boolean {
   return info?.modelSwitch === true;

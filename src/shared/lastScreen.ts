@@ -24,6 +24,8 @@ export function readLastRoute(): Route {
 
 export function writeLastRoute(r: Route) {
   try {
+    // タブの別ウィンドウ（DEC-210）の画面は、メインの「前回の画面」にしない
+    if (new URLSearchParams(window.location.search).has("window")) return;
     localStorage.setItem(KEY, restorableRoute(r).screen);
   } catch {
     /* 保存できなくても画面は変える */

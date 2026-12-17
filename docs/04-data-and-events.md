@@ -32,7 +32,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ## ER図
 
-2026-12-16時点の **schema v21**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
+2026-12-18時点の **schema v22**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
 
 見やすさのため領域ごとに分け、列は主要なものだけを載せる。テーブル名・列名は実DBと同じ。`PK` は主キー（複数列なら複合主キー）、`FK` はSQLの外部キー、`UK` は単独列の一意制約。線は実際のFKだけを表し、実線はFK列が子の主キーに含まれる関係、破線は含まれない関係。`||` は1、`o|` は0または1、`o{` は0以上。図をまたいで同じテーブルを再掲する。
 
@@ -46,6 +46,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 - `workspace_units` が作業フォルダ全体、`worktrees` がその中の各リポジトリ。runは作業フォルダを使う場合と、単独のworktreeや既存フォルダを使う場合がある。
 - `projects.home_unit_id` は既定の作業フォルダ。所属を表す `workspace_units.project_id` とは別の参照。所属先との一致はユースケース側で扱う。
 - `session_forks` は会話の分岐元。`runs.parent_run_id` はyoke-cli経由の起動元で、意味が異なる。分岐先sessionの削除で分岐記録も削除し、元runの削除では `source_run_id` だけをNULLにする。
+- `chat_bookmarks` はチャットの発言に付けた印（DEC-209）。セッションと会話ログの項目 ID（`item_id`）で持ち、再開した別の run でも同じ発言を指す。`excerpt` は付けた時点の発言の最初の行（一覧の表示用）。同じ発言は1つ（`UNIQUE(session_id, item_id)`）、セッションを消すと一緒に消える。
 
 ### 観測・使用量・利用枠
 
@@ -79,7 +80,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ### 図を補うテーブルと論理参照
 
-以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v21の全47テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
+以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v22の全48テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
 
 | テーブル | 主キー | 役割・参照の持ち方 |
 | --- | --- | --- |

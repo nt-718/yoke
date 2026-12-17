@@ -295,6 +295,11 @@ code,
 .app.no-sidebar {
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
 }
+/* タブの別ウィンドウ（DEC-210）：サイドメニューもステータス行もなく、タブとペインだけ */
+.app.app-detached {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
 /* サイドメニューを隠しているときに残す細い列（DEC-81）。トグルと画面のアイコンを、開いているときと同じ位置に置く */
 .nav-rail {
   background: var(--bg-deep);
@@ -2529,6 +2534,32 @@ mark.fz {
   min-height: 0;
   display: grid;
   gap: 1px;
+  position: relative;
+}
+/* 一覧表示の列・行の境目（DEC-206）。セルの境目に重ねる幅 7px のつまみ */
+.wov-divider {
+  position: absolute;
+  z-index: 3;
+  touch-action: none;
+}
+.wov-divider-cols {
+  width: 7px;
+  transform: translateX(-3.5px);
+  cursor: col-resize;
+}
+.wov-divider-rows {
+  height: 7px;
+  transform: translateY(-3.5px);
+  cursor: row-resize;
+}
+.wov-divider:hover,
+.wov-divider:focus-visible {
+  background: linear-gradient(var(--accent), var(--accent)) center / 1px 100% no-repeat;
+  outline: none;
+}
+.wov-divider-rows:hover,
+.wov-divider-rows:focus-visible {
+  background-size: 100% 1px;
 }
 .wov-cell {
   display: flex;
@@ -3632,6 +3663,89 @@ tr.click:focus > td:last-child {
 @media (hover: none) {
   .msg-actions { opacity: 1; }
 }
+/* チャットのブックマーク（DEC-209）。付いている発言は印を常に出し、左に色の線を引く */
+.msg-bookmark.on svg {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.msg-marked > .msg-actions {
+  opacity: 1;
+}
+.msg-marked > .msg-actions > :not(.msg-bookmark) {
+  opacity: 0;
+}
+.msg-marked:hover > .msg-actions > *,
+.msg-marked:focus-within > .msg-actions > * {
+  opacity: 1;
+}
+.msg-marked {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+/* 一覧のボタンの下に先頭の発言の操作が隠れないよう、上に帯を空ける（DEC-209） */
+.chat-log.with-bookmarks {
+  padding-top: 36px;
+}
+.chat-bookmarks {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  z-index: 4;
+}
+.chat-bookmarks-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+}
+.chat-bookmarks-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 260px;
+  max-width: 420px;
+  max-height: 50vh;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--float-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.chat-bookmarks-item {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.chat-bookmarks-item:hover,
+.chat-bookmarks-item:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+.task-bookmark {
+  padding: 4px 0;
+  cursor: pointer;
+}
+.task-bookmark:hover,
+.task-bookmark:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+.chat-bookmarks-item .ellipsis {
+  flex: 1;
+  min-width: 0;
+}
 .msg-mark {
   color: var(--accent);
   font-weight: 700;
@@ -3979,6 +4093,12 @@ pre.frontmatter {
 .tool-group-names {
   flex: 1;
   min-width: 0;
+}
+/* まとめた行に目的の見出しがあるときは、ツールの名前を右へ寄せて小さく（DEC-207） */
+.tool-group-title + .tool-group-names {
+  flex: 0 1 auto;
+  max-width: 40%;
+  font-size: 11.5px;
 }
 .tool-group-sep,
 .tool-group-count {
