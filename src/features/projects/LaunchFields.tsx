@@ -5,12 +5,15 @@ import { useQuery } from "../../shared/useQuery";
 import { Field } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 import { modeLabel } from "../sessions/switchModes";
+import { skipsProjectContext, skipsProjectNote } from "../context/cliContext";
 import { EFFORT_LEVELS, LAUNCH_MODELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "./taskLaunch";
 
 export interface LaunchContext {
   /** 使われるエージェントの名前（選んだもの、なければプロジェクトの既定）。なしなら null */
   agentName: string | null;
   codex: boolean;
+  /** 使われるエージェントが、プロジェクトの CLAUDE.md・スキルを読まない（DEC-213） */
+  skipsProject: boolean;
   /** 「既定」のときに使われるモデル（エージェントのモデル、なければ設定の既定） */
   defaultModel: string | null;
   profiles: any[];
@@ -27,7 +30,7 @@ export function useLaunchContext(f: LaunchFields, project: { defaultProfileId?: 
   const codex = adapter === "codex";
   const agentModel = String(agent?.config?.model ?? "").trim();
   const settingModel = String(settings.data?.defaultModelClaude ?? "").trim();
-  return { agentName: agent?.name ?? null, codex, defaultModel: agentModel || settingModel || null, profiles: list, projectAgentName: projectAgent?.name ?? null };
+  return { agentName: agent?.name ?? null, codex, skipsProject: skipsProjectContext(agent?.config), defaultModel: agentModel || settingModel || null, profiles: list, projectAgentName: projectAgent?.name ?? null };
 }
 
 export function launchText(f: LaunchFields, ctx: LaunchContext): string {
@@ -38,7 +41,7 @@ export function launchText(f: LaunchFields, ctx: LaunchContext): string {
 export function LaunchSelects({ value, onChange, ctx }: { value: LaunchFields; onChange: (v: LaunchFields) => void; ctx: LaunchContext }) {
   return (
     <>
-      <Field label={tr("エージェント", "Agent")}>
+      <Field label={tr("エージェント", "Agent")} note={ctx.skipsProject ? skipsProjectNote() : undefined}>
         <select value={value.profileId} onChange={(e) => onChange({ ...value, profileId: e.target.value })}>
           <option value="">{ctx.projectAgentName ? tr(`プロジェクトの既定（${ctx.projectAgentName}）`, `Project default (${ctx.projectAgentName})`) : tr("プロジェクトの既定（なし）", "Project default (none)")}</option>
           {ctx.profiles.map((p) => (

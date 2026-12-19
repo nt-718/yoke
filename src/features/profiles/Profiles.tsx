@@ -1,5 +1,5 @@
-// S07 エージェント（内部名はプロファイル）：名前・役割の指示（AGENT.md相当）・CLI・モデル・知識/スキル/ツール・追加引数・連携。
-// 「レビュー専用」「実装専用」のように用途ごとに定義し、起動時に選ぶ。役割の指示はそのセッションだけに渡し、リポジトリへ書き込まない（DEC-61）。
+// S07 エージェント（内部名はプロファイル）：名前・振る舞い（役割の指示。AGENT.md相当）・CLI・モデル・追加引数・連携。
+// 「誰がやるか」（働き方・話し方）を決めて起動時に選ぶ。プロジェクトの決まり・スキルはリポジトリから読み、エージェントに持たせるのは例外（DEC-213）。役割の指示はそのセッションだけに渡し、リポジトリへ書き込まない（DEC-61）。
 // 保存時に不明なフラグと対象CLI差分を表示。
 import { PermissionNotes, splitIssues } from "../../shared/PermissionNotes";
 import { useEffect, useState } from "react";
@@ -15,7 +15,8 @@ import { ADAPTER, KNOWLEDGE_KIND, effectiveActivity, fmtDuration, fmtRelative, f
 import { tr } from "../../shared/i18n";
 import { INTEGRATION_HINT, INTEGRATION_LABEL, INTEGRATION_SCOPE } from "../../shared/integration";
 import { autocompactChoices, autocompactLabel } from "../context/autocompact";
-import { cliContexts } from "../context/cliContext";
+import { cliContexts, NEW_AGENT_CLI_CONTEXT } from "../context/cliContext";
+import { applyBehavior, behaviors, canApplyBehavior } from "./behaviors";
 
 const EMPTY = {
   adapter: "claude_code",
@@ -31,7 +32,7 @@ const EMPTY = {
   instructions: "",
   icon: "",
   summary: "",
-  cliContext: "selected",
+  cliContext: NEW_AGENT_CLI_CONTEXT as string,
 };
 
 /** アイコンの候補（自由入力もできる）。タブや yoke-cli でも文字のまま出すので、絵文字1つで表せるものにする */
@@ -190,6 +191,8 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
   const usageOf = (list: "skills" | "knowledge", itemId: string) => (usage.data?.[list] ?? []).find((u: any) => u.id === itemId);
   const [check, setCheck] = useState<any>(null);
   const [err, setErr] = useState<unknown>(null);
+  // 知識の欄の開閉。触るまでは、選んだものがあれば開いておく
+  const [ownOpen, setOwnOpen] = useState<boolean | null>(null);
   // 編集内容は画面を移動しても残す（保存・破棄するまで）
   const draftKey = `profile:${id ?? "new"}`;
   const draft = useDrafts((s) => s.drafts[draftKey]);
@@ -251,6 +254,8 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
     }
   };
   const integ = cfg.integrationSettings;
+  const ownCount = cfg.knowledgeIds.length + cfg.skillIds.length + cfg.toolIds.length;
+  const identity = { name, icon: cfg.icon ?? "", summary: cfg.summary ?? "", instructions: cfg.instructions ?? "" };
   return (
     <Card title={id ? `${q.data?.config?.icon ? `${q.data.config.icon} ` : ""}${q.data?.name ?? ""}` : tr("新しいエージェント", "New agent")} actions={id ? <>{q.data?.archivedAt && <Pill tone="muted" title={fmtTime(q.data.archivedAt)}>{tr("アーカイブ済み", "Archived")}</Pill>} <Pill>r{q.data?.revision ?? ""}</Pill></> : undefined}>
       <ErrorBox error={err} />
@@ -258,6 +263,26 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
         <div className="notice notice-amber small" style={{ marginBottom: 8 }}>
           {tr(<>別の画面で更新（r{draft?.baseRevision} → r{q.data?.revision}）</>, <>Updated elsewhere (r{draft?.baseRevision} → r{q.data?.revision})</>)}
         </div>
+      )}
+      {!id && (
+        <Field group label={tr("振る舞いの例", "Example behaviors")} hint={tr("名前と指示の欄に入れます。自由に直してから保存してください。書いた指示は上書きしません", "Fills in the name and instructions. Edit them freely before saving. Instructions you've written aren't overwritten")}>
+          <div className="row row-wrap">
+            {behaviors().map((b) => (
+              <Button
+                key={b.name}
+                size="sm"
+                title={b.summary}
+                disabled={!canApplyBehavior(identity)}
+                onClick={() => {
+                  const { name: n, ...rest } = applyBehavior(identity, b);
+                  update({ ...form, name: n, cfg: { ...cfg, ...rest } });
+                }}
+              >
+                {b.icon} {b.name}
+              </Button>
+            ))}
+          </div>
+        </Field>
       )}
       <div className="agent-identity">
         <Field label={tr("アイコン", "Icon")}>
@@ -277,6 +302,7 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
           </button>
         ))}
       </div>
+      <InstructionsField value={cfg.instructions ?? ""} adapter={cfg.adapter} onChange={(v) => set({ instructions: v })} />
       <div className="grid grid-2">
         <Field label="CLI">
           <select value={cfg.adapter} onChange={(e) => set({ adapter: e.target.value })}>
@@ -288,7 +314,6 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
           <input value={cfg.model ?? ""} onChange={(e) => set({ model: e.target.value })} placeholder={defaultModel || tr("CLIの既定", "CLI default")} />
         </Field>
       </div>
-      <InstructionsField value={cfg.instructions ?? ""} adapter={cfg.adapter} onChange={(v) => set({ instructions: v })} />
       <Field label={tr("追加の引数", "Additional arguments")} hint={tr("1行に1つ。秘密の値は保存できません", "One per line. Secret values can't be saved")}>
         <textarea rows={3} value={argvText} onChange={(e) => { setArgvText(e.target.value); setCheck(null); }} />
       </Field>
@@ -339,64 +364,71 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
           </div>
         </details>
       )}
-      <div className="grid grid-2">
-        <Field group label={tr("ルール・メモリ", "Rules & memory")} hint={tr("起動時に渡します", "Passed at launch")}>
-          <div className="listing" style={{ maxHeight: 180, overflow: "auto" }}>
-            {(knowledge.data ?? []).map((k) => (
-              <label key={k.id} className="toggle small">
-                <input type="checkbox" checked={cfg.knowledgeIds.includes(k.id)} onChange={(e) => set({ knowledgeIds: e.target.checked ? [...cfg.knowledgeIds, k.id] : cfg.knowledgeIds.filter((x: string) => x !== k.id) })} />
-                <span className="grow">
-                  {k.title} <span className="dim">{KNOWLEDGE_KIND[k.kind]}</span>
-                </span>
-                <UsageMark u={usageOf("knowledge", k.id)} />
-              </label>
-            ))}
-            {(knowledge.data ?? []).length === 0 && <span className="dim small">{tr("なし", "None")}</span>}
-          </div>
-        </Field>
-        <div>
-        <Field
-          group
-          label={tr("スキル", "Skills")}
-          hint={loadsAtLaunch ? tr("起動時にこのセッションだけに読み込みます。選択外のスキルを禁止するものではありません", "Loaded for this session only at launch. Doesn't block skills you didn't select") : tr("配置したものを使います。選択外のスキルを禁止するものではありません", "Uses deployed skills. Doesn't block skills you didn't select")}
-        >
-          <div className="listing" style={{ maxHeight: 180, overflow: "auto" }}>
-            {(skills.data ?? []).map((s) => {
-              const av = s.availability?.[availKey];
-              return (
-                <label key={s.id} className="toggle small">
-                  <input type="checkbox" checked={cfg.skillIds.includes(s.id)} onChange={(e) => set({ skillIds: e.target.checked ? [...cfg.skillIds, s.id] : cfg.skillIds.filter((x: string) => x !== s.id) })} />
-                  <span className="grow">{s.name}</span>
-                  <UsageMark u={usageOf("skills", s.id)} />
-                  {av && !loadsAtLaunch && <Pill tone={AVAIL_TONE[av.state]} title={av.detail}>{av.label}</Pill>}
+      {/* プロジェクトの決まりは CLAUDE.md・.claude/skills に置く。ここは担当が変わると外れてよいものだけ（DEC-213） */}
+      <details className="advanced" open={ownOpen ?? ownCount > 0} onToggle={(e) => setOwnOpen(e.currentTarget.open)}>
+        <summary>
+          <Hint text={tr("このエージェントで起動したときだけ渡します。プロジェクトの決まりは CLAUDE.md、手順は .claude/skills、自分だけの決まりはライブラリのルールの「常に渡す」に置くと、どのエージェントでも効きます", "Passed only when you start with this agent. To apply to every agent, put project rules in CLAUDE.md, how-tos in .claude/skills, and rules of your own in the library with Always pass on")}>{tr("このエージェントだけに持たせる知識", "Knowledge only for this agent")}</Hint>
+          {ownCount > 0 && <span className="dim">{tr(`（${ownCount}）`, ` (${ownCount})`)}</span>}
+        </summary>
+        <div className="grid grid-2">
+          <Field group label={tr("ルール・メモリ", "Rules & memory")} hint={tr("起動時に渡します", "Passed at launch")}>
+            <div className="listing" style={{ maxHeight: 180, overflow: "auto" }}>
+              {(knowledge.data ?? []).map((k) => (
+                <label key={k.id} className="toggle small">
+                  <input type="checkbox" checked={cfg.knowledgeIds.includes(k.id)} onChange={(e) => set({ knowledgeIds: e.target.checked ? [...cfg.knowledgeIds, k.id] : cfg.knowledgeIds.filter((x: string) => x !== k.id) })} />
+                  <span className="grow">
+                    {k.title} <span className="dim">{KNOWLEDGE_KIND[k.kind]}</span>
+                  </span>
+                  <UsageMark u={usageOf("knowledge", k.id)} />
                 </label>
-              );
-            })}
-            {(skills.data ?? []).length === 0 && <span className="dim small">{tr("なし", "None")}</span>}
+              ))}
+              {(knowledge.data ?? []).length === 0 && <span className="dim small">{tr("なし", "None")}</span>}
+            </div>
+          </Field>
+          <div>
+          <Field
+            group
+            label={tr("スキル", "Skills")}
+            hint={loadsAtLaunch ? tr("起動時にこのセッションだけに読み込みます。選択外のスキルを禁止するものではありません", "Loaded for this session only at launch. Doesn't block skills you didn't select") : tr("配置したものを使います。選択外のスキルを禁止するものではありません", "Uses deployed skills. Doesn't block skills you didn't select")}
+          >
+            <div className="listing" style={{ maxHeight: 180, overflow: "auto" }}>
+              {(skills.data ?? []).map((s) => {
+                const av = s.availability?.[availKey];
+                return (
+                  <label key={s.id} className="toggle small">
+                    <input type="checkbox" checked={cfg.skillIds.includes(s.id)} onChange={(e) => set({ skillIds: e.target.checked ? [...cfg.skillIds, s.id] : cfg.skillIds.filter((x: string) => x !== s.id) })} />
+                    <span className="grow">{s.name}</span>
+                    <UsageMark u={usageOf("skills", s.id)} />
+                    {av && !loadsAtLaunch && <Pill tone={AVAIL_TONE[av.state]} title={av.detail}>{av.label}</Pill>}
+                  </label>
+                );
+              })}
+              {(skills.data ?? []).length === 0 && <span className="dim small">{tr("なし", "None")}</span>}
+            </div>
+          </Field>
+          {notDeployed.length > 0 && (
+            <div className="row field-actions">
+              <Button size="sm" variant="ghost" icon="skill" onClick={() => openSkill(notDeployed[0].id)}>
+                {tr(<>未配置 {notDeployed.length}</>, <>Not deployed {notDeployed.length}</>)}
+              </Button>
+            </div>
+          )}
           </div>
-        </Field>
-        {notDeployed.length > 0 && (
-          <div className="row field-actions">
-            <Button size="sm" variant="ghost" icon="skill" onClick={() => openSkill(notDeployed[0].id)}>
-              {tr(<>未配置 {notDeployed.length}</>, <>Not deployed {notDeployed.length}</>)}
-            </Button>
-          </div>
-        )}
+          <Field group label={tr("ツール", "Tools")} hint={tr("名前・用途・呼び方・場所を起動時に渡します。実行の確認はCLIに任せます", "Passes the name, purpose, usage, and path at launch. The CLI asks before running them")}>
+            <div className="listing" style={{ maxHeight: 180, overflow: "auto" }}>
+              {(tools.data ?? []).map((t) => (
+                <label key={t.id} className="toggle small">
+                  <input type="checkbox" checked={cfg.toolIds.includes(t.id)} onChange={(e) => set({ toolIds: e.target.checked ? [...cfg.toolIds, t.id] : cfg.toolIds.filter((x: string) => x !== t.id) })} />
+                  <span className="grow">{t.name}</span>
+                  {!t.fileExists && <Pill tone="amber">{tr("ファイルなし", "File missing")}</Pill>}
+                </label>
+              ))}
+              {(tools.data ?? []).length === 0 && <span className="dim small">{tr("なし", "None")}</span>}
+            </div>
+          </Field>
         </div>
-        <Field group label={tr("ツール", "Tools")} hint={tr("名前・用途・呼び方・場所を起動時に渡します。実行の確認はCLIに任せます", "Passes the name, purpose, usage, and path at launch. The CLI asks before running them")}>
-          <div className="listing" style={{ maxHeight: 180, overflow: "auto" }}>
-            {(tools.data ?? []).map((t) => (
-              <label key={t.id} className="toggle small">
-                <input type="checkbox" checked={cfg.toolIds.includes(t.id)} onChange={(e) => set({ toolIds: e.target.checked ? [...cfg.toolIds, t.id] : cfg.toolIds.filter((x: string) => x !== t.id) })} />
-                <span className="grow">{t.name}</span>
-                {!t.fileExists && <Pill tone="amber">{tr("ファイルなし", "File missing")}</Pill>}
-              </label>
-            ))}
-            {(tools.data ?? []).length === 0 && <span className="dim small">{tr("なし", "None")}</span>}
-          </div>
-        </Field>
-      </div>
-      <div className="row">
+      </details>
+      <div className="row" style={{ marginTop: 10 }}>
         <Button onClick={() => call("profile_check", { config: full() }).then(setCheck).catch(setErr)}>{tr("検証", "Check")}</Button>
         <Button
           variant="primary"
@@ -485,7 +517,7 @@ function InstructionsField({ value, adapter, onChange }: { value: string; adapte
   return (
     <div className="field">
       <div className="row">
-        <span className="field-label grow"><Hint text={tr(`起動時にそのセッションだけへ渡します（${how}）。リポジトリには書き込みません${adapter === "codex" ? "。Codexでの反映は実機未確認" : ""}`, `Passed at launch to that session only (${how}). Nothing is written to the repository${adapter === "codex" ? ". Not yet verified with Codex" : ""}`)}>{tr("指示", "Instructions")}</Hint></span>
+        <span className="field-label grow"><Hint text={tr(`働き方と話し方を書きます。プロジェクトの決まりは CLAUDE.md に置きます。起動時にそのセッションだけへ渡します（${how}）。リポジトリには書き込みません${adapter === "codex" ? "。Codexでの反映は実機未確認" : ""}`, `Describe how the agent works and talks. Keep project rules in CLAUDE.md. Passed at launch to that session only (${how}). Nothing is written to the repository${adapter === "codex" ? ". Not yet verified with Codex" : ""}`)}>{tr("振る舞い（役割の指示）", "Behavior (role instructions)")}</Hint></span>
         <span className={`small ${over ? "" : "dim"}`} style={over ? { color: "var(--red)" } : undefined}>
           {over ? `${n.toLocaleString()} / ${INSTRUCTIONS_MAX.toLocaleString()}` : ""}
         </span>

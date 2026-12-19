@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-28
-amended-by: [DEC-144, DEC-179]
+amended-by: [DEC-144, DEC-179, DEC-213]
 ---
 
 # DEC-74：エージェントで起動したセッションは、既定で選んだ知識・スキルだけを読み込む（Claude Code）

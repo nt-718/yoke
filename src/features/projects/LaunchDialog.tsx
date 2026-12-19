@@ -9,6 +9,7 @@ import { Button, ErrorBox, Field, Hint, Icon, KV, Modal, Pill, Toggle } from "..
 import { PermissionNotes, splitIssues } from "../../shared/PermissionNotes";
 import { ADAPTER } from "../../shared/format";
 import { ResolvedTable } from "../profiles/resolved";
+import { skipsProjectContext, skipsProjectNote } from "../context/cliContext";
 import { ContextEstimate } from "../context/ContextEstimate";
 import { autocompactLabel } from "../context/autocompact";
 import { knowledgeSummary } from "../context/knowledgeSummary";
@@ -231,7 +232,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
           <div>
             {!resumeSessionId && (
               <>
-                <Field label={tr("エージェント", "Agent")} note={profile?.config?.summary?.trim() || undefined}>
+                <Field label={tr("エージェント", "Agent")} note={[profile?.config?.summary?.trim(), skipsProjectContext(profile?.config) && skipsProjectNote()].filter(Boolean).join(" · ") || undefined}>
                   <select
                     value={profileId}
                     onChange={(e) => {

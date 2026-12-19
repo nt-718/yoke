@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-11-27
 amends: [DEC-20]
+amended-by: [DEC-213]
 ---
 
 # DEC-61：エージェント＝プロファイル＋役割の指示（AGENT.md）

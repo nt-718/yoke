@@ -89,7 +89,7 @@ knowledge: []
 skills: []
 yoke-tools: []         # Tool names or IDs (separate from tools in Claude Code subagents)
 args: []
-context: selected      # selected = only the chosen knowledge and skills (default) / project = also the repository's CLAUDE.md / all = as the CLI does
+context: project       # project = also the repository's CLAUDE.md and skills (default for new agents) / selected = only the chosen knowledge and skills / all = as the CLI does
 autocompact: 200000    # auto-compact size in tokens (0 = the CLI default; omit for the Settings default)
 ---
 (the role instructions go from here)

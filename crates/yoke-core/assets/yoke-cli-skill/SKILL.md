@@ -89,7 +89,7 @@ knowledge: []
 skills: []
 yoke-tools: []         # ツールの名前かID（Claude Code のサブエージェントの tools とは別）
 args: []
-context: selected      # selected＝選んだ知識・スキルだけ（既定）/ project＝リポジトリの CLAUDE.md も / all＝CLIのまま
+context: project       # project＝リポジトリの CLAUDE.md・スキルも（新しく作るときの既定）/ selected＝選んだ知識・スキルだけ / all＝CLIのまま
 autocompact: 200000    # 自動で圧縮する量（トークン。0＝CLIの既定、書かなければ設定の既定）
 ---
 （ここから下が役割の指示）

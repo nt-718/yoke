@@ -2609,6 +2609,14 @@ impl Core {
         })
     }
 
+    /// 新しく作るエージェントの土台（DEC-213）。ファイルに context がなければリポジトリの設定まで読み込む
+    fn new_agent_config(&self, adapter: Adapter) -> ProfileConfig {
+        ProfileConfig {
+            cli_context: crate::domain::profile::NEW_AGENT_CLI_CONTEXT.into(),
+            ..self.default_profile_config(adapter)
+        }
+    }
+
     /// ファイルの内容をエージェントの設定へ。書かれていない項目は base の値を残す。
     fn agent_config_from_file(
         &self,
@@ -2716,7 +2724,7 @@ impl Core {
         };
         let base = match &existing {
             Some((_, _, cfg)) => cfg.clone(),
-            None => self.default_profile_config(f.adapter.unwrap_or(Adapter::ClaudeCode)),
+            None => self.new_agent_config(f.adapter.unwrap_or(Adapter::ClaudeCode)),
         };
         let cfg = self.agent_config_from_file(&f, base)?;
         Ok(AgentImport {
@@ -2731,7 +2739,7 @@ impl Core {
     /// 「yoke 操作」エージェントのひな形（保存しない。画面の新規作成の初期値にする）。
     pub fn profile_template(&self) -> Result<Value> {
         let f = agent_file::parse(operator_asset()).map_err(AppError::internal)?;
-        let base = self.default_profile_config(f.adapter.unwrap_or(Adapter::ClaudeCode));
+        let base = self.new_agent_config(f.adapter.unwrap_or(Adapter::ClaudeCode));
         let cfg = self.agent_config_from_file(&f, base)?;
         Ok(json!({ "name": f.name, "config": cfg }))
     }

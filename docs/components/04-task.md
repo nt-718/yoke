@@ -121,7 +121,7 @@
 | `task.form.title` | 「タスク名」 | 入力欄 | 書く | |
 | `task.form.request` | 「頼むこと」 | 入力欄 | 書く | 開始時に最初のメッセージとして送る |
 | `task.form.links` | 「成果物リンク」 | 入力欄 | 書く（1行に1つ、http / https） | |
-| `task.form.agent` | 「エージェント」 | 選択 | 選ぶ → 開始で使う | 「プロジェクトの既定（なし）」も選べる |
+| `task.form.agent` | 「エージェント」 | 選択 | 選ぶ → 開始で使う | 「プロジェクトの既定（なし）」も選べる。プロジェクトの CLAUDE.md とスキルを読まないエージェントなら、その旨を下に出す（DEC-213） |
 | `task.form.model` | 「モデル」 | 選択 | 選ぶ | 「既定（CLIの設定）」も選べる |
 | `task.form.mode` | 「権限モード」 | 選択 | 選ぶ | auto を選ぶと注意書き「CLIが許可するかを判断します…」を出す。ここで選んだ auto だけでは「開始」に起動内容の確認を挟まない（DEC-211。エージェントの引数の auto は挟む） |
 | `task.form.effort` | 「effort」 | 選択 | 選ぶ（既定・low・medium・high・xhigh・max）→ 起動で `--effort` を渡す | Claude Code のエージェントのとき（Codex では出さない。DEC-205） |

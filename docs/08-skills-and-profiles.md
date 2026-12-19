@@ -59,7 +59,9 @@ id、name、adapter、model、extraArgv、knowledgeIds、skillIds、toolIds、wo
 
 `autocompactTokens`（DEC-146）は自動で圧縮する量（トークン）。なければ設定 `autocompactTokens` の既定、0 は CLI の既定（渡さない）。Claude Code は `--autocompact <n>`、Codex は `-c model_auto_compact_token_limit=<n>`。
 
-`cliContext`（DEC-74）はCLIが自分で読み込む文脈：`selected`（既定。選んだ知識・スキルだけ。Claude Code の CLAUDE.md・個人とリポジトリの設定・MCP・auto memory を読み込まない）、`project`（作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの設定とスキルは読み込む。ホームの `~/.claude/CLAUDE.md` とルールも親フォルダとして読まれる。DEC-144 で確認）、`all`（CLIのまま）。エージェントなしの起動は設定 `agentlessCliContext` の値（既定 `project`。DEC-179）。Codex は絞れない。
+`cliContext`（DEC-74）はCLIが自分で読み込む文脈：`selected`（選んだ知識・スキルだけ。項目のない保存済みの設定はこれとして読む。Claude Code の CLAUDE.md・個人とリポジトリの設定・MCP・auto memory を読み込まない）、`project`（新しいエージェントの既定。DEC-213。作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの設定（許可・hooks を含む）とスキルは読み込む。ホームの `~/.claude/CLAUDE.md` とルールも親フォルダとして読まれる。DEC-144 で確認）、`all`（CLIのまま）。エージェントなしの起動は設定 `agentlessCliContext` の値（既定 `project`。DEC-179）。Codex は絞れない。
+
+**役割の分け方**（DEC-213）：プロジェクトの決まりは CLAUDE.md、手順は `.claude/skills`、人に見せない自分だけの決まりはライブラリのルールの「常に渡す」に置く。エージェントは働き方と話し方を決め、`knowledgeIds`・`skillIds`・`toolIds` は、別のプロジェクトへ連れて行っても要るものだけに使う。
 
 画面上の名前は「エージェント」（DEC-61。内部名・IPC・DBは profile のまま）。`instructions` は役割の指示（エージェントごとのAGENT.mdにあたるMarkdown、20,000字まで）で、起動時に選択した知識と合わせてそのセッションだけへ渡す（Claude Code：`--append-system-prompt`、Codex：`-c developer_instructions=<TOML文字列>`）。リポジトリのCLAUDE.md・AGENTS.mdへは書き込まない。
 

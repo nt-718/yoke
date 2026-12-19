@@ -163,6 +163,10 @@ pub fn default_cli_context() -> String {
     CLI_CONTEXT_SELECTED.into()
 }
 
+/// 新しく作るエージェントの既定（DEC-213）：プロジェクトの CLAUDE.md・スキルは誰が担当しても効かせる。
+/// 上の `default_cli_context` は、項目のない保存済みの設定を読むときの値で、これまでどおり変えない
+pub const NEW_AGENT_CLI_CONTEXT: &str = CLI_CONTEXT_PROJECT;
+
 pub const CLI_CONTEXT_SELECTED: &str = "selected";
 pub const CLI_CONTEXT_PROJECT: &str = "project";
 pub const CLI_CONTEXT_ALL: &str = "all";
@@ -755,8 +759,8 @@ pub fn resolve_items(
     let what = if cfg.cli_context == CLI_CONTEXT_PROJECT {
         // ホームは作業フォルダの親なので、~/.claude/CLAUDE.md とルールは親フォルダとして読まれる（DEC-144 で確認）
         tr!(
-            "作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの .claude の設定とスキルを読み込みます（ホームの ~/.claude/CLAUDE.md とルールも親フォルダとして読まれます）。個人のスキル・プラグイン・hooks・MCPサーバー・auto memory は読み込みません",
-            "Loads CLAUDE.md and rules in the working folder and its parent folders, plus the repository's .claude settings and skills (~/.claude/CLAUDE.md and its rules also load as a parent folder). Doesn't load personal skills, plugins, hooks, MCP servers, or auto memory"
+            "作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの .claude の設定（許可・hooks を含む）とスキルを読み込みます（ホームの ~/.claude/CLAUDE.md とルールも親フォルダとして読まれます）。個人のスキル・プラグイン・hooks・MCPサーバー・auto memory は読み込みません",
+            "Loads CLAUDE.md and rules in the working folder and its parent folders, plus the repository's .claude settings (including permissions and hooks) and skills (~/.claude/CLAUDE.md and its rules also load as a parent folder). Doesn't load personal skills, plugins, hooks, MCP servers, or auto memory"
         )
     } else {
         tr!(

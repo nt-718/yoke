@@ -1,15 +1,15 @@
 # エージェント（Agents） `agent`
 
-書き方は [INDEX.md](INDEX.md) §4。2026-12-12 のコード（main b1ee258）に合わせて書いています。エージェント（内部の名前はプロファイル）は、役割・CLI・モデル・知識・スキル・ツール・追加の引数・計測をまとめた起動の設定です。役割の指示はそのセッションだけに渡し、リポジトリには書き込みません（DEC-61）。
+書き方は [INDEX.md](INDEX.md) §4。2026-12-12 のコード（main b1ee258）に合わせて書いています。エージェント（内部の名前はプロファイル）は、「誰がやるか」を決める起動の設定で、振る舞い（役割の指示）・CLI・モデル・追加の引数・計測をまとめます。プロジェクトの決まりとスキルはリポジトリから読み、エージェントだけに持たせる知識はたたんで置きます（DEC-213）。役割の指示はそのセッションだけに渡し、リポジトリには書き込みません（DEC-61）。
 
 | 項目 | 内容 |
 | --- | --- |
 | ルート | `{ screen: "profiles" }` |
-| コード | `src/features/profiles/Profiles.tsx` › `Profiles`・`AgentDetail`・`ProfileEditor`・`InstructionsField`・`AgentHistory`・`UsageMark`。解決した内容の表は `profiles/resolved.tsx` › `ResolvedTable` |
+| コード | `src/features/profiles/Profiles.tsx` › `Profiles`・`AgentDetail`・`ProfileEditor`・`InstructionsField`・`AgentHistory`・`UsageMark`。振る舞いの例は `profiles/behaviors.ts`。解決した内容の表は `profiles/resolved.tsx` › `ResolvedTable` |
 | 入口 | サイドメニューの「エージェント」・g f・クイックオープン・プロジェクトの「文脈」のリンク |
 | データ | `profile_list`・`profile_template`・`profile_get`・`profile_check`・`profile_save`・`profile_archive`・`profile_restore`・`agent_usage`・`knowledge_list`・`skill_list`・`tool_list`・`settings_get`・`session_list`（`profileId`） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S07・docs/08。DEC-28・61・146・147・168 |
+| 要件 | docs/02 S07・docs/08。DEC-28・61・146・147・168・213 |
 
 ## 領域の並び
 
@@ -18,7 +18,7 @@
 ├ 見出し行 agent.head            … アーカイブ済み・ひな形・作成
 ├ 左：一覧 agent.list
 └ 右：詳細 agent.detail
-  ├ タブ「設定」 agent.form       … アイコン・名前・概要・CLI・モデル・役割の指示・追加の引数・読み込む文脈・自動で圧縮する量・計測・ルール/メモリ・スキル・ツール
+  ├ タブ「設定」 agent.form       … 振る舞いの例・アイコン・名前・概要・振る舞い（役割の指示）・CLI・モデル・追加の引数・読み込む文脈・自動で圧縮する量・計測・このエージェントだけに持たせる知識（ルール/メモリ・スキル・ツール）
   │ ├ 検証の結果 agent.check
   │ └ 版 agent.revisions
   └ タブ「履歴」 agent.history
@@ -59,17 +59,19 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
+| `agent.form.examples` | 「振る舞いの例」：「職人」「先生」「辛口レビュアー」「相談相手」 | ボタン | 押す → 名前・アイコン・概要・指示の欄に入れる（保存は人） | 新規のとき。指示を自分で書いたら押せない。自分で書いた名前などは残す |
 | `agent.form.icon` | 「アイコン」 | 入力欄 | 書く（絵文字など） | |
 | `agent.form.icon-choices` | アイコンの候補（イチゴ・モモ…タピオカ） | ボタン | 押す → アイコンに入れる | |
 | `agent.form.name` | 「名前」 | 入力欄 | 書く | |
 | `agent.form.summary` | 「概要」 | 入力欄 | 書く | 開始ダイアログでエージェントの下に出る |
+| `agent.form.instructions` | 「振る舞い（役割の指示）」・「プレビュー」／「編集」 | 入力欄・ボタン | 書く。押す → 整えた表示と切り替える | ホバー → 働き方と話し方を書くこと、そのセッションだけに渡し、リポジトリには書き込まないこと |
 | `agent.form.cli` | 「CLI」 | 選択 | 選ぶ（Claude Code・Codex） | |
 | `agent.form.model` | 「モデル」 | 入力欄 | 書く | 空なら設定の既定のモデルか「CLIの既定」 |
-| `agent.form.instructions` | 「役割の指示」・「プレビュー」／「編集」 | 入力欄・ボタン | 書く。押す → 整えた表示と切り替える | ホバー → そのセッションだけに渡し、リポジトリには書き込まないこと |
 | `agent.form.args` | 「追加の引数」 | 入力欄 | 書く（1行に1つ） | 秘密の値は保存できない |
-| `agent.form.cli-context` | 「読み込む文脈」（選んだものだけ・リポジトリの設定も・すべて） | 選択 | 選ぶ | Codex では絞れない（押せない）。ホバー → 読み込むもの |
+| `agent.form.cli-context` | 「読み込む文脈」（選んだものだけ・リポジトリの設定も・すべて） | 選択 | 選ぶ | 新規は「リポジトリの設定も」。Codex では絞れない（押せない）。ホバー → 読み込むもの |
 | `agent.form.autocompact` | 「自動で圧縮する量」 | 入力欄 | 書く | ホバー → CLI ごとの意味 |
 | `agent.form.integ` | 「計測」：「承認待ち・応答終了」「コンテキスト・利用枠」（既存の表示を残す・既存があれば使わない）「トークン・推定費用」 | 切替（開閉）・切替・選択 | 開いて切り替える。「計測」のホバー → 「このエージェントで起動するときに使います。設定の「CLI」の既定より優先します」 | 名前と補足は `shared/integration.ts`（DEC-195） |
+| `agent.form.own` | 「このエージェントだけに持たせる知識」（選んだ数） | 切替（開閉） | 押す → ルール・メモリ、スキル、ツールを開く。ホバー → どのエージェントでも効かせたいものの置き場所 | 選んだものがあれば初めから開く |
 | `agent.form.knowledge` | 「ルール・メモリ」 | 切替（チェック） | 選ぶ → 起動時に渡す | なければ「なし」 |
 | `agent.form.skills` | 「スキル」 | 切替（チェック） | 選ぶ → 起動時にこのセッションだけに読み込む（選ばないスキルを禁止するものではない） | 使ったかどうかの印（「未使用」など） |
 | `agent.form.tools` | 「ツール」 | 切替（チェック） | 選ぶ → 名前・用途・呼び方・場所を起動時に渡す | 「ファイルなし」 |

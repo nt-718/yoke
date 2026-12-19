@@ -4333,7 +4333,7 @@ fn appearance_settings_are_validated() {
 
 /// エージェント定義の「役割の指示」（DEC-61）：Claudeは --append-system-prompt、Codexは -c developer_instructions で、
 /// そのセッションだけに渡す。リポジトリには書き込まない。起動プレビュー・保存する引数に本文を残さない。
-/// 読み込む文脈（DEC-74）：エージェントは既定で「選んだものだけ」（--setting-sources "" --strict-mcp-config、
+/// 読み込む文脈（DEC-74）：項目のないエージェントは「選んだものだけ」（--setting-sources "" --strict-mcp-config、
 /// auto memory なし）。project はリポジトリの設定だけ、all とエージェントなしの起動はCLIのまま。Codex は絞れない。
 #[test]
 fn agent_context_is_limited_to_selected_by_default() {
@@ -4472,6 +4472,24 @@ fn agent_context_is_limited_to_selected_by_default() {
             .unwrap()
             .contains("context: project"),
         "{exported}"
+    );
+    // 新しく取り込むファイルに context がなければ project、既にあるものは今の値のまま（DEC-213）
+    let import = |content: &str| {
+        c.control_call(None, "agent_import", &json!({ "content": content }))
+            .unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+    let context_of = |id: &str| c.profile_get(id).unwrap()["config"]["cliContext"].clone();
+    let fresh = import("---\nname: 職人\ncli: claude_code\n---\n短く答える\n");
+    assert_eq!(context_of(&fresh), "project");
+    let kept = import("---\nname: 既定\ncli: claude_code\n---\n短く答える\n");
+    assert_eq!(kept, a);
+    assert_eq!(context_of(&kept), "selected");
+    assert_eq!(
+        c.profile_template().unwrap()["config"]["cliContext"],
+        "project"
     );
     c.shutdown();
 }
