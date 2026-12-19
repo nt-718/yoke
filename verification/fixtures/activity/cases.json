@@ -1,0 +1,72 @@
+[
+  {
+    "id": "golden-starting-is-unknown", "lang": "en",
+    "initial": { "process": "starting", "activity": "working" }, "signals": [],
+    "expect": { "initial.effectiveActivity": "unknown", "initial.waitingForAnswer": false }
+  },
+  {
+    "id": "golden-stop-is-not-process-exit", "lang": "en", "initial": {},
+    "signals": [{ "kind": "hook", "name": "UserPromptSubmit", "seq": 1, "promptId": "p1" },
+      { "kind": "hook", "name": "Stop", "seq": 2, "promptId": "p1" }],
+    "expect": { "steps.0.state.activity": "working", "steps.1.state.activity": "response_finished",
+      "steps.1.state.process": "running", "steps.1.state.reason": "Response finished (Stop)" }
+  },
+  {
+    "id": "golden-older-equal-and-missing-sequence", "lang": "en",
+    "initial": { "lastHookSeq": 10, "activity": "response_finished" },
+    "signals": [{ "kind": "hook", "name": "UserPromptSubmit", "seq": 9, "promptId": "p1" },
+      { "kind": "hook", "name": "UserPromptSubmit", "seq": 10, "promptId": "p1" },
+      { "kind": "hook", "name": "Stop", "seq": null, "promptId": "p1" }],
+    "expect": { "steps.0.effects.ignoredAsStale": true, "steps.0.state.activity": "response_finished",
+      "steps.1.effects.ignoredAsStale": false, "steps.1.state.activity": "working",
+      "steps.2.state.lastHookSeq": 10, "steps.2.state.activity": "response_finished" }
+  },
+  {
+    "id": "golden-idle-working-and-unknown", "lang": "ja", "initial": {},
+    "signals": [{ "kind": "hook", "name": "idle_prompt", "seq": null, "promptId": null },
+      { "kind": "hook", "name": "UserPromptSubmit", "seq": 1, "promptId": "p1" },
+      { "kind": "hook", "name": "idle_prompt", "seq": 2, "promptId": "p1" }],
+    "expect": { "steps.0.state.activity": "awaiting_input", "steps.0.state.reason": "入力待ち（idle通知）",
+      "steps.2.state.activity": "working", "steps.2.effects.activityChanged": null }
+  },
+  {
+    "id": "golden-approval-priority-and-close-isolation", "lang": "en",
+    "initial": { "activity": "working", "attentions": [
+      { "requestId": "a", "kind": "approval", "state": "open", "summary": "first", "turnId": "p1", "weak": false },
+      { "requestId": "b", "kind": "approval", "state": "open", "summary": "second", "turnId": "p1", "weak": false }
+    ] },
+    "signals": [{ "kind": "permissionClosed", "requestId": "a", "outcome": "answered" },
+      { "kind": "permissionClosed", "requestId": "b", "outcome": "stopped" },
+      { "kind": "permissionClosed", "requestId": "b", "outcome": "vanished" }],
+    "expect": { "initial.effectiveActivity": "awaiting_approval", "initial.waitingForAnswer": true,
+      "steps.0.effectiveActivity": "awaiting_approval", "steps.0.effects.closed": [["a", "resolved"]],
+      "steps.0.state.attentions.1.state": "open", "steps.1.effectiveActivity": "awaiting_input",
+      "steps.1.waitingForAnswer": false, "steps.2.state.activity": "awaiting_input",
+      "steps.2.effects.closed": [], "steps.2.effects.activityChanged": null }
+  },
+  {
+    "id": "golden-late-hook-after-exit", "lang": "en",
+    "initial": { "lastHookSeq": 1, "activity": "working", "attentions": [
+      { "requestId": "a", "kind": "approval", "state": "open", "summary": "first", "turnId": "p1", "weak": false }
+    ] },
+    "signals": [{ "kind": "processExited", "expected": true, "exitCode": 0 },
+      { "kind": "hook", "name": "UserPromptSubmit", "seq": 2, "promptId": "p2" }],
+    "expect": { "steps.0.effectiveActivity": "unknown", "steps.0.state.attentions.0.state": "stale",
+      "steps.1.state.process": "exited", "steps.1.state.activity": "working",
+      "steps.1.state.lastHookSeq": 2, "steps.1.effects.ignoredAsStale": true }
+  },
+  {
+    "id": "golden-language-switch-changes-effects", "lang": "en",
+    "initial": { "activity": "response_finished", "reason": "応答終了（Stop）" },
+    "signals": [{ "kind": "hook", "name": "Stop", "seq": null, "promptId": null },
+      { "kind": "hook", "name": "Stop", "seq": null, "promptId": null }],
+    "expect": { "steps.0.effects.activityChanged": ["response_finished", "Response finished (Stop)"],
+      "steps.1.effects.activityChanged": null }
+  },
+  {
+    "id": "golden-unsupported-is-explicit", "lang": "en", "initial": {},
+    "signals": [{ "kind": "hook", "name": "UnrecognizedHook", "seq": 1, "promptId": "p1" },
+      { "kind": "processRunning" }],
+    "expect": { "steps": [], "unsupported": { "index": 0, "name": "UnrecognizedHook" } }
+  }
+]

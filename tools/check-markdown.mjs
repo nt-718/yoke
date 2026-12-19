@@ -8,7 +8,7 @@ import { extractCommands } from "./lib/doc-model.mjs";
 import { validateDecisions } from "./lib/decisions.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP = new Set([".git", ".private", ".public", ".dev-data", ".venv", "node_modules", "target", "dist", "gen", "__pycache__"]);
+const SKIP = new Set([".git", ".private", ".public", ".dev-data", ".venv", ".lake", "node_modules", "target", "dist", "gen", "__pycache__"]);
 const parser = unified().use(remarkParse);
 
 export function visit(node, callback) {

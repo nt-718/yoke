@@ -27,6 +27,8 @@
 | [20-glossary.md](20-glossary.md) | 用語集：画面に出す言葉・出さない言葉・言い換え |
 | [21-open-source-release.md](21-open-source-release.md) | 公開用ソース・履歴の分離・リリース・公開後の開発 |
 | [22-usage.md](22-usage.md) / [English](22-usage.en.md) | 使い方・キー操作・yoke-cli |
+| [23-ai-dlc-adoption-plan.md](23-ai-dlc-adoption-plan.md) | （計画・未着手）AI-DLC の考え方を取り入れる：プレイブックのひな形・提案・止まる段・計画の印と決めたこと |
+| [24-lean-verification-plan.md](24-lean-verification-plan.md) | Lean による部分検証の計画（活動状態・承認処理を実装済み）。[検証のREADME](../verification/lean/README.md)にFV-A01〜14の証明・Rustとの比較・CI・対象の境界 |
 | [generated/tauri-commands.md](generated/tauri-commands.md) | 実装から生成するTauriの全引数 |
 | [generated/component-findings.md](generated/component-findings.md) | 未チェック項目から生成する未解決一覧 |
 | [components/](components/INDEX.md) | コンポーネント設計書：全ページの領域・要素の ID・呼び名・コード・状態と点検メモ（DEC-170） |

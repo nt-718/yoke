@@ -1,0 +1,13 @@
+name = "yoke-verification"
+version = "0.1.0"
+defaultTargets = ["Yoke", "activity-model"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Yoke"
+
+[[lean_exe]]
+name = "activity-model"
+root = "Main"

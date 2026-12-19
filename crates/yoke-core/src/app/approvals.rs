@@ -280,6 +280,17 @@ impl Core {
         }
     }
 
+    /// テスト用：最後の問い合わせを `STALE` だけ前にする（実時間を待たずに期限切れを確かめる）。
+    /// この後に問い合わせが届けば、本番と同じく時刻が戻って閉じない。
+    #[cfg(test)]
+    pub(crate) fn permission_age_for_test(&self, run_id: &str) {
+        for p in self.approvals.map.lock().values_mut() {
+            if p.run_id == run_id {
+                p.last_poll = p.last_poll.checked_sub(STALE).unwrap();
+            }
+        }
+    }
+
     fn permission_close(&self, run_id: &str, attention: &str, outcome: PermissionOutcome) {
         if let Err(e) = self.permission_close_inner(run_id, attention, outcome) {
             log::warn!("permission close failed: {e:?}");

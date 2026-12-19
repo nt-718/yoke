@@ -1548,3 +1548,47 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [x] 確認：Rust の結合（`agent_context_is_limited_to_selected_by_default`）、vitest（behaviors・cliContext）、`npm run check` の各検査、`npm run lint:rust`、ヘッドレス Chrome（IPC は模擬）
 - [ ] 未確認：実アプリの画面、実際のモデルで振る舞いの例の違いが結果に出るか
 - [ ] 次の段階：振る舞いの違うエージェントで同じ依頼を比べ、差が出たらプレイブックの工程ごとに担当を変えられるようにする
+
+## Lean による部分検証の計画（2026-12-19、実装未着手）
+
+ユーザーの依頼：アプリの検証の一部に Lean を使いたい。まず計画を立てる。
+
+- [x] [導入計画](docs/24-lean-verification-plan.md) を作成し、索引に追加。活動状態の判定を最初の対象とし、証明する7つの性質、Rust との抽象化対応と差分テスト、CI、段階と完了条件、usage の数値表現の扱いを整理した
+- [x] 確認：`npm run check:docs`・`npm run test:tooling`・`npm run check:public`
+- [ ] 実装未着手：Lean の導入・モデル・証明・runner・CI。計画作成で製品コードは変更していない
+
+## 活動状態・承認待ちの Lean 部分検証（2026-12-19、DEC-214）
+
+ユーザーの依頼：上の計画の初回範囲を実装し、Lean の証明・Rust との比較・CI への組み込みまで行う。
+
+- [x] Lean 4.37.0 を固定。`verification/lean/` に活動状態の実行可能モデル、FV-A01〜07 の証明、公理監査、JSONL runner を追加。標準ライブラリだけを使い、配布アプリの実行時依存は増やしていない
+- [x] 対象はプロセス通知・PermissionClosed・UserPromptSubmit・Stop・idle_prompt。全状態と Effects、理由文字列を保持する。別 ID の注意事項の内容・順序・個数と closed の対象を証明。未対応 hook は名前・位置を明示して止める
+- [x] 本番の Rust 関数を直接呼ぶ `activity_conformance` example と比較器。手で期待値を決めた8ケース、有限の組合せ・短い列の全列挙、固定 seed、日英・履歴上限・i64 境界。7,688ケース・11,371遷移で一致。未対応の報告5ケース
+- [x] `check:lean`（import の網羅・警告をエラーにしたビルド・毎回の公理監査・`leanchecker`）、`test:lean-gates`、`test:conformance` を `npm run check` に追加。CI の Ubuntu job で証明と `lake check`、macOS job で Rust との比較を実行する設定
+- [x] ローカル確認：証明・公理監査・カーネル再検査。未完・独自公理・native 評価の拒否。本番 Rust の判定の一時的な変更で比較が失敗して反例を保存すること（原本を復元・再ビルド済み）
+- [x] 全体の確認：Web 507件、Rust（core 418件、ほかの crate・言語・doc test。既存の2件は ignored）、ツールの Node 9件・Python 6件、型・i18n・コンポーネント・文書・公開候補検査、`lint:rust`・`build:web`。一括検査はサンドボックス内のソケット作成で Rust 結合が失敗したため、`test:rust` を制限外で再実行して通過（fixture の前提に合わせ `CLAUDE_CODE_ENABLE_TELEMETRY`・`CLAUDE_CODE_DISABLE_AUTO_MEMORY` を除外）
+- [x] 仕様・手順：検証の README、CONTRIBUTING（日英）、docs/11・13・15・24・INDEX、DEC-214
+- [ ] 未確認：GitHub 上の workflow 実行、Ubuntu の `lake check`。今回の変更で UI・実 CLI の操作は変えていない。全 hook・承認要求の生成から回答の全経路・並行実行・usage は今回の形式証明の対象外
+
+## テスト時間の分析と短縮（2026-12-19、DEC-215）
+
+ユーザーの依頼：テストの実行時間を分析し、見つかった点に対応する。
+
+- [x] CI の macOS ジョブに `Swatinem/rust-cache`（v2.9.3、コミットで固定）を追加。保存は main だけ、PR は読むだけ
+- [x] 実時間を待っていた2件のテストを短縮（約6.2→1.4秒、約4.2→0.6秒）。待ち時間の本番の値は変えていない。手元のスイート全体は13〜14秒で、ほとんど変わらない
+- [x] `activity_conformance` example の clippy エラー（`large_enum_variant`）を `Box` にして解消。JSON の形は同じ
+- [x] 確認：Lean 4.37.0 を導入した macOS で `npm run check` の各検査を個別に実行（Lean の証明・拒否試験・Rust との比較23,488ケース、Web、Rust、ツール、文書、公開候補）、`npm run lint:rust`
+- [ ] 未確認：GitHub 上での実行と、キャッシュによる実際の短縮幅
+
+## 承認要求・通知・ツール完了の Lean 検証（2026-12-19、DEC-216）
+
+ユーザーの依頼：承認処理の残りを、Lean の証明・Rust との比較・CI への組み込みまで進める。
+
+- [x] `ApprovalProperties.lean` に FV-A08〜14 を追加。最新の一致する pending tool、要求の生成と回答待ち、別ツールの強い承認の保存、通知の補完、遅延通知、weak / turn、SessionEnd・StopFailure を証明。既存の FV-A01〜07 も拡張した Hook 型で再検査した
+- [x] モデルと両 runner を PreToolUse・PermissionRequest・PostToolUse・PostToolUseFailure・PermissionDenied・既知5種の通知・SessionStart・StopFailure・SessionEnd に拡張。全状態・Effects と理由文字列を比較する。未知の hook・通知種別は明示的な未対応で止める
+- [x] 手で期待値を決めた承認16ケースを追加し、初回8ケースも継続。生成・再送・tool と turn の不一致・弱い承認・通知の UTF-8・履歴と pending tools の上限を比較。全23,488ケース・41,455遷移で一致、未対応6ケース
+- [x] CI に全14項目の証明・公理監査・カーネル再検査・不正な証明の拒否を含める。比較では各必須 hook・通知種別の適用件数も検査し、0件なら失敗する
+- [x] ローカル確認：証明・公理監査・カーネル再検査、未完・独自公理・native 評価の拒否。Rust の一時コピーで最新の対応付けを壊すと Lean との結果が異なることを確認（本番のソースは変更していない）
+- [x] 全体の確認：`npm run check`・`npm run lint:rust`・`npm run build:web` が通過。Rust の結合テストに必要なソケット・プロセス情報を利用できる制限外で一括検査し、fixture の前提に合わせ `CLAUDE_CODE_ENABLE_TELEMETRY`・`CLAUDE_CODE_DISABLE_AUTO_MEMORY` を除外した
+- [x] 資料：検証の README、CONTRIBUTING（日英）、docs/11・13・15・24・INDEX、DEC-216。並行作業の DEC-215 は元の内容を保持した
+- [ ] 未確認：GitHub 上の workflow と Ubuntu の `lake check`。Rust とモデルの任意入力での一致の証明、CLI payload の正規化、bridge の polling・回答配送・期限切れ・並行実行、UI・実 CLI 操作は今回の形式証明の外側

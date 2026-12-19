@@ -1,0 +1,936 @@
+[
+  {
+    "id": "approval-golden-latest-binding",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1"
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PreToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "old",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PreToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "new",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "d1",
+          "summary": "first"
+        }
+      }
+    ],
+    "expect": {
+      "steps.2.effects.permissionRequestId": "tool:new",
+      "steps.2.state.attentions.0.requestId": "tool:new",
+      "steps.2.state.attentions.0.turnId": "p1",
+      "steps.2.state.attentions.0.weak": false,
+      "steps.2.effectiveActivity": "awaiting_approval",
+      "steps.2.waitingForAnswer": true
+    }
+  },
+  {
+    "id": "approval-golden-both-name-and-digest",
+    "lang": "en",
+    "initial": {},
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PreToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PreToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "b",
+          "toolName": "Write",
+          "inputDigest": "desired"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "desired",
+          "summary": "unmatched"
+        }
+      }
+    ],
+    "expect": {
+      "steps.2.effects.permissionRequestId": "perm:-:desired",
+      "steps.2.state.attentions.0.turnId": null
+    }
+  },
+  {
+    "id": "approval-golden-other-tool-PostToolUse",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        },
+        {
+          "toolUseId": "b",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PostToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "b"
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.effectiveActivity": "awaiting_approval",
+      "steps.0.effects.closed": [],
+      "steps.0.state.attentions.0.state": "open",
+      "steps.0.state.pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "approval-golden-other-tool-PostToolUseFailure",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        },
+        {
+          "toolUseId": "b",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PostToolUseFailure",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "b"
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.effectiveActivity": "awaiting_approval",
+      "steps.0.effects.closed": [],
+      "steps.0.state.attentions.0.state": "open",
+      "steps.0.state.pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "approval-golden-other-tool-PermissionDenied",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        },
+        {
+          "toolUseId": "b",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PermissionDenied",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "b"
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.effectiveActivity": "awaiting_approval",
+      "steps.0.effects.closed": [],
+      "steps.0.state.attentions.0.state": "open",
+      "steps.0.state.pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ]
+    }
+  },
+  {
+    "id": "approval-golden-request-retry",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "d1",
+          "summary": "first"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "d1",
+          "summary": "retry"
+        }
+      }
+    ],
+    "expect": {
+      "steps.1.effects.permissionRequestId": "tool:a",
+      "steps.1.effects.opened": [],
+      "steps.1.effects.activityChanged": null,
+      "steps.1.state.attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "first"
+        }
+      ]
+    }
+  },
+  {
+    "id": "approval-golden-late-notification",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1"
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PreToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "d1",
+          "summary": "first"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PostToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": "a"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "permission_prompt",
+          "message": ""
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Stop",
+        "seq": null,
+        "promptId": "p1",
+        "data": {}
+      },
+      {
+        "kind": "hook",
+        "name": "UserPromptSubmit",
+        "seq": null,
+        "promptId": "p2",
+        "data": {}
+      },
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "permission_prompt",
+          "message": ""
+        }
+      }
+    ],
+    "expect": {
+      "steps.2.effectiveActivity": "working",
+      "steps.3.effects.opened": [],
+      "steps.3.state.activity": "working",
+      "steps.4.state.activity": "response_finished",
+      "steps.6.effects.opened": [],
+      "steps.6.state.activity": "working",
+      "steps.6.state.permissionRequestSeen": true,
+      "steps.6.waitingForAnswer": false
+    }
+  },
+  {
+    "id": "approval-golden-weak-notification-lifecycle",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1"
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "permission_prompt",
+          "message": ""
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "permission_prompt",
+          "message": ""
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PostToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": null
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "permission_prompt",
+          "message": ""
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Stop",
+        "seq": null,
+        "promptId": "p1",
+        "data": {}
+      }
+    ],
+    "expect": {
+      "steps.0.state.attentions.0.requestId": "notif:p1:14650fb0739d0383",
+      "steps.0.state.attentions.0.weak": true,
+      "steps.0.state.attentions.0.turnId": "p1",
+      "steps.1.effects.opened": [],
+      "steps.2.effects.closed": [
+        [
+          "notif:p1:14650fb0739d0383",
+          "resolved"
+        ]
+      ],
+      "steps.2.waitingForAnswer": false,
+      "steps.3.effects.opened.0.weak": true,
+      "steps.4.effectiveActivity": "response_finished"
+    }
+  },
+  {
+    "id": "approval-golden-weak-turn-exceptions",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "attentions": [
+        {
+          "requestId": "w1",
+          "turnId": "p1",
+          "weak": true,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        },
+        {
+          "requestId": "w2",
+          "turnId": "p2",
+          "weak": true,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        },
+        {
+          "requestId": "tool:b",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        },
+        {
+          "requestId": "i1",
+          "turnId": "p1",
+          "weak": true,
+          "kind": "input",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PostToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": null
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Stop",
+        "seq": null,
+        "promptId": "p1",
+        "data": {}
+      }
+    ],
+    "expect": {
+      "steps.0.effects.closed": [
+        [
+          "w1",
+          "resolved"
+        ]
+      ],
+      "steps.0.state.attentions.1.state": "open",
+      "steps.0.state.attentions.2.state": "open",
+      "steps.1.effects.closed": [
+        [
+          "w2",
+          "resolved"
+        ],
+        [
+          "tool:b",
+          "resolved"
+        ],
+        [
+          "i1",
+          "resolved"
+        ]
+      ],
+      "steps.1.effectiveActivity": "response_finished"
+    }
+  },
+  {
+    "id": "approval-golden-strong-other-turn-survives-stop",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "attentions": [
+        {
+          "requestId": "tool:foreign",
+          "turnId": "p2",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        },
+        {
+          "requestId": "weak",
+          "turnId": "p2",
+          "weak": true,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "Stop",
+        "seq": null,
+        "promptId": "p1",
+        "data": {}
+      }
+    ],
+    "expect": {
+      "steps.0.state.activity": "response_finished",
+      "steps.0.effectiveActivity": "awaiting_approval",
+      "steps.0.effects.closed": [
+        [
+          "weak",
+          "resolved"
+        ]
+      ],
+      "steps.0.state.attentions.0.state": "open"
+    }
+  },
+  {
+    "id": "approval-golden-new-turn-clears-binding",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "old",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "UserPromptSubmit",
+        "seq": null,
+        "promptId": "new",
+        "data": {}
+      },
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "d1",
+          "summary": "first"
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.state.pendingTools": [],
+      "steps.1.effects.permissionRequestId": "perm:new:d1",
+      "steps.1.state.attentions.0.turnId": "new"
+    }
+  },
+  {
+    "id": "approval-golden-input-keeps-approval-priority",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "activity": "working",
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "elicitation_url_dialog",
+          "message": ""
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "PreToolUse",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolUseId": null,
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.effectiveActivity": "awaiting_approval",
+      "steps.0.state.activity": "working",
+      "steps.0.state.attentions.1.kind": "input",
+      "steps.0.state.attentions.1.weak": true,
+      "steps.1.effects.closed": [
+        [
+          "input:p1:14650fb0739d0383",
+          "resolved"
+        ]
+      ],
+      "steps.1.state.attentions.0.state": "open",
+      "steps.1.effectiveActivity": "awaiting_approval"
+    }
+  },
+  {
+    "id": "approval-golden-session-end-stale",
+    "lang": "ja",
+    "initial": {
+      "currentTurn": "p1",
+      "permissionRequestSeen": true,
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        },
+        {
+          "requestId": "input",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "input",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "SessionEnd",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "reason": "logout"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "SessionStart",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "source": "resume"
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "permission_prompt",
+          "message": ""
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.effects.closed": [
+        [
+          "tool:a",
+          "stale"
+        ],
+        [
+          "input",
+          "stale"
+        ]
+      ],
+      "steps.0.state.reason": "セッション終了（logout）",
+      "steps.0.state.pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "steps.1.state.currentTurn": null,
+      "steps.1.state.permissionRequestSeen": true,
+      "steps.2.effects.opened": []
+    }
+  },
+  {
+    "id": "approval-golden-stop-failure-and-next-turn",
+    "lang": "ja",
+    "initial": {
+      "currentTurn": "p1",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        },
+        {
+          "requestId": "tool:b",
+          "turnId": "p2",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "synthetic"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "StopFailure",
+        "seq": null,
+        "promptId": "p1",
+        "data": {}
+      },
+      {
+        "kind": "hook",
+        "name": "UserPromptSubmit",
+        "seq": null,
+        "promptId": "p3",
+        "data": {}
+      }
+    ],
+    "expect": {
+      "steps.0.effects.closed": [
+        [
+          "tool:a",
+          "resolved"
+        ]
+      ],
+      "steps.0.state.activity": "response_finished",
+      "steps.0.effectiveActivity": "awaiting_approval",
+      "steps.0.effects.opened.0.kind": "error",
+      "steps.0.effects.opened.0.summary": "応答がエラーで終了しました",
+      "steps.0.state.pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "steps.1.effects.closed": [
+        [
+          "tool:b",
+          "resolved"
+        ],
+        [
+          "stop-failure:p1",
+          "resolved"
+        ]
+      ],
+      "steps.1.state.pendingTools": []
+    }
+  },
+  {
+    "id": "approval-golden-request-reopens-closed-id",
+    "lang": "en",
+    "initial": {
+      "currentTurn": "p1",
+      "pendingTools": [
+        {
+          "toolUseId": "a",
+          "toolName": "Read",
+          "inputDigest": "d1"
+        }
+      ],
+      "attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "resolved",
+          "summary": "old"
+        }
+      ]
+    },
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "PermissionRequest",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "toolName": "Read",
+          "inputDigest": "d1",
+          "summary": "new"
+        }
+      }
+    ],
+    "expect": {
+      "steps.0.state.attentions": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "new"
+        }
+      ],
+      "steps.0.effects.opened": [
+        {
+          "requestId": "tool:a",
+          "turnId": "p1",
+          "weak": false,
+          "kind": "approval",
+          "state": "open",
+          "summary": "new"
+        }
+      ]
+    }
+  },
+  {
+    "id": "approval-golden-unknown-notification",
+    "lang": "en",
+    "initial": {},
+    "signals": [
+      {
+        "kind": "hook",
+        "name": "Notification",
+        "seq": null,
+        "promptId": "p1",
+        "data": {
+          "notificationType": "future_type",
+          "message": ""
+        }
+      },
+      {
+        "kind": "hook",
+        "name": "Stop",
+        "seq": null,
+        "promptId": "p1",
+        "data": {}
+      }
+    ],
+    "expect": {
+      "steps": [],
+      "unsupported": {
+        "index": 0,
+        "name": "Notification:future_type"
+      }
+    }
+  }
+]

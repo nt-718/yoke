@@ -25,13 +25,17 @@ YOKE_DATA_DIR="$PWD/.dev-data" target/debug/yoke-cli status
 
 ## 変更と検証
 
+一括検証には [verification/lean/lean-toolchain](verification/lean/lean-toolchain) の Lean 4.37.0 も必要。Elan を使う場合は `elan toolchain install leanprover/lean4:v4.37.0` で準備する。Lean は開発検証の依存で、配布アプリには組み込まない。
+
 ```bash
-npm run check          # 型・文言・設計書・Web/Rust・文書/Schema/ER/図
+npm run check          # Leanの証明・Rustとの比較・型・文言・設計書・Web/Rust・文書/Schema/ER/図
 npm run lint:rust      # fmt・clippy
 npm run build:web     # Webの製品ビルド
 ```
 
 文書だけの変更は `npm run check:docs` と `npm run test:tooling`。Pythonの依存がないとSchema検証は失敗する。CIも同じ依存を導入して検証する。GitHubの `Checks` workflowがPRとmainへの変更を検査する。実CLIの通信・macOSの操作はfixtureでの成功と分けて報告する。
+
+活動状態・承認要求・ツール完了・通知の判定を変えたときは、`npm run check:lean`（証明・公理監査・カーネル再検査）、`npm run test:lean-gates`（不正な証明の拒否）、`npm run test:conformance`（本番RustとLeanの比較）を通す。対象の性質・実行方法・比較ケース・未対応の範囲は [検証のREADME](verification/lean/README.md)。CIではUbuntuでFV-A01〜14の証明と `lake check`、macOSでRustとの比較と必須hookの実行件数を確認する。
 
 ## 文書の更新
 

@@ -77,6 +77,8 @@ CodexではPTY操作とアカウント読取を別々に確認する。アカウ
 
 ## 試験データ
 
+活動状態・承認待ちの純粋な判定には、[Leanによる部分検証](../verification/lean/README.md) を加える（DEC-214・215）。FV-A01〜14 はモデル上で証明し、本番Rustとの対応は共通入力の差分テストで確認する。AC-11 の表示判定、AC-16・17 の対象分岐、承認要求の対応付け・close・遅延通知・weak / turn が範囲。プロセスの復旧・タスクのアーカイブ・送信経路・通知の操作は結合テストや実機確認を継続し、Leanの証明でその確認までPASSにしない。
+
 [events.jsonl](../examples/events.jsonl) に再送、順不同、新epoch、account snapshotを含む。パッケージ検証器はその不変条件を確認する。実装のunit/integrationテストでは、外部CLI payloadをそのまま扱うバージョン別fixtureも別途追加する。
 
 ## 完了時の報告

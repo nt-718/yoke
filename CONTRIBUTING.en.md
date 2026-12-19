@@ -21,6 +21,8 @@ YOKE_DATA_DIR="$PWD/.dev-data" target/debug/yoke-cli status
 
 ## Check a change
 
+The full check also requires Lean 4.37.0, pinned in [lean-toolchain](verification/lean/lean-toolchain). With Elan installed, run `elan toolchain install leanprover/lean4:v4.37.0`. Lean is a development verification dependency; the distributed application does not include it.
+
 ```bash
 npm run check
 npm run lint:rust
@@ -28,6 +30,8 @@ npm run build:web
 ```
 
 For documentation changes, run `npm run check:docs` and `npm run test:tooling`. The Python Schema validator is required; checks fail when it is missing. GitHub's `Checks` workflow runs these checks on pull requests and changes to main. Report real-CLI and native macOS verification separately from fixture results.
+
+When changing activity, approval, tool-completion or notification decisions, run `npm run check:lean` for proofs, axiom auditing and kernel replay, `npm run test:lean-gates` for rejection checks, and `npm run test:conformance` to compare the production Rust functions with Lean. The [verification README](verification/lean/README.md) (Japanese) describes the properties, cases and unsupported inputs. CI checks FV-A01–14 and `lake check` on Ubuntu and runs Rust/Lean comparisons on macOS, requiring every covered approval hook to be exercised.
 
 ## Keep documentation current
 

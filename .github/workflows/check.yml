@@ -14,6 +14,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: verification/lean
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Prove lifecycle and approval invariants
+        run: npm run check:lean
+      - run: npm run test:lean-gates
+      - run: sudo apt-get update && sudo apt-get install --yes bubblewrap
+      - run: lake check --json
+        working-directory: verification/lean
+
   documentation:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -47,7 +71,22 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: rustup show
+      # Reuse compiled dependencies; workspace crates are rebuilt every time.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: npm ci
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: verification/lean
+          auto-config: "false"
+          build: "false"
+          test: "false"
+          lint: "false"
+          use-mathlib-cache: "false"
+          use-github-cache: "false"
+      - name: Compare Rust and Lean lifecycle and approval traces
+        run: npm run test:conformance
       - run: npm run typecheck
       - run: npm run check:i18n
       - run: npm run check:components

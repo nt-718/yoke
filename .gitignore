@@ -1,6 +1,7 @@
 node_modules/
 dist/
 target/
+.lake/
 src-tauri/gen/
 src-tauri/binaries/
 *.log

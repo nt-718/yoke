@@ -11,6 +11,25 @@ use std::time::{Duration, Instant};
 const WAIT: Duration = Duration::from_secs(2);
 const RETRY: Duration = Duration::from_millis(100);
 
+#[cfg(test)]
+thread_local! {
+    static TEST_WAIT: std::cell::Cell<Option<Duration>> = const { std::cell::Cell::new(None) };
+}
+
+/// 断られることを確かめるテスト用：このスレッドの `f` の間だけ待ち時間を変える。
+/// 並列に動くほかのテストは既定の時間を待つ（短くすると、fork 中の子プロセスが残す参照で不安定になる）。
+#[cfg(test)]
+pub(crate) fn with_wait<T>(wait: Duration, f: impl FnOnce() -> T) -> T {
+    struct Restore(Option<Duration>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            TEST_WAIT.set(self.0);
+        }
+    }
+    let _restore = Restore(TEST_WAIT.replace(Some(wait)));
+    f()
+}
+
 #[derive(Debug)]
 pub enum InstanceError {
     /// 別のyokeが開いている。PIDは記録を読めたときだけ。
@@ -25,7 +44,11 @@ pub struct InstanceLock {
 
 impl InstanceLock {
     pub fn acquire(root: &Path) -> Result<Self, InstanceError> {
-        Self::acquire_within(root, WAIT)
+        #[cfg(test)]
+        let wait = TEST_WAIT.get().unwrap_or(WAIT);
+        #[cfg(not(test))]
+        let wait = WAIT;
+        Self::acquire_within(root, wait)
     }
 
     fn acquire_within(root: &Path, wait: Duration) -> Result<Self, InstanceError> {

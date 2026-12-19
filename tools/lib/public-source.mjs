@@ -5,7 +5,7 @@ import { join, relative, resolve, sep } from "node:path";
 export const excludedRoots = [".git", ".private", ".public", ".dev-data", ".venv", "node_modules", "target", "dist", "src-tauri/gen", "src-tauri/binaries", "__pycache__"];
 export const forbiddenPaths = ["docs/reports/session-logs/", "docs/reports/2026-12-05-project-add-parent-folder.md", "artifacts/promo/", "design/icon-concepts/", "IMPLEMENTATION_PROMPT.md", "PACKAGE_MANIFEST.json", "VALIDATION.md", "memo.md"];
 export const isExcluded = (path) => excludedRoots.some((base) => path === base || path.startsWith(base + "/"))
-  || path.split("/").some((part) => ["__pycache__", ".pytest_cache"].includes(part));
+  || path.split("/").some((part) => ["__pycache__", ".pytest_cache", ".lake"].includes(part));
 export const isForbidden = (path) => forbiddenPaths.some((base) => base.endsWith("/") ? path.startsWith(base) : path === base)
   || path.split("/").some((part) => [".aws", ".DS_Store"].includes(part) || /^\.env(?:\.|$)/.test(part))
   || /\.(?:sqlite(?:3)?|db|pem|key|log)$/.test(path);

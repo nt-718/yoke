@@ -1062,6 +1062,7 @@ fn insert_running(c: &Core, run_id: &str, ident: &crate::adapters::procinfo::Pro
 /// 2つ目のyokeは開けず、先に起動したyokeのセッションに触らない（DEC-88）。
 #[test]
 fn second_yoke_is_refused_and_leaves_live_runs_alone() {
+    use crate::adapters::instance::with_wait;
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("data");
     let (c, _) = core(&root);
@@ -1081,7 +1082,9 @@ fn second_yoke_is_refused_and_leaves_live_runs_alone() {
             Arc::new(RecSink::default()),
         )
     };
-    let e = open().err().expect("2つ目は開けない");
+    // 断られる2回は、前のyokeの終了を待つ時間を短くする
+    let short = Duration::from_millis(200);
+    let e = with_wait(short, open).err().expect("2つ目は開けない");
     assert_eq!(e.code, crate::error::ErrorCode::Conflict);
     assert!(e.message.contains(&format!("PID {me}")), "{}", e.message);
     assert_eq!(run_row(&c, "r1")["processState"], "running");
@@ -1089,7 +1092,7 @@ fn second_yoke_is_refused_and_leaves_live_runs_alone() {
 
     // 終了処理（shutdown）だけでは手放さない。切替で手放した後は開ける
     c.shutdown();
-    assert!(open().is_err());
+    assert!(with_wait(short, open).is_err());
     c.release_instance();
     let c2 = open().unwrap();
     assert_eq!(run_row(&c2, "r1")["processState"], "lost");
@@ -9105,9 +9108,16 @@ fn approval_answered_or_cancelled_in_the_terminal_is_released() {
         "awaiting_approval",
         "すぐには閉じない"
     );
+    // 期限が過ぎても1回目の見回りでは印だけ。問い合わせがないまま2回目で閉じる
+    c.permission_age_for_test(&run);
+    c.permission_sweep();
+    assert_eq!(
+        run_row(&c, &run)["activityState"],
+        "awaiting_approval",
+        "1回の見回りでは閉じない"
+    );
     assert!(wait_until(15, || {
         c.permission_sweep();
-        std::thread::sleep(Duration::from_millis(500));
         run_row(&c, &run)["activityState"] == "unknown"
     }));
     assert_eq!(run_row(&c, &run)["openApprovals"], 0);

@@ -7,7 +7,7 @@
 | PRJ-01〜02 | [プロジェクト](../crates/yoke-core/src/app/projects.rs)・[リポジトリ](../crates/yoke-core/src/app/project_repos.rs) | Rust結合テスト、AC-03 |
 | TSK-01〜03 | [タスクの作成・変更・アーカイブ](../crates/yoke-core/src/app/projects.rs) | Rust結合テスト、AC-04。status変更の拒否とアーカイブを確認 |
 | SES-01〜07 | [CLI検出](../crates/yoke-core/src/adapters/probe.rs)・[起動](../crates/yoke-core/src/app/sessions.rs)・[PTY](../crates/yoke-core/src/adapters/pty.rs) | fixture CLIの結合テスト、AC-05〜12。IME等はmacOS実機で別に確認 |
-| OBS-01〜04 | [活動状態](../crates/yoke-core/src/domain/activity.rs)・[観測](../crates/yoke-core/src/app/observe.rs) | reducer・hook fixture、AC-15〜18。通知クリックは実機確認 |
+| OBS-01〜04 | [活動状態](../crates/yoke-core/src/domain/activity.rs)・[観測](../crates/yoke-core/src/app/observe.rs) | reducer・hook fixture、AC-15〜18。[LeanのFV-A01〜14とRustとの比較](../verification/lean/README.md)で状態・承認要求の対応付け・解消・遅延通知を検証。通知クリックは実機確認 |
 | GIT-01〜04 | [Gitアダプタ](../crates/yoke-core/src/adapters/git.rs)・[作業フォルダ](../crates/yoke-core/src/app/units.rs) | 一時Gitリポジトリの結合テスト、AC-13〜14 |
 | USG-01〜06・DSH-01〜03 | [usage判定](../crates/yoke-core/src/domain/usage.rs)・[表示用集計](../crates/yoke-core/src/app/usage.rs) | Rust・Webのテスト、イベントSchema、AC-19〜26 |
 | MEM-01〜04 | [知識の保存・配置](../crates/yoke-core/src/app/knowledge.rs)・[原子的保存](../crates/yoke-core/src/adapters/fsx.rs) | Rust結合テスト、AC-27〜31 |
