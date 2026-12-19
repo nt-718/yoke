@@ -68,7 +68,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 知識本文の原本は `source_path` のMarkdown、スキルの原本は `canonical_directory` のファイル群。版履歴は復旧・比較用。ツールは元の場所への参照と用途・呼び方を保存し、本文をDBへ取り込まない。`knowledge_items.scope_id` の参照先は `scope_kind` に応じて変わるため、これもSQLのFKではない。
 
-`playbooks` は作業の進め方の型（DEC-204）。段は `steps_json`（`[{text, skillId?, doneWhen}]`）に持ち、`skillId`・`profile_id` はSQLのFKではない（スキル・エージェントをアーカイブしても残す）。手順の本文は持たない。タスクで選ぶと、その時点の中身（id・名前・版・段とスキル名・終わりの条件）を `tasks.playbook_json` に写し、後の編集は始めた作業に影響しない。
+`playbooks` は作業の進め方の型（DEC-204）。段は `steps_json`（`[{text, skillId?, doneWhen}]`）に持ち、`skillId`・`profile_id` はSQLのFKではない（スキル・エージェントをアーカイブしても残す）。手順の本文は持たない。タスクで選ぶと、その時点の中身（id・名前・版・段とスキル名・終わりの条件）を `tasks.playbook_json` に写し、後の編集は始めた作業に影響しない。最初から入れておく6件は固定の ID（`pbk_default_*`）で、起動時と言語の変更時に入れる。版が1のものだけ今の言語・文に合わせ、版が2以上（編集・アーカイブ済み）は変えない（DEC-212）。
 
 ### 自動化
 

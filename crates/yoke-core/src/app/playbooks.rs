@@ -3,6 +3,7 @@
 
 use super::{Core, query_json, query_one_json};
 use crate::domain::playbook::{self, SnapStep, Snapshot};
+use crate::domain::playbook_presets;
 use crate::error::{AppError, Result};
 use crate::util::{new_id, now_str};
 use rusqlite::{Connection, params};
@@ -162,6 +163,32 @@ impl Core {
         })?;
         self.emit("playbooks", Some(&id));
         self.playbook_get(&id)
+    }
+
+    /// 最初から入れておくプレイブック（DEC-212）を、固定のIDで入れる。起動時と、言語を変えたときに呼ぶ。
+    /// 一度も直していないもの（版が1）は今の言語・中身に合わせ、直したもの・アーカイブしたものは触らない。
+    pub(crate) fn sync_default_playbooks(&self) -> Result<()> {
+        let now = now_str();
+        let changed = self.db.tx(|tx| {
+            let mut n = 0;
+            for p in playbook_presets::presets() {
+                let d = p.draft;
+                n += tx.execute(
+                    "INSERT INTO playbooks(id, name, use_when, request, steps_json, done_when, profile_id, revision, created_at, updated_at)
+                     VALUES(?1,?2,?3,?4,?5,?6,NULL,1,?7,?7)
+                     ON CONFLICT(id) DO UPDATE SET name=excluded.name, use_when=excluded.use_when, request=excluded.request,
+                        steps_json=excluded.steps_json, done_when=excluded.done_when, updated_at=excluded.updated_at
+                     WHERE playbooks.revision=1 AND (playbooks.name, playbooks.use_when, playbooks.request, playbooks.steps_json, playbooks.done_when)
+                        IS NOT (excluded.name, excluded.use_when, excluded.request, excluded.steps_json, excluded.done_when)",
+                    params![p.id, d.name, d.use_when, d.request, serde_json::to_string(&d.steps)?, d.done_when, now],
+                )?;
+            }
+            Ok(n)
+        })?;
+        if changed > 0 {
+            self.emit("playbooks", None);
+        }
+        Ok(())
     }
 
     /// 全体を置き換える（画面の編集は全項目を送る）。版が違えば CONFLICT。

@@ -11467,7 +11467,7 @@ fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
         .to_string();
     let value = |text: &str| {
         json!({
-            "name": "バグ修正", "useWhen": "再現できる不具合を直すとき", "request": "直す不具合：",
+            "name": "自前の型", "useWhen": "再現できる不具合を直すとき", "request": "直す不具合：",
             "steps": [
                 { "text": text, "doneWhen": "失敗するテストがある" },
                 { "text": "根本原因を直す", "skillId": skill },
@@ -11513,7 +11513,7 @@ fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
         c.playbook_save(&bid, &value("再現手順を書く"), 1).unwrap()["revision"],
         2
     );
-    assert_eq!(c.resolve_playbook("バグ修正").unwrap(), bid);
+    assert_eq!(c.resolve_playbook("自前の型").unwrap(), bid);
 
     // タスクへ写す。後でプレイブックを直しても、写したものは変わらない
     let units_root = tmp.path().join("units");
@@ -11594,7 +11594,12 @@ fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
 
     // アーカイブしたものは写せない。null で外す
     c.playbook_archive(&bid, 3, true).unwrap();
-    assert_eq!(c.playbook_list(&json!({})).unwrap().len(), 0);
+    assert!(
+        c.playbook_list(&json!({}))
+            .unwrap()
+            .iter()
+            .all(|b| b["id"] != json!(bid))
+    );
     let t = c.task_get(&tid).unwrap();
     assert!(
         c.task_update(
@@ -11612,6 +11617,78 @@ fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
         )
         .unwrap();
     assert_eq!(t["playbook"], Value::Null);
+}
+
+/// 最初から入っているプレイブック（DEC-212）：選んで始められる。直した・アーカイブしたものは開き直しても戻らない
+#[test]
+fn default_playbooks_are_present_and_keep_user_changes() {
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("data");
+    let (c, _) = core(&root);
+    let list = |c: &Core, archived: bool| {
+        c.playbook_list(&json!({ "includeArchived": archived }))
+            .unwrap()
+    };
+    let first = list(&c, false);
+    assert_eq!(first.len(), 6);
+    assert!(first.iter().all(|b| b["revision"] == 1));
+
+    // タスクに選べる
+    let pid = c.project_register(&repo(tmp.path())).unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let t = c.task_create(&pid, "t", "").unwrap();
+    let t = c
+        .task_update(
+            t["id"].as_str().unwrap(),
+            t["revision"].as_i64().unwrap(),
+            &json!({ "playbookId": "pbk_default_bugfix" }),
+        )
+        .unwrap();
+    assert_eq!(t["playbook"]["steps"].as_array().unwrap().len(), 5);
+
+    // 直す・アーカイブする。1つは前の版のyokeが入れた古い文のまま（版1）にする
+    c.playbook_save(
+        "pbk_default_bugfix",
+        &json!({ "name": "直した型", "steps": [{ "text": "直した段" }] }),
+        1,
+    )
+    .unwrap();
+    c.playbook_archive("pbk_default_prototype", 1, true)
+        .unwrap();
+    c.db.with(|d| {
+        Ok(d.execute(
+            "UPDATE playbooks SET name='old' WHERE id='pbk_default_refactor'",
+            [],
+        )?)
+    })
+    .unwrap();
+    c.shutdown();
+    drop(c);
+
+    let (c, _) = core(&root);
+    assert_eq!(list(&c, false).len(), 5);
+    assert_eq!(list(&c, true).len(), 6, "増えない");
+    let b = c.playbook_get("pbk_default_bugfix").unwrap();
+    assert_eq!(b["name"], "直した型");
+    assert_eq!(b["steps"].as_array().unwrap().len(), 1);
+    let r = c.playbook_get("pbk_default_refactor").unwrap();
+    assert_ne!(r["name"], "old", "直していないものは今の文に合わせる");
+    assert_eq!(r["revision"], 1);
+
+    // 言語：直していないものだけ変わり、中身が同じなら書かない
+    yoke_i18n::with_lang(yoke_i18n::Lang::En, || c.sync_default_playbooks()).unwrap();
+    let name = |id: &str| c.playbook_get(id).unwrap()["name"].clone();
+    assert_eq!(name("pbk_default_refactor"), "Refactoring");
+    assert_eq!(name("pbk_default_bugfix"), "直した型");
+    let before = c.playbook_get("pbk_default_refactor").unwrap()["updatedAt"].clone();
+    yoke_i18n::with_lang(yoke_i18n::Lang::En, || c.sync_default_playbooks()).unwrap();
+    assert_eq!(
+        c.playbook_get("pbk_default_refactor").unwrap()["updatedAt"],
+        before
+    );
+    c.shutdown();
 }
 
 /// チャットのブックマーク（DEC-209）：発言に付け、会話・タスクで一覧し、外せる。発言以外・知らない項目には付けない

@@ -81,6 +81,8 @@ To branch from a point in a chat, hover over a message or reply and choose **Bra
 
 **Stop Claude Code's folder-trust prompt**: yoke creates a new working folder for each piece of work, so Claude Code asks whether you trust each one. Run `claude` once in the folder that holds them (`~/dev/worktrees` by default, or the one set in Settings) and choose **Yes, I trust this folder**; folders inside it won't ask again. Auto mode chosen on a task launches right away from **Start** (auto written in an agent's arguments still shows the launch review).
 
+**Playbooks**: a playbook describes how a piece of work proceeds: its steps, when each one is done, and when the whole work is done. Six are included from the start (Bug fix, New feature, Small change, Refactoring, Security fix, and Prototype). Edit them freely and archive the ones you don't use under **Library** → **Playbooks**, or create your own there. Choose one in **New work** to copy it to the task; its steps go into the plan's “Next” the first time the task starts in a working folder. Later edits to the playbook don't affect work already started.
+
 **Bookmarks and effort**: hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`). Codex has no effort setting.
 
 ## yoke-cli

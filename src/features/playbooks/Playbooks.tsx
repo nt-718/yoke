@@ -37,6 +37,7 @@ export function Playbooks({ head }: { head: ReactNode }) {
           <p className="dim small" style={{ marginTop: 10 }}>
             {tr("「新しい作業」で選ぶと、段が計画の「残り」に入ります。手順の中身はスキルに書き、段から選びます。", "Choose one in New work to put its steps into the plan's “Next”. Write the how-to in skills and pick them from steps.")}
           </p>
+          <p className="dim small">{tr("よくある作業の型は最初から入っています。自由に直せます。使わないものはアーカイブしてください。", "Playbooks for common work are included. Edit them freely, and archive the ones you don't use.")}</p>
         </div>
         <div>
           <input type="search" placeholder={tr("検索", "Search")} value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 8 }} />
