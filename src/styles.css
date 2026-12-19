@@ -3962,6 +3962,14 @@ tr.click:focus > td:last-child {
   padding-top: 6px;
   text-align: right;
 }
+/* 狭い編集欄でも終わりの条件が読めるよう、スキルと横に並べない */
+.playbook-step-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  margin-top: 4px;
+}
 .playbook-step-ops {
   display: flex;
   gap: 2px;

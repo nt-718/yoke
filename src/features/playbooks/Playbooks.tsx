@@ -156,7 +156,10 @@ function PlaybookEditor({ b, onCreated }: { b: any | null; onCreated?: (id: stri
               <span className="dim small playbook-step-no">{i + 1}</span>
               <div className="grow">
                 <input value={s.text} placeholder={tr("やること（例：失敗するテストで再現する）", "What to do (e.g. reproduce it with a failing test)")} onChange={(e) => setStep(i, { text: e.target.value })} aria-label={tr(`段 ${i + 1}`, `Step ${i + 1}`)} />
-                <div className="row" style={{ marginTop: 4 }}>
+                <div className="playbook-step-fields">
+                  <span className="dim small">{tr("終わり", "Done when")}</span>
+                  <textarea rows={2} value={s.doneWhen} placeholder={tr("例：テストが失敗する", "e.g. the test fails")} onChange={(e) => setStep(i, { doneWhen: e.target.value.replace(/\n/g, " ") })} aria-label={tr("終わりの条件", "Done when")} />
+                  <span className="dim small">{tr("スキル", "Skill")}</span>
                   <select value={s.skillId} onChange={(e) => setStep(i, { skillId: e.target.value })} aria-label={tr("スキル", "Skill")}>
                     <option value="">{tr("スキルなし", "No skill")}</option>
                     {skillOptions.map((k) => (
@@ -167,7 +170,6 @@ function PlaybookEditor({ b, onCreated }: { b: any | null; onCreated?: (id: stri
                     ))}
                     {s.skillId && !skillOptions.some((k) => k.id === s.skillId) && <option value={s.skillId}>{tr("（見つかりません）", "(not found)")}</option>}
                   </select>
-                  <input className="grow" value={s.doneWhen} placeholder={tr("終わりの条件（例：テストが失敗する）", "Done when (e.g. the test fails)")} onChange={(e) => setStep(i, { doneWhen: e.target.value })} aria-label={tr("終わりの条件", "Done when")} />
                 </div>
               </div>
               <div className="playbook-step-ops">
