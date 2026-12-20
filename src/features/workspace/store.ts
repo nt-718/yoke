@@ -16,10 +16,14 @@ export interface CloseConfirm {
   onConfirm: () => void;
 }
 
+export type SideTab = "changes" | "files";
+
 interface WsState {
   ws: L.Workspace;
   storageKey: string | null;
   sideOpen: boolean;
+  /** 右パネルで見せるもの（DEC-221）：変更（一覧と Git の操作）か、作業フォルダのファイルのツリー */
+  sideTab: SideTab;
   /** runごとに、ユーザーが最後に見た活動の更新時刻（タブの「新着」表示用・保存しない） */
   seen: Record<string, string>;
   /** 編集内容はペイン別にメモリで保持。localStorageには保存しない。 */
@@ -28,6 +32,7 @@ interface WsState {
   apply: (f: (ws: L.Workspace) => L.Workspace) => void;
   load: (mode: string, dataDir?: string) => void;
   setSideOpen: (v: boolean) => void;
+  setSideTab: (v: SideTab) => void;
   markSeen: (entries: Record<string, string>) => void;
   confirm: CloseConfirm | null;
   setConfirm: (c: CloseConfirm | null) => void;
@@ -54,7 +59,7 @@ function writeNow() {
   const s = useWorkspace.getState();
   if (!s.storageKey) return;
   try {
-    localStorage.setItem(s.storageKey, JSON.stringify({ ws: s.ws, sideOpen: s.sideOpen }));
+    localStorage.setItem(s.storageKey, JSON.stringify({ ws: s.ws, sideOpen: s.sideOpen, sideTab: s.sideTab }));
   } catch {
     /* 保存できない環境では次回は空から始める */
   }
@@ -76,6 +81,7 @@ export const useWorkspace = create<WsState>((set, get) => ({
   ws: L.emptyWorkspace(),
   storageKey: null,
   sideOpen: true,
+  sideTab: "changes",
   seen: {},
   taskDrafts: {},
   setTaskDraft: (key, draft) => set((s) => ({ taskDrafts: { ...s.taskDrafts, [key]: draft } })),
@@ -109,12 +115,14 @@ export const useWorkspace = create<WsState>((set, get) => ({
     if (get().storageKey === key) return;
     let ws = L.emptyWorkspace();
     let sideOpen = true;
+    let sideTab: SideTab = "changes";
     try {
       const raw = localStorage.getItem(key);
       if (raw) {
         const v = JSON.parse(raw);
         ws = L.deserialize(v?.ws);
         sideOpen = v?.sideOpen !== false;
+        if (v?.sideTab === "files") sideTab = "files";
       }
     } catch {
       ws = L.emptyWorkspace();
@@ -122,12 +130,16 @@ export const useWorkspace = create<WsState>((set, get) => ({
     // 読込前に開かれたrun（起動直後の通知クリックなど）は失わない
     for (const r of L.allRunIds(get().ws)) ws = L.openRun(ws, r);
     for (const t of get().ws.tabs) for (const p of L.panesOf(t.root)) if (p.view) ws = L.openView(ws, p.view);
-    set({ ws, sideOpen, storageKey: key });
+    set({ ws, sideOpen, sideTab, storageKey: key });
   },
   setSideOpen: (v) => {
     // 幅が足りないときは後から開いた方を出す（DEC-160）
     if (v && !get().sideOpen) usePanels.getState().opened("side");
     set({ sideOpen: v });
+    persist();
+  },
+  setSideTab: (v) => {
+    set({ sideTab: v });
     persist();
   },
   markSeen: (entries) => {

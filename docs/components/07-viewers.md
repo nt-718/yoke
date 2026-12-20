@@ -202,7 +202,7 @@ pdf.js を要るときに読み込み、画面の近くのページだけを描�
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `view.shell-side.target` | 「シェル」「エディタ」＋名前 | 表示 | ホバー → パス | |
-| `view.shell-side.changes` | 変更の一覧・Git の操作 | — | `pane.side.changes.*`・`pane.side.git.*` と同じ（ファイルを押すと差分は一覧の中に出す） | |
+| `view.shell-side.changes` | 変更の一覧・Git の操作 | — | `pane.side.changes.*`・`pane.side.git.*` と同じ（ファイルを押すと差分は一覧の中に出す） | 「変更」のとき。「ファイル」ではシェルの作業フォルダのツリー（05-workspace.md の `ws.side.files`。DEC-221） |
 
 ### 検索バー（Find bar） `view.find`
 

@@ -160,7 +160,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ProjectFiles.tsx` › `ProjectFiles`、表示は `viewer/FileView.tsx`（07-viewers.md） |
+| コード | `ProjectFiles.tsx` › `ProjectFiles`、ツリーの行は `TreeView.tsx` › `TreeChildren`（ワークスペースの右パネルの「ファイル」と共用。DEC-221）、表示は `viewer/FileView.tsx`（07-viewers.md） |
 | 状態 | フォルダの中身は開いたときに読む。多いと「以下省略」。空は「空のフォルダ」。作業フォルダの外へのリンクは開けない |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |

@@ -270,6 +270,17 @@ export function openFile(ws: Workspace, view: Extract<ViewRef, { type: "file" }>
   return openView(ws, view, "row");
 }
 
+/**
+ * 右パネルから開いたあと、元のペインへフォーカスを戻す（DEC-221）。右パネルはフォーカス中のセッション・シェルのものなので、
+ * 開いたファイルへ移ると右パネルが消える。開いた先が別のタブ（そのファイルを表示中）なら、そちらを見せたままにする。
+ */
+export function refocusAfterOpen(ws: Workspace, from: { tabId: string; paneId: string }): Workspace {
+  if (ws.active !== from.tabId) return ws;
+  const tab = ws.tabs.find((t) => t.id === from.tabId);
+  if (!tab || tab.focus === from.paneId || !panesOf(tab.root).some((p) => p.id === from.paneId)) return ws;
+  return focusPane(ws, from.tabId, from.paneId);
+}
+
 export function setPaneView(ws: Workspace, tabId: string, paneId: string, view: ViewRef): Workspace {
   const tab = ws.tabs.find((t) => t.id === tabId);
   if (!tab || !panesOf(tab.root).some((p) => p.id === paneId)) return openView(ws, view, "tab");

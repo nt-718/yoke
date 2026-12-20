@@ -193,20 +193,27 @@
 
 ### 右パネル（Right panel） `ws.side`
 
-フォーカス中のペインに合わせて、変更と Git の操作を出す列です。
+フォーカス中のペインに合わせて、変更と Git の操作、または作業フォルダのファイルのツリーを出す列です。上の「変更｜ファイル」で切り替えます（DEC-221）。
+
+「ファイル」では、フォーカス中のセッション・シェルの作業フォルダ（セッションなら worktree の中）をツリーで出します。ファイルを押すと会話の右（ファイルのペイン。`openFile` の置き場所）に開き、フォーカスは元のペインに戻します（`layout.ts` › `refocusAfterOpen`。右パネルを消さないため）。そのファイルが別のタブで表示中なら、そのタブへ移ります。
 
 ファイルを押すと、会話と同じタブの「変更」ペインを優先して再利用します。差分が別タブにしかなければそこへ移り、ペイン上限で新しいタブを使う場合も差分を表示します。会話を最大化していた場合は解除し、選んだ差分が隠れないようにします。同じタブなら入力先は会話に保ちます（`layout.ts` › `openChangeBeside`、DEC-181）。
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Workspace.tsx` › `Workspace` の `aside.side`・`SideResizer`。中身は `sessions/RunPane.tsx` › `RunSide`・`workspace/ShellPane.tsx` › `ShellSide` |
-| データ | `useWorkspace` の sideOpen・幅（保存される。既定 360px、260〜900px） |
+| コード | `Workspace.tsx` › `Workspace` の `aside.side`・`SideResizer`。中身は `sessions/RunPane.tsx` › `RunSide`・`workspace/ShellPane.tsx` › `ShellSide`。切り替えとツリーは `workspace/SideBody.tsx` › `SideBody`・`SideFiles`、ツリーの行は `projects/TreeView.tsx` › `TreeChildren`（プロジェクトの「ファイル」タブと共用） |
+| データ | `useWorkspace` の sideOpen・sideTab・幅（保存される。既定 360px、260〜900px）。ツリーは `file_tree`（開いたフォルダだけ読む）。開いているフォルダは作業フォルダごとにアプリの実行中だけ保つ |
 | 出る条件 | 開いていて、フォーカス中のペインがセッションかシェルのとき。幅が足りなければ、アシスタントと後から開いた方だけを出す（DEC-160） |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `ws.side.resizer` | 右パネルの幅 | 境界（separator） | ドラッグ → 幅を変える。ダブルクリック → 元の幅。キーでも動かせる | |
-| `ws.side.content` | 中身 | 表示 | — | セッションなら `pane.side.*`、シェルなら `view.shell-side.*` |
+| `ws.side.tabs` | 「変更」「ファイル」 | タブ | 押す・← → → 切り替える | 選んだ方を保存し、ほかのセッションに移っても同じ方を出す |
+| `ws.side.refresh` | 「ファイルの一覧を更新」 | ボタン | 押す → 開いているフォルダを読み直す | 「ファイル」のとき |
+| `ws.side.files` | ファイルのツリー | ツリー | フォルダを押す・→ ← → 開閉。ファイルを押す → 会話の右に開く（フォーカスは元のペイン）。↑↓ → 移動 | 「ファイル」のとき。今のタブで表示中のファイルに印。.gitignore の対象は薄く。外を指すリンクは押せない |
+| `ws.side.files.edit` | エディタで開く | ボタン | 押す → 作業フォルダのエディタ（nvim など）を右に開き、そのファイルを開く | 行にホバー・フォーカスしたとき。ファイルだけ |
+| `ws.side.files.finder` | 「Finderで表示」 | ボタン | 押す → Finder | 行にホバー・フォーカスしたとき |
+| `ws.side.content` | 中身 | 表示 | — | 「変更」のとき。セッションなら `pane.side.*`、シェルなら `view.shell-side.*` |
 
 ### 閉じる前の確認（Close confirm） `ws.close-confirm`
 

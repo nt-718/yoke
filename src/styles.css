@@ -5960,6 +5960,23 @@ button.seg-item:focus-visible {
 .tree-line:focus-within .tree-acts {
   opacity: 1;
 }
+/* 右パネルの「変更｜ファイル」（DEC-221） */
+.side-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.side-tabs > .tabs {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.side-tree {
+  border: 0;
+  padding: 0;
+  font-size: 13px;
+}
 .project-file-view {
   height: var(--files-h);
   border: 1px solid var(--border-soft);

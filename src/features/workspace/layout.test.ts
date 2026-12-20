@@ -472,6 +472,18 @@ describe("ファイル表示（DEC-82）", () => {
     expect(paths(ws)).toEqual([["r1", "c.md"], ["r2"]]);
     expect(L.focusedPane(ws)?.view).toMatchObject({ path: "c.md", back: ["a.md"] });
   });
+  it("右パネルから開いたら、元のペインにフォーカスを戻す。別のタブで表示中ならそのまま（DEC-221）", () => {
+    let ws = L.openRun(L.emptyWorkspace(), "r1");
+    const from = { tabId: ws.active!, paneId: L.focusedPane(ws)!.id };
+    ws = L.refocusAfterOpen(L.openFile(ws, file("a.md")), from);
+    expect(paths(ws)).toEqual([["r1", "a.md"]]);
+    expect(L.focusedPane(ws)?.runId).toBe("r1");
+    ws = L.addTab(ws, "r2");
+    const from2 = { tabId: ws.active!, paneId: L.focusedPane(ws)!.id };
+    ws = L.refocusAfterOpen(L.openFile(ws, file("a.md")), from2);
+    expect(L.focusedPane(ws)?.view).toMatchObject({ path: "a.md" });
+    expect(L.refocusAfterOpen(ws, { tabId: "nope", paneId: "x" })).toBe(ws);
+  });
   it("最大化中でも、開いたファイルが見える", () => {
     let ws = L.openFile(L.openRun(L.emptyWorkspace(), "r1"), file("a.md"));
     ws = L.toggleZoom(L.openRun(ws, "r1"));

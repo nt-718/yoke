@@ -10,6 +10,7 @@ import { Button, Pill, StatusDot } from "../../shared/ui";
 import { projectColor } from "../../shared/format";
 import { TerminalView } from "../terminal/TerminalView";
 import { ChangesPanel } from "../sessions/ChangesPanel";
+import { SideBody } from "./SideBody";
 import * as L from "./layout";
 import { PaneTools, type PaneCtx } from "./PaneTools";
 import { copyItems } from "./copyItems";
@@ -104,7 +105,7 @@ export function ShellPane({ shell, info, loaded, ctx }: { shell: L.ShellRef; inf
   );
 }
 
-/** 右パネル（シェルにフォーカスがあるとき）：その作業フォルダの変更内容。 */
+/** 右パネル（シェルにフォーカスがあるとき）：その作業フォルダの変更内容とファイル（DEC-221）。 */
 export function ShellSide({ shell, info }: { shell: L.ShellRef; info: any | undefined }) {
   return (
     <>
@@ -115,7 +116,9 @@ export function ShellSide({ shell, info }: { shell: L.ShellRef; info: any | unde
             <span className="dim small"> {shell.label}</span>
           </span>
       </div>
-      <ChangesPanel key={shell.target} workspaceId={shell.target} />
+      <SideBody target={shell.target}>
+        <ChangesPanel key={shell.target} workspaceId={shell.target} />
+      </SideBody>
     </>
   );
 }

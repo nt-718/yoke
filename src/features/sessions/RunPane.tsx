@@ -14,6 +14,7 @@ import { ADAPTER, PROCESS_STATE, effectiveActivity, sessionLabel, fmtDuration, f
 import { TerminalView } from "../terminal/TerminalView";
 import * as reg from "../terminal/registry";
 import { ChangesPanel } from "./ChangesPanel";
+import { SideBody } from "../workspace/SideBody";
 import { LaunchDialog } from "../projects/LaunchDialog";
 import { PaneTools, type PaneCtx, type PaneMenuItem } from "../workspace/PaneTools";
 import { openViewInWorkspace, showChangeBeside } from "../workspace/actions";
@@ -376,7 +377,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
 }
 
 /**
- * 右パネル：フォーカス中のペインのrunの変更（一覧と Git の操作）。
+ * 右パネル：フォーカス中のペインのrunの変更（一覧と Git の操作）と、作業フォルダのファイル（「変更｜ファイル」で切り替え。DEC-221）。
  * 差分は狭いパネルでは読みにくいので、ファイルを押すとセッションの右の「変更」ペインで見せる。
  * 起動の詳細（cwd・引数・PID など）はペインの「⋯」→「詳細」へ（DEC-142）、活動履歴は「⋯」→「活動履歴」へ（DEC-157）移した。
  */
@@ -394,11 +395,13 @@ export function RunSide({ r }: { r: any }) {
             </span>
           </span>
       </div>
-      <ChangesPanel
-        key={r.runId}
-        workspaceId={`run:${r.runId}`}
-        onPick={(selection) => showChangeBeside(r.runId, { target: `run:${r.runId}`, label: sessionLabel(r), projectId: r.projectId, projectName: r.projectName }, selection)}
-      />
+      <SideBody target={`run:${r.runId}`}>
+        <ChangesPanel
+          key={r.runId}
+          workspaceId={`run:${r.runId}`}
+          onPick={(selection) => showChangeBeside(r.runId, { target: `run:${r.runId}`, label: sessionLabel(r), projectId: r.projectId, projectName: r.projectName }, selection)}
+        />
+      </SideBody>
     </>
   );
 }
