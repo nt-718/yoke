@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-166：チャットにサブエージェント・スキル・裏の作業を出す（カード・入れ子の会話・いま動いているもの） · yoke docs</title><meta name="description" content="ユーザーのメモ（memo.md、2026-12-10）：「チャット画面にスキルの呼び出しや動いているエージェントがわかるようにしたい。サブエージェントなど」。提案（専用のカード・いま動いているものの帯・エージェントのツリー）に対して「全てお願いします」。"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-166.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-accepted">採用済み（記録時）</span></div><article class="prose"><h1 id="dec-166チャットにサブエージェントスキル裏の作業を出すカード入れ子の会話いま動いているもの">DEC-166：チャットにサブエージェント・スキル・裏の作業を出す（カード・入れ子の会話・いま動いているもの）</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-12-10">2026-12-10</time><span class="state-badge state-accepted">採用済み（記録時）</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><a href="DEC-38.html">DEC-38</a><a href="DEC-120.html">DEC-120</a></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-166</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><a href="DEC-178.html">DEC-178</a></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーのメモ（memo.md、2026-12-10）：「チャット画面にスキルの呼び出しや動いているエージェントがわかるようにしたい。サブエージェントなど」。提案（専用のカード・いま動いているものの帯・エージェントのツリー）に対して「全てお願いします」。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「会話ログの記録だけで状態を決め、チャットにサブエージェント・スキル・裏の作業のカード、入れ子の会話、いま動いているものを出す」。理由：Agent の呼出は1行のカードで、サブエージェントの会話は捨てられ、裏で動き続けているものが見えなかったため（ユーザーが提案を「全てお願いします」とした）。</p></a><a href="#consequences"><small>03 / 影響・確認</small><p>悪い点：裏の作業は、終わりの知らせがない間にメインが終わっていれば「不明」になる（終わったかを記録から確かめられないため）。</p></a></div><div class="decision-related"><small>関連（置き換えとは別）</small><a href="DEC-42.html">DEC-42</a><a href="DEC-64.html">DEC-64</a><a href="DEC-137.html">DEC-137</a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーのメモ（memo.md、2026-12-10）：「チャット画面にスキルの呼び出しや動いているエージェントがわかるようにしたい。サブエージェントなど」。提案（専用のカード・いま動いているものの帯・エージェントのツリー）に対して「全てお願いします」。</p>
+<p>これまでの表示：</p>
+<ul>
+<li>Agent（Task）の呼出は、ほかのツールと同じ1行のカードで、説明と依頼文だけを出していた。</li>
+<li>サブエージェントの会話（<code>isSidechain</code> の行）は捨てていた。</li>
+<li>Skill の呼出は汎用のカード（入力の最初の文字列）だった。</li>
+<li>裏で動かしたサブエージェント・コマンドは、「始めた」という結果が届いた時点で完了（✓）に見えていた。</li>
+<li>メインの応答が終わると「いまの動き」が消え、裏で動き続けているものが見えなかった。</li>
+</ul>
+<p>確認した環境：Claude Code 2.1.341 の実際の会話ログ（読み取りだけ）。</p>
+<ul>
+<li>サブエージェントの会話は <code>projects/&lt;cwd&gt;/&lt;session&gt;/subagents/agent-&lt;id&gt;.jsonl</code>（行はすべて <code>isSidechain: true</code>）。属性は同じ場所の <code>agent-&lt;id&gt;.meta.json</code>（<code>agentType</code>・<code>toolUseId</code>・<code>description</code>・<code>model</code> など）。</li>
+<li>前面の Agent の結果の行の <code>toolUseResult</code>：<code>status: &quot;completed&quot;</code>・<code>agentId</code>・<code>agentType</code>・<code>resolvedModel</code>・<code>totalDurationMs</code>・<code>totalTokens</code>・<code>totalToolUseCount</code>。結果は終わったときに書かれるので、動いている間は <code>agentId</code> がない。</li>
+<li>裏の Agent（<code>run_in_background</code>）の結果：<code>isAsync: true</code>・<code>status: &quot;async_launched&quot;</code>・<code>agentId</code>。</li>
+<li>裏のコマンド（Bash の <code>run_in_background</code>、または時間切れで裏へ回ったもの）の結果：<code>backgroundTaskId</code>。</li>
+<li>裏の作業が終わると、<code>&lt;task-notification&gt;</code>（<code>task-id</code>・<code>tool-use-id</code>・<code>status</code>（completed／failed など）・<code>summary</code>）が <code>queue-operation</code> の行・<code>attachment</code>（queued_command）の行・依頼の行（<code>content</code> が文字列）に書かれる。同じ知らせは何度も出る。</li>
+<li>Skill の結果の <code>toolUseResult</code>：<code>{success, commandName}</code>。スラッシュでスキルを呼ぶと、<code>&lt;command-name&gt;</code> の行の直後に、<code>isMeta</code> の行で <code>Base directory for this skill:</code> から始まるスキルの本文が読み込まれる。</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li>会話ログの記録だけで状態を決め、チャットにカード・入れ子の会話・いま動いているものを出す（採用）</li>
+<li><code>SubagentStart</code>／<code>SubagentStop</code> のフックで状態を決める</li>
+<li>属性ファイル（<code>meta.json</code>）だけで対応する</li>
+<li>サブエージェントの会話をメインの会話に混ぜて出す</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「会話ログの記録だけで状態を決め、チャットにサブエージェント・スキル・裏の作業のカード、入れ子の会話、いま動いているものを出す」。理由：Agent の呼出は1行のカードで、サブエージェントの会話は捨てられ、裏で動き続けているものが見えなかったため（ユーザーが提案を「全てお願いします」とした）。</p>
+<p><strong>データ</strong>（<code>adapters/transcript.rs</code>・<code>domain/subagent.rs</code>・<code>app/subagents.rs</code>）：状態は会話ログの記録だけで決める（端末の出力から推測しない）。会話はDBに保存しない（メインの会話ログと同じく、run 単位でメモリに持つ）。</p>
+<ul>
+<li>ツールの項目に <code>agent</code>（agentId・agentType・model・durationMs・totalTokens・toolUses）と <code>background</code>（taskId・status・summary・endedTs）を足す。</li>
+<li><code>&lt;task-notification&gt;</code> は呼出の項目に付け、依頼の行に来たものは発言として出さない。同じ知らせでは版を進めない。</li>
+<li>状態（<code>work_state</code>）：結果が失敗なら失敗（拒否なら停止）。結果がない間は、メインが動いていれば実行中、終わっていれば停止。裏の作業は終わりの知らせの状態で決める。知らせがない間は、メインが動いていれば実行中、終わっていれば<strong>不明</strong>（終わったかを記録から確かめられないため）。</li>
+<li>呼出とサブエージェントの会話ログの対応（<code>link</code>）は、結果の <code>agentId</code> → 属性の <code>toolUseId</code>（前面で動いている間）→ 依頼文の先頭200文字の一致、の順。属性ファイルがない版でも、依頼文で対応できる。</li>
+<li>入れ子（サブエージェントの中のサブエージェント）は、親の会話ログの中の呼出として扱い、親の直後に並べる（深さ8まで）。</li>
+<li>スラッシュの行（<code>&lt;command-name&gt;</code>）に <code>cmd</code>、その直後にスキルの本文が読み込まれたら <code>skill</code> を付ける。</li>
+<li>サブエージェントの会話ログは、メインの会話に Agent の呼出があるときだけ探す（1秒ごとにフォルダを見て、追記分だけ読む）。</li>
+</ul>
+<p><strong>IPC</strong>：<code>conversation_agents(runId)</code> → <code>{available, agents, background}</code>。<code>conversation_agent_read(runId, agentId, knownRev)</code> → サブエージェントの会話（<code>conversation_read</code> と同じ形）。<code>session_now</code> の各 run に、動いている <code>agents</code>・<code>background</code> を足す。</p>
+<p><strong>チャット</strong>：</p>
+<ul>
+<li><strong>サブエージェントのカード</strong>：状態・種類・裏かどうか・モデル・ツールの回数・サブエージェントのコンテキストの量・所要時間（動いている間は経過秒）。動いている間は、そのサブエージェントがいましていることを1行で出す。開くと依頼・結果、「サブエージェントの会話を見る」で中の会話を一段下げて出す（チャットと同じ描き方。入れ子のカードも同じ）。</li>
+<li><strong>スキルのカード</strong>：「スキル」の印・名前・プラグイン名・引数。名前を押すと、スキル画面の検索に入れて開く。スラッシュで呼んだ行も、スキルなら同じ印（スキルでなければ「コマンド」）。</li>
+<li><strong>裏のコマンド</strong>：カードに「裏で実行中／完了／失敗／停止」の印。</li>
+<li><strong>いま動いているもの</strong>（入力欄の上）：これまでの「作業中」の行を広げ、メインの今していることの下に、動いているサブエージェント（入れ子は字下げ）と裏の作業を1行ずつ出す。押すと会話のその呼出へ移って開く。応答が終わっても裏で動いているものがあれば「応答は終わりました。裏で N 件動いています」と出し、応答の終わりと作業の終わりを分ける（CLAUDE.md の原則）。</li>
+<li><strong>サイドメニュー</strong>：動いているサブエージェント・裏の作業があれば「サブN」「裏N」の印。</li>
+<li><strong>活動履歴</strong>（ペインの「⋯」）：先頭に、サブエージェントの呼出のツリーと裏の作業の一覧（状態・種類・モデル・ツールの回数・量・所要時間）。</li>
+</ul>
+<h3 id="consequences">Consequences<a class="heading-anchor" href="#consequences" aria-label="Consequences — このページ">#</a></h3>
+<ul>
+<li>悪い点：裏の作業は、終わりの知らせがない間にメインが終わっていれば「不明」になる（終わったかを記録から確かめられないため）。</li>
+</ul>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>unit（Rust）：<code>transcript::tests::claude_agent_and_background_calls</code>（前面・裏の Agent、結果の記録、終わりの知らせの重複）、<code>sidechain_log_is_read_for_subagents</code>、<code>claude_context_points_per_response</code>（スラッシュの行とスキルの判定）、<code>domain::subagent::tests</code>（状態・対応の順）、<code>app::subagents::tests::views_link_nested_agents_and_background_work</code>（入れ子の並び・裏のコマンドの失敗・メインの終了後の状態）、デモの会話の読み込み（<code>demo_conversations_parse</code>）。</li>
+<li>unit（TypeScript）：<code>agentsView.test.ts</code>（状態の表示・スキル名・動いているものの数）。</li>
+<li>実際の会話ログ：Claude Code 2.1.341 の会話ログで、<code>toolUseResult</code>・<code>&lt;task-notification&gt;</code>・属性ファイル・スキルの本文の行の形を確かめた（読み取りだけ）。</li>
+<li>デモ（run-demo-3）に、スキルの呼出とサブエージェント（会話つき）を足した。</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="subagentstartsubagentstop-のフックで状態を決める"><code>SubagentStart</code>／<code>SubagentStop</code> のフックで状態を決める<a class="heading-anchor" href="#subagentstartsubagentstop-のフックで状態を決める" aria-label="SubagentStart／SubagentStop のフックで状態を決める — このページ">#</a></h3>
+<ul>
+<li>悪い点：セッションごとの設定（hooks）を増やすことになり、裏の作業（Bash）の終わりは分からない。会話ログには CLI 自身が読む記録（結果と終わりの知らせ）があり、チャットの表示（DEC-38）・いまの動き（DEC-120）も会話ログから作っている。</li>
+</ul>
+<h3 id="属性ファイルmetajsonだけで対応する">属性ファイル（<code>meta.json</code>）だけで対応する<a class="heading-anchor" href="#属性ファイルmetajsonだけで対応する" aria-label="属性ファイル（meta.json）だけで対応する — このページ">#</a></h3>
+<ul>
+<li>悪い点：公式の形式ではなく、ない版もありうる。</li>
+</ul>
+<h3 id="サブエージェントの会話をメインの会話に混ぜて出す">サブエージェントの会話をメインの会話に混ぜて出す<a class="heading-anchor" href="#サブエージェントの会話をメインの会話に混ぜて出す" aria-label="サブエージェントの会話をメインの会話に混ぜて出す — このページ">#</a></h3>
+<ul>
+<li>悪い点：並行して動くと順序が入り交じって読めない。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>変更する判断：<a href="DEC-38.html">DEC-38</a> の一部（会話ログのサブエージェントの行を、別の会話として読む）、<a href="DEC-120.html">DEC-120</a> の一部（いまの動きにサブエージェント・裏の作業を足す）</li>
+<li>関連：DEC-42（活動履歴）、DEC-64（スラッシュコマンド）、DEC-137（<code>@</code> のサブエージェントの候補）</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>GUI での実際の操作（カードの開閉・入れ子の会話・帯から呼出へ移る・スキル画面を開く）は、この作業では確かめていない（型検査・単体テストまで）。</li>
+<li>終わったサブエージェントに SendMessage で続きを頼んだとき、もう一度動いていることは出せない（終わりの知らせの後は完了のまま）。</li>
+<li>会話ログの大きな初回の読み込みで古い部分を省いたとき（DEC-38）、省いた部分にある呼出のサブエージェントは一覧に出ない。</li>
+<li>Codex はサブエージェントの記録を読まない（出さない）。</li>
+<li>会話ログ・属性ファイルは CLI の内部形式で、版によって変わりうる。読めない値は null にして表示を続ける。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#consequences">Consequences</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#subagentstartsubagentstop-のフックで状態を決める">SubagentStart／SubagentStop のフックで状態を決める</a><a class="toc-link depth-3" href="#属性ファイルmetajsonだけで対応する">属性ファイル（meta.json）だけで対応する</a><a class="toc-link depth-3" href="#サブエージェントの会話をメインの会話に混ぜて出す">サブエージェントの会話をメインの会話に混ぜて出す</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

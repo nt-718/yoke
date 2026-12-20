@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>yokeの使い方 · yoke docs</title><meta name="description" content="フォルダを選び、依頼を書き、エージェントとの会話を始めます。このページでは、最初の作業から、複数の会話の整理、変更の確認までを順に説明します。yokeは利用者が導入・認証したClaude Code・Codex CLIを使います。"><meta name="color-scheme" content="light"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="assets/styles.css"><script src="assets/client.js" defer></script></head><body class="page-usage category-guides" data-docs="{&quot;source&quot;:&quot;assets/search-index.js&quot;,&quot;base&quot;:&quot;&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="index.html">はじめに</a><a class=" active" href="usage.html" aria-current="page">使い方</a><a class="" href="architecture.html">アーキテクチャ</a><a class="" href="documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="en/usage.html" lang="en">English</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="index.html">はじめに</a><a class="nav-link active" href="usage.html" aria-current="page">使い方</a><a class="nav-link" href="architecture.html">アーキテクチャ</a><a class="nav-link" href="documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="reference/docs/00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="reference/docs/01-functional-requirements.html">機能要件</a><a class="nav-link" href="reference/docs/02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="reference/docs/components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="reference/docs/04-data-and-events.html">データとイベント</a><a class="nav-link" href="reference/docs/05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="reference/docs/06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="reference/docs/09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="reference/CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="reference/docs/13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="reference/docs/11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="index.html">はじめに</a><a class="nav-link active" href="usage.html" aria-current="page">使い方</a><a class="nav-link" href="architecture.html">アーキテクチャ</a><a class="nav-link" href="documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="reference/docs/00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="reference/docs/01-functional-requirements.html">機能要件</a><a class="nav-link" href="reference/docs/02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="reference/docs/components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="reference/docs/04-data-and-events.html">データとイベント</a><a class="nav-link" href="reference/docs/05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="reference/docs/06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="reference/docs/09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="reference/CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="reference/docs/13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="reference/docs/11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>GUIDE / 01</span><a href="https://github.com/nt-718/yoke/blob/main/docs/22-usage.md">Markdown原稿 ↗</a></div><article class="prose"><h1 id="yokeの使い方">yokeの使い方</h1>
+<p class="source-language-switch"><a href="en/usage.html">English</a></p>
+<p class="page-intro">フォルダを選び、依頼を書き、エージェントとの会話を始めます。このページでは、最初の作業から、複数の会話の整理、変更の確認までを順に説明します。yokeは利用者が導入・認証したClaude Code・Codex CLIを使います。</p>
+<h2 id="動作環境">動作環境<a class="heading-anchor" href="#動作環境" aria-label="動作環境 — このページ">#</a></h2>
+<ul>
+<li>macOS 14以降 / Apple Silicon（開発・確認は macOS 15.4.1）</li>
+<li>Node.js 24（<code>.node-version</code> = 24.4.1）、Rust（<code>rust-toolchain.toml</code> = 1.100.0）、Xcode Command Line Tools（git）</li>
+<li>使うCLIを事前に導入・ログインしておく：Claude Code（<code>claude</code>）、Codex（<code>codex</code>）</li>
+</ul>
+<h2 id="起動">起動<a class="heading-anchor" href="#起動" aria-label="起動 — このページ">#</a></h2>
+<pre><code class="language-bash">npm ci
+npm run dev      # yoke-bridgeとyoke-cliをビルドしてから tauri dev を起動
+</code></pre>
+<p>開発起動はチェックアウト内の <code>.dev-data/</code> に保存します。通常利用のデータとは分かれます。検証用Python依存も含む準備は <a href="reference/CONTRIBUTING.html">開発・貢献の手順</a> を参照してください。</p>
+<figure class="media diagram"><a class="media-link" href="media/docs/diagrams/first-task.svg" data-lightbox="" aria-label="画像を拡大: 最初の作業：フォルダを選び、依頼して、変更を確認する"><img src="media/docs/diagrams/first-task.svg" alt="最初の作業：フォルダを選び、依頼して、変更を確認する" loading="lazy" decoding="async"/><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>最初の作業：フォルダを選び、依頼して、変更を確認する</span></figcaption></figure>
+<h3 id="1-作業するフォルダを選ぶ">1. 作業するフォルダを選ぶ<a class="heading-anchor" href="#1-作業するフォルダを選ぶ" aria-label="1. 作業するフォルダを選ぶ — このページ">#</a></h3>
+<p>初回のダッシュボードには「フォルダを選ぶ」だけが出ます。リポジトリのフォルダを選んでください。未登録状態に架空の使用量やセッションは表示しません。</p>
+<h3 id="2-頼むことを書く">2. 頼むことを書く<a class="heading-anchor" href="#2-頼むことを書く" aria-label="2. 頼むことを書く — このページ">#</a></h3>
+<p>「頼むこと」に依頼を入力します。たとえば「ログイン後に画面が更新されない原因を調べ、修正案を出してください」のように、対象と期待する結果を書きます。タスク名・ブランチ（<code>yoke/…</code>）・分岐元は自動で決まり、入力欄の下の1行を開くと変えられます。</p>
+<h3 id="3-開始して会話を進める">3. 開始して、会話を進める<a class="heading-anchor" href="#3-開始して会話を進める" aria-label="3. 開始して、会話を進める — このページ">#</a></h3>
+<p>「開始」を押すとエージェントが起動し、依頼を最初のメッセージとして送ります。「作成」は起動せずに登録する操作です。CLI側で信頼や認証の確認が出た場合は、その内容を確認して進めます。</p>
+<p>架空のデータで画面を見るには、設定 → 診断 → モード で切り替えます（実データとは別のDB。CLIは起動しません）。</p>
+<p>タスクの作成は、⌘N・プロジェクトの見出し・タスク一覧とも「新しい作業」の同じ画面です。タスクだけ先に登録するときは、入力欄の下の要約を開き、「作業場所」で「開始時に選ぶ（タスクだけ作成）」を選んで「作成」を押します。リポジトリ未登録のプロジェクトでも使え、タスク名だけの登録もできます。</p>
+<h2 id="ダッシュボードで次の対応を選ぶ">ダッシュボードで次の対応を選ぶ<a class="heading-anchor" href="#ダッシュボードで次の対応を選ぶ" aria-label="ダッシュボードで次の対応を選ぶ — このページ">#</a></h2>
+<figure class="media screenshot"><a class="media-link" href="media/docs/screenshots/01-dashboard.png" data-lightbox="" aria-label="画像を拡大: ダッシュボードの見方：1. レビュー待ち、2. 対応待ち、3. セッション一覧"><img src="media/docs/screenshots/01-dashboard.png" alt="ダッシュボードの見方：1. レビュー待ち、2. 対応待ち、3. セッション一覧" loading="lazy" decoding="async" width="2880" height="1800"/><span class="annotation" aria-hidden="true" style="left:22%;top:14%">1</span><span class="annotation" aria-hidden="true" style="left:72%;top:14%">2</span><span class="annotation" aria-hidden="true" style="left:22%;top:28%">3</span><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>ダッシュボードの見方：1. レビュー待ち、2. 対応待ち、3. セッション一覧</span><small>参考画面 · 2026-11-30撮影 · 架空のデモデータ</small></figcaption></figure>
+<ol>
+<li><strong>レビュー待ち</strong>：応答やセッションが終了したタスクを開き、変更を確認します。</li>
+<li><strong>対応待ち</strong>：承認や入力が必要な会話へ移動します。表示される内容を確認して答えます。</li>
+<li><strong>セッション一覧</strong>：並行している作業のCLI・状態・観測された使用量を見渡せます。</li>
+</ol>
+<p>写真は2026-11-30のデモです。初回起動時はこの一覧ではなく、フォルダを選ぶ入口が表示されます。CLIが提供しない詳細状態は「不明」のまま扱います。</p>
+<h2 id="ワークスペースタブ分割ペイン">ワークスペース（タブ・分割ペイン）<a class="heading-anchor" href="#ワークスペースタブ分割ペイン" aria-label="ワークスペース（タブ・分割ペイン） — このページ">#</a></h2>
+<figure class="media screenshot"><a class="media-link" href="media/docs/screenshots/03-workspace-session.png" data-lightbox="" aria-label="画像を拡大: ワークスペースの見方：1. セッション一覧、2. 会話、3. 変更の確認"><img src="media/docs/screenshots/03-workspace-session.png" alt="ワークスペースの見方：1. セッション一覧、2. 会話、3. 変更の確認" loading="lazy" decoding="async" width="2880" height="1800"/><span class="annotation" aria-hidden="true" style="left:8%;top:38%">1</span><span class="annotation" aria-hidden="true" style="left:44%;top:16%">2</span><span class="annotation" aria-hidden="true" style="left:86%;top:13%">3</span><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>ワークスペースの見方：1. セッション一覧、2. 会話、3. 変更の確認</span><small>参考画面 · 2026-11-30撮影 · 架空のデモデータ</small></figcaption></figure>
+<ol>
+<li><strong>左：セッション一覧</strong> — 会話を切り替え、別のタスクへ移動します。</li>
+<li><strong>中央：会話と端末</strong> — エージェントへの依頼・返答・CLIの操作を扱います。</li>
+<li><strong>右：変更の確認</strong> — フォーカス中のペインに対応する差分・履歴・詳細を確認します。</li>
+</ol>
+<p>起動したセッションは「ワークスペース」で開きます。複数のリポジトリ・ブランチのセッションをタブと分割ペインで並べ、1つのウィンドウで操作できます。タブやペインを閉じてもエージェントのCLIは停止しません（停止はペインの「⋯」→「停止」）。右パネル（変更・履歴・詳細）は、フォーカス中のペインに追従します。ペインからは、そのセッションの作業フォルダ（worktree）をCursor・VS Code・ターミナル・Finderなどで開けます。既定のアプリは 設定 → 一般 → アプリ連携 で選びます。</p>
+<p>プロジェクトやタスクのページから会話を開く・再開すると、そのページのペインに表示します。サイドメニューから開くときも、フォーカス中のページを使います。会話をすでに表示している場合は、その場所へ移ります。再開した会話は、前の表示が残っていればそのペインで続きます。⌘クリックなどで分割を選んだ場合は、ページの隣に並べられます。</p>
+<h3 id="キーボードで操作する">キーボードで操作する<a class="heading-anchor" href="#キーボードで操作する" aria-label="キーボードで操作する — このページ">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>キー</th><th>操作</th></tr></thead><tbody><tr><td>⌘N</td><td>新しい作業</td></tr><tr><td>⌘P・⌘K ／ ⇧⌘P</td><td>クイックオープン ／ コマンドパレット（⌘Enterで右に分割して開く）</td></tr><tr><td>⌘T</td><td>新しいタブ</td></tr><tr><td>⌘D ／ ⇧⌘D</td><td>右に分割 ／ 下に分割</td></tr><tr><td>⌘W</td><td>ペインを閉じる（最後のペインならタブ）</td></tr><tr><td>⌘1〜⌘9</td><td>タブを切り替える（⌘9は最後のタブ）</td></tr><tr><td>⇧⌘] ／ ⇧⌘[ ・ ⌃Tab ／ ⌃⇧Tab</td><td>次のタブ ／ 前のタブ</td></tr><tr><td>⌥⌘] ／ ⌥⌘[</td><td>ページの中の次のタブ ／ 前のタブ（タブの上では ← →）</td></tr><tr><td>⌥⌘←↑↓→</td><td>隣のペインへ移動</td></tr><tr><td>⇧⌘↩</td><td>ペインを最大化 ／ 戻す</td></tr><tr><td>⌘F</td><td>チャット・端末の検索</td></tr><tr><td>⌘J</td><td>次の対応待ちへ移動</td></tr><tr><td>設定したキー</td><td>どのアプリからでも yoke を呼ぶ（設定 → 一般 → キーボード）</td></tr><tr><td>⌥⌘T ／ ⌥⌘E</td><td>フォーカス中のペインの作業フォルダでシェル ／ エディタを開く</td></tr><tr><td>⌃`</td><td>チャット ／ 端末</td></tr><tr><td>⌘B ／ ⇧⌘I</td><td>サイドメニュー ／ アシスタント</td></tr><tr><td>⌃⌘1〜⌃⌘8</td><td>画面を切り替える</td></tr><tr><td>⇧⌘W</td><td>ウィンドウを閉じる（アプリとセッションは継続）</td></tr><tr><td>f ／ ⌘L</td><td>ヒント：画面の押せる物すべてに記号を出し、打って押す（⇧付きで⌘クリック、⌥付きで右クリックのメニュー）</td></tr><tr><td>?</td><td>キー一覧</td></tr></tbody></table></div>
+<h3 id="シェルエディタのペイン">シェル・エディタのペイン<a class="heading-anchor" href="#シェルエディタのペイン" aria-label="シェル・エディタのペイン — このページ">#</a></h3>
+<p>ペインの「⋯」または ⌥⌘T・⌥⌘E で、その作業フォルダのログインシェルやエディタ（既定は nvim）を開けます。シェルのペインを閉じるとシェルも終了します（実行中のプロセスや未保存のファイルがあれば確認します）。設定 → 一般 → アプリ連携 で無効にできます。</p>
+<h3 id="タスク変更のペイン">タスク・変更のペイン<a class="heading-anchor" href="#タスク変更のペイン" aria-label="タスク・変更のペイン — このページ">#</a></h3>
+<p>タスクや変更の画面は、新しいタブ・右に分割・下に分割を選んで開けます（ボタンの横の ▾）。エージェントの隣に並べられ、別のプロジェクトの画面も混在できます。同じものを複数のペインで開けて、未保存の編集はペインごとに保持します。同じタスクを別の画面で更新した場合は、保存時に競合として扱い、編集内容を残します。</p>
+<h3 id="編集の保持">編集の保持<a class="heading-anchor" href="#編集の保持" aria-label="編集の保持 — このページ">#</a></h3>
+<p>ルール・メモリ・スキル・エージェント・タスクの編集は、画面を移動しても残ります。ペインの配置は再起動後も復元しますが、<strong>未保存の編集はメモリ上だけ</strong>で、未保存のまま終了しようとすると確認します。</p>
+<h3 id="頼むことの受け渡し">頼むことの受け渡し<a class="heading-anchor" href="#頼むことの受け渡し" aria-label="頼むことの受け渡し — このページ">#</a></h3>
+<p>「開始」では最初のメッセージとして送ります。起動後に渡すときは、ペインの「⋯」→「頼むことを端末へ入力」で貼り付けます（Enterは送らないので、確認してから送信してください）。</p>
+<h3 id="途中でcliを切り替える">途中でCLIを切り替える<a class="heading-anchor" href="#途中でcliを切り替える" aria-label="途中でCLIを切り替える — このページ">#</a></h3>
+<p>ペインの「⋯」→「Codexで続ける」（Codexからは「Claude Codeで続ける」）。引き継ぎメモを確認・編集し、同じタスク・作業フォルダで新しいセッションを始めます。会話はメモとして引き継ぐため、必要な決定事項を書き足せます。元のセッションは新しいCLIの起動後に止めます（切替可）。</p>
+<h3 id="チャットの途中から分岐する">チャットの途中から分岐する<a class="heading-anchor" href="#チャットの途中から分岐する" aria-label="チャットの途中から分岐する — このページ">#</a></h3>
+<p>発言・返答にカーソルを合わせ、「ここから分岐」を押します。選んだ発言までの会話をテキストで確認・編集して「分岐を開く」と、元のチャットの右に新しい会話を開きます。Claude Code・Codexを選べます。元の会話は止めず、同じタスク・作業フォルダを共有します。ファイルの巻き戻しや、画像・ツールの結果・CLI内部の状態の複製は行いません。必要な情報は起動前の文に追記してください。</p>
+<h3 id="ブックマーク">ブックマーク<a class="heading-anchor" href="#ブックマーク" aria-label="ブックマーク — このページ">#</a></h3>
+<p>見返したい発言・返答にカーソルを合わせ、栞のボタンを押します。チャットの右上の栞から、その会話のブックマークを開いて発言へ移れます。タスクの画面の「ブックマーク」には、そのタスクのすべての会話（終わったものも）のブックマークが並びます。</p>
+<h3 id="claude-code-の信頼の確認を毎回出さない">Claude Code の信頼の確認を毎回出さない<a class="heading-anchor" href="#claude-code-の信頼の確認を毎回出さない" aria-label="Claude Code の信頼の確認を毎回出さない — このページ">#</a></h3>
+<p>yoke は作業ごとに新しい作業フォルダを作るため、Claude Code が「このフォルダを信頼しますか」を毎回聞きます。置き場（既定 <code>~/dev/worktrees</code>。設定で変えていればそのフォルダ）で1回 <code>claude</code> を起動し、「Yes, I trust this folder」を選ぶと、その中の作業フォルダでは聞かれなくなります。タスクで選んだ auto モードは、「開始」でそのまま起動します（エージェントの引数に書いた auto は、起動内容の確認を出します）。</p>
+<h3 id="effort推論の労力">effort（推論の労力）<a class="heading-anchor" href="#effort推論の労力" aria-label="effort（推論の労力） — このページ">#</a></h3>
+<p>タスクの起動の設定・「新しい作業」で選ぶと、起動時に Claude Code の <code>--effort</code> で渡します。起動後はチャットの入力欄の下の「effort」で <code>/effort</code> を送れます（表示はこの画面から送った値）。Codex では選べません。</p>
+<h3 id="別ウィンドウ一覧表示の大きさ">別ウィンドウ・一覧表示の大きさ<a class="heading-anchor" href="#別ウィンドウ一覧表示の大きさ" aria-label="別ウィンドウ・一覧表示の大きさ — このページ">#</a></h3>
+<p>タブを右クリック →「別ウィンドウで開く」で、そのタブを新しいウィンドウへ移します。ウィンドウを閉じるとタブはメインへ戻り、セッションは止まりません。再起動すると同じ位置に開き直します。一覧表示では、タブの境目をドラッグして大きさを変えられます（ダブルクリックで均等）。</p>
+<h2 id="変更を確認して片付ける">変更を確認して片付ける<a class="heading-anchor" href="#変更を確認して片付ける" aria-label="変更を確認して片付ける — このページ">#</a></h2>
+<p>タスクにステータスはありません。セッションが終了したか、応答を終えたタスクはダッシュボードの「レビュー待ち」に出ます。</p>
+<ol>
+<li>タスクや右パネルの「変更」で、差分と比較基準を確認します。</li>
+<li>必要な修正があれば、会話を続けて依頼します。</li>
+<li>確認が済んだら「アーカイブ」で片付けます。作業フォルダも一緒に片付けられます。</li>
+</ol>
+<blockquote>
+<p>ペインを閉じる、CLIを停止する、タスクをアーカイブする操作は別です。ペインを閉じてもCLIは継続し、応答やプロセスが終了してもタスクは自動でアーカイブされません。</p>
+</blockquote>
+<h2 id="ルールと働き方を整える">ルールと働き方を整える<a class="heading-anchor" href="#ルールと働き方を整える" aria-label="ルールと働き方を整える — このページ">#</a></h2>
+<h3 id="エージェント">エージェント<a class="heading-anchor" href="#エージェント" aria-label="エージェント — このページ">#</a></h3>
+<p>「誰がやるか」（働き方と話し方）を決める設定です。「作成」で「振る舞いの例」（職人・先生・辛口レビュアー・相談相手）を選び、直して保存します。プロジェクトの CLAUDE.md とスキルは、どのエージェントでも読まれます（「読み込む文脈」が「リポジトリの設定も」のとき。新しいエージェントの既定。リポジトリの許可と hooks も効きます）。置き場所の目安は、プロジェクトの決まりは CLAUDE.md、手順は <code>.claude/skills</code>、人に見せない自分だけの決まりはライブラリのルールの「常に渡す」です。前からあるエージェントの設定は変わりません。「選んだものだけ」のエージェントを起動に選ぶと、CLAUDE.md とスキルを読まないことを知らせます。</p>
+<h3 id="スキルの利用状態">スキルの利用状態<a class="heading-anchor" href="#スキルの利用状態" aria-label="スキルの利用状態 — このページ">#</a></h3>
+<p>CLIごとに「未配置」「配置済み」「読み込み確認済み」などを表示します。yokeで作ったスキルは、CLIのスキルのフォルダへ配置すると使えます。</p>
+<h3 id="ツール">ツール<a class="heading-anchor" href="#ツール" aria-label="ツール — このページ">#</a></h3>
+<p>AI が使うスクリプトや OpenAPI のファイルを「ライブラリ」→「ツール」に登録し、エージェントに持たせると、起動時に名前・用途・呼び方・場所が渡ります（中身は渡しません）。yoke はファイルを写さず、実行もしません。実行の確認は CLI に任せます。</p>
+<h3 id="プレイブック">プレイブック<a class="heading-anchor" href="#プレイブック" aria-label="プレイブック — このページ">#</a></h3>
+<p>作業の進め方の型です。「ライブラリ」→「プレイブック」で、段（やること・使うスキル・終わりの条件）、全体の終わりの条件、エージェント、頼むことのひな形を作ります。バグ修正・機能の追加・小さな変更・リファクタリング・セキュリティ修正・試作の6つは最初から入っていて、直すことも、使わないものをアーカイブすることもできます。手順の中身はスキルに書いて、段から選びます。「新しい作業」でプレイブックを選ぶと、タスクに写り、初めて作業フォルダで起動したときに計画の「残り」に段が入ります。段のスキルはそのセッションで読み込みます（Claude Code）。後でプレイブックを直しても、始めた作業は変わりません。</p>
+<p>CLIが見つからない場合は、起動の画面から再検出や実行ファイルの指定ができます。</p>
+<p>サイドメニューのプロジェクト選択は、起動時は「すべてのプロジェクト」で、全プロジェクトのセッションを一覧できます。プロジェクトを選ぶと、そのプロジェクトのセッションと未着手のタスクに絞れます（⌘クリックで右に分割して開く）。</p>
+<h2 id="使用量の読み方">使用量の読み方<a class="heading-anchor" href="#使用量の読み方" aria-label="使用量の読み方 — このページ">#</a></h2>
+<figure class="media screenshot"><a class="media-link" href="media/docs/screenshots/13-usage.png" data-lightbox="" aria-label="画像を拡大: 使用量の画面：セッションで観測した値と、アカウントの履歴・利用枠を分けて表示"><img src="media/docs/screenshots/13-usage.png" alt="使用量の画面：セッションで観測した値と、アカウントの履歴・利用枠を分けて表示" loading="lazy" decoding="async" width="2880" height="1800"/><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>使用量の画面：セッションで観測した値と、アカウントの履歴・利用枠を分けて表示</span><small>参考画面 · 2026-11-30撮影 · 架空のデモデータ</small></figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>表示</th><th>意味</th><th>読むときの注意</th></tr></thead><tbody><tr><td>セッション・日別のトークン</td><td>対象のrunから観測できた使用量</td><td>計測範囲が一部の場合があります</td></tr><tr><td>アカウントの履歴・利用枠</td><td>CLIから取得したアカウント単位の情報</td><td>セッションの使用量へ足しません</td></tr><tr><td>推定費用</td><td>CLIが報告した見積もり</td><td>確定請求とは別です</td></tr><tr><td>未取得・「—」</td><td>まだ取得できない、または非対応</td><td>0として読みません</td></tr></tbody></table></div>
+<p>上の画像は架空のデモ値です。取得元・取得時刻・計測範囲を確認してください。詳しくは <a href="reference/docs/06-usage-and-dashboard.html">トークン、利用枠、費用の意味</a>。</p>
+<h2 id="yoke-cli">yoke-cli<a class="heading-anchor" href="#yoke-cli" aria-label="yoke-cli — このページ">#</a></h2>
+<p><code>yoke-cli</code> は、起動中のyokeをスクリプトやAIから操作するコマンドです。設定 → CLI → yoke-cli でPATHに追加し、<code>yoke-cli --help</code> で使い方を見られます。<code>--json</code> で機械向けの出力になります。yokeから起動したセッションが、起動や外部への変更を伴う操作をするときは、画面で許可を求めます。</p>
+<p>アプリのビルド（ローカル用。署名・公証はしていません）：</p>
+<pre><code class="language-bash">npm run build    # target/release/bundle/macos/yoke.app
+</code></pre>
+<p>アプリアイコンの原稿は <code>design/app-icon.svg</code> です。編集後に <code>npm run icons:generate</code> で <code>src-tauri/icons/</code> のPNG・ICNS・ICOを再生成し、アプリを再ビルドすると反映されます。</p>
+<h2 id="検証">検証<a class="heading-anchor" href="#検証" aria-label="検証 — このページ">#</a></h2>
+<pre><code class="language-bash">npm run check       # 型検査・文言の検査・画面とRustのテスト（fixture CLIと実bridgeの結合テストを含む）・文書・Schema・ER・図の検証
+npm run lint:rust   # rustfmt と clippy（-D warnings）
+</code></pre>
+<p>作業ごとに worktree を分けるときは <code>npm run worktree:new -- &lt;名前&gt;</code> を使います。<code>../yoke-&lt;名前&gt;</code> に main から同名の枝を作り、node_modules を共有し、main のビルド済み <code>target/debug</code> を APFS のクローンで流用します（初回ビルド約6分 → 1分弱）。写し元を変えるときは <code>--from &lt;作業ツリー&gt;</code> を付けます。cargo の <code>MACOSX_DEPLOYMENT_TARGET</code> は <code>.cargo/config.toml</code> で tauri と揃えています。値を変えるときは <code>src-tauri/tauri.conf.json</code> の <code>minimumSystemVersion</code> と一緒に変えます（<a href="reference/docs/adr/DEC-187.html">DEC-187</a>）。</p>
+<p>実CLIでの確認（モデル呼出が発生します。一時フォルダで実行）：</p>
+<pre><code class="language-bash">cargo build -p yoke-bridge
+cargo run -p yoke-core --example real_check -- codex  /tmp/yoke-real-codex    # PTY起動・停止とアカウント読取（モデル呼出なし）
+cargo run -p yoke-core --example real_check -- claude /tmp/yoke-real-claude   # 短い依頼→応答終了→/exit
+cargo run -p yoke-core --example real_check -- claude-resume /tmp/yoke-real-claude  # 同じ会話を再開して承認フローを確認
+</code></pre>
+<p><code>YOKE_DATA_DIR=/absolute/path</code> を付けて起動すると、保存先を実データと分けられます（検証用）。</p>
+<h2 id="表示言語">表示言語<a class="heading-anchor" href="#表示言語" aria-label="表示言語 — このページ">#</a></h2>
+<p>日本語と英語に対応しています。既定はmacOSに合わせます（第1言語が日本語なら日本語、それ以外は英語）。設定 → 一般 → 表示 → 言語、またはコマンドパレットで変えられます。アプリ・メニュー・通知・yoke-cli が従います。詳しくは <a href="reference/docs/19-english-plan.html">docs/19</a>。</p>
+<h2 id="仕組みの要点">仕組みの要点<a class="heading-anchor" href="#仕組みの要点" aria-label="仕組みの要点 — このページ">#</a></h2>
+<ul>
+<li>CLIは実行ファイル＋引数配列でPTY起動し、シェル文字列に埋め込みません。画面を切り替えてもプロセスと端末は保持します。</li>
+<li>Claude Codeの状態・usageは、yokeから起動したセッションに限り <code>--settings</code>（hooks・status line）と環境変数（OpenTelemetry）で取得します。既存の設定ファイルは書き換えず、既存のhooksはそのまま動きます。hooksは観測専用です。例外は承認・質問で、チャットで人が押した答えだけを返します（Claude Code 2.1.332以降）。</li>
+<li>「承認待ち」「応答終了」は公式シグナル（hooks）だけで判定し、端末出力の正規表現では判定しません。応答終了でタスクを完了にはしません。</li>
+<li>Codexは既存TUIをPTYで起動し、アカウントの利用枠/履歴だけを読み取り専用のapp-serverで取得します（PTYのセッションへは割り当てません）。</li>
+<li>未取得の値は「未取得/—」で示し、0と区別します。トークン実測・CLI報告の推定費用・プランの利用枠・確定請求を混同しません。</li>
+<li>データはこのMac内（<code>~/Library/Application Support/app.yoke.desktop/</code>）のSQLiteとMarkdown。暗号化はしていません。端末の全出力と、端末・チャットで送ったプロンプトの本文は保存しません（タスクの「頼むこと」など、yokeに登録した文は保存します）。</li>
+</ul>
+<h2 id="構成">構成<a class="heading-anchor" href="#構成" aria-label="構成 — このページ">#</a></h2>
+<pre><code class="language-text">src/                  React + TypeScript（画面、xterm.js端末、IPCクライアント）
+src-tauri/            Tauriホスト（限定的なIPCコマンド、ウィンドウ、メニュー、通知、ネイティブダイアログ）
+crates/yoke-core/     ドメイン（純粋）・SQLite永続化・アダプタ（PTY/Git/Claude/Codex/受信口/OTLP）・ユースケース
+crates/yoke-bridge/   Claude Codeのhooks/status lineから呼ばれ、ローカル受信口へ転送する小さなバイナリ
+crates/yoke-cli/      起動中のyokeを操作するコマンド
+crates/yoke-i18n/     表示言語と文言のマクロ
+docs/ contracts/ database/ examples/ design/ tools/   文書・イベント契約・検証用fixture・画像・検査器
+</code></pre>
+<h2 id="関連資料">関連資料<a class="heading-anchor" href="#関連資料" aria-label="関連資料 — このページ">#</a></h2>
+<ul>
+<li>実装状況・受け入れ条件の結果：<a href="reference/IMPLEMENTATION_STATUS.html">IMPLEMENTATION_STATUS.md</a></li>
+<li>判断記録（ADR）：<a href="reference/docs/adr/TEMPLATE.html">docs/adr/</a>（一覧・未検証事項は <a href="reference/docs/13-decisions-and-open-questions.html">docs/13-decisions-and-open-questions.md</a>）</li>
+<li>仕様（要件・画面・データ契約・受け入れ条件）：<a href="index.html">docs/INDEX.md</a></li>
+<li>技術図：<a href="architecture.html">アーキテクチャ・データフロー</a>、<a href="reference/docs/04-data-and-events.html">ER図・観測データのフロー</a></li>
+</ul></article><nav class="page-pager" aria-label="ドキュメントのメニュー"><a class="pager-link" href="index.html"><small>← 前のページ</small><span>はじめに</span></a><a class="pager-link" href="architecture.html"><small>次のページ →</small><span>アーキテクチャ</span></a></nav><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#動作環境">動作環境</a><a class="toc-link depth-2" href="#起動">起動</a><a class="toc-link depth-3" href="#1-作業するフォルダを選ぶ">1. 作業するフォルダを選ぶ</a><a class="toc-link depth-3" href="#2-頼むことを書く">2. 頼むことを書く</a><a class="toc-link depth-3" href="#3-開始して会話を進める">3. 開始して、会話を進める</a><a class="toc-link depth-2" href="#ダッシュボードで次の対応を選ぶ">ダッシュボードで次の対応を選ぶ</a><a class="toc-link depth-2" href="#ワークスペースタブ分割ペイン">ワークスペース（タブ・分割ペイン）</a><a class="toc-link depth-3" href="#キーボードで操作する">キーボードで操作する</a><a class="toc-link depth-3" href="#シェルエディタのペイン">シェル・エディタのペイン</a><a class="toc-link depth-3" href="#タスク変更のペイン">タスク・変更のペイン</a><a class="toc-link depth-3" href="#編集の保持">編集の保持</a><a class="toc-link depth-3" href="#頼むことの受け渡し">頼むことの受け渡し</a><a class="toc-link depth-3" href="#途中でcliを切り替える">途中でCLIを切り替える</a><a class="toc-link depth-3" href="#チャットの途中から分岐する">チャットの途中から分岐する</a><a class="toc-link depth-3" href="#ブックマーク">ブックマーク</a><a class="toc-link depth-3" href="#claude-code-の信頼の確認を毎回出さない">Claude Code の信頼の確認を毎回出さない</a><a class="toc-link depth-3" href="#effort推論の労力">effort（推論の労力）</a><a class="toc-link depth-3" href="#別ウィンドウ一覧表示の大きさ">別ウィンドウ・一覧表示の大きさ</a><a class="toc-link depth-2" href="#変更を確認して片付ける">変更を確認して片付ける</a><a class="toc-link depth-2" href="#ルールと働き方を整える">ルールと働き方を整える</a><a class="toc-link depth-3" href="#エージェント">エージェント</a><a class="toc-link depth-3" href="#スキルの利用状態">スキルの利用状態</a><a class="toc-link depth-3" href="#ツール">ツール</a><a class="toc-link depth-3" href="#プレイブック">プレイブック</a><a class="toc-link depth-2" href="#使用量の読み方">使用量の読み方</a><a class="toc-link depth-2" href="#yoke-cli">yoke-cli</a><a class="toc-link depth-2" href="#検証">検証</a><a class="toc-link depth-2" href="#表示言語">表示言語</a><a class="toc-link depth-2" href="#仕組みの要点">仕組みの要点</a><a class="toc-link depth-2" href="#構成">構成</a><a class="toc-link depth-2" href="#関連資料">関連資料</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

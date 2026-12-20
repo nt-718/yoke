@@ -1,0 +1,26 @@
+erDiagram
+    automations ||..o{ automation_firings : automation_id
+    automations ||--o{ automation_items : automation_id
+
+    automations {
+        TEXT id PK
+        TEXT trigger_json
+        TEXT action_json
+        TEXT next_fire_at "nullable"
+        TEXT poll_json
+    }
+    automation_firings {
+        TEXT id PK
+        TEXT automation_id FK
+        TEXT dedup_key UK
+        TEXT source_run_id "nullable"
+        TEXT source_task_id "nullable"
+        TEXT run_id "nullable"
+        TEXT outcome
+    }
+    automation_items {
+        TEXT automation_id PK, FK
+        TEXT item_key PK
+        INTEGER round
+        INTEGER fired_round
+    }

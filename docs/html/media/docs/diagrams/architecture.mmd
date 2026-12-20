@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph webview["WebViewプロセス"]
+        UI["React / TypeScript<br/>画面・チャット・Zustand"]
+        IPC["src/shared/ipc.ts<br/>限定コマンドの呼び出し・変更通知の購読"]
+        TERM["xterm.js<br/>端末表示・入力"]
+        UI --> IPC
+    end
+
+    subgraph host["Tauriホストプロセス"]
+        TAURI["src-tauri<br/>IPC・Channel・ウィンドウ・通知"]
+        subgraph core["yoke-core"]
+            APP["app / Core<br/>ユースケース・状態・自動化"]
+            DOMAIN["domain<br/>状態判定・usage集計・設定解決"]
+            ADAPTERS["adapters<br/>Claude / Codex・Git・ファイル・会話ログ"]
+            SUP["Supervisor / portable-pty<br/>PTY・子プロセスの管理"]
+            INGEST["IngestServer<br/>127.0.0.1の動的ポート"]
+            CONTROL["ControlServer<br/>Unixドメインソケット"]
+            DB["persistence / Db<br/>rusqlite・WAL・マイグレーション"]
+        end
+        TAURI --> APP
+        APP --> DOMAIN
+        APP --> ADAPTERS
+        APP --> SUP
+        APP --> DB
+        INGEST --> APP
+        CONTROL --> APP
+        APP -->|"UiSink"| TAURI
+    end
+
+    CLI["CLI子プロセス<br/>Claude Code / Codex TUI"]
+    BRIDGE["yoke-bridgeプロセス<br/>hooks / status line"]
+    CODEX["Codex app-server子プロセス<br/>アカウント情報の読取専用RPC"]
+    YCLI["yoke-cliプロセス<br/>人・AI・スクリプトからの操作"]
+    SQLITE[("yoke.sqlite")]
+    FILES[("ローカルファイル<br/>Git worktree・知識・スキル・CLI会話ログ")]
+    SERVICE["CLI提供元のサービス<br/>CLIが認証・モデル呼び出しを担当"]
+
+    IPC -->|"Tauri invoke"| TAURI
+    TAURI -->|"domain:changed"| IPC
+    TERM -->|"入力・resize・ack"| TAURI
+    TAURI -->|"Channel: 端末バイト列"| TERM
+    SUP <-->|"PTY入出力"| CLI
+    CLI -->|"Claude Code: hook / status line起動・stdin JSON"| BRIDGE
+    BRIDGE -->|"HTTP JSON / run別トークン"| INGEST
+    CLI -->|"Claude Code: OTLP/HTTP protobuf / run別トークン"| INGEST
+    ADAPTERS <-->|"stdio JSON-RPC"| CODEX
+    YCLI <-->|"JSON行 / 同一ユーザー確認"| CONTROL
+    DB <--> SQLITE
+    ADAPTERS <--> FILES
+    CLI <--> FILES
+    CLI <--> SERVICE
+    CODEX <--> SERVICE

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>アシスタント（yoke を操作するAI）実装方針 · yoke docs</title><meta name="description" content="アシスタントは、yokeを操作する会話の入口です。作業や起動の案を出し、人が内容と適用先を確認してから反映する流れを中心に読みます。"><meta name="color-scheme" content="light"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/styles.css"><script src="../../assets/client.js" defer></script></head><body class="page-reference category-specifications" data-docs="{&quot;source&quot;:&quot;../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../index.html">はじめに</a><a class="" href="../../usage.html">使い方</a><a class="" href="../../architecture.html">アーキテクチャ</a><a class="" href="../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../index.html">はじめに</a><a class="nav-link" href="../../usage.html">使い方</a><a class="nav-link" href="../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="01-functional-requirements.html">機能要件</a><a class="nav-link" href="02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="04-data-and-events.html">データとイベント</a><a class="nav-link" href="05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../index.html">はじめに</a><a class="nav-link" href="../../usage.html">使い方</a><a class="nav-link" href="../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="01-functional-requirements.html">機能要件</a><a class="nav-link" href="02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="04-data-and-events.html">データとイベント</a><a class="nav-link" href="05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/16-assistant-plan.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../documents.html?category=specifications">仕様・仕組み</a><span class="state-badge state-current">参照資料</span></div><article class="prose"><h1 id="アシスタントyoke-を操作するai実装方針">アシスタント（yoke を操作するAI）実装方針</h1>
+<p class="page-intro">アシスタントは、yokeを操作する会話の入口です。作業や起動の案を出し、人が内容と適用先を確認してから反映する流れを中心に読みます。</p>
+<figure class="media screenshot"><a class="media-link" href="../../media/docs/screenshots/2026-12-20-assistant.jpg" data-lightbox="" aria-label="画像を拡大: デモのためCLIを起動しないアシスタントのパネル"><img src="../../media/docs/screenshots/2026-12-20-assistant.jpg" alt="デモのためCLIを起動しないアシスタントのパネル" loading="lazy" decoding="async" width="2880" height="1800"/><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>デモのためCLIを起動しないアシスタントのパネル</span><small>参考画面 · 2026-12-20撮影 · 架空のデモデータ</small></figcaption></figure>
+<p>写真は2026-12-20撮影の架空データです。操作と状態の定義は対応する画面設計書を参照してください。</p>
+<h2 id="先に押さえること">先に押さえること<a class="heading-anchor" href="#先に押さえること" aria-label="先に押さえること — このページ">#</a></h2>
+<ul>
+<li>会話はClaude Codeで動き、利用枠を使います。デモモードではCLIを起動しません。</li>
+<li>変更案の作成と反映は別です。案を作ったrunがソケットからそのまま反映することはできません。</li>
+<li>画面を開く操作と、保存・起動・外部への変更を伴う操作を区別します。</li>
+</ul>
+<h2 id="案を確認して反映する">案を確認して反映する<a class="heading-anchor" href="#案を確認して反映する" aria-label="案を確認して反映する — このページ">#</a></h2>
+<figure class="media diagram"><a class="media-link" href="../../media/docs/diagrams/assistant-proposal.svg" data-lightbox="" aria-label="画像を拡大: 案を確認して反映する"><img src="../../media/docs/diagrams/assistant-proposal.svg" alt="案を確認して反映する" loading="lazy" decoding="async"/><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>案を確認して反映する</span></figcaption></figure>
+<p>例：同じ作業場所へ別タスクを作る案では、頼むことと起動設定をカードで確認してから反映します。</p>
+<p>状態：段階1を実装（2026-11-28、DEC-67）。段階2〜4は未着手。
+目的：yoke の右側に常駐するAI（アシスタント）から、次のことをできるようにする。</p>
+<ol>
+<li>タスクを作って起動するまでを短くする</li>
+<li>自動化を組む</li>
+<li>メモリ・ルール・スキル・エージェントを管理する</li>
+</ol>
+<p>土台は yoke-cli（<code>docs/15-cli-control-plan.md</code>、DEC-63）。アシスタントは「yoke 操作」エージェントで起動した普通の Claude Code の run で、yoke-cli で yoke を操作する。</p>
+<h2 id="1-原則">1. 原則<a class="heading-anchor" href="#1-原則" aria-label="1. 原則 — このページ">#</a></h2>
+<ul>
+<li><strong>自前でモデルを呼ばない</strong>（CLAUDE.md）：アシスタントは yoke が PTY で起動する Claude Code の run。モデル・認証・利用枠はユーザーの CLI のものを使う。API を直接呼ぶチャットは作らない。</li>
+<li><strong>AIは案を出し、人が反映する</strong>：yoke のデータやCLIの設定を変える操作は、AIが「変更案（proposal）」を作るところまで。反映は画面のボタンを人が押す。ソケットには反映の口を作らない。
+<ul>
+<li>本体の書き込み処理の多くは、すでに「計画（プレビュー）→反映」の2段になっている（<code>unit_plan</code>→<code>unit_create</code>、<code>session_plan_launch</code>→<code>session_launch</code>、<code>deployment_plan</code>→<code>deployment_apply</code>、<code>skill_deploy_plan</code>→<code>skill_deploy_apply</code>）。変更案はこの計画の段を使う。</li>
+</ul>
+</li>
+<li><strong>自分の権限を広げさせない</strong>：アシスタントのエージェント定義、確認なしで許可する設定（<code>controlActAllowedAgents</code>・<code>controlOpenAllowedAgents</code>）は、変更案の対象にしない。</li>
+<li><strong>AIを使わない近道も残す</strong>：決まった手順で作って起動するだけなら「新しい作業」（⌘N、DEC-39/41）のほうが速い。アシスタントは、Issue を読んでどのエージェントで起動するかを選ぶ、といった判断がいる場面に使う。</li>
+</ul>
+<h2 id="2-アシスタントのパネル">2. アシスタントのパネル<a class="heading-anchor" href="#2-アシスタントのパネル" aria-label="2. アシスタントのパネル — このページ">#</a></h2>
+<ul>
+<li><strong>置き場所</strong>：アプリ全体の右端（どの画面でも開ける）。ワークスペースの右パネル（変更内容・活動履歴）とは別のもの。開閉はステータスラインの「アシスタント」（確認待ちの案の件数つき）・⇧⌘I・コマンドパレット。幅は左端のドラッグで変えられる（端末に保存）。</li>
+<li><strong>制御ソケットがないとき</strong>：アシスタントは yoke を操作できないので、パネルに注意を出す（会話はできる）。</li>
+<li><strong>中身</strong>：上から、見出し（状態・モデル・起動/停止）、変更案のカード、会話（既存のチャット表示 <code>ChatView</code> をそのまま使う。スラッシュコマンド・画像も使える）。会話ログがまだないとき（フォルダの信頼の確認など）は端末を出す。チャット／端末は切り替えられる。</li>
+<li><strong>起動</strong>：パネルを開いただけでは起動しない（利用枠を使うため）。「起動」を押すと起動する。前回の会話があれば「前回の会話を再開」も選べる（Claude Code の resume）。</li>
+<li><strong>モデル</strong>：パネルで選ぶ（CLIの既定／<code>fable</code>／<code>opus</code>／<code>sonnet</code>／手入力）。設定 <code>assistantModel</code> に保存し、次の起動から使う。起動計画に <code>model</code>（エージェントの設定を上書き。指定しなければ従来どおり）を足して渡す。</li>
+<li><strong>画面の文脈</strong>：送信時に「今見ている画面」を本文の先頭に1行で添える（例：<code>[yokeの画面: タスク「ログイン修正」(tsk_…)・プロジェクト「web」(prj_…)]</code>）。入力欄の上に添える内容を表示し、外すこともできる。会話ログにもそのまま残る（隠さない）。</li>
+</ul>
+<h3 id="アシスタントの-run-の置き場所">アシスタントの run の置き場所<a class="heading-anchor" href="#アシスタントの-run-の置き場所" aria-label="アシスタントの run の置き場所 — このページ">#</a></h3>
+<ul>
+<li>run はタスク・プロジェクトに属する必要がある。そこで、アシスタント専用の内部プロジェクトを1つ持つ。
+<ul>
+<li><code>projects.kind</code>（<code>normal</code>｜<code>assistant</code>、スキーマ v7）。作業フォルダは <code>&lt;データ&gt;/&lt;mode&gt;/assistant/</code>（0700）。リポジトリではない。</li>
+<li>内部プロジェクトとそのタスク・セッションは、プロジェクト一覧・エクスプローラー・タスク一覧・セッション一覧（既定）には出さない。使用量・対応待ち（承認待ち）には出す（利用枠を使い、人の対応が要るため）。</li>
+</ul>
+</li>
+<li>エージェント：設定 <code>assistantAgentId</code> のエージェントで起動する。未設定・アーカイブ済みなら「yoke 操作」のひな形から作る（エージェント画面で中身を変えられる）。</li>
+<li>yoke-cli のパス：yoke が起動する run の PATH の<strong>先頭</strong>に <code>&lt;データ&gt;/&lt;mode&gt;/runtime/bin/</code> を入れ、そこに起動中のアプリに同梱の yoke-cli へのリンクだけを置く（<code>~/.local/bin</code> へのリンクがなくても、古い版を指していても、アプリと同じ版を <code>Bash(yoke-cli:*)</code> で呼べるように）。初版は末尾に足していたが、GUI確認で <code>~/.local/bin</code> の古い版が先に見つかったため改めた。</li>
+</ul>
+<h2 id="3-変更案proposal">3. 変更案（proposal）<a class="heading-anchor" href="#3-変更案proposal" aria-label="3. 変更案（proposal） — このページ">#</a></h2>
+<ul>
+<li><strong>保存</strong>：表 <code>proposals</code>（スキーマ v7）。id・種類・状態・作成元のrun・題名・内容（JSON）・プレビュー（JSON）・結果（JSON）・作成/決定の日時。</li>
+<li><strong>状態</strong>：<code>pending</code>（確認待ち）→ <code>applied</code>（反映した）／<code>rejected</code>（却下）／<code>handed_off</code>（画面で編集に回した）／<code>failed</code>（反映で失敗）／<code>expired</code>（24時間たった）。</li>
+<li><strong>ソケット（AI）からできること</strong>：作る（種類ごとのメソッド。Level::Write で監査記録に残る）、一覧・取得・待機（<code>proposal_wait</code>、最大300秒）。反映・却下はできない。</li>
+<li><strong>画面からできること</strong>：反映（<code>proposal_apply</code>）、却下（理由つき・任意）、画面で編集（種類に合う画面を開いて、値を入れておく）。</li>
+<li><strong>プレビューの古さ</strong>：作成時にプレビューを作り、反映時に計画を作り直す。作り直した計画に、作成時になかった警告や問題があれば反映せず、プレビューを更新してもう一度確認してもらう。</li>
+<li><strong>連続作成の上限</strong>：確認待ちは1つのrunにつき10件まで。</li>
+</ul>
+<h3 id="種類段階1">種類（段階1）<a class="heading-anchor" href="#種類段階1" aria-label="種類（段階1） — このページ">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>種類</th><th>内容</th><th>反映でやること</th></tr></thead><tbody><tr><td><code>work</code></td><td>プロジェクト・リポジトリ・ブランチ（・分岐元）・タスク名・依頼文・エージェント・関連する課題・起動するか</td><td>「新しい作業」と同じ：作業フォルダの計画→作成（同じブランチの作業フォルダがあれば共有）→タスク作成→（起動するなら）起動計画→起動。起動の前に確かめる点（連携の警告・エージェントの注意・依頼文を送れない）があれば起動せず、起動ダイアログを開く</td></tr><tr><td><code>launch</code></td><td>既存のタスク・エージェント・作業フォルダ（省略時は前回の作業フォルダ）・依頼文を渡すか</td><td>起動計画→起動</td></tr></tbody></table></div>
+<p>反映は人の操作なので、run からの act の確認（DEC-63）は出さない。起動したrunの親には、変更案を作ったrunを記録する（段数の上限も同じように数える）。</p>
+<h2 id="4-段取り">4. 段取り<a class="heading-anchor" href="#4-段取り" aria-label="4. 段取り — このページ">#</a></h2>
+<ol>
+<li><strong>タスクの作成から起動まで</strong>（今回）
+<ul>
+<li>スキーマ v7（<code>projects.kind</code>・<code>proposals</code>）、アシスタントの起動と状態、起動計画の <code>model</code>、run の PATH への yoke-cli の追加</li>
+<li>変更案の仕組みと、種類 <code>work</code>・<code>launch</code></li>
+<li>ソケット：<code>issue_sources</code>・<code>issue_list</code>・<code>issue_get</code>（読み取り）、<code>work_propose</code>・<code>launch_propose</code>、<code>proposal_list</code>・<code>proposal_get</code>・<code>proposal_wait</code></li>
+<li>yoke-cli：<code>issue list/get</code>、<code>propose work/launch</code>、<code>proposal list/get/wait</code></li>
+<li>画面：右端のアシスタントのパネル、変更案のカード、「新しい作業」への値の受け渡し</li>
+<li>「yoke 操作」のひな形・yoke-cli スキルを変更案を使う内容に改める</li>
+</ul>
+</li>
+<li><strong>自動化</strong>：<code>automation_list/get</code> と、作成・変更・有効化の変更案。反映は人が押す（後で人のいない時間に起動して利用枠を使うため）。</li>
+<li><strong>メモリ・ルール・スキル・エージェントの管理</strong>：中身の取得、編集・CLIへの配置・エージェントの一部の項目の変更の案。反映画面に差分と反映先を出す。</li>
+<li><strong>育てる</strong>（メモリの案は DEC-80 で実装）：経歴（DEC-62）の会話・失敗から、ルールの追加などを提案する。重複・矛盾するルールの検出。</li>
+</ol>
+<p>画面の操作（DEC-86、段階とは別）：アシスタントは <code>screen</code> で画面を開き、「新しい作業」と起動ダイアログに値を入れるところまでできる。作成・起動・保存は人が押す。</p>
+<p>プロジェクトの追加（DEC-89、段階とは別）：登録していないフォルダは、アシスタントが <code>project inspect</code> で確かめ、<code>project add</code> で追加を頼む。画面で人が許可すると追加され、続けて画面を開く・作業の案を出すことができる。</p>
+<p>開く操作（DEC-90、段階とは別）：アシスタントはシェル・エディタ・外部アプリを開き、Git と作業フォルダを読み、プロジェクトの名前・既定のエージェント・リポジトリを変えられる。シェルへの入力はできない。</p>
+<p>差分のレビュー（DEC-93、段階とは別）：見ている差分・ファイルを対象として伝え、<code>propose work --at</code> で同じ場所の別タスクの案を出す。案は人がカードで直してから反映し、会話と差分が並ぶ。最初の送信で起動する。</p>
+<p>アシスタントは Claude Code だけで動かす。Codex 対応はしない（2026-11-29 のユーザーの決定）。</p>
+<h2 id="5-検証段階1">5. 検証（段階1）<a class="heading-anchor" href="#5-検証段階1" aria-label="5. 検証（段階1） — このページ">#</a></h2>
+<ul>
+<li>Rust 単体：変更案の検証（必須項目・上限・状態の遷移・期限切れ）、文脈の1行、アシスタントのプロジェクトが一覧に出ないこと。</li>
+<li>結合（fixture CLI＋実 yoke-cli）：
+<ul>
+<li><code>work propose</code> → 画面からの反映で、作業フォルダ・タスク・run ができ、run の親が提案元になる</li>
+<li><code>launch propose</code> → 却下で <code>proposal wait</code> が <code>rejected</code> を返す</li>
+<li>run からの作成が監査記録に残り、ソケットからは反映できない</li>
+<li>アシスタントの起動（内部プロジェクト・エージェントの自動作成・<code>--model</code> の上書き・PATH に yoke-cli）</li>
+</ul>
+</li>
+<li>TS：文脈の組み立て、変更案のカードの表示判定。</li>
+<li>GUI 実機：パネルの開閉・起動・会話・変更案の反映（検証用ビルドと偽CLI）。</li>
+</ul>
+<h2 id="6-未決事項">6. 未決事項<a class="heading-anchor" href="#6-未決事項" aria-label="6. 未決事項 — このページ">#</a></h2>
+<ul>
+<li>会話をまたいで覚えること（アシスタントのメモリ）。今は Claude Code の resume だけ。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#先に押さえること">先に押さえること</a><a class="toc-link depth-2" href="#案を確認して反映する">案を確認して反映する</a><a class="toc-link depth-2" href="#1-原則">1. 原則</a><a class="toc-link depth-2" href="#2-アシスタントのパネル">2. アシスタントのパネル</a><a class="toc-link depth-3" href="#アシスタントの-run-の置き場所">アシスタントの run の置き場所</a><a class="toc-link depth-2" href="#3-変更案proposal">3. 変更案（proposal）</a><a class="toc-link depth-3" href="#種類段階1">種類（段階1）</a><a class="toc-link depth-2" href="#4-段取り">4. 段取り</a><a class="toc-link depth-2" href="#5-検証段階1">5. 検証（段階1）</a><a class="toc-link depth-2" href="#6-未決事項">6. 未決事項</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

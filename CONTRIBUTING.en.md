@@ -45,7 +45,7 @@ When changing activity, approval, tool-completion or notification decisions, run
 
 ## Keep documentation current
 
-Run `npm run docs:dev` to preview the documentation at `http://127.0.0.1:4174/`. `npm run docs:build` generates static HTML in `dist/docs/`. Edit the Markdown sources rather than generated HTML. See the [documentation authoring guide (Japanese)](docs/site/README.md) for page mappings, shared presentation, diagrams, and screenshot dates.
+The HTML documentation is saved in `docs/html/` and tracked in Git. Open [docs/html/en/index.html](docs/html/en/index.html) in a browser, or run `npm run docs:dev` to preview it at `http://127.0.0.1:4174/`. After editing the Markdown sources, run `npm run docs:build` and commit the updated HTML with the sources. `check:docs:site` checks saved HTML, images, and search data against a fresh build without changing files. See the [documentation authoring guide (Japanese)](docs/site/README.md) for page mappings, shared presentation, diagrams, and screenshot dates.
 
 The [documentation index](docs/INDEX.md) leads to the current design. ADRs record reasons and history. Update the current specification when changing behavior. Generate the exact [Tauri argument list](docs/generated/tauri-commands.md) with `npm run docs:generate`; describe payloads and results in the [IPC contract](docs/14-ipc-contract.md).
 

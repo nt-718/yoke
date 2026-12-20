@@ -49,7 +49,7 @@ npm run build:web     # Webの製品ビルド
 
 ## 文書の更新
 
-閲覧用のHTMLサイトは `npm run docs:dev` で起動する（`http://127.0.0.1:4174/`）。`npm run docs:build` で `dist/docs/` に生成できる。Markdownを原稿として編集し、HTMLは直接編集しない。構成・日英の対応・写真と図の更新方法は [HTMLドキュメントの手順](docs/site/README.md)。
+閲覧用のHTMLはGit管理される `docs/html/` に保存し、[docs/index.html](docs/index.html) をブラウザで開いて読める。`npm run docs:dev`（`http://127.0.0.1:4174/`）でも確認できる。Markdown原稿を編集したら `npm run docs:build` でHTMLを更新し、原稿とHTMLを同じコミットに含める。`check:docs:site` は保存済みのHTML・画像・検索索引と再生成結果が一致するか検査し、ファイルを書き換えない。構成・日英の対応・写真と図の更新方法は [HTMLドキュメントの手順](docs/site/README.md)。
 
 - 現在の振る舞いは [docs/INDEX.md](docs/INDEX.md) の各資料に書く。判断の理由は [ADR](docs/13-decisions-and-open-questions.md) に残す。矛盾を見つけたらコードと採用済みの最新ADRを照合し、元の仕様ページも同じ変更で直す。
 - IPCを変えたら `npm run docs:generate` で [Tauriの引数一覧](docs/generated/tauri-commands.md) を更新し、[IPC契約](docs/14-ipc-contract.md) の意味・戻り値も直す。

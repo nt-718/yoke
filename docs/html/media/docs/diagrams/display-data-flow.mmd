@@ -1,0 +1,19 @@
+flowchart LR
+    CLI["Claude Code / Codex"]
+    PTY["Supervisor<br/>メモリ上の直近出力"]
+    TERM["xterm.js"]
+    NATIVE[("CLI自身の会話ログ<br/>JSONL / 圧縮ログ")]
+    READ["conversation_read<br/>差分読取・解析・メモリキャッシュ"]
+    CHAT["ChatView<br/>knownRevで更新取得"]
+    INGEST["構造化イベントの受信・正規化<br/>hooks / status line / OTLP"]
+    DB[("SQLite<br/>状態・観測・usage・索引")]
+    QUERY["domain:changed後に<br/>snapshotを再取得"]
+    VIEW["ダッシュボード・使用量・状態表示"]
+    KNOW[("知識Markdown・スキルの原本")]
+    INDEX["knowledge / skills<br/>原本の読取・変更検出・索引更新"]
+
+    CLI -->|"PTY出力"| PTY -->|"Channel"| TERM
+    CLI -->|"CLIが保存"| NATIVE -->|"読取専用"| READ -->|"IPC"| CHAT
+    CLI -->|"Claude Code: bridge経由JSON / OTLP"| INGEST -->|"トランザクションで保存"| DB
+    DB -->|"確定した状態・集計の読取"| QUERY --> VIEW
+    KNOW --> INDEX -->|"hash・版・検索索引"| DB

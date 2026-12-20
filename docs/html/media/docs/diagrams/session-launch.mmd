@@ -1,0 +1,40 @@
+sequenceDiagram
+    actor User as 利用者
+    participant UI as React / IPCクライアント
+    participant Host as Tauriコマンド
+    participant Core as Core / sessions
+    participant DB as SQLite
+    participant PTY as Supervisor
+    participant CLI as Claude Code / Codex
+
+    User->>UI: タスク・作業場所・起動設定を選ぶ
+    UI->>Host: session_plan_launch(request)
+    Host->>Core: 起動計画を作成
+    Core->>DB: 期限・hash付きplansを保存
+    Core-->>UI: planId・起動内容・注意点
+    User->>UI: 起動
+    UI->>Host: session_launch(requestId, planId)
+    Host->>Core: 冪等実行・計画の再検証
+    Core->>DB: sessions / runs(starting)を保存
+    Note over Core,DB: 再開なら既存sessionに新しいrunを追加
+    Core->>PTY: 実行ファイル・引数配列・環境・cwd
+    PTY->>CLI: PTYで子プロセスを起動
+    Core->>DB: pid・プロセス識別情報・runningを記録
+    Core-->>UI: sessionId / runId・domain:changed
+    UI->>Host: session_attach(runId, onOutput)
+    Host->>PTY: 出力を購読
+    PTY-->>UI: Channelで直近の出力を再送
+    loop 実行中
+        UI->>Host: session_input / session_resize
+        Host->>Core: 対象runの入力・サイズ変更
+        Core->>PTY: write / resize
+        PTY->>CLI: 端末入力・サイズ変更
+        CLI-->>PTY: 端末出力のバイト列
+        PTY-->>UI: Tauri Channel: seq + bytes
+        UI->>Host: session_ack(runId, bytes)
+        Host->>PTY: 描画済みバイト数を通知
+    end
+    CLI-->>PTY: プロセス終了
+    PTY->>Core: RunObserver.on_exit
+    Core->>DB: 終了状態・終了イベントを保存
+    Core-->>UI: domain:changed → snapshot再取得

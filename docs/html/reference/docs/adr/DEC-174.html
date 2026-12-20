@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-174：チャットの横にシェルを開きやすくし、「本線で試す」をシェルから使えるようにする · yoke docs</title><meta name="description" content="ユーザーのメモ（2026-12-12）：「チャット時に横にターミナルを開きやすくする（テストなどをするため）。また本線に送る？機能の整理をしたい」。"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-174.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-accepted">採用済み（記録時）</span></div><article class="prose"><h1 id="dec-174チャットの横にシェルを開きやすくし本線で試すをシェルから使えるようにする">DEC-174：チャットの横にシェルを開きやすくし、「本線で試す」をシェルから使えるようにする</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-12-12">2026-12-12</time><span class="state-badge state-accepted">採用済み（記録時）</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><a href="DEC-124.html">DEC-124</a></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-174</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><span>—</span></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーのメモ（2026-12-12）：「チャット時に横にターミナルを開きやすくする（テストなどをするため）。また本線に送る？機能の整理をしたい」。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「チャットのペインの見出しのシェルのボタンで右に開き、同じフォルダのシェルがあればそこへ移る。「本線で試す」もシェルのボタンから使う」。理由：シェルは毎回下に新しく開き、「本線で試す」は導線が深く、持ち込んだあとに本線のクローンでシェルを開く導線がなかったため。</p></a><a href="#confirmation"><small>03 / 影響・確認</small><p>Rust：app::main_test::tests::main_shell_target_round_trips（対象の組み立てと分解）、結合テスト main_test_brings_worktree_state_into_main_clone_and_restores_it に追加（main_test_repos の行・shellTarget、open_base が本線のクローン、シェルの名前とプロジェクト、実際に本線でシェルを開く</p></a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーのメモ（2026-12-12）：「チャット時に横にターミナルを開きやすくする（テストなどをするため）。また本線に送る？機能の整理をしたい」。</p>
+<p>調べると、次のようになっていた。</p>
+<ul>
+<li><strong>シェル</strong>：チャットのペインの「⋯」→「シェル」か ⌥⌘T。毎回新しいシェルを<strong>下に</strong>分割して開く。押すたびに増える。</li>
+<li><strong>本線で試す</strong>（DEC-124）：右パネルの「変更」→ Git の操作バー →「⋯」→「本線で試す」と深い。持ち込んだあとに本線のクローンでシェルを開く導線がなく、テストを動かす場所を自分で開く必要があった。持ち込み中の帯も Git の操作バーにしか出なかった。</li>
+</ul>
+<p>確認した選択（質問への回答）：</p>
+<ul>
+<li>開く場所：右に分割。ペインの見出しにシェルのボタンを常に出し、⌥⌘T も右に開く。</li>
+<li>2回目：このタブに同じフォルダのシェルがあればそこへ移る（「新しいシェル」はメニューに残す）。</li>
+<li>本線で試す：シェルのボタンから「作業フォルダで開く／本線で試して開く」を選べるようにし、持ち込み中の帯をチャットのペインにも出す。</li>
+<li>呼び名：「本線で試す」のまま（「本線に送る」にはしない）。</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li>ペインの見出しのシェルのボタンで右に開き、同じフォルダのシェルへ移る。「本線で試す」もそこから使う（採用）</li>
+<li>チャットのペインの中に開閉できる端末の引き出しを作る</li>
+<li>押すたびに表示・非表示を切り替える</li>
+<li>フロントだけで run の target を比べて移る先を決める</li>
+<li>本線のクローンのパスをそのまま target にする</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「チャットのペインの見出しのシェルのボタンで右に開き、同じフォルダのシェルがあればそこへ移る。「本線で試す」もシェルのボタンから使う」。理由：シェルは毎回下に新しく開き、「本線で試す」は導線が深く、持ち込んだあとに本線のクローンでシェルを開く導線がなかったため。</p>
+<p><strong>見出しのシェル</strong>（<code>pane.head.shell</code>）：チャットのペインの見出しに「$」と「▾」を置く。「$」・⌥⌘T・⋯の「シェル」は、作業フォルダのシェルを<strong>右</strong>に開く。開いているタブに、同じフォルダ（起動時の作業フォルダを正規化して比べる）で動いているシェルがあれば、新しく開かずにそこへ移る（フォーカス中のペインの次から探す）。会話を再開して run が変わっても、同じフォルダなら同じシェルへ移る。エディタは対象外。「新しいシェル」はいつも新しく開く。ネイティブのメニューの「シェルを開く（下に分割）」も「（右に分割）」に直した。</p>
+<p><strong>シェルの開き方（▾）</strong>：「作業フォルダのシェル」「新しいシェル」に加え、作業フォルダ（worktree）のセッションなら、</p>
+<ul>
+<li>持ち込んでいない：「本線で試して開く」→ 確認（DEC-124 と同じ文）→ 持ち込む → 本線のクローンでシェルを右に開く。</li>
+<li>持ち込み中：「本線のシェル」「最新を持ち込んで開く」。</li>
+<li>複数リポジトリの作業フォルダでは、リポジトリごとに並べる。▾ を開くたびに状態を読み直す。</li>
+</ul>
+<p><strong>本線で試している帯</strong>（<code>pane.main-test</code>）：持ち込み中は、チャット・端末のどちらの表示でも見出しの下に帯を出す（「本線のシェル」「最新を持ち込む」「本線を戻す」／「記録だけ消す」）。Git の操作バーの帯と同じ部品（<code>mainTest.tsx</code> › <code>MainTestNotice</code>）にし、確認の文・成功の知らせも共通にした。本線のパスはフォルダ名だけを出し、全体はホバーで出す（長いパスがボタンに重なったため）。</p>
+<p><strong>本線のクローンを開く対象</strong>：作業場所のIDの頭に <code>main:</code> を付けた <code>main:&lt;作業場所&gt;[|&lt;リポジトリ&gt;]</code> を、シェル・エディタ・ファイル・変更レビューの対象として受け付ける（<code>open_base</code>・Git の範囲）。本線のクローンは DEC-124 と同じく <code>git worktree list</code> の先頭。作業場所のIDは <code>|</code> を含まないので区切りに使う。シェルの名前は「本線 &lt;フォルダ名&gt; · &lt;ブランチ&gt;」で、プロジェクトは元の作業場所から引く。本線のシェルにフォーカスすると、右パネルは本線のクローンの変更・Git（持ち込み中の帯は本線側の表示）になる。</p>
+<ul>
+<li>任意のパスを開く口にはしない（登録された作業場所から本線を求めるだけ）。</li>
+<li>エージェントも <code>yoke-cli shell open main:run:&lt;自分のrun&gt;</code> で本線のシェルを開ける（ほかのシェルと同じく画面で確認）。</li>
+</ul>
+<p><strong>IPC</strong>：<code>main_test_repos</code>（作業場所のリポジトリごとの main_test_status＋<code>repo</code>・<code>shellTarget</code>）、<code>shell_find</code>（同じフォルダで動いているシェル）を足した。DB のスキーマは変えない（v17 のまま）。</p>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>Rust：<code>app::main_test::tests::main_shell_target_round_trips</code>（対象の組み立てと分解）、結合テスト <code>main_test_brings_worktree_state_into_main_clone_and_restores_it</code> に追加（<code>main_test_repos</code> の行・<code>shellTarget</code>、<code>open_base</code> が本線のクローン、シェルの名前とプロジェクト、実際に本線でシェルを開く、<code>shell_find</code> が同じフォルダだけを返す、変更レビューの範囲・本線から見た status、存在しない作業場所は拒否）。</li>
+<li>フロント：vitest <code>layout.test.ts</code>「チャットの横のシェルを探す順」（開いているタブだけ・フォーカスの次から・エディタは除く・右に分割）。型検査。</li>
+<li>GUI（別 identifier のデバッグ版 <code>yoke-termcheck</code>、一時の本線のクローンと worktree、fixture の CLI。モデルは呼ばない。AX で操作し、<code>screencapture -l</code> で撮影）：見出しの「$ ▾」、▾ の「作業フォルダのシェル」「新しいシェル」「本線で試して開く」、確認 →「持ち込む」で本線が detached になり未追跡のファイルまで入る・本線のシェルが右に開く・帯が出る、持ち込み中の ▾ が「本線のシェル」「最新を持ち込んで開く」に変わる、「本線のシェル」「$」を2回ずつ押してもシェルが増えない（<code>screen show</code> で確認）、本線のシェルにフォーカスすると右パネルが本線（detached・本線側の帯）、帯の「本線を戻す」→ 確認で本線が main に戻り帯が消える・作業フォルダはそのまま。</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="チャットのペインの中に開閉できる端末の引き出しを作る">チャットのペインの中に開閉できる端末の引き出しを作る<a class="heading-anchor" href="#チャットのペインの中に開閉できる端末の引き出しを作る" aria-label="チャットのペインの中に開閉できる端末の引き出しを作る — このページ">#</a></h3>
+<ul>
+<li>悪い点：新しい部品になり、既存のシェルのペイン（閉じる確認・検索・ペインの移動）と二重になる。ユーザーも右に分割を選んだ。</li>
+</ul>
+<h3 id="押すたびに表示非表示を切り替える">押すたびに表示・非表示を切り替える<a class="heading-anchor" href="#押すたびに表示非表示を切り替える" aria-label="押すたびに表示・非表示を切り替える — このページ">#</a></h3>
+<ul>
+<li>悪い点：隠したシェルの置き場（ペインの外で動き続ける端末）が新たに要る。</li>
+</ul>
+<h3 id="フロントだけで-run-の-target-を比べて移る先を決める">フロントだけで run の target を比べて移る先を決める<a class="heading-anchor" href="#フロントだけで-run-の-target-を比べて移る先を決める" aria-label="フロントだけで run の target を比べて移る先を決める — このページ">#</a></h3>
+<ul>
+<li>悪い点：会話の再開で run が変わると別のシェルを開いてしまう。</li>
+</ul>
+<h3 id="本線のクローンのパスをそのまま-target-にする">本線のクローンのパスをそのまま target にする<a class="heading-anchor" href="#本線のクローンのパスをそのまま-target-にする" aria-label="本線のクローンのパスをそのまま target にする — このページ">#</a></h3>
+<ul>
+<li>悪い点：任意のフォルダでシェルを開ける口になる。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>変更する判断：<a href="DEC-124.html">DEC-124</a> の入口（Git の操作バーだけ → チャットのペインにも）、⌥⌘T の開く向き（下 → 右）</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>⌥⌘T のキーを実際に押す操作は未確認（同じ処理を呼ぶボタン・メニューで確認）。ダーク・英語の表示、狭いペインでの帯の見え方は未確認。</li>
+<li>移る先は「起動時のフォルダが同じ」シェル。シェルの中で cd したあとも同じシェルへ移る。別のタブのシェルへは移らない。</li>
+<li>複数リポジトリの作業フォルダでの ▾ の並びは、GUI では未確認（Rust で一覧の形だけ確認）。</li>
+<li>本線のシェルは本線で試すのを終えても残る（本線のクローンのまま使える）。閉じるのは人が行う。</li>
+<li>ペインごとに <code>main_test_repos</code>（リポジトリごとの git status）を表示時と持ち込み・戻すときに読む。リポジトリが多いと少し時間がかかる。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#チャットのペインの中に開閉できる端末の引き出しを作る">チャットのペインの中に開閉できる端末の引き出しを作る</a><a class="toc-link depth-3" href="#押すたびに表示非表示を切り替える">押すたびに表示・非表示を切り替える</a><a class="toc-link depth-3" href="#フロントだけで-run-の-target-を比べて移る先を決める">フロントだけで run の target を比べて移る先を決める</a><a class="toc-link depth-3" href="#本線のクローンのパスをそのまま-target-にする">本線のクローンのパスをそのまま target にする</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

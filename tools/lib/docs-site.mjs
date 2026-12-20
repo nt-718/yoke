@@ -24,7 +24,7 @@ export function documentationSources(root) {
   const result = [];
   const scan = (dir) => {
     for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
-      if (['site', 'reports'].includes(entry.name)) continue;
+      if (['site', 'reports', 'html'].includes(entry.name)) continue;
       const path = posix.join(dir, entry.name);
       if (entry.isDirectory()) scan(path);
       else if (entry.isFile() && entry.name.endsWith('.md')) result.push(path);
@@ -69,6 +69,8 @@ export function resolveDocumentationUrl(url, page, pages, assets, root, reposito
   if (source === '..' || source.startsWith('../')) throw new Error(page.source + ': link escapes repository: ' + url);
   const target = pages.get(source);
   if (target) return relativeUrl(page.route, target.route) + suffix;
+  if (['docs/index.html', 'docs/html', 'docs/html/'].includes(source)) return relativeUrl(page.route, 'index.html') + suffix;
+  if (source.startsWith('docs/html/')) return relativeUrl(page.route, source.slice('docs/html/'.length)) + suffix;
   const fullPath = join(root, source);
   if (!existsSync(fullPath)) throw new Error(page.source + ': missing link target: ' + url);
   if ((mediaTypes.has(extname(source).toLowerCase()) || source === 'docs/screenshots/manifest.json') && statSync(fullPath).isFile()) {
@@ -196,7 +198,7 @@ function pageHtml(page, pages, assets, root, repository, version) {
     '<a class="github-link" href="' + repository + '">GitHub ↗</a></div></header>' +
     '<div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>' + t.menu + '<span aria-hidden="true">＋</span></summary><nav>' + nav + '</nav></details>' +
     '<nav class="desktop-menu" aria-label="' + t.menu + '">' + nav + '</nav><div class="sidebar-footer"><span class="version-dot"></span> v' + escape(version) + '<span>macOS / Apple Silicon</span></div></aside>' +
-    '<main id="main-content" tabindex="-1"><div class="page-meta"><span>' + eyebrow + '</span><a href="' + href('source/' + page.source) + '">' + t.source + ' ↗</a></div>' +
+    '<main id="main-content" tabindex="-1"><div class="page-meta"><span>' + eyebrow + '</span><a href="' + repository + '/blob/main/' + encodeURI(page.source) + '">' + t.source + ' ↗</a></div>' +
     (page.kind === 'reference' ? '<div class="reference-context"><a href="' + doc(navSources[3]) + '?category=' + page.category + '">' + escape(localized(documentCategories[page.category], page.lang)) + '</a><span class="state-badge state-' + page.state + '">' + escape(localized(documentStates[page.state], page.lang)) + '</span></div>' : '') +
     (page.notice ? '<p class="document-notice">' + escape(localized(page.notice, page.lang)) + '</p>' : '') +
     '<article class="prose">' + renderMarkdown(page, pages, assets, root, repository) + '</article>' +
@@ -222,7 +224,6 @@ export function buildDocumentation(root, output) {
   const copy = (source, target) => { mkdirSync(dirname(join(output, target)), { recursive: true }); copyFileSync(join(root, source), join(output, target)); };
   for (const page of pages.values()) {
     write(page.route, pageHtml(page, pages, assets, root, repository, packageInfo.version));
-    copy(page.source, 'source/' + page.source);
   }
   for (const [target, source] of assets) copy(source, target);
   for (const name of ['styles.css', 'client.js', 'favicon.svg']) copy('docs/site/' + name, 'assets/' + name);

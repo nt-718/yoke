@@ -1,0 +1,45 @@
+flowchart TB
+    CLAUDE["Claude Code<br/>hooks / status line"]
+    BRIDGE["yoke-bridge<br/>JSON転送"]
+    OTLP["Claude Code<br/>OTLP metrics / logs"]
+    AUTH["ローカルHTTP受信口<br/>Host・run別トークン・本文サイズを確認"]
+    CODEX["Codex app-server<br/>アカウントの利用枠・日別履歴"]
+    PROC["Supervisor<br/>プロセス開始・終了"]
+    NORMAL["adapters / app<br/>出典・runまたはaccountを確定して正規化"]
+    VALID["domain/event<br/>schemaVersion・型・scope・payloadを検証"]
+    QUARANTINE[("quarantined_events<br/>不正・未知の版を隔離")]
+    DROP["集計への反映なし"]
+
+    CLAUDE --> BRIDGE --> AUTH
+    OTLP --> AUTH
+    AUTH --> NORMAL
+    CODEX -->|"account scope"| NORMAL
+    PROC -->|"run scope"| NORMAL
+    NORMAL --> VALID
+    VALID -->|"検証失敗・未知の版"| QUARANTINE
+
+    subgraph transaction["SQLiteトランザクション / ingest_validated"]
+        WATER["replay_watermarks<br/>古い観測を除外"]
+        RECEIPT["ingest_receipts<br/>source_key + dedup_keyで重複排除"]
+        OBS[("observations<br/>正規化イベントを保存")]
+        USAGE["domain/usage<br/>delta・cumulative・bucketの反映を判定"]
+        SERIES[("usage_series / usage_samples<br/>usage_buckets / daily_rollups")]
+        QUOTA[("account_quotas / quota_snapshots")]
+        GAUGE[("run_gauges<br/>context等の最新値")]
+        VALID -->|"検証済み"| WATER
+        WATER -->|"取り込み対象"| RECEIPT
+        RECEIPT -->|"初回"| OBS
+        OBS -->|"usage.observed"| USAGE --> SERIES
+        OBS -->|"quota.observed"| QUOTA
+        OBS -->|"context.observed"| GAUGE
+    end
+
+    WATER -->|"watermarkより古い"| DROP
+    RECEIPT -->|"受信済み"| DROP
+    COMMIT["コミット後にappがUiSinkへ変更通知"]
+    UI["domain:changedを受信<br/>該当snapshotをIPCで再取得"]
+    SERIES --> COMMIT
+    QUOTA --> COMMIT
+    GAUGE --> COMMIT
+    OBS -->|"状態観測等"| COMMIT
+    COMMIT --> UI

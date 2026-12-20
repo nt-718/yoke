@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-172：会話ログからコンテキストの推移を分析する（今の中身・応答ごとの内訳・依頼ごと・キャッシュ・繰り返し） · yoke docs</title><meta name="description" content="ユーザーのメモ（memo.md、2026-12-12）：「タスクごとのコンテキスト推移の分析」。続けて「セッションごとが正しかった」。入力欄の右下の内訳（DEC-167）を採点すると、次の点が足りなかった。"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-172.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-accepted">採用済み（記録時）</span></div><article class="prose"><h1 id="dec-172会話ログからコンテキストの推移を分析する今の中身応答ごとの内訳依頼ごとキャッシュ繰り返し">DEC-172：会話ログからコンテキストの推移を分析する（今の中身・応答ごとの内訳・依頼ごと・キャッシュ・繰り返し）</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-12-12">2026-12-12</time><span class="state-badge state-accepted">採用済み（記録時）</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><a href="DEC-167.html">DEC-167</a></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-172</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><span>—</span></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーのメモ（memo.md、2026-12-12）：「タスクごとのコンテキスト推移の分析」。続けて「セッションごとが正しかった」。入力欄の右下の内訳（DEC-167）を採点すると、次の点が足りなかった。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「会話ログから応答ごとの量と入ったものを分析し、入力欄の右下の内訳と分析の画面に出す」。理由：推移の折れ線に目盛りがなく、どの依頼・どの出力で増えたか、今の量の中身が分からなかったため（ユーザーが「セッションごと」を選んだ）。</p></a><a href="#confirmation"><small>03 / 影響・確認</small><p>unit（Rust）：domain::context_analysis::tests（応答・依頼・入ったもの、同じ応答の行、サブエージェントの行を数えない、スラッシュコマンド、キャッシュ、内訳の「その他」と縮め方、圧縮で数え直す、依頼の途中の圧縮、圧縮の要約は依頼でない、繰り返しとサブエージェント、CLI の文は依頼でない、IDE の文は依頼でない、cd を省く見出し、Codex の rollout、古い応答を省く）。結合テスト：han</p></a></div><div class="decision-related"><small>関連（置き換えとは別）</small><a href="DEC-144.html">DEC-144</a><a href="DEC-145.html">DEC-145</a><a href="DEC-151.html">DEC-151</a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーのメモ（memo.md、2026-12-12）：「タスクごとのコンテキスト推移の分析」。続けて「セッションごとが正しかった」。入力欄の右下の内訳（DEC-167）を採点すると、次の点が足りなかった。</p>
+<ul>
+<li>推移の折れ線に目盛りがなく、どの依頼・どの出力で増えたかが分からない。</li>
+<li>目安（200k）が最大より上にあると、目安の線が出ない。</li>
+<li>「読まれたファイル・重い出力」が押せるように見えない。</li>
+<li>今の量の中身（何が大きいか）が、別の画面を開かないと分からない。</li>
+<li>再開したセッションでも「起動時」と出る。スクリーンショットの「起動時＝最大＝今＝153.2k」は、3回目の再開で再開時に 153.2k だったため（値は正しく、見出しが誤り）。</li>
+</ul>
+<p><strong>確かめた会話ログ</strong>（Claude Code の版の内部形式。手元のログで項目名と件数だけを数えた）：</p>
+<ul>
+<li>応答の行の <code>message.usage</code>：<code>input_tokens</code>・<code>cache_creation_input_tokens</code>（<code>cache_creation</code> に 1時間・5分の内訳）・<code>cache_read_input_tokens</code>・<code>output_tokens</code>。1つの応答は複数の行に分かれ、同じ <code>message.id</code> が付く。</li>
+<li><code>attachment</code> の行：CLI が足す文（<code>edited_text_file</code> の <code>snippet</code>、<code>skill_listing</code> の <code>content</code>、<code>nested_memory</code>・<code>file</code>・<code>todo_reminder</code>・<code>hook_success</code> など）と、中身のない記録（<code>deferred_tools_record</code>・<code>prompt_snapshot</code> など）。</li>
+<li>圧縮の境目 <code>compact_boundary</code> の <code>compactMetadata.preTokens</code>、圧縮の後の要約は <code>isCompactSummary</code>。サブエージェントの結果の <code>toolUseResult.totalTokens</code>。</li>
+<li>IDE 拡張の文（<code>&lt;ide_opened_file&gt;</code>・<code>&lt;ide_selection&gt;</code>・<code>&lt;browser_instruction&gt;</code>）は、依頼と同じ発言の中の別のテキストとして入る。</li>
+<li>Codex の rollout：<code>token_count</code> の <code>last_token_usage</code>（<code>input_tokens</code>・<code>cached_input_tokens</code>・<code>output_tokens</code>）。</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li>会話ログから応答ごとの量と入ったものを分析し、入力欄の右下の内訳と分析の画面に出す（採用）</li>
+<li>タスクごと（複数のセッションをまたぐ）の推移</li>
+<li>応答ごとの点を DB に保存する</li>
+<li>起動前に CLI の <code>/context</code> で正確な内訳を取る</li>
+<li>内訳の「その他」を出さない（概算だけを足す）</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「会話ログから応答ごとの量と入ったものを分析し、入力欄の右下の内訳と分析の画面に出す」。理由：推移の折れ線に目盛りがなく、どの依頼・どの出力で増えたか、今の量の中身が分からなかったため（ユーザーが「セッションごと」を選んだ）。</p>
+<p><strong>分析は純粋関数</strong>（<code>domain::context_analysis</code>）：会話ログの行から、応答ごとの量（実測）と、前の応答からその応答までに会話へ入ったもの（概算）を組にする。</p>
+<ul>
+<li>入ったものの種類：ツールの結果（ツール・要約）、ツールへの入力（Write の中身・Edit の差分など）、発言、応答の文、CLI が足した文（attachment の <code>content</code>・<code>snippet</code>・<code>text</code>、isMeta の行、<code>&lt;system-reminder&gt;</code>、IDE の文、圧縮の要約）。量は DEC-144 と同じ文字数からの概算。考え（thinking）と画像は数えない。</li>
+<li>応答：量・前からの増え方（圧縮の直後は出さない）・キャッシュ読込/作成/なし・出力（同じ応答の行の最大）・入ったもの上位3つ。</li>
+<li>依頼：利用者の発言ごと。依頼の前の量（前の応答。なければ依頼の最初の応答）から最後の応答までの増え方（DEC-167 の「依頼ごとの増え方」と同じ数え方、圧縮があれば圧縮の後から）、応答・ツールの数、出力、時間、大きく入ったもの上位3つ。CLI の記録・中断・コマンドの出力・IDE の文は依頼にしない。スラッシュコマンドは <code>/名前 引数</code> を依頼とする。</li>
+<li>今の中身：最後の圧縮の後の最初の応答の量を「最初から」、その後に入ったものを種類ごとに足し、実測の増え方との差を「その他」にする。概算が実測より多ければ、実測に合わせて縮める（合計は今の量と一致）。</li>
+<li>繰り返し：同じファイルの Read・同じコマンドの Bash（Codex は shell のコマンド）を2回以上、結果の量があるもの。見出しは先頭の <code>cd &lt;場所&gt; &amp;&amp;</code> を省く。</li>
+<li>サブエージェント：使った量（CLI の報告）と、親に返した結果（概算）。</li>
+<li>応答は新しい1000、依頼は新しい300まで返す（集計はすべてから）。</li>
+</ul>
+<p><strong>IPC・CLI</strong>：<code>context_analysis(runId)</code>（読むだけ。会話ログの全文を読む。64MB まで、.zst は展開。DB へ保存しない）。再開なら <code>runStartStep</code>（この起動の最初の応答）、再開でなければ <code>cliTokens</code>（最初の応答−起動前の見積もり＝CLI本体のシステムの指示・ツールの定義など）を足す。制御 API <code>session_context_analysis</code>、yoke-cli <code>session analyze &lt;runId&gt;</code>。<code>session context</code> の見出しも再開なら「再開時」にした。</p>
+<p><strong>入力欄の右下の内訳</strong>（<code>CtxMeter</code>）：</p>
+<ul>
+<li>「今の中身（概算）」の帯と凡例（多い4つ）。</li>
+<li>推移：縦の目盛り（きりのよい値）。目安が最大の 1.6 倍以内なら縦を目安まで広げて線を出す。ホバーした応答（なければ最後の応答）の時刻・量・増え方・依頼・入ったもの上位3つを下に出す。再開ではこの起動の始まりに縦線。</li>
+<li>表：再開なら「再開時」と「会話の始まり」、再開でなければ「起動時に読む指示」。圧縮はフックの回数と会話ログの境目の多いほう（再開ではフックの値）。目安に「あと〜」。</li>
+<li>ボタン：「分析」（<code>pane.ctx-analysis</code> を開く）と「新しいセッションで続ける」。どちらも枠のあるボタンにした。</li>
+<li>分析は開いたときと、応答が増えたときに読み直す（会話ログ全体を読むので、変更の通知では読み直さない）。</li>
+</ul>
+<p><strong>分析の画面</strong>（<code>pane.ctx-analysis</code>。ペインのモーダル）：「文脈」（DEC-151。status line・フックの値がなければ分析で補う）、今の中身、推移（大きいグラフ）、会話の始まり（指示ファイルなど＋CLI本体など）、キャッシュ、応答・出力、依頼ごとの表（新しい50件）、圧縮（前→後・空いた量）、繰り返し、サブエージェント、読まれた指示ファイル・大きかったツールの出力（DEC-151）。</p>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>unit（Rust）：<code>domain::context_analysis::tests</code>（応答・依頼・入ったもの、同じ応答の行、サブエージェントの行を数えない、スラッシュコマンド、キャッシュ、内訳の「その他」と縮め方、圧縮で数え直す、依頼の途中の圧縮、圧縮の要約は依頼でない、繰り返しとサブエージェント、CLI の文は依頼でない、IDE の文は依頼でない、<code>cd</code> を省く見出し、Codex の rollout、古い応答を省く）。</li>
+<li>結合テスト：<code>handoff_continues_in_a_new_session_in_the_same_folder</code>（fixture の Claude Code の会話ログで <code>context_analysis</code>：応答の増え方 1,100 と Bash の結果 1,000、依頼の増え方、内訳の合計＝今の量、制御 API <code>session_context_analysis</code>）。</li>
+<li>実物の会話ログ（手元の Claude Code の会話ログ 53MB。<code>#[ignore]</code> の <code>real_claude_log</code>）：141 応答・14 依頼・圧縮 1 回を 48ms（debug）で分析。IDE の文が依頼に数えられる・画像の Read が量 0 の繰り返しに出る・見出しが <code>cd …</code> で埋まる、の3点をここで見つけて直した。</li>
+<li>unit（TypeScript）：<code>analysis.test.ts</code>（縦の上限と目安の線、目盛り、圧縮で線を切る、ホバーの位置、帯、キャッシュの割合、増え方の色）。型検査・check:i18n・check:components。</li>
+<li>GUI（別 identifier のデバッグ版 <code>app.yoke.ctxacheck</code>・隔離したデータ・fixture の CLI・作り物の会話ログ 38 応答・4 依頼・圧縮 1 回。AX で押して画面を撮影）：入力欄の右下の円 → 内訳に今の中身の帯・目盛りつきの推移・最後の応答の内訳・「圧縮 1回」・「目安 200.0k・あと 160.6k」・「分析」。「分析」→ 文脈（起動時 24.3k・最大 119.5k・今 39.4k・圧縮 1回。status line なしでも分析で補う）・今の中身・推移・会話の始まり・キャッシュ 95%・依頼ごとの表（+18.1k・+24.0k は警告の色、圧縮のあった依頼に ↺）・圧縮 119.5k → 31.8k（87.7k 空いた）・繰り返し・サブエージェント。yoke-cli <code>session analyze</code> で同じ値。</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="タスクごと複数のセッションをまたぐの推移">タスクごと（複数のセッションをまたぐ）の推移<a class="heading-anchor" href="#タスクごと複数のセッションをまたぐの推移" aria-label="タスクごと（複数のセッションをまたぐ）の推移 — このページ">#</a></h3>
+<ul>
+<li>採らなかった理由：ユーザーが「セッションごと」を選んだ。</li>
+</ul>
+<h3 id="応答ごとの点を-db-に保存する">応答ごとの点を DB に保存する<a class="heading-anchor" href="#応答ごとの点を-db-に保存する" aria-label="応答ごとの点を DB に保存する — このページ">#</a></h3>
+<ul>
+<li>悪い点：会話ログが読めれば毎回作れる。保存すると CLI の内部形式の変化に合わせた移行が要る。</li>
+</ul>
+<h3 id="起動前に-cli-の-context-で正確な内訳を取る">起動前に CLI の <code>/context</code> で正確な内訳を取る<a class="heading-anchor" href="#起動前に-cli-の-context-で正確な内訳を取る" aria-label="起動前に CLI の /context で正確な内訳を取る — このページ">#</a></h3>
+<ul>
+<li>悪い点：DEC-144 と同じ理由（起動のたびに通信が要る）。</li>
+</ul>
+<h3 id="内訳のその他を出さない概算だけを足す">内訳の「その他」を出さない（概算だけを足す）<a class="heading-anchor" href="#内訳のその他を出さない概算だけを足す" aria-label="内訳の「その他」を出さない（概算だけを足す） — このページ">#</a></h3>
+<ul>
+<li>悪い点：実測の量と合わなくなる。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>変更する判断：<a href="DEC-167.html">DEC-167</a> の一部（内訳の「読まれたファイル・重い出力」を「分析」に替え、推移のグラフに目盛りとホバーを足す）</li>
+<li>関連：DEC-144（見積もりと実測）、DEC-145（目安）、DEC-151（振り返り）</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>グラフのホバー（マウスを動かす操作）は実アプリで確かめていない（利用者の操作を奪わないため、HID の入力を送っていない）。ホバーしていないときの表示（最後の応答）は確かめた。</li>
+<li>ライトの外観・日本語だけで撮った。ダーク・英語の表示は確かめていない。</li>
+<li>Codex の分析は unit だけ（実物の rollout では確かめていない）。</li>
+<li>実物の Claude Code での再開したセッション（<code>runStartStep</code> の縦線・「会話の始まり」）は確かめていない（fixture と unit まで）。</li>
+<li>入ったものの量は文字数からの概算。考え（thinking）・画像・CLI の内部の文は「その他」に入る。attachment のどれが実際に API へ送られるかは CLI の版で変わりうる。</li>
+<li>サブエージェントの会話ログ（別ファイル）の中の推移は分析しない（DEC-166 の量だけ）。</li>
+<li>会話ログを読むたびに全文を解析する（64MB まで）。とても長いセッションで内訳を開くと、少し待つことがある。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#タスクごと複数のセッションをまたぐの推移">タスクごと（複数のセッションをまたぐ）の推移</a><a class="toc-link depth-3" href="#応答ごとの点を-db-に保存する">応答ごとの点を DB に保存する</a><a class="toc-link depth-3" href="#起動前に-cli-の-context-で正確な内訳を取る">起動前に CLI の /context で正確な内訳を取る</a><a class="toc-link depth-3" href="#内訳のその他を出さない概算だけを足す">内訳の「その他」を出さない（概算だけを足す）</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

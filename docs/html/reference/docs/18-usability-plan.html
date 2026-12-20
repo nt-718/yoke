@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>使いやすさの計画：ストレスなく使えるアプリにする · yoke docs</title><meta name="description" content="使いやすさは、実際の依頼・会話・確認の手数と迷いから評価します。監査の記録、採用した改善、残る検証を読み分け、現在の操作を再現して見直します。"><meta name="color-scheme" content="light"><link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../assets/styles.css"><script src="../../assets/client.js" defer></script></head><body class="page-reference category-plans" data-docs="{&quot;source&quot;:&quot;../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../index.html">はじめに</a><a class="" href="../../usage.html">使い方</a><a class="" href="../../architecture.html">アーキテクチャ</a><a class="" href="../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../index.html">はじめに</a><a class="nav-link" href="../../usage.html">使い方</a><a class="nav-link" href="../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="01-functional-requirements.html">機能要件</a><a class="nav-link" href="02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="04-data-and-events.html">データとイベント</a><a class="nav-link" href="05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../index.html">はじめに</a><a class="nav-link" href="../../usage.html">使い方</a><a class="nav-link" href="../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="01-functional-requirements.html">機能要件</a><a class="nav-link" href="02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="04-data-and-events.html">データとイベント</a><a class="nav-link" href="05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/18-usability-plan.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../documents.html?category=plans">計画・改善</a><span class="state-badge state-current">参照資料</span></div><article class="prose"><h1 id="使いやすさの計画ストレスなく使えるアプリにする">使いやすさの計画：ストレスなく使えるアプリにする</h1>
+<p class="page-intro">使いやすさは、実際の依頼・会話・確認の手数と迷いから評価します。監査の記録、採用した改善、残る検証を読み分け、現在の操作を再現して見直します。</p>
+<figure class="media screenshot"><a class="media-link" href="../../media/docs/screenshots/2026-12-20-new-work.jpg" data-lightbox="" aria-label="画像を拡大: 依頼を先に書き、必要な設定だけを開く新しい作業"><img src="../../media/docs/screenshots/2026-12-20-new-work.jpg" alt="依頼を先に書き、必要な設定だけを開く新しい作業" loading="lazy" decoding="async" width="2880" height="1800"/><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>依頼を先に書き、必要な設定だけを開く新しい作業</span><small>参考画面 · 2026-12-20撮影 · 架空のデモデータ</small></figcaption></figure>
+<p>写真は2026-12-20撮影の架空データです。操作と状態の定義は対応する画面設計書を参照してください。</p>
+<h2 id="先に押さえること">先に押さえること<a class="heading-anchor" href="#先に押さえること" aria-label="先に押さえること — このページ">#</a></h2>
+<ul>
+<li>最初の依頼、対応待ち、変更の確認など、利用者の体験を単位にします。</li>
+<li>監査時点の測定と、後で改善した現在の状態を混同しません。</li>
+<li>機能数を増やす前に、入力・移動・待ち時間・失う情報を減らせるか確認します。</li>
+</ul>
+<h2 id="使って確かめ具体的に直す">使って確かめ、具体的に直す<a class="heading-anchor" href="#使って確かめ具体的に直す" aria-label="使って確かめ、具体的に直す — このページ">#</a></h2>
+<figure class="media diagram"><a class="media-link" href="../../media/docs/diagrams/usability-loop.svg" data-lightbox="" aria-label="画像を拡大: 使って確かめ、具体的に直す"><img src="../../media/docs/diagrams/usability-loop.svg" alt="使って確かめ、具体的に直す" loading="lazy" decoding="async"/><span class="expand-badge" aria-hidden="true">↗ クリックで拡大</span></a><figcaption><span>使って確かめ、具体的に直す</span></figcaption></figure>
+<p>例：会話の再開で意図せず別ペインへ移る場合は、通常の再開と明示的な分割を別々に再現し、元のページと入力が保たれるか確認します。</p>
+<p>作成：2026-11-28。状態：<strong>一次監査済み・A〜C を実装（DEC-77〜79・134・156〜162）。D（速さ）は計測済み（§3.6）。J3 は 2026-12-06 に確認（DEC-162）</strong>。ユーザーの指示「とにかく使いやすい、使う上でストレスがないアプリにしたい。それ以外の機能拡充は一旦いい」による。機能の拡張（docs/17）は保留にする。</p>
+<p>2026-12-05 の優先順位：ユーザーの「使いやすさがマックスのオレオレアプリにしたい」を受け、本人が日々繰り返す操作の手数・迷い・待ち時間・意図しない画面移動を先に減らす。競合との機能数や対応プラットフォームの比較を、そのまま実装の優先順位にしない。既存の既定値とキー操作を活かし、具体的な不便を一つずつ再現して直す。</p>
+<p>最初の改善は、メモにある「チャットを再開したり開くとプロジェクトとは別のペインが開く」。通常の会話の表示・起動・再開ではページのペインを使い、明示した分割・新しいタブはその指定に従う（<a href="adr/DEC-153.html">DEC-153</a>）。</p>
+<h2 id="0-手本にする考え方">0. 手本にする考え方<a class="heading-anchor" href="#0-手本にする考え方" aria-label="0. 手本にする考え方 — このページ">#</a></h2>
+<p>catnose さん（Zenn・RESUME の作者）の発言から、yoke に当てはまるものを拾う。</p>
+<ul>
+<li>「少ない方がUIは、すっきりする。機能を追加する方が、迷いが生まれる」。初期は機能を少なめにし、要望の高いものから足す。</li>
+<li>「できるかぎり『はじめてアプリを触るユーザー』の気持ちになって」UIを試行錯誤する。UI・UXを最優先にし、UIを固めてから構成やDBを決める。</li>
+<li>「動作とデザインが一致していないと、違和感につながりやすい」。例として、待ち時間があるのに「時間がかかります」と出ないこと、リロードしたときに同じ画面に居られるかどうか、が挙げられている。</li>
+<li>刺さるのは細かな気遣い。仕様書の項目を満たすだけでは生まれない。</li>
+<li>非機能要件を「ユーザーは◯◯をスムーズにできること」の形で書く。</li>
+</ul>
+<p>出典：<a href="https://levtech.jp/media/article/interview/detail_283/">レバテックLAB インタビュー</a>、<a href="https://zenn.dev/manase/scraps/20193d6feb8063">catnoseさんに聞いてみたLT（参加記）</a>、<a href="https://mond.how/ja/topics/iytpi68i9y0vwh3/1lq601siut7mi65">mond の回答</a>（設計の進め方）。発言の要約はこの文書の作成者によるもので、本人の言葉そのものではない部分がある。</p>
+<h2 id="1-yoke-の原則">1. yoke の原則<a class="heading-anchor" href="#1-yoke-の原則" aria-label="1. yoke の原則 — このページ">#</a></h2>
+<p>V1 の原則（正直さ・安全）は変えない。そのうえで、<strong>見せ方と操作の量</strong>を変える。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>ID</th><th>原則</th><th>yoke での意味</th></tr></thead><tbody><tr><td>U1</td><td><strong>足すより減らす</strong></td><td>機能を増やす前に、画面・入力欄・選択肢・説明文を減らせないかを考える。上級者向けの機能は消さずに、コマンドパレット・yoke-cli・詳細設定へ移す</td></tr><tr><td>U2</td><td><strong>初めて触る人の目で見る</strong></td><td>変更のたびに「初めて開いた人が迷わず進めるか」を確かめる。開発者が知っている前提（hooks・OTel・worktree など）を、主な操作の経路に出さない</td></tr><tr><td>U3</td><td><strong>動きと見た目を一致させる</strong></td><td>待つ操作は、待っていることと理由を出す。押したらすぐ反応する。再起動・再読込しても、同じ画面・同じ選択・書きかけの入力に戻れる</td></tr><tr><td>U4</td><td><strong>正しい既定値なら、聞かない</strong></td><td>既定のままで正しく動く設定は、質問しない。迷う選択肢を出すのは、ユーザーにしか決められないときだけにする</td></tr><tr><td>U5</td><td><strong>速さはそれ自体が機能</strong></td><td>起動、画面の切替、一覧の表示、端末への入力の反応に目標値を持ち、計測する</td></tr><tr><td>U6</td><td><strong>ことばは使う人の語彙で</strong></td><td>画面に出す言葉と出さない言葉を用語集で決める。注意書きは本当に必要な所に1回だけ出す（例：「確定請求ではありません」を何度も出さない）</td></tr><tr><td>U7</td><td><strong>失わない・戻せる・次が分かる</strong></td><td>入力は消えない。操作は取り消せる（またはゴミ箱へ）。エラーは次にすることを示す</td></tr></tbody></table></div>
+<p>正直さとの関係：未取得を「未取得」と出す方針は守る。ただし、根拠や集計範囲の詳しい説明は、既定では隠しておき、求められたら（ホバー・詳細）出す。</p>
+<h2 id="2-主な体験と目標非機能要件">2. 主な体験と目標（非機能要件）<a class="heading-anchor" href="#2-主な体験と目標非機能要件" aria-label="2. 主な体験と目標（非機能要件） — このページ">#</a></h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>ID</th><th>ユーザーは…をスムーズにできる</th><th>目標（実機で計測する）</th></tr></thead><tbody><tr><td>J1</td><td>初めて起動して、最初のエージェントに依頼を出せる</td><td>フォルダを選ぶ→頼むことを書く→開始、の<strong>3操作</strong>。専門用語を見ずに進める</td></tr><tr><td>J2</td><td>2回目以降、思いついたらすぐ依頼できる</td><td>どの画面からでも1つのキーで開き、書いて Enter。必須の入力は「頼むこと」だけ</td></tr><tr><td>J3</td><td>対応が必要なエージェントに気付いて応えられる</td><td>通知かバッジから<strong>1操作</strong>でその場面へ移動し、承認・返答できる</td></tr><tr><td>J4</td><td>結果を確かめて作業を終えられる</td><td>差分を見る→コミット（または PR）→アーカイブ、が1つの画面で完結する</td></tr><tr><td>J5</td><td>何人のエージェントが何をしているかを一目で分かる</td><td>1画面で全員の状態が分かり、そこから移動できる</td></tr><tr><td>J6</td><td>設定を探さずに見つけられる</td><td>普段の設定は1画面に収まり、検索できる。診断や上級者向けの設定は分けておく</td></tr><tr><td>J7</td><td>再起動しても続きから始められる</td><td>画面・ペイン・選択・書きかけの入力（タスクの本文を含む）が戻る</td></tr></tbody></table></div>
+<h2 id="3-監査の結果2026-11-28">3. 監査の結果（2026-11-28）<a class="heading-anchor" href="#3-監査の結果2026-11-28" aria-label="3. 監査の結果（2026-11-28） — このページ">#</a></h2>
+<h3 id="31-方法">3.1 方法<a class="heading-anchor" href="#31-方法" aria-label="3.1 方法 — このページ">#</a></h3>
+<ul>
+<li><strong>実機</strong>：開発中の yoke とは別のビルド先（<code>target/uxaudit</code>）・別の identifier で検証用のアプリを作り、一時の HOME とデータで起動した。CLI は fixture（<code>fake-claude-loop.sh</code>）。
+<ul>
+<li>(a) 何もない初回の状態で、J1 をフォルダ選択の手前まで操作した。macOS のフォルダ選択は自動では操作できないため、そこで止めた。</li>
+<li>(b) <code>seed_gui multi</code> でプロジェクトを用意した状態で、J2・J4・J5・J6・J7 を操作した。</li>
+<li>操作はアクセシビリティ（AX）を使い、画面はウィンドウ単位で撮った。キー入力（日本語入力の確認）だけ、検証用アプリを前面にして送った。</li>
+</ul>
+</li>
+<li><strong>コード</strong>：主な画面（ダッシュボード、プロジェクトの作成、新しい作業、起動ダイアログ、ワークスペース、設定）と共通の部品を読んだ。</li>
+<li><strong>未確認</strong>：J3（承認待ちの通知から応える。fixture では承認要求を出していない）、macOS 通知のクリック、リリースビルドでの速さ。</li>
+</ul>
+<h3 id="32-計測">3.2 計測<a class="heading-anchor" href="#32-計測" aria-label="3.2 計測 — このページ">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody><tr><td>起動から操作できるまで</td><td>約1.5秒（デバッグビルド）</td></tr><tr><td>「作成して開始」からセッションの画面まで</td><td>約0.5秒</td></tr><tr><td>画面の切替</td><td>「読み込み中」のちらつきは観測できなかった（AX の取得間隔は約0.3秒）</td></tr><tr><td>初回：最初の依頼を出すまでの操作</td><td>最短でも約8操作。「プロジェクトを登録」→ プロジェクト画面 →「プロジェクトを作成」→ 名前 → フォルダを追加 → 作成 → 新しい作業 → タスク名・ブランチ・依頼 → 作成して開始</td></tr><tr><td>新しい作業の必須入力</td><td>タスク名とブランチ名の2つ（依頼文は任意）</td></tr><tr><td>画面の文言の専門用語（コード上の出現数）</td><td>作業フォルダ 57、status line 19、worktree 17、hooks 12、基準フォルダ 11、OTel・OpenTelemetry 12、作業コピー 6、本線のクローン 4</td></tr><tr><td>JavaScript の大きさ</td><td>1つのファイルで約1.2MB（画面ごとの分割なし）</td></tr></tbody></table></div>
+<h3 id="33-見つかったこと">3.3 見つかったこと<a class="heading-anchor" href="#33-見つかったこと" aria-label="3.3 見つかったこと — このページ">#</a></h3>
+<p>重さは次の4段階：<strong>止まる</strong>（先へ進めない・入力が消える）、<strong>迷う</strong>、<strong>面倒</strong>、<strong>気になる</strong>。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>#</th><th>重さ</th><th>体験</th><th>見つかったこと</th><th>根拠</th></tr></thead><tbody><tr><td>F1</td><td>止まる</td><td>全般</td><td><strong>日本語の変換中に Esc を押すと、ダイアログごと閉じて入力が消える</strong>。「かな」を変換中（下線あり）に Esc を押したら、「プロジェクトを作成」が閉じた。共通の <code>Modal</code> が <code>isComposing</code> を見ていないため、新しい作業・起動ダイアログなど全てのダイアログで起きる</td><td>実機</td></tr><tr><td>F2</td><td>止まる</td><td>J2</td><td>ダイアログは Esc と外側のクリックで、<strong>確認なしに閉じ、書きかけを捨てる</strong>（新しい作業の依頼文など）。開き直すと空になる</td><td>コード</td></tr><tr><td>F3</td><td>止まる</td><td>J2</td><td>分岐元の欄が「<strong>既定（main）</strong>」と表示しているのに、押すと「既定ブランチが分かりません。分岐元を指定してください」で止まる（<code>main</code> がないリポジトリ）。分からない値を、分かっているかのように見せている</td><td>実機</td></tr><tr><td>F4</td><td>面倒</td><td>J1</td><td>初回の手順が長い（§3.2）。空のダッシュボードの「プロジェクトを登録」は、ダイアログではなく別の画面へ移り、そこで「プロジェクトを作成」をもう一度押す。押した言葉（登録）と次の言葉（作成）が違う。作成ダイアログは名前を先に聞き、フォルダが後</td><td>実機</td></tr><tr><td>F5</td><td>面倒</td><td>J2</td><td>新しい作業で、タスク名とブランチ名を毎回考えて書く必要がある。依頼文から作れない</td><td>実機・コード</td></tr><tr><td>F6</td><td>迷う</td><td>J2</td><td>新しい作業の先頭に「課題から（AI）」の欄がある。使えないとき（CLI が非対応など）も場所を取り、「構造化出力（--json-schema）に対応していません」と出る</td><td>実機</td></tr><tr><td>F7</td><td>迷う</td><td>J6</td><td>設定を開くと、最初のタブが「CLI診断」。<code>sessionIsolation</code>・<code>sessionSkills</code>・status line・PTY・resume などの能力の表が並ぶ。普段の設定は「表示・通知・連携」タブに約10の節としてまとまっている</td><td>実機</td></tr><tr><td>F8</td><td>迷う</td><td>起動</td><td>起動ダイアログに、hooks・status line・OpenTelemetry・OTel の切替がある（詳細の中）。Codex を選ぶと「…取得しません（V1）」と出る。作業場所の選択肢は「作業フォルダ／作業コピー／本線のクローン／基準フォルダ」と言葉が混ざる。「起動内容を確認」→「この内容で起動」の2段階</td><td>コード</td></tr><tr><td>F9</td><td>面倒</td><td>J7</td><td>再起動すると、直前の画面（ワークスペース）ではなくダッシュボードに戻る。タブやペインは戻る</td><td>実機</td></tr><tr><td>F10</td><td>面倒</td><td>J5</td><td>ワークスペースで右パネルとアシスタントを開くと、エージェントの画面が全体の約3割（約440px）になる</td><td>実機</td></tr><tr><td>F11</td><td>気になる</td><td>全般</td><td>ダッシュボードの数値の説明が途中で切れる（「yokeから起動したC」「確定請求ではありま」「計測済み0/0件・入」）。幅が足りない</td><td>実機</td></tr><tr><td>F12</td><td>気になる</td><td>全般</td><td>注意書きを繰り返している。「確定請求ではありません」「CLI報告」がダッシュボード・使用量・セッションの各所に出る。使用量の画面の先頭に、3行の但し書きがある</td><td>実機・コード</td></tr><tr><td>F13</td><td>気になる</td><td>J1</td><td>何もない初回のダッシュボードに、期間・プロジェクト・CLI の絞り込みと、空のカード（推移・注意事項・アカウント利用枠「未取得です」「別系列」「絞り込み対象外」）が並ぶ</td><td>実機</td></tr><tr><td>F14</td><td>気になる</td><td>全般</td><td>エージェント・自動化の空の画面は、「〜はありません」と「〜を選択してください」の2つの空表示が左右に並ぶ</td><td>実機</td></tr><tr><td>F15</td><td>気になる</td><td>全般</td><td>主な経路に内部の言葉が出る：「管理外（再起動前）」、依頼文の欄の「TASK.md の Goal にも書きます」、アシスタントのパネルの内部のデータの場所（<code>…/data/real/assistant</code>）、ステータスラインの NORMAL／INSERT／TERMINAL</td><td>実機</td></tr><tr><td>F16</td><td>気になる</td><td>全般</td><td>プロジェクトの説明（空の画面）が4行あり、「作業フォルダ（作業コピーのまとまり）」などの概念を一度に説明している</td><td>実機</td></tr></tbody></table></div>
+<p>補足：初回の起動でアシスタントのパネルが開いていた。ただし、開閉は WebView の localStorage に保存しており、署名なしの検証用ビルドが開発版と保存先を共有した可能性がある。既定の動作かどうかは確定していない（コード上の既定は「閉じる」）。</p>
+<h3 id="34-改善の案優先順">3.4 改善の案（優先順）<a class="heading-anchor" href="#34-改善の案優先順" aria-label="3.4 改善の案（優先順） — このページ">#</a></h3>
+<p>新しい機能は足さない。減らす・既定にする・言い換える・壊れているものを直す、に限る。各項目は DEC に記録し、前後の操作数を比べる。</p>
+<p><strong>A. 止まる・失う（最初に直す）</strong> — 実装済み（DEC-77・156）。2 の再起動後の保持は、ユーザーの判断（2026-12-06）で採らない（終了前の確認で補う）</p>
+<ol>
+<li><strong>F1</strong>：ダイアログの Esc を、変換中（<code>isComposing</code>・keyCode 229）は無視する。Esc でアプリが反応する他の箇所も同じ確認に揃える。</li>
+<li><strong>F2</strong>：ダイアログを閉じても、書きかけを捨てない。確認を挟むのではなく、<strong>次に開いたときに戻す</strong>（新しい作業・起動・プロジェクトの作成）。下書きは再起動しても残す（J7）。「作成」を押したときだけ消す。</li>
+<li><strong>F3</strong>：分からない既定値を表示しない。既定ブランチが判別できないときは、現在のブランチを既定にして、そのことを示す。どちらも取れなければ、押す前に欄で知らせる。</li>
+</ol>
+<p><strong>B. 手順を短くする</strong> — 実装済み（DEC-77・159。6 の連携の切替は起動ダイアログの詳細に残し、言葉だけ直した。既定は設定の「CLI」タブ。「課題から（AI）」は DEC-79 で廃止）
+4. <strong>F4</strong>（J1）：初回は「フォルダを選んで始める」ボタンを1つだけにする。押したらすぐフォルダの選択を開き、名前はフォルダ名、基準フォルダは自動にする。作成したら、そのプロジェクトで「新しい作業」を開く。目標は、フォルダを選ぶ → 依頼を書く → 開始の3操作。
+5. <strong>F5・F6</strong>（J2）：必須は依頼文だけにする。</p>
+<ul>
+<li>タスク名は依頼の1行目から作る（変えられる）。</li>
+<li>ブランチは新しく作るものとして、タスク名から名前を付ける。</li>
+<li>分岐元は既定（F3）にする。</li>
+<li>「プロジェクト・ブランチ・分岐元」は「api-server・新しいブランチ yoke/readme（feat/login から）［変更］」のように1行にまとめる。</li>
+<li>「課題から（AI）」は1行のリンクに畳み、使えないときは出さない。</li>
+</ul>
+<ol start="6">
+<li><strong>F8</strong>：タスクからの起動は1段階（「起動」）にし、起動内容は「詳細」で見られるようにする。連携（hooks・status line・OTel）の切替は設定へ移し、起動ダイアログからは外す。</li>
+<li><strong>F7</strong>（J6）：設定は普段の設定を最初のタブにする。CLI の能力の表は「診断」へ移し、内部の名前を言い換える。設定の検索を付ける。</li>
+<li><strong>F9</strong>（J7）：最後に開いていた画面を覚えて、起動時にそこを開く。</li>
+</ol>
+<p><strong>C. 静かにする（ことば・情報量）</strong> — 実装済み（DEC-77・134・160・161。9 は重ねずに、先に開いていた方を一時的に隠す形にした。12 の用語集は <a href="20-glossary.html">docs/20</a>）
+9. <strong>F10</strong>：ウィンドウが狭いときは、右パネルとアシスタントを同時に開かない（後から開いた方を前面に重ねる）。エージェントの画面に十分な幅を残す。
+10. <strong>F11・F12</strong>：注意書きは1か所（数値の横の小さな ⓘ）にまとめ、ホバーで出す。説明が切れないように、レイアウトを直す。
+11. <strong>F13・F14・F16</strong>：データがないときは、絞り込みと空のカードを出さず、次にすること1つだけを出す。空の画面の説明は1文にする。
+12. <strong>F8・F15・用語集</strong>：作業場所の言葉を1つに揃える（例：「作業フォルダ」に統一し、作業コピー・本線のクローン・テーマは画面に出さない）。内部の言葉（管理外、TASK.md、内部のパス、snapshot、run）は、主な経路では言い換える。NORMAL などのモード表示は、vim 風のキーを使う人にだけ出す（→ DEC-134 で表示自体を外した）。</p>
+<p><strong>D. 速さ（計測してから）</strong>
+13. リリースビルドで、起動・画面の切替・端末の入力の反応を測る。体感の遅さがあれば、使用量・メモリ/ルール・スキル・エージェント・自動化の画面を必要になったときに読み込む（分割読込）。→ 測った（§3.6）。遅さはなく、分割読込はしない</p>
+<p>画面の数：管理用の画面（使用量・ライブラリ・エージェント・自動化）はまとめない（ユーザーの判断、2026-12-06）。</p>
+<h3 id="35-効果の薄い機能2026-11-28-の棚卸し">3.5 効果の薄い機能（2026-11-28 の棚卸し）<a class="heading-anchor" href="#35-効果の薄い機能2026-11-28-の棚卸し" aria-label="3.5 効果の薄い機能（2026-11-28 の棚卸し） — このページ">#</a></h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>#</th><th>機能</th><th>対応</th></tr></thead><tbody><tr><td>1</td><td>作業フォルダの作り方が2つ（unit と以前の worktree）</td><td>一本化した（DEC-78）</td></tr><tr><td>2</td><td>AI で作業を作る入口が2つ（課題から（AI）とアシスタントの変更案）</td><td>アシスタントに一本化した（DEC-79）</td></tr><tr><td>3</td><td>利用量・利用枠を見る場所が3つ</td><td>ダッシュボードから外し、使用量へまとめた（DEC-78）</td></tr><tr><td>4</td><td>セッションの「活動履歴」タブ（チャットと重複）</td><td>ペインの「⋯」へ移した（DEC-157）</td></tr><tr><td>5</td><td>セッションの「連携・詳細」タブ（技術情報）</td><td>ペインの「⋯」→「詳細」へ移した（DEC-142）</td></tr><tr><td>6</td><td>自動化（0件）</td><td>0件ならナビに出さない（DEC-78）→ 常に出すように戻した（DEC-115）</td></tr><tr><td>7</td><td>スキルの「配置」（0回。セッション単位の読み込みと重複）</td><td>タブを外し、概要の利用状態の行から操作する（DEC-158）</td></tr><tr><td>8</td><td>メモリ・ルール／スキル／エージェントの3画面</td><td>ルール・スキル・メモリを1画面のタブにした。エージェントは別（DEC-79）</td></tr><tr><td>9</td><td>Codex のアカウント情報の自動取得（Codex 未使用で3日243回）</td><td>使っているときだけにした（DEC-78）</td></tr><tr><td>10</td><td>起動ダイアログの作業場所の選択肢・再開時の設定の選択</td><td>減らし、再開の選択は詳細へ（DEC-78）</td></tr><tr><td>11</td><td>見た目の設定が「一般」の先頭に並ぶ</td><td>「表示」タブへ分け、「一般」はよく変えるものから（DEC-159）</td></tr><tr><td>—</td><td>エージェントの「作業フォルダの選び方」（起動時に使われていなかった）</td><td>外した（DEC-78）</td></tr></tbody></table></div>
+<h3 id="36-速さの計測2026-12-06d-13">3.6 速さの計測（2026-12-06、D-13）<a class="heading-anchor" href="#36-速さの計測2026-12-06d-13" aria-label="3.6 速さの計測（2026-12-06、D-13） — このページ">#</a></h3>
+<p>リリースビルド（検証用の identifier・一時の HOME とデータ・fixture の CLI、<code>seed_gui multi</code>）を Apple Silicon の Mac で測った。時間は AX で画面の要素が現れるまで（20ms ごとに確認）。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="表（横にスクロールできます）"><table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody><tr><td>起動から操作できるまで（サイドメニューが出る）</td><td>初回 約1.25秒（データの作成・移行を含む）、2回目以降 約0.44〜0.54秒</td></tr><tr><td>起動からデータが出るまで（サイドメニューのタスク）</td><td>2回目以降 約0.47〜0.59秒</td></tr><tr><td>画面の切替（ナビを押してから見出しが出るまで）</td><td>ダッシュボード・プロジェクト・使用量・エージェント・自動化・設定とも約10〜15ms</td></tr><tr><td>JavaScript の大きさ</td><td>本体 1.45MB（PDF の表示は分割済み）</td></tr></tbody></table></div>
+<p>目立つ遅さはないので、画面ごとの分割読込はしない。端末の入力の反応は測っていない（キー入力を送るには検証用アプリを前面にする必要がある。端末の描画は DEC-110 で測った）。</p>
+<h2 id="4-進め方">4. 進め方<a class="heading-anchor" href="#4-進め方" aria-label="4. 進め方 — このページ">#</a></h2>
+<p><strong>新しい機能は作らない。</strong> 各段階の変更は DEC に記録し、変更の前後で操作数を比べる。</p>
+<ol>
+<li>
+<p><strong>実機での体験監査</strong>（2026-11-28に一次監査を実施。結果は §3。J3 は 2026-12-06 に確認して DEC-162 で直した。macOS 通知のクリックは未確認）：検証用のビルド（別の identifier・一時の HOME・fixture の CLI）で、J1〜J7 を初めて使う人として操作する。手順はメモリ「GUI verification method」に従う。体験ごとに次を記録し、スクリーンショットを残す。</p>
+<ul>
+<li>操作数と入力数</li>
+<li>待った時間</li>
+<li>目にした専門用語</li>
+<li>迷った点・止まった点</li>
+</ul>
+<p>指摘には重さを付ける（止まる／迷う／面倒／気になる）。§3 の仮説はここで確かめる。</p>
+</li>
+<li>
+<p><strong>減らす・隠す・既定にする</strong>：監査の「止まる」「迷う」から順に直す。画面や入力欄をまとめ、説明文を削り、既定値で済む質問をなくす。消した機能は、コマンドパレット・yoke-cli・詳細設定から使えるようにしておく（データは消さない）。</p>
+</li>
+<li>
+<p><strong>速さ</strong>：起動から操作できるまでの時間、画面の切替、一覧の表示、端末の入力の反応を計測する。目標を決め、遅いものを直す。</p>
+</li>
+<li>
+<p><strong>ことば</strong>：用語集を作る（画面に出す語／出さない語／言い換え）。全画面の文言をそれに揃える。注意書きは1か所にまとめる。→ <a href="20-glossary.html">docs/20</a>（DEC-161）</p>
+</li>
+<li>
+<p><strong>続ける</strong>：「初めて使う人のチェックリスト」を docs/11 に加え、以後の変更のたびに確かめる。→ docs/11 の UX-1〜11</p>
+</li>
+</ol>
+<h2 id="5-しないこと当面">5. しないこと（当面）<a class="heading-anchor" href="#5-しないこと当面" aria-label="5. しないこと（当面） — このページ">#</a></h2>
+<ul>
+<li>docs/17 の拡張（CLI の自由な追加、API、MCP の差分の吸収、nvim の双方向連携、キャラクター化）。使いやすさの見直しが終わってから、本当に要るものを選び直す。左上のペンギン（DEC-116）は飾り1つに限り、エージェントのキャラクター化は含まない。</li>
+<li>新しい画面・設定項目の追加。直すために必要な最小限のものは除く。</li>
+</ul>
+<h2 id="6-決めること">6. 決めること<a class="heading-anchor" href="#6-決めること" aria-label="6. 決めること — このページ">#</a></h2>
+<ol>
+<li>監査の結果、画面をまとめたり、ナビから外したりしてよいか → <strong>まとめない</strong>（ユーザー、2026-12-06）。</li>
+<li>一番よく使う体験はどれか（J1〜J7 の優先順位）→ 未定。</li>
+<li>§3.4 の A（止まる・失う）から直し始めてよいか → A から実施（DEC-77）。</li>
+<li>新しい作業で自動で付けるブランチ名の形 → <code>yoke/&lt;タスク名の英数字&gt;</code>、なければ <code>yoke/work-&lt;月日&gt;-&lt;時分&gt;</code>（DEC-77）。</li>
+<li>作業場所を呼ぶ言葉を「作業フォルダ」に統一してよいか → 統一した（DEC-77）。clone してきたリポジトリは「本線のクローン」（ユーザー、2026-12-06。DEC-161）。</li>
+</ol></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#先に押さえること">先に押さえること</a><a class="toc-link depth-2" href="#使って確かめ具体的に直す">使って確かめ、具体的に直す</a><a class="toc-link depth-2" href="#0-手本にする考え方">0. 手本にする考え方</a><a class="toc-link depth-2" href="#1-yoke-の原則">1. yoke の原則</a><a class="toc-link depth-2" href="#2-主な体験と目標非機能要件">2. 主な体験と目標（非機能要件）</a><a class="toc-link depth-2" href="#3-監査の結果2026-11-28">3. 監査の結果（2026-11-28）</a><a class="toc-link depth-3" href="#31-方法">3.1 方法</a><a class="toc-link depth-3" href="#32-計測">3.2 計測</a><a class="toc-link depth-3" href="#33-見つかったこと">3.3 見つかったこと</a><a class="toc-link depth-3" href="#34-改善の案優先順">3.4 改善の案（優先順）</a><a class="toc-link depth-3" href="#35-効果の薄い機能2026-11-28-の棚卸し">3.5 効果の薄い機能（2026-11-28 の棚卸し）</a><a class="toc-link depth-3" href="#36-速さの計測2026-12-06d-13">3.6 速さの計測（2026-12-06、D-13）</a><a class="toc-link depth-2" href="#4-進め方">4. 進め方</a><a class="toc-link depth-2" href="#5-しないこと当面">5. しないこと（当面）</a><a class="toc-link depth-2" href="#6-決めること">6. 決めること</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

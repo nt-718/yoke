@@ -1,0 +1,76 @@
+erDiagram
+    projects o|..o{ observations : project_id
+    tasks o|..o{ observations : task_id
+    runs o|..o{ observations : run_id
+    observations o|..o| usage_samples : observation_id
+    usage_series ||..o{ usage_samples : series_id
+    usage_series ||--o{ usage_buckets : series_id
+    usage_series ||--o{ daily_rollups : series_id
+    accounts ||--o{ account_quotas : account_id
+    accounts ||..o{ quota_snapshots : account_id
+
+    projects {
+        TEXT id PK
+    }
+    tasks {
+        TEXT id PK
+    }
+    runs {
+        TEXT id PK
+    }
+    observations {
+        TEXT event_id PK
+        TEXT source_key
+        TEXT dedup_key
+        TEXT scope_kind
+        TEXT scope_id
+        TEXT project_id FK "nullable"
+        TEXT task_id FK "nullable"
+        TEXT run_id FK "nullable"
+    }
+    usage_series {
+        TEXT id PK
+        TEXT series_key UK
+        TEXT scope_kind
+        TEXT scope_id
+        TEXT metric
+        TEXT source_key
+        TEXT epoch
+        REAL local_total
+    }
+    usage_samples {
+        TEXT id PK
+        TEXT observation_id FK, UK "nullable"
+        TEXT series_id FK
+        TEXT mode
+        TEXT decision
+        REAL applied_delta
+    }
+    usage_buckets {
+        TEXT series_id PK, FK
+        TEXT period_start PK
+        TEXT period_end PK
+        REAL value
+    }
+    daily_rollups {
+        TEXT series_id PK, FK
+        TEXT timezone PK
+        TEXT day PK
+        REAL value
+    }
+    accounts {
+        TEXT id PK
+    }
+    account_quotas {
+        TEXT account_id PK, FK
+        TEXT window_id PK
+        REAL used_percentage
+        TEXT resets_at
+    }
+    quota_snapshots {
+        INTEGER id PK
+        TEXT account_id FK
+        TEXT window_id
+        REAL used_percentage
+        TEXT observed_at
+    }

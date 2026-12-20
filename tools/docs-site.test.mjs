@@ -15,6 +15,10 @@ test('documentation routes preserve Japanese anchors across nested pages and lan
   assert.equal(resolveDocumentationUrl('../22-usage.md#会話-1', reference, pages, new Map(), '/unused', 'https://example.com/repo'), '../../../usage.html#会話-1');
   assert.equal(resolveDocumentationUrl('22-usage.en.md', ja, pages, new Map(), '/unused', 'https://example.com/repo'), 'en/usage.html');
   assert.equal(resolveDocumentationUrl('22-usage.md', en, pages, new Map(), '/unused', 'https://example.com/repo'), '../usage.html');
+  assert.equal(resolveDocumentationUrl('html/index.html', ja, pages, new Map(), '/unused', ''), 'index.html');
+  assert.equal(resolveDocumentationUrl('html/', ja, pages, new Map(), '/unused', ''), 'index.html');
+  assert.equal(resolveDocumentationUrl('index.html', ja, pages, new Map(), '/unused', ''), 'index.html');
+  assert.equal(resolveDocumentationUrl('html/documents.html?category=components', ja, pages, new Map(), '/unused', ''), 'documents.html?category=components');
   assert.equal(resolveDocumentationUrl('javascript:alert(1)', ja, pages, new Map(), '/unused', ''), '');
   assert.equal(resolveDocumentationUrl('//external.example/tracker', ja, pages, new Map(), '/unused', ''), '');
   assert.throws(() => resolveDocumentationUrl('../../outside.md', ja, pages, new Map(), '/unused', ''), /escapes repository/);

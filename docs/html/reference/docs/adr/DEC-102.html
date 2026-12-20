@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-102：プラグイン（ユーザーのHTMLを隔離してペインで動かす） · yoke docs</title><meta name="description" content="ユーザーの依頼：yoke が持たない機能（レビューの閲覧、ガントチャートなど）を、自分で足せるようにしたい。書式は reviewops のYAML、指摘は別ファイル、iframe の影響を説明したうえで iframe を選択（2026-11-30）。計画は docs/20-plugin-plan.md。"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-102.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-superseded">置き換え済み</span></div><article class="prose"><h1 id="dec-102プラグインユーザーのhtmlを隔離してペインで動かす">DEC-102：プラグイン（ユーザーのHTMLを隔離してペインで動かす）</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-11-30">2026-11-30</time><span class="state-badge state-superseded">置き換え済み</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><a href="DEC-87.html">DEC-87</a></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-102</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><a href="DEC-103.html">DEC-103</a><a href="DEC-104.html">DEC-104</a></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーの依頼：yoke が持たない機能（レビューの閲覧、ガントチャートなど）を、自分で足せるようにしたい。書式は reviewops のYAML、指摘は別ファイル、iframe の影響を説明したうえで iframe を選択（2026-11-30）。計画は docs/20-plugin-plan.md。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「sandbox=&quot;allow-scripts&quot; の iframe で、専用のスキーム yoke-plugin:// から配る」。理由：iframe の影響を説明したうえで、ユーザーが iframe を選んだため。</p></a><a href="#consequences"><small>03 / 影響・確認</small><p>良い点：やり取りをメッセージだけにしたので、後から別の WebView へ移せる。悪い点：iframe は同じプロセスなので、無限ループで yoke の画面全体が固まり、通常の読み直しでは戻らない（メニューから画面のプロセスを終わらせて読み直す）。</p></a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーの依頼：yoke が持たない機能（レビューの閲覧、ガントチャートなど）を、自分で足せるようにしたい。書式は reviewops のYAML、指摘は別ファイル、iframe の影響を説明したうえで iframe を選択（2026-11-30）。計画は <code>docs/20-plugin-plan.md</code>。</p>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li><code>sandbox=&quot;allow-scripts&quot;</code> の iframe で、専用のスキーム <code>yoke-plugin://</code> から配る（採用）</li>
+<li><code>srcdoc</code> の iframe</li>
+<li>別の WebView</li>
+<li>承認の記録をDBに置く</li>
+<li>レビューを <code>reviewops findings</code> で読む</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「<code>sandbox=&quot;allow-scripts&quot;</code> の iframe で、専用のスキーム <code>yoke-plugin://</code> から配る」。理由：iframe の影響を説明したうえで、ユーザーが iframe を選んだため。</p>
+<p><strong>動かし方</strong>：<code>sandbox=&quot;allow-scripts&quot;</code> の iframe。文書は専用のスキーム <code>yoke-plugin://&lt;開くたびの識別子&gt;/</code> から配る。プラグインごとのCSP（<code>default-src &#x27;none&#x27;</code>、接続・枠・フォーム・直書きスクリプトなし）を応答に付ける。アプリのCSPは <code>frame-src</code> だけを <code>yoke-plugin:</code> に開く。枠の移動先もこのスキームに限られる。</p>
+<ul>
+<li><code>srcdoc</code> はアプリのCSP（<code>script-src &#x27;self&#x27;</code>）を引き継いでスクリプトが動かないので使わない。</li>
+<li>別の WebView は、プロセスを分けられる見込みだが、ダイアログやメニューの上に重なり、Tauri の不安定版APIが要る。やり取りをメッセージだけにしたので、後から移せる。</li>
+</ul>
+<p><strong>守り</strong></p>
+<ul>
+<li>WebRTC は CSP の <code>webrtc &#x27;block&#x27;</code> でも止まらず、UDPが外へ出た。全部の枠に注入するスクリプトでAPIを消す（入れ子の枠でも消える）。</li>
+<li><code>window.webkit</code> は枠からも見え、消しても戻る。ネイティブへ送る関数を枠の中で塞ぐ。塞げなくても、Tauri は起動ごとの鍵のない呼び出しを受け付けない（登録したスキームは Tauri では「ローカル」の扱いなので、鍵が最後の守り）。</li>
+<li>メッセージは形・大きさ・同時数を確かめる。キーは、その枠が選ばれているときに、画面の移動・パレットだけを yoke へ渡す。</li>
+</ul>
+<p><strong>承認</strong>：置き場に入れただけでは動かない。画面で権限を見て有効にすると、そのときの中身の hash を記録する。中身が変われば止め、もう一度確認する。開くときに全ファイルをメモリへ読み、hash を確かめたものだけを配る。記録はDBではなく <code>plugins/.state.json</code> に置く（バックアップの復元で、古い承認が戻らないように）。DBのスキーマは変えない。有効化・追加・外すは yoke-cli に出さない（AIが書いたプラグインを、AIが有効にできないように）。<code>plugin list</code>・<code>plugin check</code>・<code>screen plugin</code> だけを出す。入れ替え・外すときは <code>.trash</code> へ移す。</p>
+<p><strong>読み取り</strong>：manifest の glob に合う、開いた作業フォルダの中の通常のファイルだけ。symlink は途中も含めてたどらない。書式の揺れ（<code>./</code>・<code>//</code>）は受けない。YAMLはイベントを1つずつ読み、別名と深い入れ子を断る（<code>YamlLoader</code> は再帰で、別名を複製する）。</p>
+<p><strong>固まったとき</strong>：iframe は同じプロセスなので、無限ループで yoke の画面全体が固まり、通常の読み直しでは戻らない。メニュー「プラグインを止めて読み直す…」で、確認のあと、プラグインを止めて画面のプロセスを終わらせ、読み直す。終わらせるのは非公開の <code>_killWebContentProcessAndResetState</code>（あるかを確かめて呼ぶ。なければ再起動を案内）。画面のプロセスが落ちたとき、応答しないまま終了したときも、次は再開するまで動かさない（<code>.running</code> の目印と、2秒ごとの知らせ）。</p>
+<p><strong>同梱のレビュー</strong>：reviewops の <code>schemaVersion: 2</code> を読む。reviewops は「<code>.ai-review</code> を直接解析せず、<code>reviewops findings</code> を使う」としているが、プラグインはコマンドを実行できないので直接読む。fingerprint は計算せず、書かれているときだけ処分と照合する（ないものは「未照合」）。</p>
+<h3 id="consequences">Consequences<a class="heading-anchor" href="#consequences" aria-label="Consequences — このページ">#</a></h3>
+<ul>
+<li>良い点：やり取りをメッセージだけにしたので、後から別の WebView へ移せる。</li>
+<li>悪い点：iframe は同じプロセスなので、無限ループで yoke の画面全体が固まり、通常の読み直しでは戻らない（メニューから画面のプロセスを終わらせて読み直す）。</li>
+</ul>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>WKWebView（macOS 15.4）の検証用の小さなプログラム：隔離、WebRTCの漏れと除去、ネイティブへの関数を塞ぐこと、無限ループ中の応答と復帰。</li>
+<li>Rust：glob・manifest・CSP・YAMLの単体テスト、結合テスト（承認した中身だけを配る、読める範囲、異常終了後の停止）。vitest：メッセージ・キー・レイアウトの保存と復元。clippy・fmt・型検査・check:i18n。</li>
+<li>検証用アプリ（デバッグビルド、AX操作）：
+<ul>
+<li>追加・有効化・レビューの表示・ファイルの更新の反映・決着済みの切替・英語・ダーク・表示の状態の引き継ぎ。</li>
+<li>攻めるプラグイン：親のDOM・IPC・fetch・別窓・上位と自身の移動・範囲外の読み取りがすべて失敗し、試験サーバへの到達0件。</li>
+<li>固まるプラグイン：固まった状態で「キャンセル」は何も起きず、「止めて読み直す」で画面が戻る。fixture CLI のセッションは動き続け、端末の表示も戻る。再開・無効化・正常終了後の自動再開・強制終了後の停止。</li>
+</ul>
+</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="srcdoc-の-iframe"><code>srcdoc</code> の iframe<a class="heading-anchor" href="#srcdoc-の-iframe" aria-label="srcdoc の iframe — このページ">#</a></h3>
+<ul>
+<li>悪い点：アプリのCSP（<code>script-src &#x27;self&#x27;</code>）を引き継いでスクリプトが動かない。</li>
+</ul>
+<h3 id="別の-webview">別の WebView<a class="heading-anchor" href="#別の-webview" aria-label="別の WebView — このページ">#</a></h3>
+<ul>
+<li>良い点：プロセスを分けられる見込み。</li>
+<li>悪い点：ダイアログやメニューの上に重なり、Tauri の不安定版APIが要る。</li>
+</ul>
+<h3 id="承認の記録をdbに置く">承認の記録をDBに置く<a class="heading-anchor" href="#承認の記録をdbに置く" aria-label="承認の記録をDBに置く — このページ">#</a></h3>
+<ul>
+<li>悪い点：バックアップの復元で、古い承認が戻る。</li>
+</ul>
+<h3 id="レビューを-reviewops-findings-で読む">レビューを <code>reviewops findings</code> で読む<a class="heading-anchor" href="#レビューを-reviewops-findings-で読む" aria-label="レビューを reviewops findings で読む — このページ">#</a></h3>
+<ul>
+<li>悪い点：プラグインはコマンドを実行できない。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>変更する判断：docs/18 の「機能の拡張は保留」の例外。CLAUDE.md の「差分・Markdown・端末出力は信頼しない表示データ。HTMLとして実行しない」は変えず、ユーザーが有効にしたプラグインのコードだけを別に扱う。DEC-87 の「アプリの CSP の frame-src は開かない」の一部</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>macOS 14、リリースビルド、<code>tauri dev</code>（<code>http://localhost:1420</code>）での表示。「フォルダから追加…」のダイアログ、キーの転送、枠のクリックでのペインの選択、分割の境界のドラッグ（AXでは操作していない）。画面のプロセスが自然に落ちたとき。非公開のメソッドがないmacOSでの案内。</li>
+<li>IPCが拒否されることは検証用アプリで確かめた。自動テストはCSPの設定まで。</li>
+<li>検証中、確認を2つ重ねて出した状態で「キャンセル」を押した後に復帰が走ったことが1度あった。原因は特定できていない（その後、1つずつでは再現せず）。確認が重ならないようにした。</li>
+<li>復帰すると、書きかけの入力（メモリにだけある。DEC-27）は失われる。</li>
+<li>固まっていることの自動検出はしない（隠れたウィンドウではタイマーが止まり、誤検出するため）。</li>
+<li>大量の描画で yoke の画面がもたつくこと、フォーカスを奪うことは防げない。</li>
+<li>バックアップにプラグインは含まない。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#consequences">Consequences</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#srcdoc-の-iframe">srcdoc の iframe</a><a class="toc-link depth-3" href="#別の-webview">別の WebView</a><a class="toc-link depth-3" href="#承認の記録をdbに置く">承認の記録をDBに置く</a><a class="toc-link depth-3" href="#レビューを-reviewops-findings-で読む">レビューを reviewops findings で読む</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

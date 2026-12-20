@@ -23,7 +23,7 @@ npm run dev
 
 ## 使い方と資料
 
-図と写真を使ったドキュメントサイトは、`npm run docs:dev` で起動して `http://127.0.0.1:4174/` で読めます。静的HTMLの生成は `npm run docs:build`。原稿は以下のMarkdownです。
+図と写真を使ったHTMLドキュメントは [docs/index.html](docs/index.html) をブラウザで開いて読めます。HTML本体は [docs/html/](docs/html/) に保存し、Gitで管理しています。`npm run docs:dev` で `http://127.0.0.1:4174/` から読むこともできます。編集用のMarkdown原稿を更新したら、`npm run docs:build` でHTMLも更新します。
 
 - [使い方・ショートカット・yoke-cli](docs/22-usage.md)
 - [技術アーキテクチャ・データフロー図](docs/03-architecture.md) / [ER図](docs/04-data-and-events.md)

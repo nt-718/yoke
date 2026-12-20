@@ -1,24 +1,39 @@
 import { createServer } from 'node:http';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync, watch } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, watch } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDocumentation, validateDocumentation } from './lib/docs-site.mjs';
 import { validateScreenshotManifest } from './lib/docs-media.mjs';
+import { documentationOutputDifferences, publishDocumentationOutput } from './lib/docs-output.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const output = join(root, 'dist/docs');
+const output = join(root, 'docs/html');
 const args = process.argv.slice(2);
 if (args.some((arg) => !['--check', '--serve'].includes(arg)) || args.length > 1) throw new Error('Usage: node tools/build-docs.mjs [--check | --serve]');
-let result = buildDocumentation(root, output);
-console.log('Built ' + result.pages.length + ' documentation pages in dist/docs/');
-if (args.includes('--check')) {
-  const media = validateScreenshotManifest(root);
-  const checked = await validateDocumentation(result);
-  checked.failures.push(...media.failures);
-  for (const failure of checked.failures) console.error(failure);
-  if (checked.failures.length) process.exitCode = 1;
-  else console.log('HTML references and headings: ' + checked.links + ' passed; ' + media.count + ' screenshot capture records match the images');
+const snapshot = mkdtempSync(join(tmpdir(), 'yoke-docs-build-'));
+try {
+  const result = buildDocumentation(root, snapshot);
+  if (args.includes('--check')) {
+    const media = validateScreenshotManifest(root);
+    const checked = await validateDocumentation(result);
+    checked.failures.push(...media.failures);
+    const differences = documentationOutputDifferences(snapshot, output);
+    if (differences.length) {
+      checked.failures.push('docs/html/ is out of date. Run npm run docs:build and commit the HTML output.');
+      checked.failures.push(...differences.slice(0, 12));
+      if (differences.length > 12) checked.failures.push('... ' + (differences.length - 12) + ' more output differences');
+    }
+    for (const failure of checked.failures) console.error(failure);
+    if (checked.failures.length) process.exitCode = 1;
+    else console.log('Saved HTML: ' + result.pages.length + ' pages match their sources; ' + checked.links + ' references passed; ' + media.count + ' screenshot capture records match the images');
+  } else {
+    publishDocumentationOutput(snapshot, output);
+    console.log('Saved ' + result.pages.length + ' documentation pages in docs/html/');
+  }
+} finally {
+  rmSync(snapshot, { recursive: true, force: true });
 }
 if (args.includes('--serve')) {
   const port = Number(process.env.DOCS_PORT || 4174);
@@ -46,7 +61,10 @@ if (args.includes('--serve')) {
       else console.log(rebuilt.stdout.trim() + ' Refresh the browser.');
     }, 150);
   };
-  watchers.push(watch(join(root, 'docs'), { recursive: true }, schedule));
+  watchers.push(watch(join(root, 'docs'), { recursive: true }, (_, name) => {
+    const path = String(name ?? '').replaceAll('\\', '/');
+    if (path !== 'html' && !path.startsWith('html/')) schedule();
+  }));
   watchers.push(watch(root, (_, name) => { if (String(name ?? '').endsWith('.md')) schedule(); }));
   watchers.push(watch(join(root, 'verification/lean'), (_, name) => { if (name === 'README.md') schedule(); }));
   watchers.push(watch(join(root, 'tools'), { recursive: true }, (_, name) => { if (String(name ?? '').endsWith('.mjs')) schedule(); }));

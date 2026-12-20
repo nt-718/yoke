@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-163：画面のすべての操作をキーで（ヒント・ページの中のタブ） · yoke docs</title><meta name="description" content="ユーザーの要望（2026-12-06）：「このアプリの画面上の操作を全てショートカットでやりたい。ワークスペース内は充実しているが、そうでないときにタブの移動などができない」。"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-163.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-accepted">採用済み（記録時）</span></div><article class="prose"><h1 id="dec-163画面のすべての操作をキーでヒントページの中のタブ">DEC-163：画面のすべての操作をキーで（ヒント・ページの中のタブ）</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-12-06">2026-12-06</time><span class="state-badge state-accepted">採用済み（記録時）</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><a href="DEC-37.html">DEC-37</a></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-163</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><span>—</span></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーの要望（2026-12-06）：「このアプリの画面上の操作を全てショートカットでやりたい。ワークスペース内は充実しているが、そうでないときにタブの移動などができない」。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「ヒント（f・⌘L）とページの中のタブのキーで、画面のすべての操作をキーでできるようにする」。理由：ページの中のタブ・ショートカットのないボタン・ドラッグだけの操作などがキーでできなかったため（ユーザーが「ヒント＋タブのキー」「f＋⌘L」を選んだ）。</p></a><a href="#consequences"><small>03 / 影響・確認</small><p>良い点：押せる物は DOM から探すので、新しい画面にもそのまま効く。各画面の部品には手を入れない。</p></a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーの要望（2026-12-06）：「このアプリの画面上の操作を全てショートカットでやりたい。ワークスペース内は充実しているが、そうでないときにタブの移動などができない」。</p>
+<p>調べると、ワークスペースのタブ・ペインのキー（⌘1〜9・⌃Tab・⌥⌘矢印など）はどこからでも効く一方、次の操作はキーでできなかった。</p>
+<ul>
+<li>ページの中のタブ（ライブラリ・設定・プロジェクト・エージェント・ツールの <code>Tabs</code> 部品）。キー操作が何もなかった。</li>
+<li>ショートカットのないボタン・チェックボックス・一覧の行など全般。macOS の WebView は既定で Tab キーがボタンに移らない（システムの「キーボードナビゲーション」がオフのとき）。</li>
+<li>ペインの境目の大きさ（ドラッグだけ）、ワークスペースのタブの並べ替え（ドラッグだけ）。</li>
+<li>右パネル・サイドメニューの右クリックのメニュー（↑↓の処理はあったが、開いたときにフォーカスが入らず効かなかった）。</li>
+</ul>
+<p>選択肢（ヒント＋タブのキー／タブのキーだけ）とヒントのキー（f＋⌘L／f＋⌘;／f だけ）を示し、ユーザーは「ヒント＋タブのキー」「f＋⌘L」を選んだ。</p>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li>ヒント（f・⌘L）とページの中のタブのキーを足す（採用）</li>
+<li>ページの中のタブのキーだけを足す</li>
+<li>ヒントのキーを f＋⌘; または f だけにする</li>
+<li>画面ごとにショートカットを1つずつ足す</li>
+<li>ページの中のタブを ⌃Tab にまとめる</li>
+<li>ページの中のタブを1文字の [ ] や gt にする</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「ヒント（f・⌘L）とページの中のタブのキーで、画面のすべての操作をキーでできるようにする」。理由：ページの中のタブ・ショートカットのないボタン・ドラッグだけの操作などがキーでできなかったため（ユーザーが「ヒント＋タブのキー」「f＋⌘L」を選んだ）。</p>
+<p><strong>ヒント</strong>（Vimium と同じ方式）：f（入力欄の外。1文字キーの設定がオンのとき）または ⌘L（どこでも。ネイティブメニュー「ワークスペース → ヒント」）で、画面に見えている押せる物すべての左上に記号（2文字、少なければ1文字）を出す。打つとそれを押す。</p>
+<ul>
+<li>押せる物はDOMから探す（ボタン・リンク・入力欄・選択欄・タブ・メニュー項目・一覧の行・<code>tabindex</code> のある物・端末、指の形のカーソルの div）。新しい画面にもそのまま効く。各画面の部品には手を入れない。</li>
+<li>ほかの物に隠れている物（ダイアログの下・メニューの下・スクロールの外）は出さない。押せない（disabled）物も出さない。</li>
+<li>押し方はマウスと同じ順のイベント（pointerdown → mousedown → フォーカス → pointerup → mouseup → click）。文字の入力欄・選択欄・境目はフォーカスだけ、端末はその端末へフォーカス。</li>
+<li>記号を ⇧ を押しながら打ち終えると ⌘クリック（ページを新しいタブで開く等）、⌥ なら右クリックのメニュー。</li>
+<li>Esc でやめる（元のフォーカスに戻る）。Backspace で1文字戻す。⌘・⌃ の付いたほかのキーを押すとやめて、そのキーを通す。</li>
+<li>入力欄・端末から呼んだときは、打った記号が入力に入らない（日本語入力も始まらない）よう、フォーカスを外してから記号を出す。</li>
+<li>記号は見えている角に置く（左上 → 真ん中 → 右下）。境目のような細い物は真ん中。色は配色によらない黄色に黒い文字。</li>
+<li>表示倍率（body の CSS zoom）に合わせる：WebKit の <code>getBoundingClientRect</code> は倍率をかける前の単位、<code>elementFromPoint</code> とマウスの座標は画面の単位なので変換する。</li>
+</ul>
+<p><strong>ページの中のタブ</strong>：⌥⌘] ／ ⌥⌘[ で次／前（端で反対側へ回る。ネイティブメニュー「ワークスペース → ページの次のタブ／前のタブ」）。対象は、ダイアログが開いていればその中、フォーカスのあるタブの並び、なければフォーカス中のペインのいちばん外側の並び。タブにフォーカスがあるときは ← → ／ Home End でも動く（ARIA のタブの作法）。</p>
+<p><strong>ドラッグだけだった操作</strong>：ペインの境目は、ヒントでフォーカスして矢印で大きさを変える（5% ずつ、Home で均等）。ワークスペースのタブの並べ替えはコマンドパレット「ワークスペース: タブを左へ移動／右へ移動」（キーは割り当てない）。</p>
+<p><strong>右クリックのメニュー</strong>：位置が決まって見えるようになってから先頭の項目へフォーカスする（隠れている間はフォーカスできず、↑↓が効かなかった）。</p>
+<p><strong>yoke-cli</strong>：キー操作そのものは画面の操作の手段なので、CLI には足さない（<a href="DEC-69.html">DEC-69</a> の「UIの仕組み」に当たる）。</p>
+<h3 id="consequences">Consequences<a class="heading-anchor" href="#consequences" aria-label="Consequences — このページ">#</a></h3>
+<ul>
+<li>良い点：押せる物は DOM から探すので、新しい画面にもそのまま効く。各画面の部品には手を入れない。</li>
+</ul>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>vitest：<code>src/shared/hints.test.ts</code>（記号の作り方・絞り込み・⌥やかな配列での文字・押し方・端で回る・外側の除外）、<code>keymap.test.ts</code>（f でヒント、g f はそのまま）。全 59 ファイル・395 件 PASS。型検査、check:i18n、<code>build:web</code>、Rust の fmt・clippy PASS。</li>
+<li>GUI（検証用のデバッグビルド・別データ。キーは送らず、検証用の一時的な入力欄から合成したキーのイベントを送った）：
+<ul>
+<li>ダッシュボード・設定・ライブラリ・空のペイン・シェルのペインで、サイドメニュー・ワークスペースのタブ・ページの中のタブ・入力欄・選択欄・チェックボックス・ペインの見出し・ステータスラインに記号が出る。</li>
+<li>記号でサイドメニューの「設定」を開く、ページの中のタブ（CLI）を押す。⇧付きで「ライブラリ」が新しいタブに開く。⌥付きでタブの上に右クリックのメニューが出て、メニューの項目も記号で押せる（ターミナルが新しいタブに開いた）。</li>
+<li>「新しい作業」のダイアログの上では、ダイアログの中の物だけに記号が出る。Esc 1回目でヒント、2回目でダイアログが閉じる。</li>
+<li>端末にフォーカスがあるときに出して Esc で、端末へフォーカスが戻る。</li>
+<li>ページの次／前のタブ：設定で 一般→表示、前へ2回で 診断（端で回る）。タブの上で → End → ← Home。</li>
+<li>ペインの境目に記号が出て、→3回で約15%広がる。タブの並べ替えは端で止まる。</li>
+<li>右クリックのメニューが開くと先頭の項目にフォーカスがあり、↓ で次へ、Esc で閉じる。</li>
+<li>表示倍率125%で記号の位置と押す動作が合う（直す前はずれて、ほとんどの物に記号が出なかった）。</li>
+<li>押せる物を集める時間：設定のページ（約320要素・73件）で約2.5ms。</li>
+</ul>
+</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="画面ごとにショートカットを1つずつ足す">画面ごとにショートカットを1つずつ足す<a class="heading-anchor" href="#画面ごとにショートカットを1つずつ足す" aria-label="画面ごとにショートカットを1つずつ足す — このページ">#</a></h3>
+<ul>
+<li>悪い点：数が増えて覚えられず、新しい画面では抜ける。</li>
+</ul>
+<h3 id="ページの中のタブを-tab-にまとめる">ページの中のタブを ⌃Tab にまとめる<a class="heading-anchor" href="#ページの中のタブを-tab-にまとめる" aria-label="ページの中のタブを ⌃Tab にまとめる — このページ">#</a></h3>
+<ul>
+<li>悪い点：ワークスペースのタブと区別がつかない。</li>
+</ul>
+<h3 id="ページの中のタブを1文字の---や-gt-にする">ページの中のタブを1文字の [ ] や gt にする<a class="heading-anchor" href="#ページの中のタブを1文字の---や-gt-にする" aria-label="ページの中のタブを1文字の [ ] や gt にする — このページ">#</a></h3>
+<ul>
+<li>悪い点：g t はツールの画面で使用済み。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>変更する判断：<a href="DEC-37.html">DEC-37</a>（エディタ風のキーボード操作）に足す。右クリックのメニュー（<code>ContextMenu</code>）の開いたときのフォーカスを直す</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>実際のキー入力（f・⌘L・⌥⌘[ ] をキーボードで押す、日本語入力がオンのときの f）は確かめていない（検証用のアプリを前面に出してキーを送るとユーザーの操作を奪うため）。⌘L・⌥⌘[ ] はネイティブメニューから送るので、JIS 配列でもメニューの文字で合うはず。</li>
+<li>押せる物の見分けはDOMとカーソルの形による。役割も指の形のカーソルもない div の onClick は拾えない。</li>
+<li>文字を選んでから付けるコメント（<a href="DEC-129.html">DEC-129</a>）は、文字の選択にマウスが要る。</li>
+<li>記号は押せる物の左上に重ねるので、短いタブ名などの先頭の文字が隠れる。</li>
+<li>右クリックのメニューの位置は、表示倍率が100%以外のとき実際のクリックでもずれる（もともとの動き。今回は直していない）。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#consequences">Consequences</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#画面ごとにショートカットを1つずつ足す">画面ごとにショートカットを1つずつ足す</a><a class="toc-link depth-3" href="#ページの中のタブを-tab-にまとめる">ページの中のタブを ⌃Tab にまとめる</a><a class="toc-link depth-3" href="#ページの中のタブを1文字の---や-gt-にする">ページの中のタブを1文字の [ ] や gt にする</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

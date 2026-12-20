@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-124：本線のクローンでは作業フォルダを勧め、docker などのテストは本線へ持ち込んで試す · yoke docs</title><meta name="description" content="ユーザーの依頼（2026-12-03）：既存の機能を直すときに、エージェントが本線のクローン（例: ~/dev/main/productionmaster）でそのまま作業し始めることがある。そこから作業フォルダ（git worktree）を作り、本線のブランチに影響がないようにしたい。ただし docker などのテストは本線のクローンの環境でしか動かないので"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-124.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-accepted">採用済み（記録時）</span></div><article class="prose"><h1 id="dec-124本線のクローンでは作業フォルダを勧めdocker-などのテストは本線へ持ち込んで試す">DEC-124：本線のクローンでは作業フォルダを勧め、docker などのテストは本線へ持ち込んで試す</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-12-03">2026-12-03</time><span class="state-badge state-accepted">採用済み（記録時）</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><span>—</span></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-124</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><a href="DEC-174.html">DEC-174</a></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーの依頼（2026-12-03）：既存の機能を直すときに、エージェントが本線のクローン（例: ~/dev/main/productionmaster）でそのまま作業し始めることがある。そこから作業フォルダ（git worktree）を作り、本線のブランチに影響がないようにしたい。ただし docker などのテストは本線のクローンの環境でしか動かないので、テストのときはそこで動かしたい。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「開始ダイアログとエージェントへの案内で作業フォルダを勧め、docker などのテストは「本線で試す」で作業フォルダの状態を本線へ一時的に持ち込む」。理由：本線のブランチに影響がないよう作業フォルダで作業したいが、docker などのテストは本線のクローンの環境でしか動かないため。</p></a><a href="#consequences"><small>03 / 影響・確認</small><p>良い点：持ち込みは一時的な index で作るので、作業コピーの index・ファイル・ブランチは変えない。本線のクローンは未コミットの変更がないことを確かめてから切り替え、戻す前にも確かめるので、変更は失われない。</p></a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーの依頼（2026-12-03）：既存の機能を直すときに、エージェントが本線のクローン（例: <code>~/dev/main/productionmaster</code>）でそのまま作業し始めることがある。そこから作業フォルダ（git worktree）を作り、本線のブランチに影響がないようにしたい。ただし docker などのテストは本線のクローンの環境でしか動かないので、テストのときはそこで動かしたい。</p>
+<p>確認した選択（質問への回答）：</p>
+<ul>
+<li>本線の扱い：「開始時に作業フォルダを勧める」と「AI に worktree を作らせる」。動いているセッションを移す機能は作らない。</li>
+<li>docker：「本線でしか docker が動かない」。テストのときだけ作業フォルダの変更を本線へ持ち込み、終わったら本線を元のブランチへ戻す。</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li>開始ダイアログとエージェントへの案内で作業フォルダを勧め、docker などのテストは「本線で試す」で作業フォルダの状態を本線へ一時的に持ち込む（採用）</li>
+<li>開始ダイアログの既定の選択を作業フォルダにする</li>
+<li>エージェントが <code>git worktree</code> を直接作る</li>
+<li>本線のクローンへ作業コピーのブランチを checkout</li>
+<li>差分（<code>git diff</code>）を本線へ apply</li>
+<li>作業フォルダで docker を動かせるようにする（compose のプロジェクト名・ポートを分ける）</li>
+<li>動いているセッションを作業フォルダへ移す</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「開始ダイアログとエージェントへの案内で作業フォルダを勧め、docker などのテストは「本線で試す」で作業フォルダの状態を本線へ一時的に持ち込む」。理由：本線のブランチに影響がないよう作業フォルダで作業したいが、docker などのテストは本線のクローンの環境でしか動かないため。</p>
+<p><strong>開始ダイアログ</strong>：作業フォルダに「元のリポジトリ」か、リポジトリを含む基準フォルダを選んだとき（Git のリポジトリがあるプロジェクトのみ。会話の再開では出さない）、「本線のクローンで作業します。変更するなら作業フォルダへ」と「作業フォルダを作成」（既存の作成ダイアログ）を出す。既定の選択は変えない（読むだけ・調べるだけの作業もあるため）。</p>
+<p><strong>作業場所の案内（エージェントへ）</strong>：起動時に、役割の指示などの後ろへ短い案内を足す（Claude: <code>--append-system-prompt</code>、Codex: <code>developer_instructions</code>。純粋関数 <code>domain::workspace_guide</code>）。設定「作業場所の案内をエージェントに渡す」（<code>workspaceGuide</code>、既定オン）で止められる。Git のリポジトリがない場所では渡さない。起動内容の引数には「作業場所の案内」と出す。</p>
+<ul>
+<li>本線のクローン（元のリポジトリ・それを含む基準フォルダ）：調べるだけならそのまま。ファイルを変更するなら、変更する前に <code>yoke-cli propose work --project … --repo … --branch …</code> で作業フォルダの案を出し、このセッションでは変更せずに止まる。人が「ここで直して」とはっきり頼んだときは従う。作業フォルダの作成は既存の変更案（人が画面で確かめて作り、作業フォルダで新しいセッションを始める）を使い、エージェントが <code>git worktree</code> を直接作ることはしない（yoke が把握できず、差分・片付けの対象にならないため）。</li>
+<li>作業フォルダ（テーマの worktree・旧方式の worktree・worktree をプロジェクトとして登録したもの）：本線を直接変更しない。docker など本線でしか動かないテストは、下の「本線で試す」（<code>yoke-cli main-test start|end run:&lt;自分のrun&gt;</code>）を使い、直すのは作業フォルダで行う。</li>
+</ul>
+<p><strong>本線で試す</strong>（<code>main_test_start</code>・<code>main_test_end</code>・<code>main_test_status</code>。画面は Git の操作バーの「その他」→「本線で試す」、yoke-cli は <code>main-test</code>）：</p>
+<ul>
+<li>本線のクローンは <code>git worktree list</code> の先頭（bare は対象外）。作業コピーが本線のクローンそのものなら持ち込まない。</li>
+<li>持ち込む状態：作業コピーの未コミットの変更・無視されていない未追跡のファイルまで含めた、HEAD を親にしたコミット。一時的な index（<code>GIT_INDEX_FILE</code>）で <code>read-tree HEAD</code>→<code>add -A</code>→<code>write-tree</code>→<code>commit-tree</code> を作るので、作業コピーの index・ファイル・ブランチは変えない。変更がなければ HEAD そのもの。どのブランチにも付けない（本線の HEAD が指すので消えない）。作成者は <code>yoke</code>、署名はしない。</li>
+<li>本線のクローンを <code>git checkout --detach &lt;そのコミット&gt;</code> にする（作業コピーで開いているブランチは本線で開けないため）。本線に未コミット・未追跡のファイル、途中の merge・rebase などがあれば何もしない。<code>--force</code> は使わない。</li>
+<li>持ち込み中にもう一度持ち込むと、新しい状態に置き換える。戻す先は最初の記録のまま。別の作業フォルダから持ち込むこともできる（置き換え）。</li>
+<li>戻す：持ち込んだ後に本線で変更されたものがなければ、記録したブランチ（持ち込む前が detached ならそのコミット）へ checkout して記録を消す。変更があれば止め、作業フォルダで直すか元に戻すよう伝える。本線が人の操作などで別の所へ移っていたら本線には触れず、「記録だけ消す」（<code>forget</code>）を選べる。</li>
+<li>記録はDB <code>main_tests</code>（本線のクローン1つにつき1件：作業コピー・対象・ブランチ・戻すブランチ・持ち込む前の HEAD・持ち込んだコミット・日時）。スキーマ v12。</li>
+<li>本線で動いているエージェントは止めない（確認の画面に出すだけ）。本線のクローンは未コミットの変更がないことを確かめてから切り替え、戻す前にも確かめるので、変更は失われない。</li>
+<li>run（エージェント）からの start・end は、ほかの act と同じく画面で確認する（本線・作業フォルダとブランチ・戻す先・本線で動いているエージェント・許可すると何が起きるか）。「以後確認しない」にしたエージェントは確認を省ける（本線の変更は上の条件で失われないため、毎回確認の対象にはしない）。</li>
+<li>Git の操作バーには、作業フォルダから見ても本線のクローンから見ても「持ち込み中」を出し、「最新を持ち込む」「本線を戻す」（止める理由があればその文）を並べる。</li>
+</ul>
+<h3 id="consequences">Consequences<a class="heading-anchor" href="#consequences" aria-label="Consequences — このページ">#</a></h3>
+<ul>
+<li>良い点：持ち込みは一時的な index で作るので、作業コピーの index・ファイル・ブランチは変えない。本線のクローンは未コミットの変更がないことを確かめてから切り替え、戻す前にも確かめるので、変更は失われない。</li>
+</ul>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>Rust：<code>domain::main_test</code>（きれいな本線からだけ持ち込む・持ち込み中は置き換える・本線で変更されたら持ち込まず戻さない・本線が移ったら触れない）、<code>domain::workspace_guide</code>（本線では propose work とプロジェクト・リポジトリ、作業フォルダでは自分の run を対象にした main-test）。</li>
+<li>結合テスト：<code>main_test_brings_worktree_state_into_main_clone_and_restores_it</code>（実際の git で worktree を作り、未コミット・未追跡まで本線へ持ち込む、作業コピーの状態が変わらない、本線から見ても同じ記録、置き換えでも戻す先は最初のまま、本線で直されたら持ち込まず戻さない、元のブランチへ戻って持ち込んだファイルが消える、本線が切り替えられたら記録だけ消せる、yoke-cli でも同じ操作）、<code>launch_tells_sessions_whether_they_run_in_the_main_clone_or_a_worktree</code>（fake CLI へ実際に渡る <code>--append-system-prompt</code> の中身、設定オフで渡さない）、制御メソッドの一覧（start・end が act）、スキーマ v12 の移行。</li>
+<li>フロント：<code>onMainClone</code>（本線の判定）。型検査、check:i18n、vitest、<code>npm run build</code>。</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="開始ダイアログの既定の選択を作業フォルダにする">開始ダイアログの既定の選択を作業フォルダにする<a class="heading-anchor" href="#開始ダイアログの既定の選択を作業フォルダにする" aria-label="開始ダイアログの既定の選択を作業フォルダにする — このページ">#</a></h3>
+<ul>
+<li>悪い点：読むだけ・調べるだけの作業もある。</li>
+</ul>
+<h3 id="エージェントが-git-worktree-を直接作る">エージェントが <code>git worktree</code> を直接作る<a class="heading-anchor" href="#エージェントが-git-worktree-を直接作る" aria-label="エージェントが git worktree を直接作る — このページ">#</a></h3>
+<ul>
+<li>悪い点：yoke が把握できず、差分・片付けの対象にならない。</li>
+</ul>
+<h3 id="本線のクローンへ作業コピーのブランチを-checkout">本線のクローンへ作業コピーのブランチを checkout<a class="heading-anchor" href="#本線のクローンへ作業コピーのブランチを-checkout" aria-label="本線のクローンへ作業コピーのブランチを checkout — このページ">#</a></h3>
+<ul>
+<li>悪い点：同じブランチは2か所で開けない。作業コピーを detached にする必要があり、作業中のエージェントを乱す。</li>
+</ul>
+<h3 id="差分git-diffを本線へ-apply">差分（<code>git diff</code>）を本線へ apply<a class="heading-anchor" href="#差分git-diffを本線へ-apply" aria-label="差分（git diff）を本線へ apply — このページ">#</a></h3>
+<ul>
+<li>悪い点：未追跡のファイル・バイナリの扱いが別になり、戻すときに本線へ残る。</li>
+</ul>
+<h3 id="作業フォルダで-docker-を動かせるようにするcompose-のプロジェクト名ポートを分ける">作業フォルダで docker を動かせるようにする（compose のプロジェクト名・ポートを分ける）<a class="heading-anchor" href="#作業フォルダで-docker-を動かせるようにするcompose-のプロジェクト名ポートを分ける" aria-label="作業フォルダで docker を動かせるようにする（compose のプロジェクト名・ポートを分ける） — このページ">#</a></h3>
+<ul>
+<li>悪い点：ユーザーの環境では本線にしか結び付いていないとの回答だった。</li>
+</ul>
+<h3 id="動いているセッションを作業フォルダへ移す">動いているセッションを作業フォルダへ移す<a class="heading-anchor" href="#動いているセッションを作業フォルダへ移す" aria-label="動いているセッションを作業フォルダへ移す — このページ">#</a></h3>
+<ul>
+<li>悪い点：Claude Code の会話は起動したフォルダに結び付いて保存されるため、別のフォルダでの再開が保証できない。ユーザーも選ばなかった。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>スキーマ：v12（<code>main_tests</code>）</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>GUI での操作（開始ダイアログの案内・Git の操作バーの「本線で試す」）は実機で未確認。</li>
+<li>実際の docker 環境・大きなリポジトリでの持ち込みの時間は未確認。checkout では本線の post-checkout などのフックが動く（上限600秒）。</li>
+<li>実際の Claude Code が案内に従って <code>propose work</code> を出すかはモデルしだいで、未確認（案内は指示であり、強制ではない）。</li>
+<li>持ち込み中は本線のクローンが detached になる。本線で別の作業（pull・ブランチの切り替え）をする前に「本線を戻す」が要る。</li>
+<li>本線にだけある無視されたファイル（<code>.env</code>・ビルド結果など）はそのまま残り、持ち込んだ状態と組み合わさる（docker の環境を本線に置いたまま使うため）。</li>
+<li>作業フォルダの submodule の変更は持ち込まない。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#consequences">Consequences</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#開始ダイアログの既定の選択を作業フォルダにする">開始ダイアログの既定の選択を作業フォルダにする</a><a class="toc-link depth-3" href="#エージェントが-git-worktree-を直接作る">エージェントが git worktree を直接作る</a><a class="toc-link depth-3" href="#本線のクローンへ作業コピーのブランチを-checkout">本線のクローンへ作業コピーのブランチを checkout</a><a class="toc-link depth-3" href="#差分git-diffを本線へ-apply">差分（git diff）を本線へ apply</a><a class="toc-link depth-3" href="#作業フォルダで-docker-を動かせるようにするcompose-のプロジェクト名ポートを分ける">作業フォルダで docker を動かせるようにする（compose のプロジェクト名・ポートを分ける）</a><a class="toc-link depth-3" href="#動いているセッションを作業フォルダへ移す">動いているセッションを作業フォルダへ移す</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>
