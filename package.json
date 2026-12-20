@@ -29,7 +29,10 @@
     "check": "npm run check:lean && npm run test:lean-gates && npm run test:conformance && npm run typecheck && npm run check:i18n && npm run check:components && npm run test:web && npm run test:tooling && npm run test:rust && npm run check:docs && npm run check:public",
     "docs:generate": "node tools/generate-docs.mjs",
     "docs:diagrams": "node tools/render-diagrams.mjs",
-    "check:docs": "node tools/generate-docs.mjs --check && node tools/check-markdown.mjs && node tools/check-diagrams.mjs && node scripts/python.mjs tools/validate_package.py",
+    "docs:build": "node tools/build-docs.mjs",
+    "docs:dev": "node tools/build-docs.mjs --serve",
+    "check:docs:site": "node tools/build-docs.mjs --check",
+    "check:docs": "node tools/generate-docs.mjs --check && node tools/check-markdown.mjs && node tools/check-diagrams.mjs && npm run check:docs:site && node scripts/python.mjs tools/validate_package.py",
     "check:public": "node tools/check-public.mjs",
     "export:public": "node tools/export-public.mjs",
     "test:tooling": "node --test tools/*.test.mjs && node scripts/python.mjs -m unittest discover -s tools -p \"test_*.py\""

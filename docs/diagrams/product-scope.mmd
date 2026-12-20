@@ -1,0 +1,8 @@
+flowchart LR
+ A["人 / Person"] --> B["yoke: タスク・表示・確認 / Manage & review"]
+ B --> C["CLI: 対話・認証・実行 / Execute"]
+ C --> D["モデルサービス / Model service"]
+ B --> E["このMacの保存 / Local storage"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,D,E node

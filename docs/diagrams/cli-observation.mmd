@@ -1,0 +1,10 @@
+flowchart TB
+ H["yoke-core"] --> P["PTY: Claude Code / Codex"]
+ C["Claude hooks・status line・OTLP"] --> R["検証・正規化 / Validate"]
+ R --> H
+ X["Codex app-server"] --> A["アカウント情報 / Account scope"]
+ A --> H
+ H --> UI["取得範囲を分けて表示 / Scoped display"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class H,P,C,R,X,A,UI node

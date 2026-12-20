@@ -1,0 +1,10 @@
+sequenceDiagram
+ participant UI as 画面 / UI
+ participant Host as Tauri / Host
+ participant Core as yoke-core
+ UI->>Host: command + camelCase arguments
+ Host->>Core: 検証・ユースケース / Validate
+ Core-->>Host: Result
+ Host-->>UI: CommandResult: ok / error
+ Core-->>UI: domain:changed
+ UI->>Host: snapshotを再取得 / Read snapshot

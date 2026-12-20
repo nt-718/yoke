@@ -1,5 +1,14 @@
 # Third-party notices / 第三者の表記
 
+依存の一覧、出典の表記、各ライセンスの原文を分けて確認する資料です。以下の既存のライセンス本文・著作権表記はそのまま保持しています。This guide separates dependency manifests, attribution, and original license terms; the notices below remain unchanged.
+
+## 表記と利用条件の調べ方 / Reading the notices
+
+![表記と利用条件の調べ方 / Reading the notices](docs/diagrams/license-sources.svg)
+
+- 依存の版はpackage.jsonとCargo.lockを確認します。Check the manifests for dependency versions.
+- 個別の条件は各項目の原文を参照します。Read the original license terms for each item.
+
 yoke本体のコード・文書は [MIT License](LICENSE)。依存ライブラリと配色の原典にはそれぞれのライセンス・著作権表示がある。以下は同梱する配色の出典と保存した原文（2026-12-13確認）。yokeではコントラスト等を調整した色も使う。
 
 | 配色 | 原典 | ライセンス原文 |

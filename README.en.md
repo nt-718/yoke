@@ -23,6 +23,8 @@ Run `npm run build` for a local app at `target/release/bundle/macos/yoke.app`. T
 
 ## Guides
 
+Run `npm run docs:dev` to read the illustrated documentation at `http://127.0.0.1:4174/` (choose **English** in the header). `npm run docs:build` generates static HTML. The Markdown sources are linked below.
+
 - [Usage, shortcuts, and yoke-cli](docs/22-usage.en.md)
 - [Architecture and data flows](docs/03-architecture.md) / [ER diagrams](docs/04-data-and-events.md) (Japanese)
 - [Documentation index](docs/INDEX.md) / [decision records](docs/13-decisions-and-open-questions.md) (Japanese)

@@ -1,0 +1,10 @@
+flowchart LR
+ A["原本 / Source"] --> B["編集・版 / Edit & revision"]
+ B --> C["差分と適用先 / Preview"]
+ C --> D{"外部変更? / Conflict?"}
+ D -->|Yes| E["止めて比較 / Compare"]
+ D -->|No| F["配置 / Deploy"]
+ F --> G["根拠があれば読込確認 / Confirm by evidence"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,E,F,G node

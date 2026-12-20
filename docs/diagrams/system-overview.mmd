@@ -1,0 +1,10 @@
+flowchart TB
+    UI["画面 / React + xterm.js"] -->|"限定IPC / Scoped IPC"| CORE["ホスト / Tauri + yoke-core"]
+    CORE -->|"PTY: 入力・出力 / I/O"| CLI["別プロセス / Claude Code · Codex"]
+    CORE -->|"管理データ / Managed data"| DB[("SQLite · Markdown")]
+    CLI -.->|"構造化された観測 / Observations"| CORE
+    CLI -->|"CLI自身の認証と通信 / CLI auth + network"| MODEL["モデルサービス / Model services"]
+    classDef local fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:8,ry:8
+    classDef external fill:#f7f3ec,stroke:#b6a58d,color:#59472e,rx:8,ry:8
+    class UI,CORE,DB local
+    class CLI,MODEL external

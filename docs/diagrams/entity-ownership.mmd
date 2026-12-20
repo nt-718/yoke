@@ -1,0 +1,10 @@
+flowchart LR
+ P["Project / プロジェクト"] --> T["Task / 依頼"]
+ T --> S["Session / 会話"]
+ S --> R1["Run 1 / 初回起動"]
+ S --> R2["Run 2 / 再開"]
+ R1 --> O["Observations / 観測"]
+ R2 --> O
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class P,T,S,R1,R2,O node

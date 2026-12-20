@@ -1,0 +1,10 @@
+flowchart LR
+ UI["WebView / 表示"] --> IPC["限定IPC / Scoped commands"]
+ IPC --> CORE["Core: 検証と権限 / Validate"]
+ CORE --> OWN["管理データ / Managed data"]
+ CORE --> PRE["差分・版の確認 / Preview & revision"]
+ PRE --> EXT["許可された原本 / Authorized source"]
+ CORE --> RUN["管理中のrun / Owned processes"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class UI,IPC,CORE,OWN,PRE,EXT,RUN node

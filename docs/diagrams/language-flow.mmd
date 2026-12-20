@@ -1,0 +1,11 @@
+flowchart LR
+ S["macOS・設定 / Language selection"] --> T["React: tr"]
+ S --> R["Rust: tr! / trf!"]
+ T --> UI["画面・メニュー / UI"]
+ R --> CLI["CLI・通知 / CLI & notices"]
+ T --> F["作成時の文 / Created text"]
+ R --> F
+ F --> H["既存の記録は保持 / Preserve history"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class S,T,R,UI,CLI,F,H node

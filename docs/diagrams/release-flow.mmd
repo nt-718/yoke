@@ -1,0 +1,9 @@
+flowchart LR
+ D["開発チェックアウト / Development"] --> C["公開候補を検査 / Inspect"]
+ C --> E["履歴なしで書き出す / Export sources"]
+ E --> M["一覧・アーカイブを確認 / Review manifest"]
+ M --> P["公開内容を確認 / Approve release"]
+ P --> G["公開リポジトリ / Publish"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class D,C,E,M,P,G node

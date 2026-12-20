@@ -1,0 +1,8 @@
+flowchart LR
+ A["当時の背景 / Context"] --> B["判断 / Decision"]
+ B --> C["影響・検証 / Consequences"]
+ B --> D["後続の変更 / Amendments"]
+ D --> E["現行仕様・実装 / Current behavior"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,D,E node

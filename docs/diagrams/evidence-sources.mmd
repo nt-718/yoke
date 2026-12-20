@@ -1,0 +1,9 @@
+flowchart LR
+ A["公式仕様 / Official specification"] --> V["機能の照合 / Verify capability"]
+ B["導入済みCLI / Installed CLI"] --> V
+ C["受信したデータ / Observed payload"] --> V
+ V --> D["実装・診断 / Implementation"]
+ D --> E["版・日付つきの結果 / Dated evidence"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,V,B,C,D,E node

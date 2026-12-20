@@ -1,5 +1,14 @@
 # Security policy / 脆弱性の報告
 
+Use the private reporting channel described below. The diagram is a navigation aid; the reporting policy and information to include remain in the sections that follow. 下記の非公開の窓口を使います。図は報告先と必要な情報へ進むための案内です。
+
+## Reporting flow / 報告の流れ
+
+![Reporting flow / 報告の流れ](docs/diagrams/reporting-flow.svg)
+
+- Establish a private channel before sharing details. 詳細を送る前に非公開の窓口を確認します。
+- Use fictional minimal examples and remove credentials or unrelated code. 架空の最小例を使い、認証値や無関係のコードを除きます。
+
 ## Private reports / 非公開の報告
 
 Use GitHub's [private vulnerability report form](https://github.com/nt-718/yoke/security/advisories/new) when it is available. Do not post vulnerability details, exploit code, credentials, real conversations, or unrelated project data in a public issue.

@@ -1,5 +1,15 @@
 # Contributing
 
+Prepare an isolated development environment, make the change, update its documentation, and verify the behavior. Choose checks for the boundary being changed.
+
+## Follow a change from request to evidence
+
+![Follow a change from request to evidence](docs/diagrams/development-loop.svg)
+
+- Keep development data separate from normal usage and use reproducible fixtures.
+- Update the matching screen, IPC, data, and language documentation with the change.
+- Documentation changes use check:docs and test:tooling. Product changes also need the relevant build and real environment checks.
+
 [日本語](CONTRIBUTING.md)
 
 ## Set up
@@ -34,6 +44,8 @@ For documentation changes, run `npm run check:docs` and `npm run test:tooling`. 
 When changing activity, approval, tool-completion or notification decisions, run `npm run check:lean` for proofs, axiom auditing and kernel replay, `npm run test:lean-gates` for rejection checks, and `npm run test:conformance` to compare the production Rust functions with Lean. The [verification README](verification/lean/README.md) (Japanese) describes the properties, cases and unsupported inputs. CI checks FV-A01–14 and `lake check` on Ubuntu and runs Rust/Lean comparisons on macOS, requiring every covered approval hook to be exercised.
 
 ## Keep documentation current
+
+Run `npm run docs:dev` to preview the documentation at `http://127.0.0.1:4174/`. `npm run docs:build` generates static HTML in `dist/docs/`. Edit the Markdown sources rather than generated HTML. See the [documentation authoring guide (Japanese)](docs/site/README.md) for page mappings, shared presentation, diagrams, and screenshot dates.
 
 The [documentation index](docs/INDEX.md) leads to the current design. ADRs record reasons and history. Update the current specification when changing behavior. Generate the exact [Tauri argument list](docs/generated/tauri-commands.md) with `npm run docs:generate`; describe payloads and results in the [IPC contract](docs/14-ipc-contract.md).
 

@@ -1,0 +1,9 @@
+flowchart LR
+ A["依頼 / Request"] --> B["要件ID / Requirement"]
+ B --> C["画面・契約 / UI & contract"]
+ C --> D["実装 / Implementation"]
+ D --> E["AC・テスト / Verification"]
+ E --> F["日付付きの結果 / Evidence"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,D,E,F node

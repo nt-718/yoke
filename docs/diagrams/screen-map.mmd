@@ -1,0 +1,9 @@
+flowchart LR
+ A["ダッシュボード / Dashboard"] --> B["タスク / Task"]
+ B --> C["会話 / Session"]
+ C --> D["変更 / Changes"]
+ D --> E["確認・アーカイブ / Review & archive"]
+ F["ライブラリ・設定 / Library & settings"] -.-> C
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,D,E,F node

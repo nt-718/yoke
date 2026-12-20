@@ -1,0 +1,10 @@
+flowchart TB
+ S["対象の仕様 / Scoped properties"] --> M["Leanのモデル・定理 / Model & proofs"]
+ M --> K["公理監査・再検査 / Kernel check"]
+ M --> C["共通入力で比較 / Compare traces"]
+ R["本番Rustの関数 / Production Rust"] --> C
+ C --> E["一致・反例 / Evidence"]
+ U["OS・GUI・CLIの操作 / Real operations"] --> T["結合・実機確認 / Integration tests"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class S,M,K,C,R,E,U,T node

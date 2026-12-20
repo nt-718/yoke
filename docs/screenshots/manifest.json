@@ -1,0 +1,189 @@
+{
+  "03-workspace-session.png": {
+    "date": "2026-11-30",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/png",
+    "mode": "demo",
+    "title": {
+      "ja": "ワークスペース",
+      "en": "Workspace"
+    }
+  },
+  "01-dashboard.png": {
+    "date": "2026-11-30",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/png",
+    "mode": "demo",
+    "title": {
+      "ja": "ダッシュボード",
+      "en": "Dashboard"
+    }
+  },
+  "13-usage.png": {
+    "date": "2026-11-30",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/png",
+    "mode": "demo",
+    "title": {
+      "ja": "使用量",
+      "en": "Usage"
+    }
+  },
+  "2026-12-20-dashboard.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "ダッシュボード",
+      "en": "Dashboard"
+    }
+  },
+  "2026-12-20-project.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "プロジェクトのタスク",
+      "en": "Project tasks"
+    }
+  },
+  "2026-12-20-task.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "タスク詳細",
+      "en": "Task details"
+    }
+  },
+  "2026-12-20-workspace.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "会話と変更のパネル",
+      "en": "Conversation and changes panel"
+    }
+  },
+  "2026-12-20-library.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "ルールの編集",
+      "en": "Rule editor"
+    }
+  },
+  "2026-12-20-playbooks.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "プレイブックの一覧",
+      "en": "Playbook list"
+    }
+  },
+  "2026-12-20-agents.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "エージェントの作成例",
+      "en": "New agent example"
+    }
+  },
+  "2026-12-20-automations.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "自動化の設定フォーム",
+      "en": "Automation form"
+    }
+  },
+  "2026-12-20-settings.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "一般設定",
+      "en": "General settings"
+    }
+  },
+  "2026-12-20-display.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "表示設定",
+      "en": "Display settings"
+    }
+  },
+  "2026-12-20-assistant.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "起動しないデモのアシスタント",
+      "en": "Assistant blocked in demo mode"
+    }
+  },
+  "2026-12-20-new-work.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "新しい作業への依頼入力",
+      "en": "New work request"
+    }
+  },
+  "2026-12-20-usage.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "使用量",
+      "en": "Usage"
+    }
+  },
+  "2026-12-20-changes.jpg": {
+    "date": "2026-12-20",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "会話と差分レビュー",
+      "en": "Conversation and diff review"
+    }
+  }
+}

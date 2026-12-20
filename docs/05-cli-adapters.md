@@ -1,5 +1,19 @@
 # CLIアダプタと連携契約
 
+CLI連携は、会話を動かす経路と状態・使用量を観測する経路に分けます。CLIごとの違いはアダプタとcapabilityに閉じ込め、取得できた根拠に応じて表示します。
+
+## 先に押さえること
+
+- 両CLIの対話はPTYで動かします。画面の切り替えはプロセスの停止ではありません。
+- Claude Codeのhooks・status line・OTelと、Codexの補助app-serverは別の経路です。
+- アカウントの利用枠を、別PTYで動く特定セッションの使用量へ割り当てません。
+
+## 対話と観測を分ける
+
+![対話と観測を分ける](diagrams/cli-observation.svg)
+
+例：Codexの利用枠を取得できても、その値だけで「このタスクで何トークン使ったか」は確定しません。
+
 ## 共通の責務（概念上の境界）
 
 以下は責務を示す概念モデルで、同名のTypeScript interfaceやRust traitが実装されているという意味ではない。実際の入口は `app/sessions.rs`・`adapters/claude.rs`・`adapters/codex.rs`。

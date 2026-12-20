@@ -1,5 +1,15 @@
 # 開発・貢献の手順
 
+最初の準備、変更、対応する資料、検証、結果の記録を順に進めます。コマンドの一覧だけでなく、何を確かめる検査なのかを分けて読んでください。
+
+## 開発の流れをつかむ
+
+![開発の流れをつかむ](docs/diagrams/development-loop.svg)
+
+- 通常利用のデータと開発用データを分け、fixtureで再現できる確認を先に用意します。
+- 画面・IPC・DB・文言の変更に対応する資料を、同じ変更で更新します。
+- 文書の変更はcheck:docs・test:tooling、製品の変更は必要なビルドと実機の操作まで確認します。
+
 [English](CONTRIBUTING.en.md)
 
 ## 環境を準備する
@@ -38,6 +48,8 @@ npm run build:web     # Webの製品ビルド
 活動状態・承認要求・ツール完了・通知の判定を変えたときは、`npm run check:lean`（証明・公理監査・カーネル再検査）、`npm run test:lean-gates`（不正な証明の拒否）、`npm run test:conformance`（本番RustとLeanの比較）を通す。対象の性質・実行方法・比較ケース・未対応の範囲は [検証のREADME](verification/lean/README.md)。CIではUbuntuでFV-A01〜14の証明と `lake check`、macOSでRustとの比較と必須hookの実行件数を確認する。
 
 ## 文書の更新
+
+閲覧用のHTMLサイトは `npm run docs:dev` で起動する（`http://127.0.0.1:4174/`）。`npm run docs:build` で `dist/docs/` に生成できる。Markdownを原稿として編集し、HTMLは直接編集しない。構成・日英の対応・写真と図の更新方法は [HTMLドキュメントの手順](docs/site/README.md)。
 
 - 現在の振る舞いは [docs/INDEX.md](docs/INDEX.md) の各資料に書く。判断の理由は [ADR](docs/13-decisions-and-open-questions.md) に残す。矛盾を見つけたらコードと採用済みの最新ADRを照合し、元の仕様ページも同じ変更で直す。
 - IPCを変えたら `npm run docs:generate` で [Tauriの引数一覧](docs/generated/tauri-commands.md) を更新し、[IPC契約](docs/14-ipc-contract.md) の意味・戻り値も直す。

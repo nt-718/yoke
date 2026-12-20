@@ -49,6 +49,7 @@ export function commandArguments(command) {
 export function commandDocument(root) {
   const commands = extractCommands(readFileSync(join(root, "src-tauri/src/lib.rs"), "utf8"));
   const lines = ["# Tauri公開コマンドの引数", "", "`npm run docs:generate` で `src-tauri/src/lib.rs` の登録一覧・シグネチャから生成する。直接編集しない。", "", "画面から渡すキーはcamelCase。型はRustの宣言に従い、`?`（Option）は省略可能。AppHandle・Stateはホストが注入するため引数に含めない。Valueの中身・結果・権限は [IPC契約](../14-ipc-contract.md) を参照。", "", `公開コマンド：${commands.length}件。`, "", "| コマンド | JavaScriptから渡す引数（型はRust表記） | 実装 |", "| --- | --- | --- |"];
+  lines.splice(6, 0, "## 引数と意味を使い分ける", "", "![画面からコマンドを呼び、結果と変更通知を受け取る](../diagrams/ipc-request.svg)", "", "この一覧は名前・引数・実装位置をコードから照合するための資料です。操作の意味・結果・権限はIPC契約を読み、変更通知の後はsnapshotを再取得します。", "", "## コマンドの一覧", "");
   for (const command of commands) lines.push(`| \`${command.name}\` | \`${commandArguments(command)}\` | [Rust](../../src-tauri/src/lib.rs#L${command.line}) |`);
   return lines.join("\n") + "\n";
 }
@@ -66,5 +67,6 @@ export function findingsDocument(root) {
     }
   }
   lines.splice(4, 0, `未解決：${count}件。`, "");
+  lines.splice(4, 0, "## 点検メモから修正と検証へ", "", "![領域・要素のID・コード・検証を行き来する](../diagrams/component-reading.svg)", "", "項目のリンクから元の設計書へ進み、操作・状態・実装を確認します。解消したら原稿の点検メモとADRを更新し、この一覧を再生成してください。表示される件数は未チェック項目の数で、深刻度や実機検証の完了を示す数ではありません。", "", "## 未解決の一覧", "");
   return lines.join("\n") + "\n";
 }

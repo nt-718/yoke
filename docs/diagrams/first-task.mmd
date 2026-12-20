@@ -1,0 +1,7 @@
+flowchart LR
+    A["01 フォルダを選ぶ / Choose folder"] --> B["02 依頼を書く / Write request"]
+    B --> C["03 会話を進める / Work with CLI"]
+    C --> D["04 変更を確認 / Review changes"]
+    D --> E["05 アーカイブ / Archive task"]
+    classDef step fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:8,ry:8
+    class A,B,C,D,E step

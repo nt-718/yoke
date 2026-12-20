@@ -1,0 +1,10 @@
+flowchart TB
+ V["現行V1 / Current app"] --> R["採用判断・ADR / Review first"]
+ R -.-> C["CLI追加 / More CLIs"]
+ R -.-> A["API接続 / API connection"]
+ R -.-> M["MCPの差分 / MCP support"]
+ R -.-> E["エディタ連携 / Editor integration"]
+ R -.-> B["キャラクター表現 / Character"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class V,R,C,A,M,E,B node

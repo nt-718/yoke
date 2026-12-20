@@ -1,0 +1,10 @@
+flowchart LR
+ H["人の依頼 / Request"] --> A["アシスタント / Assistant"]
+ A --> P["変更案 / Proposal"]
+ P --> R["内容・適用先を確認 / Review"]
+ R -->|反映 / Apply| C["Coreの検証と操作 / Use case"]
+ R -->|却下 / Reject| N["反映しない / No change"]
+ C --> E["結果を会話へ / Result"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class H,A,P,R,C,N,E node

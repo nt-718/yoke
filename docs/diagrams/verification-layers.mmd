@@ -1,0 +1,12 @@
+flowchart TB
+ R["受け入れ条件 / Acceptance criteria"] --> U["unit: 純粋な判定 / Pure logic"]
+ R --> F["fixture: 結合 / Integration"]
+ R --> M["実機: OS・CLI・GUI / Real environment"]
+ L["Lean: モデルの性質 / Model proof"] --> C["Rustとの比較 / Conformance"]
+ U --> E["対象・条件・結果・制約 / Evidence"]
+ F --> E
+ M --> E
+ C --> E
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class R,U,F,M,L,C,E node

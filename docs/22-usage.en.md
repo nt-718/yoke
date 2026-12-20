@@ -2,14 +2,7 @@
 
 [日本語](22-usage.md)
 
-A macOS desktop app for launching and managing the Claude Code and Codex CLIs by project and task. It covers a dashboard, terminals, usage, change review, a library of rules, skills, tools, memories, and playbooks, agents, and automations. yoke doesn't build its own agent, terminal engine, or authentication: it uses the CLIs you have installed and logged in to.
-
-The specifications, decision records, and code comments in this repository are in Japanese.
-
-- Implementation status: [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md)
-- Decision records (ADR): [docs/adr/](adr/TEMPLATE.md) (list and unverified items: [docs/13-decisions-and-open-questions.md](13-decisions-and-open-questions.md))
-- Specifications: [docs/INDEX.md](INDEX.md)
-- Technical diagrams (Japanese): [architecture and data flows](03-architecture.md), [ER diagrams and observation flow](04-data-and-events.md)
+Choose a folder, write a request, and start a conversation with an agent. This guide takes you from your first task to arranging conversations and reviewing changes. yoke uses the Claude Code and Codex CLIs you have installed and signed in to.
 
 ## Requirements
 
@@ -26,7 +19,19 @@ npm run dev      # builds yoke-bridge and yoke-cli, then starts tauri dev
 
 Development uses `.dev-data/` inside this checkout, separate from the installed app's data. See [Contributing](../CONTRIBUTING.en.md) for the full setup, including Python dependencies for documentation checks.
 
-On first launch the dashboard only offers **Choose folder** (no made-up values are shown). Choose a repository folder, write what you want done, and press **Start**. The task name and branch (`yoke/…`) are filled in for you; open the details to change them.
+![Your first task: choose a folder, send a request, then review changes](diagrams/first-task.svg)
+
+### 1. Choose a working folder
+
+On first launch the dashboard only offers **Choose folder**. Select a repository folder. No fictional usage or sessions appear in this initial state.
+
+### 2. Write a request
+
+Describe the target and the result you want, for example: “Find why the screen does not update after login and suggest a fix.” The task name, branch (`yoke/…`), and base branch are filled in for you; open the summary below the request to change them.
+
+### 3. Start the conversation
+
+Press **Start** to launch the agent and send your request as the first message. **Create** registers the task without launching it. Review any trust or authentication prompts shown by the CLI before continuing.
 
 To look around with sample data, go to **Settings → Diagnostics → Mode**. Demo data is kept in a separate database.
 
@@ -44,7 +49,23 @@ yoke is available in English and Japanese. By default it follows macOS: Japanese
 
 Text that yoke gives to AIs or writes to files (headings of role instructions and selected knowledge, TASK.md, rules, issue copies, the bundled agent template and skill) uses the language in effect when it is created. Existing files aren't rewritten, and records such as past activity stay in the language they were written in.
 
+## Choose your next action on the dashboard
+
+![Dashboard: 1. Ready for review, 2. Needs attention, 3. Sessions](screenshots/01-dashboard.png)
+
+1. **Ready for review**: open tasks whose response or session has ended and inspect the changes.
+2. **Needs attention**: go to a conversation waiting for approval or input, read the request, and respond.
+3. **Sessions**: see the CLIs, states, and observed usage of work running in parallel.
+
+This Japanese screenshot uses fictional demo data captured on 2026-11-30. A fresh installation shows the folder chooser instead. Details that a CLI cannot provide remain unknown.
+
 ## Workspace
+
+![Workspace: 1. Session list, 2. Conversation, 3. Change review](screenshots/03-workspace-session.png)
+
+1. **Left: sessions** — Switch conversations and move between tasks.
+2. **Center: conversation and terminal** — Send requests, read replies, and interact with the CLI.
+3. **Right: changes** — Inspect diffs, history, and details for the focused pane.
 
 Sessions open in the workspace. Arrange sessions from different repositories and branches in tabs and split panes in one window. Closing a tab or pane doesn't stop the agent; only **Stop** does. The right panel (changes, history, details) follows the focused pane. From a pane you can open its working folder in Cursor, VS Code, a terminal, or Finder.
 
@@ -53,6 +74,8 @@ Opening or resuming a conversation from a project or task page uses that page's 
 To switch CLIs during a task, choose **Continue with Codex** from the pane's **⋯** menu (or **Continue with Claude Code** when using Codex). Review or edit the handoff note, then start a new session in the same task and working folder. The conversation is carried over as a note; add any decisions you need to preserve. The original session stops after the new CLI starts, unless you turn that option off.
 
 To branch from a point in a chat, hover over a message or reply and choose **Branch from here**. Review or edit the conversation text through that message, then choose **Open branch**. A new conversation opens beside the original with your choice of Claude Code or Codex. Both chats share the task and the working folder's current files. The original keeps running. Files are not rolled back, and images, tool results, and internal CLI state are not copied; add any needed details before launching.
+
+### Work from the keyboard
 
 | Keys | Action |
 | --- | --- |
@@ -77,15 +100,48 @@ To branch from a point in a chat, hover over a message or reply and choose **Bra
 | f / ⌘L | Hints: letters on every clickable item; type them to press it (with ⇧ for ⌘-click, with ⌥ for the right-click menu) |
 | ? | All keyboard shortcuts |
 
-**Separate windows**: right-click a tab → **Open in a separate window** to move it to a new window. Closing that window moves its tabs back to the main window; sessions keep running, and the window reopens in the same place after a restart. In the overview layouts, drag the borders between tabs to resize them (double-click to even them out).
+### Separate windows
 
-**Stop Claude Code's folder-trust prompt**: yoke creates a new working folder for each piece of work, so Claude Code asks whether you trust each one. Run `claude` once in the folder that holds them (`~/dev/worktrees` by default, or the one set in Settings) and choose **Yes, I trust this folder**; folders inside it won't ask again. Auto mode chosen on a task launches right away from **Start** (auto written in an agent's arguments still shows the launch review).
+right-click a tab → **Open in a separate window** to move it to a new window. Closing that window moves its tabs back to the main window; sessions keep running, and the window reopens in the same place after a restart. In the overview layouts, drag the borders between tabs to resize them (double-click to even them out).
 
-**Agents**: an agent decides who does the work, meaning how it works and talks. Press **Create**, pick one of the **Example behaviors** (Craftsperson, Teacher, Tough reviewer, or Sounding board), edit it, and save. New agents also read the project's `CLAUDE.md` and skills (**Context to load** is **Repository settings too**), along with the repository's permissions and hooks. Keep project rules in `CLAUDE.md`, how-tos in `.claude/skills`, and rules only you should see in the library with **Always pass** on. Existing agents keep their settings. If you start with an agent set to **Only what you select**, yoke tells you that it doesn't read the project's `CLAUDE.md` or skills.
+### Stop Claude Code's folder-trust prompt
 
-**Playbooks**: a playbook describes how a piece of work proceeds: its steps, when each one is done, and when the whole work is done. Six are included from the start (Bug fix, New feature, Small change, Refactoring, Security fix, and Prototype). Edit them freely and archive the ones you don't use under **Library** → **Playbooks**, or create your own there. Choose one in **New work** to copy it to the task; its steps go into the plan's “Next” the first time the task starts in a working folder. Later edits to the playbook don't affect work already started.
+yoke creates a new working folder for each piece of work, so Claude Code asks whether you trust each one. Run `claude` once in the folder that holds them (`~/dev/worktrees` by default, or the one set in Settings) and choose **Yes, I trust this folder**; folders inside it won't ask again. Auto mode chosen on a task launches right away from **Start** (auto written in an agent's arguments still shows the launch review).
 
-**Bookmarks and effort**: hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`). Codex has no effort setting.
+### Agents
+
+an agent decides who does the work, meaning how it works and talks. Press **Create**, pick one of the **Example behaviors** (Craftsperson, Teacher, Tough reviewer, or Sounding board), edit it, and save. New agents also read the project's `CLAUDE.md` and skills (**Context to load** is **Repository settings too**), along with the repository's permissions and hooks. Keep project rules in `CLAUDE.md`, how-tos in `.claude/skills`, and rules only you should see in the library with **Always pass** on. Existing agents keep their settings. If you start with an agent set to **Only what you select**, yoke tells you that it doesn't read the project's `CLAUDE.md` or skills.
+
+### Playbooks
+
+a playbook describes how a piece of work proceeds: its steps, when each one is done, and when the whole work is done. Six are included from the start (Bug fix, New feature, Small change, Refactoring, Security fix, and Prototype). Edit them freely and archive the ones you don't use under **Library** → **Playbooks**, or create your own there. Choose one in **New work** to copy it to the task; its steps go into the plan's “Next” the first time the task starts in a working folder. Later edits to the playbook don't affect work already started.
+
+### Bookmarks and effort
+
+hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`). Codex has no effort setting.
+
+## Review and put work away
+
+Tasks do not have a status field. Tasks whose response or session has ended appear under **Ready for review** on the dashboard.
+
+1. Open **Changes** in the task or right panel and check the diff and its comparison base.
+2. Continue the conversation if more work is needed.
+3. Choose **Archive** once you have reviewed the result. You can also clean up the working folder.
+
+> Closing a pane, stopping a CLI, and archiving a task are separate actions. Closing a pane keeps the CLI running. A response or process ending does not automatically archive the task.
+
+## Read usage with its source
+
+![Usage keeps session observations separate from account history and limits](screenshots/13-usage.png)
+
+| Display | Meaning | How to read it |
+| --- | --- | --- |
+| Session and daily tokens | Usage observed for the relevant runs | Coverage may be partial |
+| Account history and limits | Account-wide information from the CLI | Never add it to session usage |
+| Estimated cost | An estimate reported by the CLI | It is separate from a final bill |
+| Unavailable or “—” | Not yet obtained or unsupported | It does not mean zero |
+
+The screenshot shows fictional demo values. Check each value's source, retrieval time, and coverage. [Detailed definitions (Japanese)](06-usage-and-dashboard.md) explain the aggregation rules.
 
 ## yoke-cli
 
@@ -133,3 +189,12 @@ crates/yoke-cli/      Command-line client for a running yoke
 crates/yoke-i18n/     Display language and the text macros
 docs/ contracts/ database/ examples/ design/ tools/   Documentation, contracts, fixtures, assets, checks
 ```
+
+## Related documentation
+
+The specifications, decision records, and code comments in this repository are in Japanese.
+
+- Implementation status: [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md)
+- Decision records (ADR): [docs/adr/](adr/TEMPLATE.md) (list and unverified items: [docs/13-decisions-and-open-questions.md](13-decisions-and-open-questions.md))
+- Specifications: [docs/INDEX.md](INDEX.md)
+- Technical diagrams (Japanese): [architecture and data flows](03-architecture.md), [ER diagrams and observation flow](04-data-and-events.md)

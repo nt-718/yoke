@@ -1,4 +1,46 @@
-# ドキュメント索引
+# AIとの作業を、ひとつの場所に。
+
+yokeは、Claude Code・Codex CLIをプロジェクトとタスクごとに起動・管理するMacアプリです。会話を並べ、対応が必要な作業を見つけ、変更を確認するまでを、ひとつのウィンドウで進められます。
+
+[使い方を読む →](22-usage.md) · [仕組みを知る →](03-architecture.md)
+
+macOS 14以降 · Apple Silicon · 導入・認証済みのClaude Code / Codex CLIを使用
+
+![会話と変更を並べて確認できるワークスペース](screenshots/03-workspace-session.png)
+
+画面は2026-11-30撮影の架空データです。撮影後の変更を含む現在の操作は、使い方で説明します。
+
+## 目的から探す
+
+[すべての資料を分類とキーワードから探す →](guide-map.md)
+
+- [はじめて使う](22-usage.md) — 準備、最初の依頼、会話の並べ方、変更の確認まで。
+- [仕組みを理解する](03-architecture.md) — 画面・Rust・CLIの役割と、データの流れ。
+- [開発に参加する](../CONTRIBUTING.md) — 環境構築、検証、仕様とコードの更新方法。
+
+## 作業の流れ
+
+![フォルダを選ぶ、依頼を書く、会話を進める、変更を確認してアーカイブする流れ](diagrams/first-task.svg)
+
+**プロジェクト**は作業をまとめる単位、**タスク**は依頼の単位、**セッション**はCLIとの会話です。同じタスクで別のCLIに引き継いだり、複数の会話を開いたりできます。応答終了・CLIの終了・タスクのアーカイブは別々に扱います。
+
+## yokeでできること
+
+| やりたいこと | 使う場所 | 詳しく読む |
+| --- | --- | --- |
+| 並行している作業と対応待ちを見渡す | ダッシュボード | [画面と操作](02-screens-and-flows.md) |
+| 会話と変更を隣に並べる | ワークスペース | [使い方](22-usage.md#ワークスペースタブ分割ペイン) |
+| 使用量と利用枠を、取得元ごとに確認する | 使用量 | [値の読み方](06-usage-and-dashboard.md) |
+| ルール・スキル・メモリ・プレイブックを整える | ライブラリ | [メモリとルール](07-memory-and-rules.md) / [スキルと実行設定](08-skills-and-profiles.md) |
+| 画面の部品とコードの対応を調べる | コンポーネント設計書 | [画面別の索引](components/INDEX.md) |
+
+## データとCLIの関係
+
+yokeの管理データはこのMac内に保存します。モデルの実行と認証には、利用者が導入したCLIを使います。CLIによるモデルサービスへの通信は、そのCLIの設定に従います。
+
+取得できない値は「未取得」として扱い、0と区別します。アカウント全体の利用枠・履歴と、各セッションで観測した使用量は合算しません。[保存と権限の説明](09-security-and-operations.md)も確認してください。
+
+## 仕様と設計の一覧
 
 | 資料 | 読む目的 |
 | --- | --- |
@@ -6,7 +48,7 @@
 | [01-functional-requirements.md](01-functional-requirements.md) | 要件IDと優先度 |
 | [02-screens-and-flows.md](02-screens-and-flows.md) | UIと操作フロー |
 | [03-architecture.md](03-architecture.md) | 技術アーキテクチャ図・起動と端末のシーケンス図・表示と保存のデータフロー図 |
-| [04-data-and-events.md](04-data-and-events.md) | ER図（実装schema v21）・観測データのフロー・ドメインとイベント集約 |
+| [04-data-and-events.md](04-data-and-events.md) | ER図・観測データのフロー・ドメインとイベント集約 |
 | [05-cli-adapters.md](05-cli-adapters.md) | Claude Code / Codexの連携 |
 | [06-usage-and-dashboard.md](06-usage-and-dashboard.md) | トークン、利用枠、費用の意味 |
 | [07-memory-and-rules.md](07-memory-and-rules.md) | メモリ・指示の管理 |

@@ -1,0 +1,10 @@
+flowchart TB
+ A["エージェントの振る舞い / Behavior"] --> R["起動時に解決 / Resolve"]
+ B["プロジェクトの決まり / Repository context"] --> R
+ C["選んだ知識・スキル / Knowledge & skills"] --> R
+ D["モデル・引数 / Launch settings"] --> R
+ R --> S["Session snapshot"]
+ S --> CLI["CLIを起動 / Launch"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,R,B,C,D,S,CLI node

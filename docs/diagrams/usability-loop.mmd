@@ -1,0 +1,9 @@
+flowchart LR
+ A["体験を選ぶ / Choose journey"] --> B["手数・迷い・待ちを観察 / Observe"]
+ B --> C["不便を再現 / Reproduce"]
+ C --> D["小さく改善 / Improve"]
+ D --> E["同じ操作で確認 / Verify"]
+ E --> A
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,D,E node

@@ -1,0 +1,9 @@
+flowchart LR
+ T["タスク / Task: 依頼"] --> S["セッション / Session: 会話"]
+ S --> R["run: 1回の起動 / Process launch"]
+ S --> W["ワークスペース / UI panes"]
+ R --> F["作業フォルダ / Working files"]
+ T --> A["アーカイブ / Put work away"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class T,S,R,W,F,A node

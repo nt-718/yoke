@@ -1,0 +1,7 @@
+flowchart LR
+ A["Markdown・Mermaid・画面写真 / Sources"] --> B["生成 / Build"]
+ B --> C["HTML・索引・参照を検査 / Validate"]
+ C --> D["ブラウザで確認 / Preview"]
+ D --> E["必要な範囲で共有 / Share"]
+ classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+ class A,B,C,D,E node

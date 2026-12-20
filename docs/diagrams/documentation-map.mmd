@@ -1,0 +1,13 @@
+flowchart TB
+ A["読む目的 / Reading goal"] --> U["使う / User guide"]
+ A --> I["仕組み / Internals"]
+ A --> S["画面・コード / Components"]
+ A --> V["開発・検証 / Development"]
+ A --> D["判断・計画 / Decisions & plans"]
+ U --> T["操作・用語 / Actions & terms"]
+ I --> C["データ・IPC / Contracts"]
+ S --> E["領域・要素ID / Region & element"]
+ V --> P["要件・証拠 / Evidence"]
+ D --> H["日付・変更の関係 / Dated history"]
+ classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+ class A,U,I,S,V,D,T,C,E,P,H node

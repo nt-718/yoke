@@ -1,0 +1,8 @@
+flowchart LR
+ P["プレイブック / Playbook"] --> T["タスクへ写す / Copy to task"]
+ T --> L["初回の作業場所で起動 / First launch"]
+ L --> N["計画の残り・スキル / Plan & skills"]
+ N -.-> F["今後の案: 工程の提案・止まる段 / Planned gates"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class P,T,L,N,F node

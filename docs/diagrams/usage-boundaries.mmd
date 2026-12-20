@@ -1,0 +1,11 @@
+flowchart TB
+ R["Runの観測 / Run observations"] --> V["再送・累積値・epochを整理 / Normalize"]
+ V --> L["セッション・日別 / Local series"]
+ A["CLIのアカウント情報 / Account data"] --> Q["利用枠・履歴 / Account series"]
+ C["CLIの費用報告 / CLI cost"] --> E["推定費用 / Estimate"]
+ L --> U["出典・時刻・範囲つきで表示 / Show scope"]
+ Q --> U
+ E --> U
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class R,V,L,A,Q,C,E,U node

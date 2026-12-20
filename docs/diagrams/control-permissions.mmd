@@ -1,0 +1,12 @@
+flowchart LR
+ C["yoke-cli"] --> S["control.sock"]
+ S --> I["利用者・runの識別 / Identity"]
+ I --> P["read・write・act / Permission"]
+ P --> Q{"確認が必要? / Confirm?"}
+ Q -->|Yes| U["画面で人が確認 / Human review"]
+ U --> A["ドメイン操作 / Use case"]
+ Q -->|No| A
+ A --> R["結果・監査 / Result & audit"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class C,S,I,P,U,A,R node

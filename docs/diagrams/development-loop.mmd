@@ -1,0 +1,9 @@
+flowchart LR
+ A["要求と現行仕様 / Scope"] --> B["実装 / Change"]
+ B --> C["資料・図 / Update docs"]
+ C --> D["必要な検査 / Checks"]
+ D --> E["操作の確認 / Verify"]
+ E --> F["ADR・結果 / Evidence"]
+
+    classDef node fill:#edf2fa,stroke:#8095ba,color:#243d65,rx:7,ry:7
+    class A,B,C,D,E,F node
