@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-26
-amended-by: [DEC-53, DEC-134, DEC-163]
+amended-by: [DEC-53, DEC-134, DEC-163, DEC-220]
 ---
 
 # DEC-37：エディタ風の操作

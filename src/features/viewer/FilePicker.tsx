@@ -84,7 +84,7 @@ function FilePicker({ target, onClose }: { target: string; onClose: () => void }
         {q.data && (found.length > shown.length || q.data.truncated) && (
           <div className="dim small">
             {found.length > shown.length ? `${shown.length} / ${found.length.toLocaleString()}` : ""}
-            {q.data.truncated ? tr("（新しい5,000件）", " (newest 5,000)") : ""}
+            {q.data.truncated ? tr("（新しい20,000件）", " (newest 20,000)") : ""}
           </div>
         )}
       </div>

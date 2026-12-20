@@ -65,6 +65,30 @@ pub fn kind_of(path: &str) -> Option<FileKind> {
     })
 }
 
+/// 拡張子から文字のファイルではないと分かるもの（一覧に出しても開けない）
+const BINARY_EXT: &[&str] = &[
+    "ico", "icns", "bmp", "tif", "tiff", "heic", "psd", "ai", "woff", "woff2", "ttf", "otf", "eot",
+    "zip", "gz", "tgz", "bz2", "xz", "zst", "tar", "7z", "rar", "jar", "war", "class", "o", "a",
+    "so", "dylib", "dll", "exe", "bin", "wasm", "pyc", "mp3", "mp4", "m4a", "mov", "wav", "avi",
+    "webm", "ogg", "flac", "mkv", "sqlite", "sqlite3", "db", "xlsx", "xls", "docx", "doc", "pptx",
+    "ppt", "key", "numbers", "pages", "dmg", "pkg", "iso",
+];
+
+/// 「ファイルを開く」の一覧（⌘P・ファイルの検索。DEC-220）に出すか。整えて表示する種類と、
+/// 拡張子から文字でないと分からないもの（コード・設定・拡張子なし）。最終的な判定は開くときの `check_content`。
+pub fn listable(path: &str) -> bool {
+    if kind_of(path).is_some() {
+        return true;
+    }
+    let name = path.rsplit('/').next().unwrap_or(path);
+    match name.rsplit_once('.') {
+        Some((stem, ext)) if !stem.is_empty() => {
+            !BINARY_EXT.contains(&ext.to_ascii_lowercase().as_str())
+        }
+        _ => !name.is_empty(),
+    }
+}
+
 /// 拡張子と中身が合うかを確かめ、MIMEを返す。合わなければ利用者向けの理由。
 pub fn check_content(path: &str, kind: FileKind, bytes: &[u8]) -> Result<&'static str, String> {
     match kind {
@@ -142,6 +166,31 @@ mod tests {
         ] {
             assert_eq!(kind_of(p), None, "{p}");
             assert_eq!(view_kind(p), FileKind::Text, "{p}");
+        }
+    }
+
+    #[test]
+    fn listable_keeps_text_and_drops_known_binaries() {
+        for p in [
+            "a.rs",
+            "src/App.tsx",
+            "Makefile",
+            ".gitignore",
+            "Cargo.lock",
+            "a.md",
+            "x.PNG",
+        ] {
+            assert!(listable(p), "{p}");
+        }
+        for p in [
+            "font.woff2",
+            "a/b.ZIP",
+            "app.icns",
+            "data.sqlite",
+            "dir/",
+            "",
+        ] {
+            assert!(!listable(p), "{p}");
         }
     }
 

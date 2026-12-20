@@ -1826,7 +1826,7 @@ fn file_view_reads_only_supported_files_inside_the_workspace() {
     std::fs::write(repo.join("big.md"), vec![b'a'; 2 * 1024 * 1024 + 1]).unwrap();
     assert!(c.file_view(&target, "big.md", None).is_err());
 
-    // 一覧：対象の種類だけ。無視されたもの・フォルダは出さない
+    // 一覧：コード・設定も出す（DEC-220）。無視されたもの・フォルダ・文字でない拡張子・開けないsymlinkは出さない
     let list = c.file_view_list(&target).unwrap();
     let paths: Vec<&str> = list["files"]
         .as_array()
@@ -1834,10 +1834,36 @@ fn file_view_reads_only_supported_files_inside_the_workspace() {
         .iter()
         .map(|f| f["path"].as_str().unwrap())
         .collect();
-    for p in ["docs/設計 書.md", "data.csv", "ok.pdf", "report.html"] {
+    for p in [
+        "docs/設計 書.md",
+        "data.csv",
+        "ok.pdf",
+        "report.html",
+        "main.rs",
+        ".gitignore",
+    ] {
         assert!(paths.contains(&p), "{p}: {paths:?}");
     }
-    for p in ["main.rs", "out/ignored.md", "dir.md"] {
+    let kind = |p: &str| {
+        list["files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|f| f["path"] == p)
+            .unwrap()["kind"]
+            .clone()
+    };
+    assert_eq!(kind("main.rs"), "text");
+    for p in [
+        "out/ignored.md",
+        "dir.md",
+        "app.bin",
+        "cfg",
+        "escape.txt",
+        "escape.md",
+        "alias.md",
+        "alias.html",
+    ] {
         assert!(!paths.contains(&p), "{p}: {paths:?}");
     }
     assert!(c.file_view_list("project:nope").is_err());

@@ -118,7 +118,7 @@ type CommandResult<T> =
 | file_ref_resolve | target, reference | 作業フォルダ内に実在するファイルの候補 `candidates: [{path, display}]`（最大20件）。path は open_in_app・editor_open_file と同じ基準の相対パス。そのままのパス→各リポジトリ直下→`git ls-files`（追跡中＋無視されていない未追跡）の末尾一致の順に探す。`..`・存在しないものは返さない（DEC-57）。作業フォルダの外は、絶対パス・`~/` で書かれ、ホームフォルダか一時フォルダの開いてよい場所（隠しフォルダ・ライブラリ・鍵の名前・yokeのデータを除く）のファイルだけを、実体の絶対パスで `outside: true` を付けて返す（DEC-123） |
 | file_ref_exists | target, references | 各参照が file_ref_resolve で候補を持つか（`[bool]`、同じ順）。`git ls-files` は1回の呼び出しの中で使い回す。チャットは見つかる参照だけをリンクにする（DEC-76） |
 | file_view | target, path, knownRev? | Markdown・CSV・PDF・画像・HTML（DEC-87）と、そのほかの文字のファイル（`kind: text`。DEC-91。バイナリと `.git` の中は断る）の中身（`kind`・`mime`・`size`・`modifiedAt`・`rev`・`base64`）。knownRev が今と同じなら `unchanged: true` だけ。作業フォルダの外・対象外の種類・中身の不一致・上限を超えるものは拒否（DEC-82） |
-| file_view_list | target | 表示できるファイル `files: [{target, place, path, kind}]`（新しい順、5,000件まで。超えたら `truncated`）。Gitは追跡中＋無視されていない未追跡。作業フォルダの外にあるそのプロジェクトのリポジトリは、target が `repo:<プロジェクトID>/<名前>`、place がリポジトリ名（DEC-83） |
+| file_view_list | target | 表示できるファイル `files: [{target, place, path, kind}]`（新しい順、20,000件まで。超えたら `truncated`）。整えて表示する種類に加え、コード・設定・拡張子のないファイル（`kind: text`）も含め、拡張子で文字でないと分かるもの・開けない symlink は除く（DEC-220）。Gitは追跡中＋無視されていない未追跡。Gitの外は隠しファイルを除く。作業フォルダの外にあるそのプロジェクトのリポジトリは、target が `repo:<プロジェクトID>/<名前>`、place がリポジトリ名（DEC-83） |
 | project_places | id | 設定されている場所 `roots: [{target, base, repo, exists, displayPath, start, files, missing}]`。files はその直下にある CLI の指示・設定（adapter・label・path・name・dir・inside）、missing は無い主な指示ファイル（DEC-83） |
 | file_tree | target, dir? | フォルダの直下 `entries: [{name, path, dir, link, inside, ignored}]`（2,000件まで）。名前だけで中身は返さない。`.git`・作業フォルダの外は拒否（DEC-83） |
 | editor_status | — | 設定のエディタの解決結果（available・path・flavor、または reason） |

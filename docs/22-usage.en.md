@@ -80,7 +80,7 @@ To branch from a point in a chat, hover over a message or reply and choose **Bra
 | Keys | Action |
 | --- | --- |
 | ⌘N | New work |
-| ⌘P or ⌘K / ⇧⌘P | Quick open / command palette (⌘Enter splits right) |
+| ⌘P or ⌘K / ⇧⌘P | Quick open (type to include files in the working folder) / command palette (⌘Enter splits right; files open in a new tab) |
 | ⌘T | New tab |
 | ⌘D / ⇧⌘D | Split right / split down |
 | ⌘W | Close pane (the tab if it is the last pane) |

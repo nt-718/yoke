@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-11-29
 amends: [DEC-82, DEC-83]
+amended-by: [DEC-220]
 ---
 
 # DEC-91：コードや設定などの文字のファイルも、yokeの中で見る

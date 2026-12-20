@@ -3,7 +3,7 @@
 //! 中身はDBにもログにも残さない。
 
 use super::Core;
-use crate::domain::file_view::{check_content, kind_of, view_kind};
+use crate::domain::file_view::{check_content, listable, view_kind};
 use crate::error::{AppError, Result};
 use base64::Engine;
 use serde_json::{Value, json};
@@ -12,7 +12,8 @@ use std::io::Read;
 use std::path::{Path, PathBuf};
 use yoke_i18n::{tr, trf};
 
-const LIST_LIMIT: usize = 5000;
+/// 一覧の上限（新しいものから）。⌘P で探すので、コードを含めても普通のリポジトリは収まる大きさ（DEC-220）
+const LIST_LIMIT: usize = 20_000;
 /// Gitの外（リポジトリ置き場の直下など）を探す深さと、見る項目数の上限
 const WALK_DEPTH: usize = 6;
 const WALK_LIMIT: usize = 20_000;
@@ -103,7 +104,8 @@ impl Core {
         }))
     }
 
-    /// 表示できるファイルの一覧（新しい順）。Gitのリポジトリは追跡中＋無視されていない未追跡、
+    /// 表示できるファイルの一覧（新しい順。コード・設定も含め、拡張子で文字でないと分かるものは除く。DEC-220）。
+    /// Gitのリポジトリは追跡中＋無視されていない未追跡、
     /// リポジトリの外（作業フォルダの直下の資料など）は隠しフォルダ等を除いてたどる。
     /// 作業フォルダの外にある、そのプロジェクトのリポジトリは `repo:` の対象として含める（DEC-83）。
     pub fn file_view_list(&self, target: &str) -> Result<Value> {
@@ -150,7 +152,7 @@ impl Core {
                     paths.extend(
                         g.ls_files(r)
                             .iter()
-                            .filter(|f| kind_of(f).is_some())
+                            .filter(|f| listable(f))
                             .map(|f| r.join(f)),
                     );
                 }
@@ -169,9 +171,16 @@ impl Core {
                 let Some(rel) = p.strip_prefix(root).ok().and_then(|r| r.to_str()) else {
                     continue;
                 };
-                let (Some(kind), Ok(meta)) = (kind_of(rel), std::fs::metadata(&p)) else {
+                let Ok(meta) = std::fs::metadata(&p) else {
                     continue;
                 };
+                let kind = view_kind(rel);
+                // symlinkは開けるものだけ（外・.git の中・別の種類を指すものは file_view が断る）
+                if std::fs::symlink_metadata(&p).is_ok_and(|m| m.file_type().is_symlink())
+                    && !link_openable(root, &p, kind)
+                {
+                    continue;
+                }
                 if meta.is_file() && seen.insert(rel.to_string()) {
                     files.push((
                         meta.modified().unwrap_or(std::time::UNIX_EPOCH),
@@ -212,6 +221,18 @@ impl Core {
     }
 }
 
+/// symlinkの先が作業フォルダの中で、.git の外の同じ種類のファイルか（file_view と同じ条件）
+fn link_openable(root: &Path, p: &Path, kind: crate::domain::file_view::FileKind) -> bool {
+    let Ok(real) = std::fs::canonicalize(p) else {
+        return false;
+    };
+    real.starts_with(root)
+        && !real
+            .components()
+            .any(|c| c.as_os_str().eq_ignore_ascii_case(".git"))
+        && real.to_str().map(view_kind) == Some(kind)
+}
+
 fn walk(dir: &Path, skip: &[PathBuf], depth: usize, seen: &mut usize, out: &mut Vec<PathBuf>) {
     let Ok(rd) = std::fs::read_dir(dir) else {
         return;
@@ -233,7 +254,7 @@ fn walk(dir: &Path, skip: &[PathBuf], depth: usize, seen: &mut usize, out: &mut 
             if !ignored && depth < WALK_DEPTH && !skip.contains(&p) && !p.join(".git").exists() {
                 walk(&p, skip, depth + 1, seen, out);
             }
-        } else if ft.is_file() && kind_of(&name).is_some() {
+        } else if ft.is_file() && !name.starts_with('.') && listable(&name) {
             out.push(p);
         }
     }

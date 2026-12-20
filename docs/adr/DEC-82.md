@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-11-29
 amends: [DEC-57]
-amended-by: [DEC-83, DEC-87, DEC-91, DEC-112, DEC-186]
+amended-by: [DEC-83, DEC-87, DEC-91, DEC-112, DEC-186, DEC-220]
 ---
 
 # DEC-82：Markdown・CSV・PDF・画像を読みやすく表示する（ファイル表示）

@@ -159,7 +159,7 @@ export const keyHelp = (): KeyHelpGroup[] => [
   {
     group: tr("全体", "General"),
     items: [
-      { keys: tr("⌘P ／ ⌘K", "⌘P / ⌘K"), label: tr("クイックオープン（★・最近開いたものが上）", "Quick open (★ and recent items first)") },
+      { keys: tr("⌘P ／ ⌘K", "⌘P / ⌘K"), label: tr("クイックオープン（★・最近開いたものが上。文字を入れるとファイルも）", "Quick open (★ and recent items first; type to include files)") },
       { keys: tr("⌘⇧P ／ : ／ F1", "⌘⇧P / : / F1"), label: tr("コマンドパレット", "Command palette") },
       { keys: "⌘N", label: tr("新しい作業", "New work") },
       { keys: "⌘B", label: tr("サイドメニュー", "Side menu") },
@@ -218,7 +218,7 @@ export const keyHelp = (): KeyHelpGroup[] => [
     group: tr("パレット", "Palette"),
     items: [
       { keys: tr("↑ ↓ ／ ⌃N ⌃P ／ ⌃J ⌃K", "↑ ↓ / ⌃N ⌃P / ⌃J ⌃K"), label: tr("候補を選ぶ", "Select an item") },
-      { keys: tr("Enter ／ ⌘Enter", "Enter / ⌘Enter"), label: tr("開く／右に分割", "Open / split right") },
+      { keys: tr("Enter ／ ⌘Enter", "Enter / ⌘Enter"), label: tr("開く／右に分割（ファイルは新しいタブ）", "Open / split right (files: new tab)") },
       { keys: tr(": ／ >", ": / >"), label: tr("コマンド", "Commands") },
       { keys: "Esc", label: tr("閉じる", "Close") },
     ],

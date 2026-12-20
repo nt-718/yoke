@@ -23,7 +23,7 @@ import { placeName, placeTip, recordedTip, usePlace } from "../features/workspac
 import { orderByRecent, readRecent, recentTieBreak } from "../shared/recent";
 import { clearPaneNav, useWorkspace, wsApply, openRunInWorkspace } from "../features/workspace/store";
 import * as WL from "../features/workspace/layout";
-import { jumpToNextAttention, openViewInWorkspace, runWsCommand, type WsCommand } from "../features/workspace/actions";
+import { jumpToNextAttention, openFileView, openViewInWorkspace, paneTarget, runWsCommand, type WsCommand } from "../features/workspace/actions";
 import { endWsDrag, startWsDrag } from "../features/workspace/dnd";
 import { readLastRoute } from "../shared/lastScreen";
 import { RenameSessionHost } from "../features/sessions/RenameSession";
@@ -32,6 +32,7 @@ import { runningCounts } from "../features/sessions/agentsView";
 import { ctxLevel, ctxRatio, ctxText } from "../features/context/gauge";
 import { NowLine } from "../features/sessions/NowLine";
 import { FilePickerHost } from "../features/viewer/FilePicker";
+import { fileParts, matchFile, quickFileTarget, type ListedFile } from "../features/viewer/quickFiles";
 import { ControlConfirmHost } from "../features/control/ControlConfirm";
 import { ConfirmHost } from "../shared/confirm";
 import { handleScreenRequest, watchInput } from "../features/control/screen";
@@ -968,11 +969,14 @@ interface PaletteItem {
   runId?: string;
   /** お気に入りのタスク（DEC-139）。上に並べる */
   fav?: boolean;
+  /** 作業フォルダのファイル（DEC-220） */
+  file?: { target: string; path: string };
 }
 
 /**
  * クイックオープン（⌘P・⌘K）とコマンドパレット（⇧⌘P・:・F1）。VS Code と同じく先頭の > でコマンドに切り替わる（: でも可）。
- * fzf風のあいまい一致で並べ、一致した文字を強調する。
+ * fzf風のあいまい一致で並べ、一致した文字を強調する。クイックオープンは、文字を入れるとフォーカス中のペインの
+ * 作業フォルダ（なければ選んでいるプロジェクト）のファイルも混ぜる（DEC-220）。
  */
 function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: () => void }) {
   const { route, navigate, back, forward, toggleSidebar, setHelp, vimKeys, setVimKeys } = useUi();
@@ -983,6 +987,13 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
   const tasks = useQuery([], () => call<any[]>("task_list", { filter: {} }), []);
   const projects = useQuery([], () => call<any[]>("project_list", {}), []);
   const editorName = useEditorLabel();
+  // ファイル（DEC-220）：開いたときの作業フォルダで、文字を入れてから読む（空欄では出さない）
+  const fileTarget = useMemo(() => quickFileTarget(paneTarget(WL.focusedPane(useWorkspace.getState().ws)), useUi.getState().selectedProjectId), []);
+  const [filesWanted, setFilesWanted] = useState(false);
+  useEffect(() => {
+    if (mode === "goto" && q.trim() && fileTarget) setFilesWanted(true);
+  }, [mode, q, fileTarget]);
+  const files = useQuery([], () => (filesWanted && fileTarget ? call<{ files: ListedFile[]; truncated: boolean }>("file_view_list", { target: fileTarget }) : Promise.resolve(null)), [filesWanted, fileTarget]);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => inputRef.current?.focus(), [mode]);
@@ -1167,11 +1178,20 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
       const h = fuzzyMatch(q, `${it.label} ${it.hint} ${it.en ?? ""}`);
       if (h) scored.push({ it, hits: [], score: h.score - 1000 });
     }
+    // ファイル（DEC-220）。名前に一致したものは画面・セッションと同じ強さで並べる。新しい順は保つ（安定ソート）
+    if (mode === "goto") {
+      for (const f of files.data?.files ?? []) {
+        const m = matchFile(q, f);
+        if (!m) continue;
+        const { name, dir } = fileParts(f);
+        scored.push({ it: { label: name, hint: dir ? tr(`ファイル・${dir}`, `File · ${dir}`) : tr("ファイル", "File"), file: { target: f.target, path: f.path } }, hits: m.hits, score: m.score });
+      }
+    }
     // 同じ一致の強さなら、お気に入り（DEC-139）→ 最近開いたもの（DEC-143）を上に
     const tie = recentTieBreak<PaletteItem>(recent);
     scored.sort((a, b) => b.score - a.score || tie(a.it, b.it));
     return scored.slice(0, 80);
-  }, [q, source, recent]);
+  }, [q, source, recent, mode, files.data]);
 
   useEffect(() => {
     listRef.current?.querySelector(".palette-item.on")?.scrollIntoView({ block: "nearest" });
@@ -1180,6 +1200,8 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
   const choose = (it: PaletteItem, split: boolean) => {
     onClose();
     if (it.run) return it.run();
+    // ファイルは会話の右に表示する（openFile の置き場所）。⌘Enter は新しいタブ
+    if (it.file) return openFileView(it.file.target, it.file.path, split ? { newTab: true } : undefined);
     // ⌘Enter：セッションをフォーカス中のペインの右に分割して開く
     if (split && it.runId) openRunInWorkspace(it.runId, "row");
     if (it.go) navigate(it.go);
@@ -1196,8 +1218,8 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
           <input
             ref={inputRef}
             value={q}
-            aria-label={mode === "command" ? tr("コマンドを検索", "Search commands") : tr("移動先を検索", "Search destinations")}
-            placeholder={mode === "command" ? tr("コマンド", "Commands") : tr("移動先", "Go to")}
+            aria-label={mode === "command" ? tr("コマンドを検索", "Search commands") : tr("移動先・ファイルを検索", "Search destinations and files")}
+            placeholder={mode === "command" ? tr("コマンド", "Commands") : fileTarget ? tr("移動先・ファイル", "Go to, files") : tr("移動先", "Go to")}
             onChange={(e) => {
               const v = e.target.value;
               if (mode === "goto" && q === "" && (v === ">" || v === ":")) setMode("command");
@@ -1226,11 +1248,12 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
             }}
           />
           <span className="palette-count">
-            {results.length}/{source.length}
+            {results.length}/{source.length + (mode === "goto" ? (files.data?.files.length ?? 0) : 0)}
           </span>
         </div>
         <div className="palette-list" ref={listRef} role="listbox">
           {results.length === 0 && <div className="palette-none">{tr("一致なし", "No matches")}</div>}
+          {mode === "goto" && files.error && <div className="palette-none">{tr(`ファイルを探せません：${errorMessage(files.error)}`, `Can't search files: ${errorMessage(files.error)}`)}</div>}
           {results.map(({ it, hits }, i) => (
             <div key={i} role="option" aria-selected={i === idx} className={`palette-item ${i === idx ? "on" : ""}`} onMouseMove={() => i !== idx && setIdx(i)} onClick={(e) => choose(it, e.metaKey)}>
               <span className="palette-label ellipsis">
