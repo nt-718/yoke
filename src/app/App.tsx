@@ -137,13 +137,13 @@ export function App() {
   useEffect(() => {
     if (!info.data?.mode) return;
     setMode(info.data.mode);
+    // 空の配置を読むと「最後の画面」がワークスペースに書き換わるので、先に読む
+    const { screen } = readLastRoute();
     // タブ・分割の配置はモード別に保存している（デモの配置を実データへ持ち込まない）
     useWorkspace.getState().load(info.data.mode, info.data.dataDir);
-    // タブが1つもなければ、最後に開いていたページ（なければダッシュボード）を開く（DEC-128）
-    if (useWorkspace.getState().ws.tabs.length === 0) {
-      const r = readLastRoute();
-      wsApply((w) => WL.placePage(w, WL.pageView(WL.isPageScreen(r.screen) ? r.screen : "dashboard")));
-    }
+    // タブが1つもなければ、最後に開いていたページ（初回はダッシュボード）を開く（DEC-128）。
+    // タブを全部閉じて終わったときは開かず、ペンギンの遊び場から始める（DEC-228）
+    if (useWorkspace.getState().ws.tabs.length === 0 && WL.isPageScreen(screen)) wsApply((w) => WL.placePage(w, WL.pageView(screen)));
     // 前回の別ウィンドウ（DEC-210）を同じ位置に開き直す
     reopenWindows();
   }, [info.data?.mode, info.data?.dataDir, setMode]);

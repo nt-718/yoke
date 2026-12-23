@@ -20,7 +20,7 @@
 | --- | --- |
 | ルート | すべて |
 | コード | `src/app/App.tsx` › `App`・`Nav`・`NavRail`・`NavScreens`・`BackForward`・`SidebarToggle`・`SidebarResizer`・`Section`・`WorkItem`・`StatusLine`・`AssistantToggle`・`Palette`・`KeyHelp`・`QuitDialog`。ほかに `app/ContextMenu.tsx`・`app/Penguin.tsx`・`features/hints/Hints.tsx`・`features/workspace/InterruptedBar.tsx`。キーは `shared/keymap.ts` |
-| 入口 | アプリの起動 |
+| 入口 | アプリの起動。前回のタブを戻す。タブがなければ、最後の画面がページならそのページ、タブを全部閉じて終わっていれば遊び場（`ws.play`）、初回はダッシュボード（DEC-128・228） |
 | データ | `project_list`・`session_list`（選んだプロジェクト・お気に入り）・`task_list`・`attention_list`・`proposal_list`・`interrupted_list`・`settings_get`。画面の状態は `useUi`（`shared/store.ts`） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 共通レイアウト。DEC-46・55・67・81・85・107・116・128・134・135・139・143・160・162・163・169 |

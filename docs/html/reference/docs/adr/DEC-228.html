@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DEC-228：タブを開いていないときの画面を、ペンギンの遊び場にする · yoke docs</title><meta name="description" content="ユーザーの依頼（2026-12-24）：タブを開いていないときのデフォルト画面を作り込みたい。今はワークスペースのタブが開くが、マスコットのペンギンと遊べる画面にしたい。"><meta name="color-scheme" content="light"><link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../../../assets/styles.css"><script src="../../../assets/client.js" defer></script></head><body class="page-reference category-decisions" data-docs="{&quot;source&quot;:&quot;../../../assets/search-index.js&quot;,&quot;base&quot;:&quot;../../../&quot;,&quot;lang&quot;:&quot;ja&quot;,&quot;searchStart&quot;:&quot;タイトル・見出し・本文から探せます。&quot;,&quot;searchEmpty&quot;:&quot;該当する資料がありません。別の言葉で試してください。&quot;,&quot;searchError&quot;:&quot;検索データを読み込めませんでした。ページを再読み込みしてください。&quot;,&quot;searchLoading&quot;:&quot;資料を読み込み中…&quot;,&quot;results&quot;:&quot;件の検索結果&quot;,&quot;copy&quot;:&quot;コピー&quot;,&quot;copied&quot;:&quot;コピーしました&quot;,&quot;copyError&quot;:&quot;選択してコピーしてください&quot;,&quot;zoomActual&quot;:&quot;原寸で見る&quot;,&quot;zoomFit&quot;:&quot;全体を表示&quot;,&quot;filterTable&quot;:&quot;表内を絞り込む&quot;,&quot;filterPlaceholder&quot;:&quot;ID・名前・引数など&quot;,&quot;matchingRows&quot;:&quot;件を表示&quot;}"><a class="skip-link" href="#main-content">本文へ移動</a><header class="site-header"><a class="brand" href="../../../index.html"><span class="brand-mark" aria-hidden="true">y</span><strong>yoke</strong><span class="brand-divider">/</span><span class="brand-docs">docs</span></a><nav class="header-nav" aria-label="ドキュメントのメニュー"><a class="" href="../../../index.html">はじめに</a><a class="" href="../../../usage.html">使い方</a><a class="" href="../../../architecture.html">アーキテクチャ</a><a class="" href="../../../documents.html">資料一覧</a></nav><div class="header-actions"><button type="button" class="search-trigger" data-search-open><span aria-hidden="true">⌕</span> 資料を検索<kbd>⌘ K</kbd></button><a class="language-link" href="../../../en/index.html" lang="en">English home</a><a class="github-link" href="https://github.com/nt-718/yoke">GitHub ↗</a></div></header><div class="site-layout"><aside class="sidebar"><details class="mobile-menu"><summary>ドキュメントのメニュー<span aria-hidden="true">＋</span></summary><nav><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav></details><nav class="desktop-menu" aria-label="ドキュメントのメニュー"><div class="nav-group"><p class="nav-label">はじめる</p><a class="nav-link" href="../../../index.html">はじめに</a><a class="nav-link" href="../../../usage.html">使い方</a><a class="nav-link" href="../../../architecture.html">アーキテクチャ</a><a class="nav-link" href="../../../documents.html">すべての資料</a></div><div class="nav-group"><p class="nav-label">仕様を調べる</p><a class="nav-link" href="../00-product-and-scope.html">製品と対象範囲</a><a class="nav-link" href="../01-functional-requirements.html">機能要件</a><a class="nav-link" href="../02-screens-and-flows.html">画面と操作</a><a class="nav-link" href="../components/INDEX.html">画面の部品とコード</a></div><div class="nav-group"><p class="nav-label">仕組みを調べる</p><a class="nav-link" href="../04-data-and-events.html">データとイベント</a><a class="nav-link" href="../05-cli-adapters.html">CLIとの連携</a><a class="nav-link" href="../06-usage-and-dashboard.html">使用量と利用枠</a><a class="nav-link" href="../09-security-and-operations.html">保存と権限</a></div><div class="nav-group"><p class="nav-label">開発する</p><a class="nav-link" href="../../CONTRIBUTING.html">開発・検証の手順</a><a class="nav-link" href="../13-decisions-and-open-questions.html">判断記録（ADR）</a><a class="nav-link" href="../11-acceptance-and-testing.html">受け入れ条件</a></div></nav><div class="sidebar-footer"><span class="version-dot"></span> v0.1.0<span>macOS / Apple Silicon</span></div></aside><main id="main-content" tabindex="-1"><div class="page-meta"><span>REFERENCE</span><a href="https://github.com/nt-718/yoke/blob/main/docs/adr/DEC-228.md">Markdown原稿 ↗</a></div><div class="reference-context"><a href="../../../documents.html?category=decisions">判断記録</a><span class="state-badge state-accepted">採用済み（記録時）</span></div><article class="prose"><h1 id="dec-228タブを開いていないときの画面をペンギンの遊び場にする">DEC-228：タブを開いていないときの画面を、ペンギンの遊び場にする</h1><section class="decision-guide" aria-label="判断の背景と変更の関係"><div class="decision-caption"><time dateTime="2026-12-24">2026-12-24</time><span class="state-badge state-accepted">採用済み（記録時）</span><span>当時の記録・後続の変更も確認</span></div><div class="decision-lineage" aria-label="変更する判断と後続の判断"><div><small>変更する判断</small><a href="DEC-128.html">DEC-128</a><a href="DEC-169.html">DEC-169</a></div><span class="lineage-arrow" aria-hidden="true">→</span><strong class="lineage-current">DEC-228</strong><span class="lineage-arrow" aria-hidden="true">→</span><div><small>後続の変更・置き換え</small><span>—</span></div></div><div class="decision-steps"><a href="#context-and-problem-statement"><small>01 / 背景</small><p>ユーザーの依頼（2026-12-24）：タブを開いていないときのデフォルト画面を作り込みたい。今はワークスペースのタブが開くが、マスコットのペンギンと遊べる画面にしたい。</p></a><a href="#decision-outcome"><small>02 / 決定</small><p>採用：「タブがないときの画面の中央に、低解像度の canvas で遊び場を描く」。理由：依頼が「タブを開いていないときの画面」であり、落ちる魚・当たり判定・雪を毎コマ動かすには canvas が素直で、依存を増やさずに済むため。</p></a><a href="#consequences"><small>03 / 影響・確認</small><p>良い点：タブがないときの画面に、することがなくても見ていられるものがある。仕事の入口は減っていない。悪い点：起動時にダッシュボードを見たい人は、タブを開いたまま終えるか、チップから開く必要がある。</p></a></div><div class="decision-related"><small>関連（置き換えとは別）</small><a href="DEC-94.html">DEC-94</a><a href="DEC-116.html">DEC-116</a><a href="DEC-127.html">DEC-127</a><a href="DEC-130.html">DEC-130</a><a href="DEC-192.html">DEC-192</a><a href="DEC-200.html">DEC-200</a></div></section>
+<h2 id="context-and-problem-statement">Context and Problem Statement<a class="heading-anchor" href="#context-and-problem-statement" aria-label="Context and Problem Statement — このページ">#</a></h2>
+<p class="page-intro">ユーザーの依頼（2026-12-24）：タブを開いていないときのデフォルト画面を作り込みたい。今はワークスペースのタブが開くが、マスコットのペンギンと遊べる画面にしたい。</p>
+<p>タブがないときの画面（DEC-169）は、稼働中のカード・ページのチップ・ボタンだけで、動いているものがなければほとんど空だった。また、この画面を見る機会が少なかった。タブを全部閉じて終わっても次の起動でダッシュボードのタブが開き、タブがないときに「ワークスペース」を押すと空のタブができていた。</p>
+<h2 id="decision-drivers">Decision Drivers<a class="heading-anchor" href="#decision-drivers" aria-label="Decision Drivers — このページ">#</a></h2>
+<ul>
+<li>待ち時間に触って楽しいこと。仕事の入口（DEC-127・169・192）は減らさない。</li>
+<li>開いたまま放っておかれる画面なので、電力を使い続けない。</li>
+<li>8つの配色・明暗・背景透過・日英・狭い幅で崩れない。</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="heading-anchor" href="#considered-options" aria-label="Considered Options — このページ">#</a></h2>
+<ul>
+<li>タブがないときの画面の中央に、低解像度の canvas で遊び場を描く（採用）</li>
+<li>左上のペンギンと同じ SVG と、CSS のアニメーションで描く</li>
+<li>遊び場を専用のページ（タブ）にする</li>
+<li>ゲーム用のライブラリを使う</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome<a class="heading-anchor" href="#decision-outcome" aria-label="Decision Outcome — このページ">#</a></h2>
+<p>採用：「タブがないときの画面の中央に、低解像度の canvas で遊び場を描く」。理由：依頼が「タブを開いていないときの画面」であり、落ちる魚・当たり判定・雪を毎コマ動かすには canvas が素直で、依存を増やさずに済むため。</p>
+<p><strong>画面</strong>：上に稼働中のカード（対応待ちが先頭。高さは45%まで）、中央に遊び場、下に「新しい作業」「新しいタブ」・ページのチップ・キーの案内。1ドットは広さに合わせて4〜8pxの整数にする。ペンギンの絵は左上と同じもの（<code>mascot.ts</code> › <code>penguin</code>）に、腹すべり・羽ばたきなどを足した。</p>
+<p><strong>遊び方</strong>：</p>
+<ul>
+<li>空いた所を押すと、そこに魚が落ちる。ペンギンは取りに行って食べる。遠ければ腹ですべる。</li>
+<li>ペンギンを押すとなでられ、ハートが出る。5回続けると音符を出して跳ねる。ドラッグで持ち上げ、放すと羽ばたきながら降りる。</li>
+<li>放っておくと歩き回り、座り、寝る。触るか魚をあげると起きる。</li>
+<li>「魚とり」は30秒のゲーム。マウスか ←→ で動き、クリック・Space・↑ で跳ぶ。魚は1点、金の魚は3点、氷に当たるとしばらく動けない。Esc でやめる。ゲーム中は1文字のショートカット（j・g など）を効かせない（一覧へフォーカスが移って遊べなくなるため）。⌘ の付いたキーと Tab は効く。物が落ちる幅は画面の広さによらず最大150ドットにして、点の取りやすさをそろえる。</li>
+<li>「魚をあげる」「なでる」「魚とり」はボタンでもでき、マウスを使わなくても遊べる。説明の文は置かず、ツールチップに書く（DEC-94）。</li>
+</ul>
+<p><strong>保存</strong>：最高点だけを、この端末の localStorage（<code>yoke.ui.penguinBest</code>）に置く。DB・IPC・使用量の集計には関わらない。</p>
+<p><strong>止まるとき</strong>：「視差効果を減らす」がオンなら、頼まれた動き（魚・なでる・ゲーム）の間だけ描き、終わったら止まる。ウィンドウが見えていないときは止め、ゲームの残り時間も進めない。寝ている間は1秒に4回だけ描く。タブを開くと画面ごと消える。</p>
+<p><strong>この画面に来る道</strong>（DEC-128 の一部を変更）：</p>
+<ul>
+<li>タブを全部閉じて終わったときは、次の起動も遊び場から始める。初回起動はこれまでどおりダッシュボード。タブがなく、最後の画面がページのときは、そのページを開く。</li>
+<li>タブが1つもないときに「ワークスペース」を押しても、空のタブを作らず遊び場のままにする。ほかのタブがあるときは変わらない（DEC-130）。空のタブは「新しいタブ」・⌘T で作る。</li>
+<li>保存した配置を読み終えるまでは、遊び場を出さない（起動のたびに一瞬見えないように）。</li>
+</ul>
+<p>エージェントごとのキャラクター化（docs/17 §6）は保留のまま。遊び場のペンギンは、セッションの状態を表さない。</p>
+<h3 id="consequences">Consequences<a class="heading-anchor" href="#consequences" aria-label="Consequences — このページ">#</a></h3>
+<ul>
+<li>良い点：タブがないときの画面に、することがなくても見ていられるものがある。仕事の入口は減っていない。</li>
+<li>悪い点：起動時にダッシュボードを見たい人は、タブを開いたまま終えるか、チップから開く必要がある。</li>
+</ul>
+<h3 id="confirmation">Confirmation<a class="heading-anchor" href="#confirmation" aria-label="Confirmation — このページ">#</a></h3>
+<ul>
+<li>vitest：<code>playground/world.test.ts</code>（魚を食べる・上限・なでる・つかむ・歩く→座る→寝る・動きを減らす設定・大きさの変更・ゲームの点と時間・キーとマウス・跳ぶ・やめる）、<code>sprites.test.ts</code>（絵の行の長さと色）、<code>best.test.ts</code>（最高点）、<code>shared/history.test.ts</code>（タブがないときの「ワークスペース」）。</li>
+<li>画面：ビルドした画面を、IPC を一時フォルダの中だけで差し替えてヘッドレス Chrome で操作した。魚・なでる・つかむ・ゲーム（キーとマウス）・結果と最高点。初回起動・タブを閉じる・再起動・「ワークスペース」・チップの行き先。8つの配色（Tokyo Night はダークと背景透過、Rosé Pine はライト、ほかはダークとライト）、英語、幅520〜2200px、表示中の配色の切り替え。ウィンドウを隠した扱いにした3秒間、ゲームの残り時間が進まないこと。「視差効果を減らす」で勝手に描かないこと（2秒で0回）、寝ている間の描く回数（2秒で8回）。</li>
+</ul>
+<h2 id="pros-and-cons-of-the-options">Pros and Cons of the Options<a class="heading-anchor" href="#pros-and-cons-of-the-options" aria-label="Pros and Cons of the Options — このページ">#</a></h2>
+<h3 id="左上のペンギンと同じ-svg-とcss-のアニメーションで描く">左上のペンギンと同じ SVG と、CSS のアニメーションで描く<a class="heading-anchor" href="#左上のペンギンと同じ-svg-とcss-のアニメーションで描く" aria-label="左上のペンギンと同じ SVG と、CSS のアニメーションで描く — このページ">#</a></h3>
+<ul>
+<li>良い点：配色の変更が、何もしなくても反映される。</li>
+<li>悪い点：落ちる物・雪・当たり判定を、毎コマ DOM で動かすことになる。</li>
+</ul>
+<h3 id="遊び場を専用のページタブにする">遊び場を専用のページ（タブ）にする<a class="heading-anchor" href="#遊び場を専用のページタブにする" aria-label="遊び場を専用のページ（タブ）にする — このページ">#</a></h3>
+<ul>
+<li>悪い点：タブを開いていないときの画面という依頼に合わない。</li>
+</ul>
+<h3 id="ゲーム用のライブラリを使う">ゲーム用のライブラリを使う<a class="heading-anchor" href="#ゲーム用のライブラリを使う" aria-label="ゲーム用のライブラリを使う — このページ">#</a></h3>
+<ul>
+<li>悪い点：この規模には大きく、配布物と更新の手間が増える。</li>
+</ul>
+<h2 id="more-information">More Information<a class="heading-anchor" href="#more-information" aria-label="More Information — このページ">#</a></h2>
+<ul>
+<li>変更する判断：<a href="DEC-128.html">DEC-128</a> の「起動」と「ワークスペース」の行き先（タブが1つもないとき）、<a href="DEC-169.html">DEC-169</a> の「空のワークスペース」の配置（カードの中身は変えない）</li>
+</ul>
+<h3 id="unverified-points-and-constraints">Unverified Points and Constraints<a class="heading-anchor" href="#unverified-points-and-constraints" aria-label="Unverified Points and Constraints — このページ">#</a></h3>
+<ul>
+<li>実アプリ（WKWebView）は、開発版（<code>npm run dev</code>）をユーザーが見て了承した。操作ごとの確認・長時間動かしたときの電力・別ウィンドウを開いたときの動きは確かめていない。</li>
+<li>macOS の実際の「視差効果を減らす」の設定での動き（Chrome の擬似設定で確かめた）。</li>
+<li>音・育成・実績、遊び場を出さない設定は作っていない。</li>
+</ul></article><footer class="page-footer"><span>yoke <span aria-hidden="true">/</span> Claude Code・Codex CLIのためのMacアプリ</span><a href="#main-content">先頭へ ↑</a></footer></main><aside class="toc"><p class="nav-label">このページ</p><nav><a class="toc-link depth-2" href="#context-and-problem-statement">Context and Problem Statement</a><a class="toc-link depth-2" href="#decision-drivers">Decision Drivers</a><a class="toc-link depth-2" href="#considered-options">Considered Options</a><a class="toc-link depth-2" href="#decision-outcome">Decision Outcome</a><a class="toc-link depth-3" href="#consequences">Consequences</a><a class="toc-link depth-3" href="#confirmation">Confirmation</a><a class="toc-link depth-2" href="#pros-and-cons-of-the-options">Pros and Cons of the Options</a><a class="toc-link depth-3" href="#左上のペンギンと同じ-svg-とcss-のアニメーションで描く">左上のペンギンと同じ SVG と、CSS のアニメーションで描く</a><a class="toc-link depth-3" href="#遊び場を専用のページタブにする">遊び場を専用のページ（タブ）にする</a><a class="toc-link depth-3" href="#ゲーム用のライブラリを使う">ゲーム用のライブラリを使う</a><a class="toc-link depth-2" href="#more-information">More Information</a><a class="toc-link depth-3" href="#unverified-points-and-constraints">Unverified Points and Constraints</a></nav></aside></div><dialog class="search-dialog" aria-labelledby="search-title"><div class="dialog-header"><label id="search-title" for="docs-search">資料を検索</label><button type="button" data-dialog-close aria-label="閉じる">Esc</button></div><input id="docs-search" type="search" placeholder="キーワードを入力" autocomplete="off"><p class="search-status" aria-live="polite">タイトル・見出し・本文から探せます。</p><ol class="search-results"></ol></dialog><dialog class="image-dialog" aria-label="画像を拡大"><div class="image-toolbar"><button type="button" data-image-zoom aria-pressed="false">原寸で見る</button><button type="button" class="image-close" data-dialog-close>閉じる ×</button></div><div class="image-viewport"><img alt=""></div><p class="image-description"></p></dialog></body></html>

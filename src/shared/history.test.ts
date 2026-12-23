@@ -194,6 +194,15 @@ describe("全画面をタブで扱う（DEC-128）", () => {
     expect(L.focusedPane(W.useWorkspace.getState().ws)?.runId).toBe("run1");
   });
 
+  it("タブが1つもなければ、「ワークスペース」を押しても空のタブを作らない（DEC-228）", () => {
+    W.useWorkspace.setState({ ws: L.emptyWorkspace() });
+    ui().navigate({ screen: "workspace" });
+    expect(views()).toEqual([]);
+    expect(ui().route).toEqual({ screen: "workspace" });
+    ui().navigate({ screen: "usage" });
+    expect(views()).toEqual([["page:usage:"]]);
+  });
+
   it("「ワークスペース」とページを行き来しても、タブは増えない", () => {
     for (const screen of ["projects", "usage", "settings", "profiles"] as const) {
       ui().navigate({ screen: "workspace" });
