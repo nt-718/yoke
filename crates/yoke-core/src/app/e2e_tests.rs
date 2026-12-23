@@ -8982,6 +8982,10 @@ fn plan_approval_mode_is_shown_until_the_log_records_a_mode() {
         true,
         "Claude Code はモデルを切り替えられる"
     );
+    assert!(
+        mode()["effort"].is_null(),
+        "起動時に effort の指定がなければ null（画面は「既定」）"
+    );
 
     // 会話ログにモードの行が増えたら、そちらを使う
     append(vec![

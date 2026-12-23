@@ -1,11 +1,11 @@
 // Markdownへのコメント（DEC-129）の画面：選んだ文字のそばの［コメント］、書く欄、付けたコメントのチップ。
-// 書く欄と［コメント］はアプリに1つ（CommentHost）。チャット・計画のカード・ファイル表示は useCommentable で範囲を登録する。
+// 書く欄と［コメント］はアプリに1つ（CommentHost）。チャット・計画のカード・ファイル表示・差分は useCommentable で範囲を登録する。
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { Button, Icon } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 import { isImeComposing } from "../../shared/ime";
-import { clipQuote, type MdComment } from "./model";
+import { clipQuote, linesLabel, type MdComment } from "./model";
 import { offerFromSelection, paintComments, registerRoot, revealComment, unpaint } from "./dom";
 import { useBoxComments, useComments, type Editing, type Rect } from "./store";
 
@@ -58,7 +58,7 @@ export function CommentChips({ box, comments }: { box: string; comments: MdComme
             onClick={(e) => {
               revealComment(c.id);
               const r = e.currentTarget.getBoundingClientRect();
-              setEditing({ box, id: c.id, source: c.source, quote: c.quote, lines: c.lines, note: c.note, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
+              setEditing({ box, id: c.id, source: c.source, quote: c.quote, lines: c.lines, side: c.side, note: c.note, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
             }}
           >
             <Icon name="comment" size={12} />
@@ -172,7 +172,8 @@ function Editor({ e }: { e: Editing }) {
     if (!e.id) window.getSelection()?.removeAllRanges();
     close();
   };
-  // 選択（チップ）の下に出す。入らなければ上に
+  // 選択（チップ・行）の下に出す。入らなければ上に。
+  // 位置が決まるまでは透明にする（visibility: hidden にすると autoFocus が効かず、開いてすぐ書けない）
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -193,8 +194,10 @@ function Editor({ e }: { e: Editing }) {
     return () => document.removeEventListener("mousedown", onDown, true);
   }, [dirty]);
   return createPortal(
-    <div ref={ref} className="cmt-pop" role="dialog" aria-label={tr("コメント", "Comment")} style={{ left: pos?.left ?? e.rect.left, top: pos?.top ?? e.rect.bottom + 6, visibility: pos ? "visible" : "hidden" }}>
+    <div ref={ref} className="cmt-pop" role="dialog" aria-label={tr("コメント", "Comment")} style={{ left: pos?.left ?? e.rect.left, top: pos?.top ?? e.rect.bottom + 6, opacity: pos ? 1 : 0 }}>
       <div className="cmt-pop-quote ellipsis" title={e.quote}>
+        {/* 差分の行は短く、引用だけではどこか分かりにくい */}
+        {e.source.kind === "diff" && e.lines ? <b className="cmt-pop-lines">{linesLabel(e.lines, e.side)}</b> : null}
         {clipQuote(e.quote, 80)}
       </div>
       <textarea

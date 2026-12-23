@@ -7,7 +7,7 @@ import { useDrafts } from "../../shared/drafts";
 import { useUi } from "../../shared/store";
 import { openEditorPane, openFileInEditorPane, openFileView, openShellPane, openViewInWorkspace } from "../workspace/actions";
 import * as L from "../workspace/layout";
-import { openRunInWorkspace, useWorkspace, wsApply } from "../workspace/store";
+import { closePanes, openRunInWorkspace, useWorkspace, wsApply } from "../workspace/store";
 import { closeProblem, openTarget, screenState, waitMs, type ScreenAction, type ScreenRequest } from "./screenModel";
 import { tr } from "../../shared/i18n";
 
@@ -143,7 +143,7 @@ export function applyScreen(a: Exclude<ScreenAction, OpenAction>, by: string): s
       if (a.op === "close") {
         const why = closeProblem(at.pane, !!st.taskDrafts[a.paneId]?.dirty);
         if (why) throw new Error(why);
-        wsApply((ws) => L.closePane(ws, at.tab.id, a.paneId));
+        closePanes(at.tab.id, [a.paneId]);
         return tr("ペインを閉じました", "Closed the pane");
       }
       wsApply((ws) => {

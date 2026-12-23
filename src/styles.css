@@ -335,24 +335,10 @@ code,
   background: var(--panel-2);
   color: var(--text);
 }
-/* 対応待ちの件数・未保存の印（アイコンの右上の角） */
-.rail-count,
+/* 未保存の印（アイコンの右上の角） */
 .rail-dot {
   position: absolute;
   background: var(--amber);
-}
-.rail-count {
-  top: 1px;
-  right: 3px;
-  min-width: 13px;
-  padding: 0 2px;
-  font-size: 10px;
-  line-height: 13px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--ib-bg);
-}
-.rail-dot {
   top: 5px;
   right: 8px;
   width: 6px;
@@ -498,6 +484,11 @@ body.resizing-col .nav-resizer {
 }
 .nav-section:hover {
   color: var(--text);
+}
+/* 対応待ちの節（DEC-225）：見出しと件数だけアンバー */
+.nav-section-attn,
+.nav-section-attn .nav-count {
+  color: var(--amber);
 }
 .nav-caret {
   width: 1ch;
@@ -3581,7 +3572,7 @@ tr.click:focus > td:last-child {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 14px 18px 18px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -3636,54 +3627,69 @@ tr.click:focus > td:last-child {
   border-left: 2px solid var(--accent);
   padding: 6px 10px;
 }
-.msg-with-actions {
+.msg {
   position: relative;
-  padding-right: 38px;
 }
+/* 発言の操作（DEC-227）。右上のすき間に、本文の幅を取らずに横に並べて浮かせる。ふだんは印の付いた栞だけ見せる。
+   隠れているボタンも押せる物のまま残す（ヒント表示と Tab で届くように） */
 .msg-actions {
   position: absolute;
-  right: 2px;
-  top: 2px;
+  right: 8px;
+  top: -18px;
+  z-index: 3;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
+  border: 1px solid transparent;
+}
+.msg-act {
+  width: 26px;
+  height: 20px;
+  padding: 0;
   opacity: 0;
 }
-.msg:hover > .msg-actions,
-.msg:focus-within > .msg-actions,
-.msg-actions:has(.code-copy.done) {
+.msg-act.on {
   opacity: 1;
 }
-/* 返答のコピー（DEC-202）。枠の右上に固定せず、.msg-actions の中に並べる。出し入れは .msg-actions に任せる */
-.code-copy.msg-copy {
-  position: static;
+.msg:hover > .msg-actions,
+.msg:has(:focus-visible) > .msg-actions,
+.msg-actions:has(.done) {
+  background: var(--float-bg);
+  border-color: var(--border);
+}
+.msg:hover > .msg-actions > .msg-act,
+.msg:has(:focus-visible) > .msg-actions > .msg-act,
+.msg-actions:has(.done) > .msg-act {
   opacity: 1;
+}
+.msg-act.done {
+  color: var(--done);
 }
 @media (hover: none) {
-  .msg-actions { opacity: 1; }
+  .msg-actions {
+    background: var(--float-bg);
+    border-color: var(--border);
+  }
+  .msg-act { opacity: 1; }
 }
-/* チャットのブックマーク（DEC-209）。付いている発言は印を常に出し、左に色の線を引く */
+/* チャットのブックマーク（DEC-209）。付いている発言は左にも色の線を引く。返答は文字に触れないよう、余白の側に引く（DEC-227） */
 .msg-bookmark.on svg {
   fill: var(--accent);
   stroke: var(--accent);
 }
-.msg-marked > .msg-actions {
-  opacity: 1;
-}
-.msg-marked > .msg-actions > :not(.msg-bookmark) {
-  opacity: 0;
-}
-.msg-marked:hover > .msg-actions > *,
-.msg-marked:focus-within > .msg-actions > * {
-  opacity: 1;
-}
-.msg-marked {
+.msg-user.msg-marked {
   box-shadow: inset 2px 0 0 var(--accent);
+}
+.msg-assistant.msg-marked::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
 }
 /* 一覧のボタンの下に先頭の発言の操作が隠れないよう、上に帯を空ける（DEC-209） */
 .chat-log.with-bookmarks {
-  padding-top: 36px;
+  padding-top: 48px;
 }
 .chat-bookmarks {
   position: absolute;
@@ -4592,11 +4598,21 @@ pre.frontmatter {
   color: var(--text-3);
   background-color: transparent;
   border-color: transparent;
+  /* 選んでいる値の幅にする（いちばん長い選択肢の幅を取ると、狭いペインで値が切れる）。使えない WebKit では従来の幅 */
+  width: auto;
+  field-sizing: content;
 }
 .composer-select:hover:not(:disabled),
 .composer-select:focus-visible {
   color: var(--text);
   border-color: var(--border);
+}
+/* 狭いペインでは▾の分も値に使う */
+@container (max-width: 440px) {
+  .composer-select {
+    padding-right: 4px;
+    background-image: none;
+  }
 }
 /* 送信：前景色で塗った丸に↑。押せないときは沈ませる */
 .send-btn {
@@ -5075,6 +5091,7 @@ input.settings-search[type="search"] {
   grid-template-columns: 42px 42px 1fr auto;
 }
 .dl-tools {
+  user-select: none;
   display: inline-flex;
   gap: 4px;
   padding: 0 4px;
@@ -6182,6 +6199,37 @@ button.seg-item:focus-visible {
 }
 .cmt-pop-actions {
   gap: 6px;
+}
+.cmt-pop-lines {
+  margin-right: 6px;
+}
+/* 複数の行にまたがるコメントでも、行番号には色を付けない */
+.ln::highlight(yoke-comment),
+.ln::highlight(yoke-comment-current) {
+  background-color: transparent;
+  color: var(--text-3);
+}
+/* 差分の行へのコメント（DEC-226）：乗せた行の行番号の左に1つだけ出す */
+.diff-cmt {
+  position: relative;
+}
+.diff-cmt-btn {
+  position: absolute;
+  left: 1px;
+  width: 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent);
+  background: var(--panel-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+.diff-cmt-btn:hover,
+.diff-cmt-btn:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .cmt-chip {
   padding-left: 8px;

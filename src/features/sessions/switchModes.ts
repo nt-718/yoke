@@ -16,6 +16,8 @@ export interface ModeInfo {
   switchable?: boolean;
   blocked?: "unknown" | "launchedLoose" | "outOfCycle" | "noSignal" | null;
   modes?: string[];
+  /** 起動の引数で指定した effort（なければ null＝CLI の既定。DEC-223） */
+  effort?: string | null;
 }
 
 /** 切り替えに使えるモデルの別名（任意の文字列は送らない） */
@@ -29,6 +31,17 @@ export const EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
 /** 切り替えに使う effort の値（DEC-205。任意の文字列は送らない） */
 export function effortCommand(level: string): string | null {
   return (EFFORT_LEVELS as readonly string[]).includes(level) ? `/effort ${level}` : null;
+}
+
+/** effort の表示：この画面で送った値 → 起動時の指定 → 既定（CLI の今の値は読めない。DEC-223） */
+export function effortLabel(sent: string | null, launched: string | null | undefined): string {
+  const v = sent ?? launched;
+  return v ? `effort ${v}` : tr("effort 既定", "effort default");
+}
+
+/** 権限モードを出すか。まだ分からない間は出さない（押せない「不明」を並べない。DEC-223） */
+export function showsMode(info: ModeInfo | null): boolean {
+  return info?.supported === true && !!info.mode;
 }
 
 /** モデルの選択を出すか。能力が分かるまで（読み込み中・取得の失敗）は出さない */

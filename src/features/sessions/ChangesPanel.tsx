@@ -15,6 +15,9 @@ import { findPane, setChangeSelection, type ChangeSelection } from "../workspace
 import { TaskArchiveActions } from "../projects/TaskArchive";
 import { ConfirmModal, GitBar, type Confirm } from "./GitBar";
 import { plural, tr } from "../../shared/i18n";
+import { DiffComments } from "../comments/DiffComments";
+import { CommentDestBar, useCommentDest } from "../comments/dest";
+import { runBox } from "../comments/store";
 
 /** ファイル単位のGit操作（一覧の行のボタン） */
 interface FileOps {
@@ -25,6 +28,11 @@ interface FileOps {
 
 /** 複数リポジトリのとき、ファイルのパスは作業フォルダからの相対（<リポジトリ>/<パス>）で開く */
 const joinRepo = (repo: string | undefined, path: string) => (repo ? `${repo}/${path}` : path);
+
+/** そのセッションの作業フォルダが、変更を読んだ場所（rootDisplay。ホームは ~）と同じか。違えば相対パスでは伝わらない */
+export function runsAt(cwd: string | null | undefined, rootDisplay: string | null | undefined): boolean {
+  return !!cwd && !!rootDisplay && (cwd === rootDisplay || cwd.replace(/^\/Users\/[^/]+/, "~") === rootDisplay);
+}
 
 /** onPick：ファイルを押したときに、ここで差分を出さずに渡す（右パネル。「変更」ペインで見せる。DEC-142） */
 export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: string; paneId?: string; onPick?: (selection: ChangeSelection) => void }) {
@@ -91,6 +99,10 @@ export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: str
   const currentDiff = diffQuery.data?.key === diffKey ? diffQuery.data : null;
   const diff = currentDiff?.data ?? null;
   const diffErr = currentDiff?.error ?? null;
+  // 差分の行へのコメントの送り先（DEC-226）
+  const selPath = sel ? joinRepo(sel.repo, sel.path) : "";
+  const fullPath = q.data?.rootDisplay ? `${q.data.rootDisplay}/${selPath}` : selPath;
+  const dest = useCommentDest({ target: workspaceId, kind: "diff", key: `diff:${workspaceId}:${selPath}:${sel?.kind ?? ""}`, here: runsAt(run.data?.[0]?.cwd, q.data?.rootDisplay) ? selPath : fullPath, elsewhere: fullPath, enabled: !!sel && !onPick });
   // 一定間隔で再取得（ファイル監視の代わり）
   useEffect(() => {
     const t = setInterval(() => q.reload(), 8000);
@@ -145,12 +157,19 @@ export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: str
     <div>
       <div className="row small" style={{ margin: "6px 0" }}>
         <b className="mono ellipsis grow" title={joinRepo(sel.repo, sel.path)}>{joinRepo(sel.repo, sel.path)}</b>
+        <CommentDestBar dest={dest} />
         <OpenInMenu target={workspaceId} path={joinRepo(sel.repo, sel.path)} compact />
         <Pill>{({ staged: tr("ステージ済み", "Staged"), unstaged: tr("未ステージ", "Unstaged"), untracked: tr("未追跡", "Untracked"), base: tr("基準から", "Since base") } as any)[sel.kind]}</Pill>
       </div>
       <ErrorBox error={diffErr} />
       {diff?.hunkNote && <div className="dim small">{diff.hunkNote}</div>}
-      {diff ? <UnifiedDiff text={diff.diff.text} truncated={diff.diff.truncated} binary={diff.diff.binary} tooLarge={diff.diff.tooLarge} hunkTools={hunkTools} /> : !diffErr && <Loading />}
+      {diff ? (
+        <DiffComments box={dest.runId ? runBox(dest.runId) : null} source={dest.source} version={diff.diff.text}>
+          <UnifiedDiff text={diff.diff.text} truncated={diff.diff.truncated} binary={diff.diff.binary} tooLarge={diff.diff.tooLarge} hunkTools={hunkTools} lineNumbers />
+        </DiffComments>
+      ) : (
+        !diffErr && <Loading />
+      )}
     </div>
   );
 

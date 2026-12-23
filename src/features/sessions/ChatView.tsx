@@ -503,7 +503,19 @@ function lastOpenTool(items: Item[]): number {
 function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bookmarks, onResize }: { runId: string; it: Item; pendingTool: boolean; codeLink: CodeLink; reveal: number; growth?: Growth; onFork?: (itemId: string) => void; bookmarks?: Map<string, Bookmark>; onResize?: () => void }) {
   const mark = bookmarks?.get(it.id);
   const markButton = bookmarks && <BookmarkToggle runId={runId} itemId={it.id} mark={mark} />;
-  const actions = !!(onFork || bookmarks);
+  // 発言の操作（DEC-227）：コピー・分岐・ブックマークを、同じ形のボタンで右上に横に並べる（常に見せる印が右端に来る順）。画像だけの依頼にはコピーする文がない
+  const actions = (copyLabel: string) =>
+    (it.text || markButton || onFork) && (
+      <div className="msg-actions">
+        {it.text && <CopyButton action text={() => it.text ?? ""} label={copyLabel} />}
+        {onFork && (
+          <button type="button" className="iconbtn msg-act" title={tr("ここから分岐", "Branch from here")} aria-label={tr("ここから分岐", "Branch from here")} onClick={() => onFork(it.id)}>
+            <Icon name="fork-line" size={14} />
+          </button>
+        )}
+        {markButton}
+      </div>
+    );
   const details = useRef<HTMLDetailsElement>(null);
   useLayoutEffect(() => {
     if (reveal && details.current) details.current.open = true;
@@ -511,7 +523,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
   switch (it.kind) {
     case "user":
       return (
-        <div className={`msg msg-user${actions ? " msg-with-actions" : ""}${mark ? " msg-marked" : ""}`} data-find-id={it.id}>
+        <div className={`msg msg-user${mark ? " msg-marked" : ""}`} data-find-id={it.id}>
           <span className="msg-mark" aria-hidden="true">
             ❯
           </span>
@@ -525,24 +537,15 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
               +{fmtTokens(growth.delta)}
             </span>
           )}
-          {actions && (
-            <div className="msg-actions">
-              {markButton}
-              {onFork && <Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} />}
-            </div>
-          )}
+          {actions(tr("依頼をコピー", "Copy request"))}
         </div>
       );
     case "assistant":
       return (
-        <div className={`msg msg-assistant msg-with-actions${mark ? " msg-marked" : ""}`} data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
+        <div className={`msg msg-assistant${mark ? " msg-marked" : ""}`} data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
           <Markdown text={it.text ?? ""} codeLink={codeLink} sourceLines={0} foldHeadings revealKey={reveal} />
-          {/* 返答の全文（Markdown の原文）をコピーする（DEC-202）。分岐のボタンとは縦に並べる */}
-          <div className="msg-actions">
-            <CopyButton className="msg-copy" text={() => it.text ?? ""} label={tr("返答をコピー", "Copy reply")} />
-            {markButton}
-            {onFork && <Button size="sm" icon="fork" onClick={() => onFork(it.id)} title={tr("ここから分岐", "Branch from here")} />}
-          </div>
+          {/* コピーするのは返答の全文（Markdown の原文。DEC-202） */}
+          {actions(tr("返答をコピー", "Copy reply"))}
         </div>
       );
     case "thinking":
@@ -671,13 +674,13 @@ function MsgImage({ runId, itemId, im, onOpen }: { runId: string; itemId: string
 
 const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit", "apply_patch"]);
 
-/** 発言の印の切り替え（DEC-209）。付いている発言は印を常に出す（.msg-marked） */
+/** 発言の印の切り替え（DEC-209）。付いている発言は印を常に出す（.msg-act.on） */
 function BookmarkToggle({ runId, itemId, mark }: { runId: string; itemId: string; mark: Bookmark | undefined }) {
   const [busy, setBusy] = useState(false);
   const label = mark ? tr("ブックマークを外す", "Remove bookmark") : tr("ブックマーク", "Bookmark");
   return (
     <button
-      className={`iconbtn msg-bookmark${mark ? " on" : ""}`}
+      className={`iconbtn msg-act msg-bookmark${mark ? " on" : ""}`}
       title={label}
       aria-label={label}
       aria-pressed={!!mark}
@@ -687,7 +690,7 @@ function BookmarkToggle({ runId, itemId, mark }: { runId: string; itemId: string
         void toggleBookmark(runId, itemId, mark).finally(() => setBusy(false));
       }}
     >
-      <Icon name="bookmark" size={13} />
+      <Icon name="bookmark" size={14} />
     </button>
   );
 }

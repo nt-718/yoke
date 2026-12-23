@@ -105,6 +105,10 @@ const LINE_ICONS: Record<string, string> = {
   background: "M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4",
   // チャットのブックマーク（DEC-209）。付いているときは CSS で塗る
   bookmark: "M6 3h12v18l-6-4-6 4z",
+  // チャットの発言の操作（DEC-227）。記号の copy・fork・check はほかの画面で使うので、名前を分ける
+  "copy-line": "M9.5 8h9a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 18.5v-9A1.5 1.5 0 0 1 9.5 8zM16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8",
+  "fork-line": "M7 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 7.5V9a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V7.5M12 12v4.5",
+  "check-line": "M5 13l4.5 4.5L19 7",
 };
 
 export function Icon({ name, size = 16, className }: { name: string; size?: number; className?: string }) {
@@ -515,7 +519,7 @@ function Fold({ children }: { children?: ReactNode }) {
  * コードのコピー（DEC-136）。枠（.code-wrap）のホバー・フォーカスで右上に出す。
  * 記号は CSS で描き、本文の文字に混ぜない（⌘F の検索・コメントの選択・選んでコピーした文に入らないように）。
  */
-export function CopyButton({ text, label, className }: { text: () => string; label?: string; className?: string }) {
+export function CopyButton({ text, label, action }: { text: () => string; label?: string; action?: boolean }) {
   const toast = useUi((s) => s.toast);
   const [done, setDone] = useState(false);
   useEffect(() => {
@@ -527,7 +531,7 @@ export function CopyButton({ text, label, className }: { text: () => string; lab
   return (
     <button
       type="button"
-      className={`code-copy${className ? ` ${className}` : ""}${done ? " done" : ""}`}
+      className={`${action ? "iconbtn msg-act" : "code-copy"}${done ? " done" : ""}`}
       aria-label={name}
       title={name}
       onClick={(e) => {
@@ -537,7 +541,9 @@ export function CopyButton({ text, label, className }: { text: () => string; lab
           () => toast("error", tr("クリップボードへコピーできませんでした", "Couldn't copy to the clipboard")),
         );
       }}
-    />
+    >
+      {action && <Icon name={done ? "check-line" : "copy-line"} size={14} />}
+    </button>
   );
 }
 
@@ -768,8 +774,8 @@ function FrontMatter({ meta }: { meta: string }) {
   );
 }
 
-/** unified diff文字列の表示（HTMLとして実行しない）。 */
-export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools }: { text: string; truncated?: boolean; binary?: boolean; tooLarge?: boolean; hunkTools?: (index: number) => ReactNode }) {
+/** unified diff文字列の表示（HTMLとして実行しない）。lineNumbers：行に番号の属性を付ける（コメントを付けるため。DEC-226） */
+export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools, lineNumbers }: { text: string; truncated?: boolean; binary?: boolean; tooLarge?: boolean; hunkTools?: (index: number) => ReactNode; lineNumbers?: boolean }) {
   if (binary) return <div className="diff-note">{tr("バイナリ", "Binary")}</div>;
   if (tooLarge) return <div className="diff-note">{tr("大きすぎるため省略", "Omitted (too large)")}</div>;
   if (!text) return <div className="diff-note">{tr("差分なし", "No changes")}</div>;
@@ -778,6 +784,8 @@ export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools }: { 
   let newNo = 0;
   let hunk = -1;
   let header = true;
+  // 位置を読めた塊だけ、行の番号を信じる（マージの差分 @@@ は読めない）
+  let known = false;
   return (
     <div className="diff">
       {lines.map((l, i) => {
@@ -791,6 +799,7 @@ export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools }: { 
           hunk += 1;
           tools = hunkTools?.(hunk) ?? null;
           const m = /@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(l);
+          known = m !== null;
           if (m) {
             oldNo = Number(m[1]);
             newNo = Number(m[2]);
@@ -799,6 +808,9 @@ export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools }: { 
         } else if (header) {
           // ファイル名・索引の行はすぐ上の見出しと重なるので出さない。名前や権限の変更など、ほかの情報は残す
           if (/^(diff |index |--- |\+\+\+ )/.test(l)) return null;
+          cls = "meta";
+        } else if (l.startsWith("\\")) {
+          // 「\ No newline at end of file」はファイルの行ではない（数えると次の行の番号がずれる）
           cls = "meta";
         } else if (l.startsWith("+")) {
           cls = "add";
@@ -810,8 +822,9 @@ export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools }: { 
           o = String(oldNo++);
           n = String(newNo++);
         }
+        const line = lineNumbers && known && (n || o) ? { "data-l0": n || o, "data-l1": n || o, ...(n ? {} : { "data-side": "old" }) } : {};
         return (
-          <div key={i} className={`dl dl-${cls}`}>
+          <div key={i} className={`dl dl-${cls}`} {...line}>
             <span className="ln">{o}</span>
             <span className="ln">{n}</span>
             <span className="dt">{l || " "}</span>

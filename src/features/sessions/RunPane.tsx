@@ -138,6 +138,14 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
       <StatusDot tone={stateTone} /> <span className="sb-label">{stateLabel}</span>
     </span>
   );
+  // チャットでは、承認・入力待ちの間は入力欄のすぐ上に承認カード（か帯）が出る。同じ言葉を並べず点だけにする（DEC-225）
+  const chatStateItem = approvals.length ? (
+    <span className="sb" title={stateTitle}>
+      <StatusDot tone={stateTone} /> <span className="sr-only">{stateLabel}</span>
+    </span>
+  ) : (
+    stateItem
+  );
   // プロセスの状態は、稼働中以外で活動状態と表示が違うときだけ出す（終了コードは終了の帯に出す）
   const procItem = procLabel !== stateLabel && r.processState !== "running" && (
     <span className="sb" title={tr("プロセスの状態", "Process state")}>
@@ -204,7 +212,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
           lead: (
             <>
               {viewToggle}
-              {stateItem}
+              {chatStateItem}
               {procItem}
               <span className="sb dim cb-opt" title={tr("経過", "Elapsed")}>
                 {elapsed}

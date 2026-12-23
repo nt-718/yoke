@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { navSections, onePerTask } from "./navSessions";
+
+const row = (runId: string, taskId: string, state: "wait" | "live" | "ended") => ({
+  runId,
+  taskId,
+  processState: state === "ended" ? "exited" : "running",
+  activityState: state === "wait" ? "awaiting_input" : "working",
+  openApprovals: 0,
+});
+const ids = (rows: { runId: string }[]) => rows.map((r) => r.runId);
+
+describe("サイドメニューのセッション（DEC-225）", () => {
+  it("1タスクにつき最新の1行。ただし対応待ちのセッションがあればそちらを出す", () => {
+    expect(ids(onePerTask([row("new", "t1", "live"), row("old", "t1", "ended")]))).toEqual(["new"]);
+    expect(ids(onePerTask([row("new", "t1", "live"), row("old", "t1", "wait"), row("x", "t2", "live")]))).toEqual(["old", "x"]);
+    expect(ids(onePerTask([row("new", "t1", "wait"), row("old", "t1", "wait")]))).toEqual(["new"]);
+  });
+
+  it("対応待ち・稼働中・終了に分け、節の中の並びは保つ", () => {
+    const s = navSections([row("a", "t1", "ended"), row("b", "t2", "live"), row("c", "t3", "wait"), row("d", "t4", "live")], []);
+    expect(ids(s.attention)).toEqual(["c"]);
+    expect(ids(s.live)).toEqual(["b", "d"]);
+    expect(ids(s.ended)).toEqual(["a"]);
+    expect(s.favorites).toEqual([]);
+  });
+
+  it("お気に入りは状態で分けない。対応待ちの間だけ対応待ちへ移し、同じタスクを2回出さない", () => {
+    const fav = [row("f1", "t1", "ended"), row("f2", "t2", "wait")];
+    const s = navSections([row("f1", "t1", "ended"), row("f2", "t2", "wait"), row("b", "t3", "live")], fav);
+    expect(ids(s.attention)).toEqual(["f2"]);
+    expect(ids(s.favorites)).toEqual(["f1"]);
+    expect(ids(s.live)).toEqual(["b"]);
+    expect(s.ended).toEqual([]);
+  });
+});

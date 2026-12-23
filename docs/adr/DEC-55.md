@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-27
-amended-by: [DEC-94, DEC-119, DEC-162, DEC-169, DEC-188]
+amended-by: [DEC-94, DEC-119, DEC-162, DEC-169, DEC-188, DEC-225]
 ---
 
 # DEC-55：画面の重複を減らす

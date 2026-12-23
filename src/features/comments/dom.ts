@@ -2,10 +2,10 @@
 // 色は CSS Custom Highlight API で付け、表示のDOMは書き換えない（2秒ごとの読み直しでReactの描画とぶつからない）。
 // ないとき（macOS 14.0〜14.1 のWebKit）は、引用のある段落に印を付ける。
 import { at, collect } from "../find/dom";
-import { findQuoteAll, normalizeQuote, pickNear, type CommentKind, type CommentSource, type MdComment } from "./model";
-import type { Offer, Rect } from "./store";
+import { COMMENT_KINDS, findQuoteAll, normalizeQuote, pickInDiff, pickNear, placeOfRows, type CommentKind, type CommentSource, type MdComment, type Place } from "./model";
+import type { Draft, Offer, Rect } from "./store";
 
-/** コメントを付けられる文書の要素に付ける属性（Markdown を囲む要素に付ける） */
+/** コメントを付けられる文書の要素に付ける属性（Markdown・差分を囲む要素に付ける） */
 export function cmtAttrs(source: CommentSource): Record<string, string> {
   return { "data-cmt-key": source.key, "data-cmt-kind": source.kind, "data-cmt-label": source.label };
 }
@@ -36,7 +36,41 @@ function toRect(r: DOMRect): Rect {
   return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
 }
 
-const KINDS: CommentKind[] = ["reply", "plan", "file"];
+function sourceOf(host: HTMLElement): CommentSource | null {
+  const kind = host.dataset.cmtKind as CommentKind;
+  return COMMENT_KINDS.includes(kind) ? { kind, key: host.dataset.cmtKey ?? "", label: host.dataset.cmtLabel ?? "" } : null;
+}
+
+// ---- 差分の行（DEC-226）。行の要素は UnifiedDiff の .dl（data-l0＝行番号、消した行は data-side="old"） ----
+
+function rowOf(el: Element | null, host: Element): HTMLElement | null {
+  const row = el?.closest<HTMLElement>(".dl[data-l0]") ?? null;
+  return row && host.contains(row) ? row : null;
+}
+
+const rowLine = (row: HTMLElement) => ({ line: Number(row.dataset.l0), old: row.dataset.side === "old" });
+
+/** 選んだ範囲に1文字でも入っている行。行全体を選ぶと範囲の終わりが次の行の先頭になるので、その行は数えない */
+function selectedRows(range: Range, host: HTMLElement): HTMLElement[] {
+  const out: HTMLElement[] = [];
+  const rows = Array.from(host.querySelectorAll<HTMLElement>(".dl[data-l0]"));
+  const first = rowOf(elOf(range.startContainer), host);
+  for (let i = first ? rows.indexOf(first) : 0; i < rows.length; i++) {
+    const t = rows[i].querySelector(".dt")?.firstChild;
+    if (!(t instanceof Text) || t.length === 0) continue;
+    if (range.comparePoint(t, 1) > 0) break;
+    if (range.comparePoint(t, t.length - 1) >= 0) out.push(rows[i]);
+  }
+  return out;
+}
+
+/** 差分の1行への、まだ書いていないコメント */
+export function draftFromRow(row: HTMLElement): Draft | null {
+  const host = row.closest<HTMLElement>("[data-cmt-key]");
+  const source = host && sourceOf(host);
+  if (!source) return null;
+  return { source, quote: normalizeQuote(row.querySelector(".dt")?.textContent ?? ""), ...placeOfRows([rowLine(row)]) };
+}
 
 /** いまの選択から、コメントの下書きを作る。1つの文書の中だけを選んでいるときに限る */
 export function offerFromSelection(): Offer | null {
@@ -48,15 +82,20 @@ export function offerFromSelection(): Offer | null {
   let box: string | null = null;
   for (const [root, b] of roots) if (root.contains(host)) box = b;
   if (!box) return null;
-  const kind = host.dataset.cmtKind as CommentKind;
+  const source = sourceOf(host);
   const quote = normalizeQuote(sel.toString());
-  if (!quote || !KINDS.includes(kind)) return null;
-  const a = linesOfEl(elOf(range.startContainer), host);
-  const b = linesOfEl(elOf(range.endContainer), host);
-  const lines: [number, number] | null = a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : (a ?? b);
+  if (!quote || !source) return null;
+  const place = source.kind === "diff" ? placeOfRows(selectedRows(range, host).map(rowLine)) : blockPlace(range, host);
   const rects = range.getClientRects();
   const rect = rects.length ? toRect(rects[rects.length - 1]) : toRect(range.getBoundingClientRect());
-  return { box, rect, source: { kind, key: host.dataset.cmtKey ?? "", label: host.dataset.cmtLabel ?? "" }, quote, lines };
+  return { box, rect, source, quote, ...place };
+}
+
+/** Markdown で選んだ範囲の、原文の行 */
+function blockPlace(range: Range, host: HTMLElement): Place {
+  const a = linesOfEl(elOf(range.startContainer), host);
+  const b = linesOfEl(elOf(range.endContainer), host);
+  return { lines: a && b ? [Math.min(a[0], b[0]), Math.max(a[1], b[1])] : (a ?? b) };
 }
 
 // ---- 色付け ----
@@ -96,10 +135,15 @@ export function paintComments(owner: string, root: HTMLElement, comments: MdComm
     let t = cache.get(host);
     if (!t) cache.set(host, (t = collect(host)));
     const { text, segs } = t;
-    const cands = findQuoteAll(text, c.quote)
+    const diff = c.source.kind === "diff";
+    const cands = findQuoteAll(text, c.quote, diff ? Infinity : undefined)
       .map(([s, e]) => ({ a: at(segs, s), b: at(segs, e - 1), s, e }))
       .filter((x) => x.a && x.b);
-    const hit = pickNear(cands, (x) => linesOfEl(x.a!.node.parentElement, host), c.lines);
+    const rowPlace = (n: Text) => {
+      const row = rowOf(n.parentElement, host);
+      return row ? [placeOfRows([rowLine(row)])] : [];
+    };
+    const hit = diff ? pickInDiff(cands, (x) => [...rowPlace(x.a!.node), ...rowPlace(x.b!.node)], c) : pickNear(cands, (x) => linesOfEl(x.a!.node.parentElement, host), c.lines);
     if (!hit) continue;
     const range = document.createRange();
     range.setStart(hit.a!.node, hit.s - hit.a!.start);

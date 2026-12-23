@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as L from "./layout";
-import { useWorkspace, wsApply } from "./store";
+import { closePanes, reopenClosed, useWorkspace, wsApply } from "./store";
 import { requestClosePanes } from "./actions";
 import { call } from "../../shared/ipc";
 import { taskDraft } from "../projects/taskDraft";
@@ -15,7 +15,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.clearAllMocks();
   vi.stubGlobal("localStorage", { getItem: vi.fn(() => null), setItem: vi.fn() });
-  useWorkspace.setState({ ws: L.emptyWorkspace(), storageKey: null, taskDrafts: {}, confirm: null });
+  useWorkspace.setState({ ws: L.emptyWorkspace(), storageKey: null, taskDrafts: {}, confirm: null, closed: [] });
 });
 afterEach(() => {
   vi.clearAllTimers();
@@ -84,3 +84,35 @@ describe("画面ペインの編集と閉じる操作", () => {
   });
 });
 
+
+describe("閉じたタブを開き直す（DEC-224）", () => {
+  const runs = () => L.allRunIds(useWorkspace.getState().ws);
+  const closeRun = (id: string) => {
+    const at = L.locateRun(useWorkspace.getState().ws, id)!;
+    closePanes(at.tabId, [at.paneId]);
+  };
+
+  it("新しく閉じたものから順に戻し、なくなったら false", async () => {
+    wsApply((ws) => L.openRun(ws, "a"));
+    wsApply((ws) => L.openRun(ws, "b", "tab"));
+    const at = L.locateRun(useWorkspace.getState().ws, "b")!;
+    await requestClosePanes(at.tabId, [at.paneId], true);
+    closeRun("a");
+    expect(runs()).toEqual([]);
+    expect(reopenClosed()).toBe(true);
+    expect(runs()).toEqual(["a"]);
+    expect(reopenClosed()).toBe(true);
+    expect(runs().sort()).toEqual(["a", "b"]);
+    expect(reopenClosed()).toBe(false);
+  });
+
+  it("ほかの所で開き直したものは飛ばして、その前に閉じたものを戻す", () => {
+    wsApply((ws) => L.openRun(ws, "a"));
+    wsApply((ws) => L.openRun(ws, "b", "tab"));
+    closeRun("a");
+    closeRun("b");
+    wsApply((ws) => L.openRun(ws, "b"));
+    expect(reopenClosed()).toBe(true);
+    expect(runs().sort()).toEqual(["a", "b"]);
+  });
+});

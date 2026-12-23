@@ -11,6 +11,7 @@ import { openFilePicker } from "../features/viewer/FilePicker";
 import { selectionIn } from "../features/terminal/registry";
 import { paneMenuAt, type PaneMenuItem } from "../features/workspace/paneMenu";
 import { commentMenuAction } from "../features/comments/Comments";
+import { useWorkspace } from "../features/workspace/store";
 import { currentWindowId, detachTab, returnTabToMain } from "../features/workspace/windows";
 
 const ALL = "__all__";
@@ -47,9 +48,11 @@ function tabItems(el: Element | null): Item[] {
   const tabId = el?.closest("[data-tab-id]")?.getAttribute("data-tab-id");
   if (!tabId) return [];
   const win = currentWindowId();
+  // 閉じたものがあるときだけ出す（DEC-224）
+  const reopen: Item[] = useWorkspace.getState().closed.length > 0 ? [{ label: tr("閉じたタブを開き直す", "Reopen closed tab"), icon: "history", hint: "⇧⌘T", run: () => runWsCommand("reopen-closed") }] : [];
   return win
-    ? [{ label: tr("メインのウィンドウに戻す", "Move back to the main window"), icon: "back", run: () => void returnTabToMain(win, tabId) }, "sep"]
-    : [{ label: tr("別ウィンドウで開く", "Open in a separate window"), icon: "external", title: tr("このタブを新しいウィンドウへ移します。閉じるとメインのウィンドウに戻ります", "Moves this tab to a new window. Closing the window moves it back to the main window"), run: () => detachTab(tabId) }, "sep"];
+    ? [{ label: tr("メインのウィンドウに戻す", "Move back to the main window"), icon: "back", run: () => void returnTabToMain(win, tabId) }, ...reopen, "sep"]
+    : [{ label: tr("別ウィンドウで開く", "Open in a separate window"), icon: "external", title: tr("このタブを新しいウィンドウへ移します。閉じるとメインのウィンドウに戻ります", "Moves this tab to a new window. Closing the window moves it back to the main window"), run: () => detachTab(tabId) }, ...reopen, "sep"];
 }
 
 /** pane：右クリックしたペインの項目（パスなどのコピー・Finder。DEC-105）。comment：選んだ文字にコメントを付ける（DEC-129）。tab：タブの項目 */

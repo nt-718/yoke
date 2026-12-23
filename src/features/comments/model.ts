@@ -1,9 +1,13 @@
-// Markdownへのコメント（DEC-129）の純粋な処理：引用の整え方、送る文の組み立て、表示の中で引用を探し直す。
+// Markdown・差分へのコメント（DEC-129・226）の純粋な処理：引用の整え方、送る文の組み立て、表示の中で引用を探し直す。
 // 引用・ラベルはモデルやファイル由来の信頼しない文字なので、1行に整えて括弧を崩さないようにしてから送る。
 import { tr } from "../../shared/i18n";
 
-/** reply：チャットの返答 / plan：計画の確認カード / file：ファイル表示の .md */
-export type CommentKind = "reply" | "plan" | "file";
+/** reply：チャットの返答 / plan：計画の確認カード / file：ファイル表示の .md / diff：変更の差分（DEC-226） */
+export const COMMENT_KINDS = ["reply", "plan", "file", "diff"] as const;
+export type CommentKind = (typeof COMMENT_KINDS)[number];
+
+/** 差分の行の側。old：変更前の行番号（消した行）。なければ今の行番号 */
+export type LineSide = "old";
 
 export interface CommentSource {
   kind: CommentKind;
@@ -18,8 +22,10 @@ export interface MdComment {
   source: CommentSource;
   /** 選んだ文字（表示された文字を1行に整えたもの。省略しない。送るときに縮める） */
   quote: string;
-  /** Markdownの原文の行（1始まり）。分からなければ null */
+  /** Markdownの原文・差分のファイルの行（1始まり）。分からなければ null */
   lines: [number, number] | null;
+  /** 差分で消した行だけに付けたとき。lines は変更前の行番号 */
+  side?: LineSide;
   note: string;
 }
 
@@ -46,8 +52,9 @@ function quoted(s: string): string {
   return tr(`「${s.replace(/「/g, "『").replace(/」/g, "』")}」`, `"${s.replace(/"/g, "'")}"`);
 }
 
-export function linesLabel(lines: [number, number]): string {
+export function linesLabel(lines: [number, number], side?: LineSide): string {
   const [a, b] = lines;
+  if (side === "old") return a === b ? tr(`変更前の${a}行目`, `old line ${a}`) : tr(`変更前の${a}〜${b}行目`, `old lines ${a}–${b}`);
   return a === b ? tr(`${a}行目`, `line ${a}`) : tr(`${a}〜${b}行目`, `lines ${a}–${b}`);
 }
 
@@ -64,17 +71,21 @@ function heading(src: CommentSource): string {
       return label ? tr(`計画（${label}）`, `The plan (${label})`) : tr("計画", "The plan");
     case "file":
       return label || tr("ファイル", "File");
+    case "diff":
+      return label ? tr(`${label} の差分`, `Diff of ${label}`) : tr("差分", "The diff");
   }
 }
 
 /** コメント1件の行。返答の行番号はエージェントに意味がないので出さない */
 function itemText(n: number, c: MdComment): string {
-  const where = c.source.kind !== "reply" && c.lines ? tr(linesLabel(c.lines), `${linesLabel(c.lines)} `) : "";
+  const where = c.source.kind !== "reply" && c.lines ? tr(linesLabel(c.lines, c.side), `${linesLabel(c.lines, c.side)} `) : "";
+  // 差分の空の行には引く文がない。行番号だけで伝える
+  const quote = normalizeQuote(c.quote);
   const note = c.note
     .trim()
     .split(/\r\n|\r|\n/)
     .join("\n     ");
-  return `${n}. ${where}${quoted(clipQuote(normalizeQuote(c.quote)))}\n   → ${note}`;
+  return `${n}. ${`${where}${quote ? quoted(clipQuote(quote)) : ""}`.trimEnd()}\n   → ${note}`;
 }
 
 /**
@@ -136,6 +147,36 @@ export function pickNear<T>(cands: T[], linesOf: (c: T) => [number, number] | nu
     if (hit) return hit;
   }
   return cands[0];
+}
+
+export interface Place {
+  lines: [number, number] | null;
+  side?: LineSide;
+}
+
+/** 同じ行に付けたものか */
+export function sameLines(a: Place, b: Place): boolean {
+  return !!a.lines && !!b.lines && a.side === b.side && a.lines[0] === b.lines[0] && a.lines[1] === b.lines[1];
+}
+
+/** 差分で選んだ行 → 行番号。今ある行（追加・前後の行）があればその範囲、消した行だけなら変更前の行番号 */
+export function placeOfRows(rows: { line: number; old: boolean }[]): Place {
+  const now = rows.filter((r) => !r.old);
+  const use = now.length ? now : rows;
+  if (use.length === 0) return { lines: null };
+  const nums = use.map((r) => r.line);
+  const lines: [number, number] = [Math.min(...nums), Math.max(...nums)];
+  return now.length ? { lines } : { lines, side: "old" };
+}
+
+/**
+ * 差分での引用の候補から選ぶ。「+}」のような短い行は何度も出るので、付けたときの行に重なるものだけを選ぶ。
+ * 行がずれていても、候補が1つしかなければそれとみなす
+ */
+export function pickInDiff<T>(cands: T[], placesOf: (c: T) => Place[], want: Place): T | null {
+  const w = want.lines;
+  const hit = w && cands.find((c) => placesOf(c).some((p) => p.lines && p.side === want.side && p.lines[0] <= w[1] && w[0] <= p.lines[1]));
+  return hit || (cands.length === 1 ? cands[0] : null);
 }
 
 export function newCommentId(): string {
