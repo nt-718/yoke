@@ -3104,8 +3104,96 @@ body.resizing-row * {
   margin-top: 12px;
   flex-wrap: wrap;
 }
+/* タブがないとき：上に稼働中のカード、中央にペンギンの遊び場（DEC-228）、下に入口 */
 .ws-empty {
-  max-width: 1180px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+}
+.ws-empty-live {
+  flex-shrink: 0;
+  max-height: 45%;
+  overflow: auto;
+  padding: 10px 18px 6px;
+}
+.ws-empty-foot {
+  flex-shrink: 0;
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--border);
+}
+.ws-empty-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ws-empty-start .page-chips {
+  margin: 0;
+}
+/* 遊び場。canvas は1マス＝1ドットで描き、整数倍に拡大する */
+.pg {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  overflow: hidden;
+}
+.pg-stage {
+  position: absolute;
+  inset: 0;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pg-playing {
+  cursor: none;
+}
+.pg-canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  image-rendering: pixelated;
+}
+.pg-hud {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  pointer-events: none;
+}
+.pg-stat b {
+  font-size: 20px;
+}
+.pg-record {
+  color: var(--done);
+  font-weight: 700;
+}
+/* ボタンは雪の上。間の空いた所は遊び場として押せる */
+.pg-actions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.pg-actions > .btn {
+  pointer-events: auto;
+  background: var(--float-bg);
+}
+.pg-best {
+  background: var(--float-bg);
+  padding: 1px 8px;
+  color: var(--text-2);
 }
 .ws-empty-list {
   display: flex;
@@ -6891,9 +6979,6 @@ a.link-quiet:focus-visible {
 /* 空のワークスペース：稼働中のセッションをカードで並べる */
 .ws-empty-head {
   margin: 4px 0 8px;
-}
-.run-grid + .ws-empty-head {
-  margin-top: 22px;
 }
 .run-grid {
   display: grid;

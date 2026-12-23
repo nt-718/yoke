@@ -332,8 +332,9 @@ export function routeOf(ws: Workspace): { screen: PageScreen | "workspace"; id?:
   return { screen: "workspace" };
 }
 
-/** 「ワークスペース」へ（左メニュー・稼働数）：セッション・シェルのあるタブへ移る。なければ空のタブ */
+/** 「ワークスペース」へ（左メニュー・稼働数）：セッション・シェルのあるタブへ移る。なければ空のタブ。タブが1つもなければ、そのまま（ペンギンの遊び場。DEC-228） */
 export function focusSessions(ws: Workspace): Workspace {
+  if (ws.tabs.length === 0) return ws;
   const cur = activeTab(ws);
   const has = (t: Tab) => panesOf(t.root).some((p) => p.runId || p.shell);
   const t = cur && has(cur) ? cur : ws.tabs.find(has);

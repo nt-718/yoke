@@ -77,6 +77,8 @@ Hover over a message or reply to show its buttons at the top right: copy, branch
 
 To branch from a point in a chat, hover over a message or reply and choose **Branch from here**. Review or edit the conversation text through that message, then choose **Open branch**. A new conversation opens beside the original with your choice of Claude Code or Codex. Both chats share the task and the working folder's current files. The original keeps running. Files are not rolled back, and images, tool results, and internal CLI state are not copied; add any needed details before launching.
 
+Close every tab and you get the penguin playground. Click an empty spot to drop a fish, click the penguin to pet it, or drag to pick it up. **Catch fish** is a 30-second game: move with the mouse or ←→, jump with a click or Space, and press Esc to quit. Running sessions and **New work** stay on the same screen. With macOS **Reduce motion** on, things move only when you touch them.
+
 ### Work from the keyboard
 
 | Keys | Action |

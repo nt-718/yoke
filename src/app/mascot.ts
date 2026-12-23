@@ -69,7 +69,8 @@ function put(grid: Grid, rows: string[], x: number, y: number) {
   });
 }
 
-function penguin(o: { eyes?: "open" | "shut"; feet?: "both" | "left" | "right" | "sit"; wave?: boolean } = {}): string[] {
+/** ペンギン1羽の絵（12×12ドット。遊び場でも使う。DEC-228） */
+export function penguin(o: { eyes?: "open" | "shut"; feet?: "both" | "left" | "right" | "sit"; wave?: boolean } = {}): string[] {
   const { eyes = "open", feet = "both", wave = false } = o;
   const open = eyes === "open";
   return [

@@ -23,6 +23,7 @@ import { openEditorFor, openShellFor, requestClosePanes, runWsCommand } from "./
 import { CloseConfirmHost } from "./CloseConfirm";
 import { ShellPane, ShellSide } from "./ShellPane";
 import { ViewPane } from "./ViewPane";
+import { Playground } from "./playground/Playground";
 import { useEditorLabel } from "./editorName";
 import { currentWsDrag, endWsDrag, isNoopDrop, sameDrop, startWsDrag, tabDropTarget, type TabDrop, type WsDrag } from "./dnd";
 import { useSuspendedPanel } from "./panels";
@@ -41,6 +42,7 @@ interface Data {
 export function Workspace() {
   const ws = useWorkspace((s) => s.ws);
   const sideOpen = useWorkspace((s) => s.sideOpen);
+  const loadedLayout = useWorkspace((s) => s.storageKey !== null);
   const [sideW, setSideW] = useSideWidth();
   const setSideOpen = useWorkspace((s) => s.setSideOpen);
   const markSeen = useWorkspace((s) => s.markSeen);
@@ -182,7 +184,8 @@ export function Workspace() {
               )}
             </div>
           ) : (
-            <EmptyWorkspace />
+            // 保存した配置を読むまでは、タブがないと決めつけない
+            loadedLayout && <EmptyWorkspace />
           )}
         </div>
         {sideShown && (
@@ -829,37 +832,38 @@ function PageChips({ onPick }: { onPick: (v: L.ViewRef) => void }) {
 
 // ---- タブがないとき ----
 
+/** 上に動いているもの（DEC-169）、中央にペンギンの遊び場（DEC-228）、下に仕事の入口 */
 function EmptyWorkspace() {
   const navigate = useUi((s) => s.navigate);
   const q = useQuery(["runs", "sessions"], () => call<any[]>("session_list", { filter: { liveOnly: true } }), []);
   const now = useNowAll();
-  // 対応待ちを先頭に（並びはそれ以外保つ）。何も開いていないワークスペースを「動いているものの見渡し」にする（DEC-169）
+  // 対応待ちを先頭に（並びはそれ以外保つ）
   const live = [...(q.data ?? [])].sort((a, b) => (b.openApprovals > 0 ? 1 : 0) - (a.openApprovals > 0 ? 1 : 0));
   return (
-    <div className="content">
-      <div className="ws-empty">
-        <h1 className="sr-only">{tr("ワークスペース", "Workspace")}</h1>
-        {live.length > 0 && (
-          <>
-            <h3 className="ws-empty-head">
-              {tr("稼働中", "Running")} <span className="dim">{live.length}</span>
-            </h3>
-            <div className="run-grid">
-              {live.map((s) => (
-                <RunCard key={s.runId} s={s} step={now[s.runId]?.step ?? null} onOpen={() => navigate({ screen: "session", id: s.runId })} />
-              ))}
-            </div>
-          </>
-        )}
-        <h3 className="ws-empty-head">{tr("ページをタブで開く", "Open a page in a tab")}</h3>
-        <PageChips onPick={(v) => wsApply((w) => L.openView(w, v, "tab"))} />
-        <div className="row" style={{ marginTop: 18 }}>
+    <div className="ws-empty">
+      <h1 className="sr-only">{tr("ワークスペース", "Workspace")}</h1>
+      {live.length > 0 && (
+        <div className="ws-empty-live">
+          <h3 className="ws-empty-head">
+            {tr("稼働中", "Running")} <span className="dim">{live.length}</span>
+          </h3>
+          <div className="run-grid">
+            {live.map((s) => (
+              <RunCard key={s.runId} s={s} step={now[s.runId]?.step ?? null} onOpen={() => navigate({ screen: "session", id: s.runId })} />
+            ))}
+          </div>
+        </div>
+      )}
+      <Playground />
+      <div className="ws-empty-foot">
+        <div className="ws-empty-start">
           <Button variant="primary" onClick={openNewWorkForSelected}>
             {tr("新しい作業", "New work")}
           </Button>
           <Button icon="plus" onClick={() => runWsCommand("new-tab")}>
             {tr("新しいタブ", "New tab")}
           </Button>
+          <PageChips onPick={(v) => wsApply((w) => L.openView(w, v, "tab"))} />
         </div>
         <div className="ws-keys dim small">
           {[
