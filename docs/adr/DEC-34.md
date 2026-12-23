@@ -18,3 +18,16 @@ date: 2026-11-26
 ### Consequences
 
 - 良い点：構成と theme.json を ai-secretary の `secretary theme` と同じにし、互いのテーマを扱える。
+
+### Confirmation
+
+- 2026-12-24 の追記（下の「More Information」）：`workspace_unit.rs` のテスト `generated_texts_follow_the_language_and_stay_readable` で、日英どちらの文にも `.claude/skills/` の案内があることを確かめる。
+
+## More Information
+
+**2026-12-24 の追記**：テーマのルールに「着手する前に、各リポジトリの `.claude/skills/`（あれば）のスキルを見て、当たるものを読む」を足した。テーマのルートはリポジトリの1つ上なので、そこから始めたセッションでは、リポジトリのスキルが一覧に出ないことがある。過去のセッションを数えると、テーマのルートから始めた7件では、リポジトリのスキル（`yoke-dec`・`yoke-gui-check`）が一度も使われていなかった。フォルダの構成と theme.json は変えていない。
+
+### Unverified Points and Constraints
+
+- 既にあるテーマのルールは書き換えない。この文が入るのは、以後に作るテーマだけ。
+- 文を足したことで、実際にスキルが読まれるようになるかは確かめていない。
