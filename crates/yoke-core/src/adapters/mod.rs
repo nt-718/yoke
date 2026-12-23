@@ -17,5 +17,7 @@ pub mod otlp;
 pub mod probe;
 pub mod procinfo;
 pub mod pty;
+pub mod remote;
 pub mod suggest;
+pub mod tailscale;
 pub mod transcript;

@@ -1,0 +1,89 @@
+// スマホの画面（DEC-230）の純粋な部分：一覧の分け方、画面の行き来、端末の名前の候補。
+import { sessionName } from "../shared/format";
+import { tr } from "../shared/i18n";
+
+export interface PhoneRun {
+  runId: string;
+  taskId: string;
+  adapter: string;
+  processState: string;
+  activityState: string;
+  activityUpdatedAt: string | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  failureMessage: string | null;
+  sessionTitle: string | null;
+  taskTitle: string | null;
+  projectName: string;
+  agentName: string | null;
+  branch: string | null;
+  openApprovals: number;
+  openAttention: number;
+  attached: boolean;
+  features: { sendPrompt: boolean };
+}
+
+export interface PhoneAttention {
+  id: string;
+  runId: string;
+  kind: string;
+  /** 質問・計画のとき、summary には聞かれていること（質問の文・計画の見出し）が入る */
+  asks: "question" | "plan" | null;
+  summary: string | null;
+  createdAt: string;
+}
+
+/** 見出し。名前がエージェント名のままなら、並んだときに見分けられるようタスク名を出す（エージェント名は下の行にある） */
+export const runName = (r: Pick<PhoneRun, "sessionTitle" | "taskTitle" | "agentName">) => sessionName(r.taskTitle && r.sessionTitle?.trim() === r.agentName ? { taskTitle: r.taskTitle } : r);
+
+/** yoke が端末をつかんでいて、操作できる */
+export const isLive = (r: Pick<PhoneRun, "processState" | "attached">) => r.attached && ["starting", "running", "stopping"].includes(r.processState);
+
+export const needsAnswer = (r: PhoneRun) => isLive(r) && (r.openApprovals > 0 || r.activityState === "awaiting_approval" || r.activityState === "awaiting_input");
+
+/** 状態の名前。質問・計画の確認は「承認待ち」と分ける（承認カードの見出しと同じ言葉） */
+export const asksLabel = (a: Pick<PhoneAttention, "asks"> | undefined): string | null => (a?.asks === "question" ? tr("質問", "Question") : a?.asks === "plan" ? tr("計画の確認", "Plan review") : null);
+
+/** 対応待ち → 動いているもの → 終わったもの。それぞれの中は本体の順（新しい順） */
+export function splitRuns(rows: PhoneRun[]): { waiting: PhoneRun[]; live: PhoneRun[]; ended: PhoneRun[] } {
+  const out = { waiting: [] as PhoneRun[], live: [] as PhoneRun[], ended: [] as PhoneRun[] };
+  for (const r of rows) (needsAnswer(r) ? out.waiting : isLive(r) ? out.live : out.ended).push(r);
+  return out;
+}
+
+export type PhoneRoute = { screen: "list" } | { screen: "new" } | { screen: "run"; runId: string };
+
+/** 行き来は URL の # で持つ（スマホの「戻る」で一覧に戻れるように） */
+export function parseRoute(hash: string): PhoneRoute {
+  if (hash === "#/new") return { screen: "new" };
+  const m = /^#\/run\/([A-Za-z0-9_-]+)$/.exec(hash);
+  return m ? { screen: "run", runId: m[1] } : { screen: "list" };
+}
+
+export function routeHash(r: PhoneRoute): string {
+  return r.screen === "run" ? `#/run/${r.runId}` : r.screen === "new" ? "#/new" : "#/";
+}
+
+/** 端末の名前の候補（登録のときに直せる） */
+export function deviceNameGuess(ua: string, touchPoints: number): string {
+  if (/iPhone/.test(ua)) return "iPhone";
+  // iPad の Safari は Mac と名乗る
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1)) return "iPad";
+  if (/Android/.test(ua)) return "Android";
+  if (/Macintosh/.test(ua)) return "Mac";
+  return "";
+}
+
+/** 合言葉の欄：打つたびに大文字にし、4文字で区切る */
+export function formatCode(s: string): string {
+  const c = s.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  return c.length > 4 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+}
+
+export const codeReady = (s: string) => s.replace("-", "").length === 8;
+
+/** QR で開いた場所（`#/pair/ABCD2345`）に入っている合言葉。なければ空 */
+export function pairCode(hash: string): string {
+  const m = /^#\/pair\/([A-Za-z0-9]{8})$/.exec(hash);
+  return m ? formatCode(m[1]) : "";
+}

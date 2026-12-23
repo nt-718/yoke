@@ -61,6 +61,7 @@ database/                     当初設計の参照SQL（実DBの最新定義と
 <h2 id="収集器">収集器<a class="heading-anchor" href="#収集器" aria-label="収集器 — このページ">#</a></h2>
 <p>Claude用bridgeはhooks/status lineのJSONを受け取り、ローカルの認証済み受信口へ渡す。OTelは公式OTLPを受ける。独自JSONイベントの受信口とOTLP endpointを混同しない。</p>
 <p>受信口は127.0.0.1上の動的ポート。短命のrun別トークンを要求する。OTLP/HTTP protobufを初期対象にし、成熟したprotobuf定義を使う。JSON対応は仕様通り実装する場合に追加する。</p>
+<p>スマホの画面（DEC-230）は、これとは別の受信口（127.0.0.1の固定ポート、既定はオフ）が配る。登録した端末だけが、許可表にある操作を呼べる。スマホへは、利用者が導入した Tailscale がこのポートへ中継する（DEC-231）。詳しくは <a href="reference/docs/09-security-and-operations.html#%E3%82%B9%E3%83%9E%E3%83%9B%E3%81%AE%E7%94%BB%E9%9D%A2">保存・権限・障害対応</a>。</p>
 <p>既存OTel転送先がある場合は置き換えを避け、明示的な連携方針を提示する。複数宛先が必要ならCollectorを将来拡張とし、未実装の二重転送を主張しない。</p>
 <h2 id="保存の所有権">保存の所有権<a class="heading-anchor" href="#保存の所有権" aria-label="保存の所有権 — このページ">#</a></h2>
 <p>SQLite：管理メタデータ、イベント、集計、版情報。知識の本文：アプリ管理Markdownまたは明示登録した既存ファイル。どちらを原本とするかsource_kindで一意に決め、二重マスターを作らない。</p>

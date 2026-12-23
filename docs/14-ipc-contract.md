@@ -152,6 +152,16 @@ type CommandResult<T> =
 
 会話の途中から分岐する場合（DEC-185）は `session_fork_draft` の本文を確認・編集し、`firstMessage` と `forkSource: {runId,itemId}` を `session_plan_launch` に渡す。同じタスク・作業フォルダを検証し、resumeとの併用・本文なしを拒否する。起動成功時は新しいsessionにschema v20の `session_forks` を関連付ける。`session_list` は `forkedFromRunId`・`forkedFromItemId` を返す（元が削除されればrunIdはnull）。プロセスの親子関係は変更しない。元の会話の停止やログへの書き込みはしない。
 
+画面の「スマホ」のカード（DEC-230）：
+
+| command | 実際の引数キー | 本文の意味・出力/条件 |
+| --- | --- | --- |
+| remote_status | — | `{enabled, running, error, localUrl, publicUrl, offer{code, expiresInSec, qr{size, path}}, request{id, name, check}, devices[{id, name, createdAt, lastUsedAt}]}`。オン・オフは `settings_update` の `remoteEnabled`、スマホで開く名前は `remotePublicHost`。`qr` は名前があるときだけで、1マス1の SVG のパス |
+| remote_tailscale | — | `{state, host, error, command}`。state は missing・stopped・unset・taken・ready・public・unknown（DEC-231）。Tailscale の状態を読むだけで、`command` は人が実行する |
+| remote_pair_begin / remote_pair_cancel | — / — | 合言葉を出す（5分・1回）／やめる |
+| remote_pair_answer | id, allow | スマホからの登録の求めに答える。登録できる口はここだけ |
+| remote_device_revoke | id | 端末の登録を外す。次の要求から断る |
+
 planは期限・hash・revを持つ。plan→apply間に対象が変わっていたらCONFLICT。plan IDを渡せば無条件に任意ファイルへ書ける設計にしない。
 
 ## CLI（制御ソケット、DEC-63）
@@ -254,6 +264,27 @@ planは期限・hash・revを持つ。plan→apply間に対象が変わってい
 **アシスタント（DEC-67）**：画面用の `assistant_state()`（available・reason・model・agent・run（`session_list` の行）・live・resumeSessionId・cwd・controlAvailable・pendingProposals。何も作らない）、`assistant_start(request: {model?, resume?, prompt?})`（prompt は最初の依頼。起動時の引数で渡し、`promptSent`・`promptReason` を返す。DEC-93）（稼働中ならそれを返す。内部プロジェクト（`projects.kind='assistant'`、作業フォルダ `<データ>/<mode>/assistant/`）とタスク、エージェント（設定 `assistantAgentId`、なければ「yoke 操作」）を用意して起動）、`proposal_list(filter?)`、`proposal_apply`、`proposal_edit(id, expectedRevision, patch)`（確認待ちの案を人が直す。work は title・objective・agent・launch・showChanges、launch は agent・prompt。プレビューを作り直す。画面だけ。DEC-93）、`proposal_reject(id, reason?)`、`proposal_handoff(id)`。設定 `assistantModel`（空はCLIの既定）。`session_plan_launch` の request に `model`（キーなし・nullはエージェントの設定のまま、""はCLIの既定）。内部プロジェクトとそのタスク・セッションは `project_list`・`task_list`（projectIdなし）・`session_list`（対象の指定なし。`includeAssistant` で含める）・ダッシュボードの確認待ちタスク数に出さない。yokeが起動するrunの PATH の先頭に `<データ>/<mode>/runtime/bin/`（起動中のアプリに同梱の yoke-cli へのリンクだけを置く）を入れる。
 
 **画面用のコマンド**：`control_confirm_list`、`control_confirm_answer(id, allow, remember)`、`control_audit_list(limit?)`、`cli_link_status` / `cli_link_install`（同梱の `yoke-cli` を `~/.local/bin/yoke-cli` へシンボリックリンク。既存のファイル・別の場所を指すリンクはCONFLICTで置き換えない）、`profile_template`（「yoke 操作」のひな形。保存しない）、`skill_install_bundled`（yoke-cliのスキルを管理スキルとして追加。既にあればそれを返す）。
+
+## スマホの画面の口（DEC-230）
+
+`127.0.0.1` の固定ポートで待つ HTTP。画面のファイルは GET、操作は POST（JSON）。専用ヘッダー `x-yoke-remote` に、画面の側の鍵（登録の前は `1`）を入れる。応答の形は `CommandResult` と同じ。登録していない端末は `AUTH_REQUIRED`。
+
+| 口 | 本文 | 結果・備考 |
+| --- | --- | --- |
+| `/api/pair` | code, name | 合言葉が合えば `{claim, check}`。check は両方の画面に出す4桁の番号 |
+| `/api/pair/claim` | claim | Mac で許可されるまで `{registered: false}`。許可されたら `{registered: true, key}` と Cookie で、鍵を片方ずつ1回だけ渡す |
+| `/api/call` | method, params | 下の表の操作だけ |
+| `/api/changes` | epoch, since | 変更の番号より後の `domain:changed` 相当。なければ最長25秒待つ |
+
+| 操作 | params | 結果・備考 |
+| --- | --- | --- |
+| app_info・session_list・attention_list・conversation_read・approval_pending | 画面の同名のコマンドの一部 | 読むだけ。スマホで使う項目だけを返す（パス・引数・設定は返さない）。attention_list は `asks`（question・plan・なし）を足し、質問・計画では `summary` を聞かれていることにする |
+| project_list・project_repo_branches・profile_list | — ／ projectId, repo ／ — | 新しい作業の選択肢。名前だけ |
+| work_preview | projectId, title, objective, agent?, home か（branch, repos） | 始める内容 `{id, title, projectName, place, newFolder, branch, agent, warnings, blocked}`。何も作らない。`blocked` があれば始められない |
+| work_start | previewId | 見せた内容で、作業フォルダ・タスク・起動。15分・1回。注意が増えていれば CONFLICT。`{taskId, runId, launched, launchBlockers, warnings}` |
+| session_send_prompt | runId, text | `!` で始まる文と、端末に画面を開く `/` コマンドは断る |
+| session_stop | runId, mode | interrupt・graceful だけ |
+| approval_answer | runId, id, answer | 画面と同じ |
 
 ## ストリーム
 

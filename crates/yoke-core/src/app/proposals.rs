@@ -75,7 +75,7 @@ fn str_list(p: &Value, key: &str) -> Result<Vec<String>> {
 }
 
 /// 確認が要る点（作業フォルダの計画の警告・起動計画の警告）。反映時に増えていたら確認し直す。
-fn notes_of(preview: &Value) -> BTreeSet<String> {
+pub(crate) fn notes_of(preview: &Value) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     for key in ["warnings", "launchWarnings"] {
         for w in preview[key].as_array().into_iter().flatten() {
@@ -153,6 +153,14 @@ struct TargetPlace {
     project_id: String,
     workspace: Value,
     cwd: PathBuf,
+}
+
+/// 案を作った人（起動した run の親に記録する）
+fn proposal_caller(p: &Value) -> Caller {
+    match p["callerRunId"].as_str() {
+        Some(r) => Caller::Run(r.to_string()),
+        None => Caller::Human,
+    }
 }
 
 fn work_title(preview: &Value) -> String {
@@ -307,7 +315,7 @@ impl Core {
     // ---- work：新しい作業 ----
 
     /// work の内容を検証して、プレビュー（作業フォルダの計画とエージェント）を作る。
-    fn work_preview(&self, payload: &Value) -> Result<Value> {
+    pub(crate) fn work_preview(&self, payload: &Value) -> Result<Value> {
         let project_id = req_field(payload, "projectId", tr!("プロジェクト", "the project"))?;
         let project = self.project_get(project_id)?;
         if project["archivedAt"].is_string() || project["kind"] != "normal" {
@@ -1070,21 +1078,18 @@ impl Core {
         }
     }
 
-    fn launch_as(&self, p: &Value, plan_id: &str) -> Result<Value> {
-        let caller = match p["callerRunId"].as_str() {
-            Some(r) => Caller::Run(r.to_string()),
-            None => Caller::Human,
-        };
-        self.control_launch(&caller, &new_id("prp"), plan_id)
+    fn apply_work(&self, p: &Value) -> Result<Value> {
+        let fresh = self.work_preview(&p["payload"])?;
+        self.proposal_refresh_if_changed(p, &fresh)?;
+        self.work_run(&fresh, &proposal_caller(p))
     }
 
-    fn apply_work(&self, p: &Value) -> Result<Value> {
-        let payload = &p["payload"];
-        let fresh = self.work_preview(payload)?;
-        self.proposal_refresh_if_changed(p, &fresh)?;
-        let project_id = payload["projectId"].as_str().unwrap_or("");
+    /// 人が確かめたプレビューのとおりに、作業フォルダ → タスク → 起動を行う（変更案の反映・スマホの画面。DEC-230）。
+    /// 起動計画に注意があれば、タスクまで作って止め、理由を launchBlockers で返す。
+    pub(crate) fn work_run(&self, fresh: &Value, caller: &Caller) -> Result<Value> {
+        let project_id = fresh["project"]["id"].as_str().unwrap_or("");
         if fresh["at"].is_object() {
-            return self.apply_work_at(p, &fresh, project_id);
+            return self.work_run_at(fresh, project_id, caller);
         }
         let mut warnings: Vec<String> = vec![];
         // 作業フォルダ：同じブランチの作業フォルダがあれば共有する（DEC-49）
@@ -1101,7 +1106,7 @@ impl Core {
             }
         };
         // 課題の写しを config/docs/ に置く（読めなければ注意だけ。DEC-79）
-        let issues = str_list(payload, "issues")?;
+        let issues = str_list(fresh, "issues")?;
         if !issues.is_empty() {
             match self.unit_attach_issues(project_id, &unit_id, &issues) {
                 Ok(r) => warnings.extend(
@@ -1140,14 +1145,18 @@ impl Core {
             out["launchBlockers"] = json!(blockers);
             return Ok(out);
         }
-        let r = self.launch_as(p, preview["planId"].as_str().unwrap_or(""))?;
+        let r = self.control_launch(
+            caller,
+            &new_id("prp"),
+            preview["planId"].as_str().unwrap_or(""),
+        )?;
         out["launched"] = json!(true);
         out["runId"] = r["runId"].clone();
         Ok(out)
     }
 
     /// 既にある場所でタスクを作って起動する（作業フォルダは作らない。DEC-93）
-    fn apply_work_at(&self, p: &Value, fresh: &Value, project_id: &str) -> Result<Value> {
+    fn work_run_at(&self, fresh: &Value, project_id: &str, caller: &Caller) -> Result<Value> {
         let objective = fresh["objective"].as_str().unwrap_or("");
         let task =
             self.task_create(project_id, fresh["title"].as_str().unwrap_or(""), objective)?;
@@ -1176,7 +1185,11 @@ impl Core {
             out["launchBlockers"] = json!(blockers);
             return Ok(out);
         }
-        let r = self.launch_as(p, preview["planId"].as_str().unwrap_or(""))?;
+        let r = self.control_launch(
+            caller,
+            &new_id("prp"),
+            preview["planId"].as_str().unwrap_or(""),
+        )?;
         out["launched"] = json!(true);
         out["runId"] = r["runId"].clone();
         Ok(out)
@@ -1187,7 +1200,11 @@ impl Core {
         self.proposal_refresh_if_changed(p, &fresh)?;
         let req = self.launch_request(&p["payload"])?;
         let plan = self.session_plan_launch(&req)?;
-        let r = self.launch_as(p, plan["planId"].as_str().unwrap_or(""))?;
+        let r = self.control_launch(
+            &proposal_caller(p),
+            &new_id("prp"),
+            plan["planId"].as_str().unwrap_or(""),
+        )?;
         Ok(json!({ "taskId": req["taskId"], "runId": r["runId"], "launched": true }))
     }
 

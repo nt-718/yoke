@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DOCS = join(ROOT, "docs/components");
-const PREFIXES = ["ui", "app", "dash", "proj", "task", "ws", "pane", "view", "usage", "lib", "agent", "auto", "set", "asst", "dlg"];
+const PREFIXES = ["ui", "app", "dash", "proj", "task", "ws", "pane", "view", "usage", "lib", "agent", "auto", "set", "asst", "dlg", "mb"];
 const ID_REF = new RegExp(`^(?:${PREFIXES.join("|")})\\.[A-Za-z0-9.\\-*]+$`);
 
 function walk(dir, exts, out = []) {
@@ -55,7 +55,7 @@ function loadSources() {
   return { ts, rs, byName, tsText, rsText };
 }
 
-const PATH_HEAD = /^(src|crates|src-tauri|tools|app|shared|features|sessions|workspace|viewer|projects|context|find|comments|terminal|assistant|control|hints|library|knowledge|skills|profiles|automations|settings|usage|dashboard)\//;
+const PATH_HEAD = /^(src|crates|src-tauri|tools|app|shared|features|sessions|mobile|workspace|viewer|projects|context|find|comments|terminal|assistant|control|hints|library|knowledge|skills|profiles|automations|settings|usage|dashboard)\//;
 const FILE_EXT = /\.(tsx|ts|rs|css|mjs)$/;
 
 /** パスに見える字句か（CSS のクラス・~/…・設定ファイルの例は除く） */

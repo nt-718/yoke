@@ -31,6 +31,7 @@ pub mod project_files;
 pub mod project_repos;
 pub mod projects;
 pub mod proposals;
+pub mod remote;
 pub mod screen;
 pub mod session_mode;
 pub mod sessions;
@@ -184,6 +185,8 @@ pub struct Core {
     /// yoke-cli の制御ソケット（docs/15-cli-control-plan.md）
     pub(crate) control_server: Mutex<Option<ControlServer>>,
     pub(crate) control: control::ControlState,
+    /// スマホの画面（受信口・登録の途中・変更の知らせ。DEC-230）
+    pub(crate) remote: remote::RemoteState,
     /// 同じデータフォルダを2つのyokeで開かないためのロック（DEC-88）。終了まで持つ
     instance: Mutex<Option<InstanceLock>>,
     cursor: AtomicU64,
@@ -265,6 +268,7 @@ impl Core {
             automation_tx: OnceLock::new(),
             control_server: Mutex::new(None),
             control: control::ControlState::default(),
+            remote: remote::RemoteState::default(),
             instance: Mutex::new(Some(instance)),
             cursor: AtomicU64::new(1),
             weak: OnceLock::new(),
@@ -354,6 +358,7 @@ impl Core {
         if let Some(srv) = self.control_server.lock().take() {
             srv.shutdown();
         }
+        self.remote_shutdown();
     }
 
     /// データフォルダを手放す（デモ/実データの切替）。`shutdown` の後に呼ぶ。
@@ -365,6 +370,7 @@ impl Core {
     pub fn emit(&self, entity: &str, id: Option<&str>) {
         let c = self.cursor.fetch_add(1, Ordering::SeqCst);
         self.sink.changed(c, entity, id);
+        self.remote.changes.push(entity, id);
     }
 
     pub fn ingest_base(&self) -> Option<String> {
@@ -635,6 +641,23 @@ impl Core {
                         )));
                     }
                 }
+                remote::PORT_KEY => {
+                    if !crate::domain::remote::valid_port(v.as_f64().unwrap_or(0.0)) {
+                        return Err(AppError::validation(tr!(
+                            "ポートは 1024〜65535 の数字で指定してください",
+                            "The port must be a number from 1024 to 65535"
+                        )));
+                    }
+                }
+                remote::PUBLIC_HOST_KEY => {
+                    let s = v.as_str().unwrap_or("").trim();
+                    if !s.is_empty() && crate::domain::remote::normalize_public_host(s).is_none() {
+                        return Err(AppError::validation(tr!(
+                            "公開先の名前は mac.example.ts.net の形で指定してください（https で開ける名前）",
+                            "Set the public name like mac.example.ts.net (a name that opens over https)"
+                        )));
+                    }
+                }
                 "globalHotkey" => {
                     crate::domain::hotkey::validate(v.as_str().unwrap_or(""))
                         .map_err(AppError::validation)?;
@@ -694,6 +717,12 @@ impl Core {
             && let Err(e) = self.sync_default_playbooks()
         {
             log::warn!("default playbooks failed: {e:?}");
+        }
+        if obj
+            .keys()
+            .any(|k| k == remote::ENABLED_KEY || k == remote::PORT_KEY)
+        {
+            self.remote_sync();
         }
         self.emit("settings", None);
         self.settings()
@@ -790,6 +819,10 @@ pub fn default_settings() -> Value {
     v["autocompactTokens"] = json!(0);
     // エージェントなしの起動で CLI に読ませる文脈（DEC-179）。selected・project・all
     v["agentlessCliContext"] = json!(crate::domain::profile::AGENTLESS_CLI_CONTEXT_DEFAULT);
+    // スマホの画面（DEC-230）。待ち受けは 127.0.0.1 だけで、既定はオフ
+    v[remote::ENABLED_KEY] = json!(false);
+    v[remote::PORT_KEY] = json!(crate::domain::remote::DEFAULT_PORT);
+    v[remote::PUBLIC_HOST_KEY] = json!("");
     v
 }
 

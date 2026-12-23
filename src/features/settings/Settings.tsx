@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "re
 import { call, errorMessage } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";
 import { HotkeyField } from "./HotkeyField";
+import { PhoneSettings } from "./PhoneSettings";
+import { TextSetting } from "./TextSetting";
 import { useUi } from "../../shared/store";
 import { LANG_PREFS, langPrefLabel, parseLangPref, tr, labels, plural } from "../../shared/i18n";
 import { INTEGRATION_HINT, INTEGRATION_LABEL, INTEGRATION_SCOPE } from "../../shared/integration";
@@ -286,7 +288,7 @@ function YokeCliSettings({ allowed, allowedOpen }: { allowed: string[]; allowedO
   const toast = useUi((s) => s.toast);
   const link = useQuery([], () => call<any>("cli_link_status"), []);
   const profiles = useQuery(["profiles"], () => call<any[]>("profile_list"), []);
-  const audit = useQuery(["control_confirm", "runs"], () => call<any[]>("control_audit_list", { limit: 20 }), []);
+  const audit = useQuery(["control_confirm", "runs", "remote"], () => call<any[]>("control_audit_list", { limit: 20 }), []);
   const [confirmLink, setConfirmLink] = useState(false);
   const l = link.data;
   const agentName = (id: string) => (profiles.data ?? []).find((p) => p.id === id)?.name ?? tr(`（削除済み ${id}）`, `(deleted ${id})`);
@@ -363,7 +365,7 @@ function YokeCliSettings({ allowed, allowedOpen }: { allowed: string[]; allowedO
                     {fmtRelative(a.at)}
                   </td>
                   <td className="mono small">{a.method}</td>
-                  <td className="small">{a.callerKind === "run" ? (a.callerLabel ?? tr("セッション", "Sessions")) : tr("人", "Person")}</td>
+                  <td className="small">{a.callerKind === "run" ? (a.callerLabel ?? tr("セッション", "Sessions")) : a.callerKind === "device" ? (a.callerDevice ?? tr("スマホ", "Phone")) : tr("人", "Person")}</td>
                   <td className="mono small ellipsis">{a.target ?? ""}</td>
                   <td>
                     <Pill tone={tone} title={a.message ?? undefined}>
@@ -509,36 +511,6 @@ function AppearanceSettings({ s, setS, save }: { s: any; setS: (v: any) => void;
   );
 }
 
-/** 文字の設定。欄を離れる・Enter で保存する（DEC-94：設定は変えたらすぐ保存し、保存ボタンを置かない） */
-function TextSetting({ label, hint, note, value, onSave, type = "text", multiline, mono, ...rest }: { label: string; hint?: string; note?: ReactNode; value: string; onSave: (v: string) => unknown; type?: "text" | "number"; multiline?: boolean; mono?: boolean; placeholder?: string; list?: string; min?: number; max?: number }) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
-  const commit = async () => {
-    if (text === value) return;
-    if ((await onSave(text)) === false) setText(value);
-  };
-  return (
-    <Field label={label} hint={hint} note={note}>
-      {multiline ? (
-        <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} onBlur={commit} spellCheck={false} />
-      ) : (
-        <input
-          {...rest}
-          type={type}
-          className={mono ? "mono" : undefined}
-          value={text}
-          spellCheck={false}
-          onChange={(e) => setText(e.target.value)}
-          onBlur={commit}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
-          }}
-        />
-      )}
-    </Field>
-  );
-}
-
 /** 設定の読み込みと保存。失敗したら false を返し、表示を保存済みの値へ戻す */
 function useSettings() {
   const toast = useUi((s) => s.toast);
@@ -673,6 +645,7 @@ function GeneralSettings() {
           <TextSetting label={tr("古い値（分）", "Stale after (minutes)")} hint={tr("取得からこの時間が過ぎた利用枠を「古い値」とします", "Usage limits older than this are shown as Stale")} type="number" value={String(s.quotaStaleMinutes)} onSave={(v) => save({ quotaStaleMinutes: num(v) })} />
         </div>
       </Card>
+      <PhoneSettings enabled={s.remoteEnabled === true} publicHost={s.remotePublicHost ?? ""} save={save} />
       <KeyboardSettings s={s} save={save} />
       <Card title={tr("アプリ", "App")}>
         <TextSetting label={tr("タイムゾーン", "Time zone")} hint={tr("日別の集計の区切り", "Where each day starts in daily totals")} value={s.timezone ?? ""} onSave={(v) => save({ timezone: v.trim() })} />

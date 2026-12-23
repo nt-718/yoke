@@ -19,7 +19,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | `{ screen: "settings" }`・`{ screen: "settings", id: "cli" }` など（id はタブ） |
-| コード | `src/features/settings/Settings.tsx` › `Settings`・`SettingsSearchResults`・`ReturnBanner`・`GeneralSettings`・`KeyboardSettings`・`ExternalAppSettings`・`AiWorkSettings`・`DisplaySettings`・`AppearanceSettings`・`CliSettings`・`CliExtraSettings`・`YokeCliSettings`・`DataSettings`・`DiagSettings`・`TextSetting`・`useSettings`。キーの欄は `HotkeyField.tsx` |
+| コード | `src/features/settings/Settings.tsx` › `Settings`・`SettingsSearchResults`・`ReturnBanner`・`GeneralSettings`・`KeyboardSettings`・`ExternalAppSettings`・`AiWorkSettings`・`DisplaySettings`・`AppearanceSettings`・`CliSettings`・`CliExtraSettings`・`YokeCliSettings`・`DataSettings`・`DiagSettings`・`useSettings`。キーの欄は `HotkeyField.tsx`、スマホのカードは `PhoneSettings.tsx` › `PhoneSettings`。文字の欄は `src/features/settings/TextSetting.tsx` › `TextSetting` |
 | 入口 | サイドメニューの「設定」・⌘,・g ,・ダッシュボードと開始ダイアログの「設定」（CLI のタブ） |
 | データ | `settings_get`・`settings_update`・`agent_list`・`agent_detect`・`agent_select`・`agent_register_manual`・`external_apps`・バックアップ・保持期間・診断・受信の IPC |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
@@ -31,7 +31,7 @@
 設定
 ├ 元の作業へ戻る帯 set.return
 ├ タブ・検索 set.tabs
-├ 一般 set.general     … 作業フォルダ・モデル・文脈・通知・キーボード・アプリ・アプリ連携・課題・次の指示の候補
+├ 一般 set.general     … 作業フォルダ・モデル・文脈・通知・スマホ・キーボード・アプリ・アプリ連携・課題・次の指示の候補
 ├ 表示 set.display     … 表示（言語・配色・表示倍率・透過・ぼかし・タイトルバー）・端末
 ├ CLI set.cli          … CLI の検出・能力・利用枠・計測の既定・追加の PATH・yoke-cli
 ├ データ set.data      … 保持期間・バックアップ・復元
@@ -76,6 +76,11 @@ CLI が見つからないときに、開始ダイアログから設定へ寄り�
 | `set.general.autocompact` | 「自動で圧縮する量」 | 入力欄・選択 | 書く | CLI ごとの意味はホバー（DEC-147） |
 | `set.general.notify` | 「通知」：「macOS通知」「承認待ち」「入力待ち」「異常終了」「利用枠」 | 切替 | 入れる・外す | macOS 通知を切ると下は押せない |
 | `set.general.quota` | 「しきい値（%）」「古い値（分）」 | 入力欄 | 書く | 利用枠の通知・「古い値」の判断 |
+| `set.general.phone` | 「スマホ」：「スマホから使う」 | 切替 | 入れる → スマホの画面を配り始める（設定 `remoteEnabled`） | 既定はオフ。動いていれば開く場所を出す（スマホで開く名前がなければ「いまはこの Mac の中からだけ開けます」）。待ち受けられなければ理由をアンバーで（DEC-230） |
+| `set.general.phone.link` | 「外出先のスマホからも開けるようにする」：Tailscale の3つの手順（「入手する ↗」・コマンドとコピー・「この名前で開く」・「スマホで開く名前」） | 表示・ボタン・入力欄 | 「この名前で開く」→ 見つけた Mac の名前を設定 `remotePublicHost` に入れる | 済んだ段は番号を ✓ に。すべて済めば手順を消し、開く場所とコピーだけを出す。入っていない・つながっていない・別のものを開いている・確かめられない、を段の下に出す。コマンドの下に、Mac の名前が公開の証明書の記録に載ることをアンバーで出す。Funnel でインターネットに公開されていれば赤で（DEC-231） |
+| `set.general.phone.register` | 「スマホを登録」 | ボタン | 押す → 合言葉と、登録の画面を開く QR を出す。「やめる」で消す | 動いているとき。5分で消える。QR はスマホで開く名前があるとき |
+| `set.general.phone.request` | 登録の確認（端末の名前・4桁の番号）：「登録する」「断る」 | ボタン | 「登録する」→ その端末から使えるようにする | スマホが合言葉を入れたとき |
+| `set.general.phone.device` | 登録した端末の行（名前・「最後に使用」・「未使用」）・「解除」 | 表示・ボタン | 押す → 確認のあと、その端末から使えなくする | |
 | `set.general.keyboard` | 「キーボード」：「vim キー」・「キー一覧」 | 切替・ボタン | 切り替える。「キー一覧」→ キー一覧 | |
 | `set.general.hotkey` | 「yoke を呼ぶキー」 | キーの欄 | 押す → 組み合わせを登録（Esc でやめる） | どのアプリからでも効く。対応待ちがあれば移り、なければ表示／非表示。未設定なら「未設定」 |
 | `set.general.app` | 「アプリ」：「タイムゾーン」「閉じても動かし続ける」 | 入力欄・切替 | 書く・切り替える | タイムゾーンは日別の集計の区切り |
@@ -119,7 +124,7 @@ CLI が見つからないときに、開始ダイアログから設定へ寄り�
 | `set.cli.quota` | 「利用枠」「アカウント」「Codexアカウント」・「取得」 | 表示・ボタン | 押す → 取り直す | 読み取り専用。セッションへは割り当てない |
 | `set.cli.integ` | 計測の既定：「承認待ち・応答終了」「コンテキスト・利用枠」（既存の status line の扱い）「トークン・推定費用」 | 切替・選択 | 切り替える。カードの見出し「計測の既定」のホバー → エージェントを選ばない起動の既定で、開始ダイアログでその起動だけ変えられること、エージェントで起動するときはエージェントの計測を使うこと | エージェントを選ばない起動の既定（開始ダイアログの最初の値）。名前と補足は `shared/integration.ts`（DEC-195） |
 | `set.cli.path` | 追加の PATH：ログインシェルから読み込む・「追加のフォルダ」 | ボタン・入力欄 | 押す → ログインシェルの起動ファイルを動かして読む。書く（1行に1つ、絶対パス） | |
-| `set.cli.yoke-cli` | yoke-cli：PATH への追加・「常に許可」・「最近の操作」 | ボタン・表示 | 「PATH に追加」→ シェルの設定に足す | 承認を代わりに行わないことの説明（DEC-69） |
+| `set.cli.yoke-cli` | yoke-cli：PATH への追加・「常に許可」・「最近の操作」 | ボタン・表示 | 「PATH に追加」→ シェルの設定に足す | 承認を代わりに行わないことの説明（DEC-69）。最近の操作には、スマホからの操作も端末の名前つきで並ぶ（DEC-230） |
 
 ### データ（Data） `set.data`
 

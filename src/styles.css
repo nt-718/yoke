@@ -1396,6 +1396,30 @@ table.tbl {
   color: var(--red);
   background: var(--red-dim);
 }
+/* スマホから開けるようにする手順（DEC-231）。済んだものは番号を ✓ にする */
+.phone-steps {
+  margin: 4px 0 10px;
+  padding-left: 22px;
+}
+.phone-steps > li {
+  margin-bottom: 8px;
+}
+/* アプリの画面（WebKit）は ::marker の content に対応しないので、印は list-style-type で替える */
+.phone-steps > li.done {
+  list-style-type: "✓ ";
+}
+.phone-steps > li.done::marker {
+  color: var(--done);
+}
+/* コピーは、載せなくても見えるようにする */
+.phone-copy .msg-act {
+  opacity: 1;
+}
+.phone-steps code {
+  padding: 4px 6px;
+  background: var(--bg-deep);
+  overflow-wrap: anywhere;
+}
 /* 確認の一覧（KV）のすぐ下に置かれたときの間隔 */
 .kv + .notice {
   margin-top: 10px;

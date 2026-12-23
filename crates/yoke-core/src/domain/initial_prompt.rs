@@ -91,7 +91,7 @@ pub fn public_label(chars: usize) -> String {
 }
 
 /// `update` のような英数字1語は、`--` の後でもサブコマンドとして扱うCLIがある（commander）。
-fn looks_like_subcommand(s: &str) -> bool {
+pub fn looks_like_subcommand(s: &str) -> bool {
     let mut cs = s.chars();
     cs.next().is_some_and(|c| c.is_ascii_alphanumeric())
         && cs.all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':'))
