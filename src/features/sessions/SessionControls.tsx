@@ -1,11 +1,12 @@
 // チャットの入力欄の下：モデル・effort・権限モードの切り替え（Claude Codeのみ。DEC-118・DEC-205）。
 // 出すかどうかは session_mode_get の能力（modelSwitch・supported）で決める（DEC-175）。
+// まだ分からないモデル・権限モードは出さない（「不明」や項目名だけを並べない。DEC-223）。
 import { useEffect, useState } from "react";
 import { call, errorMessage, onDomainChanged } from "../../shared/ipc";
 import { useUi } from "../../shared/store";
 import { tr } from "../../shared/i18n";
 import { MODEL_ALIASES } from "../assistant/context";
-import { EFFORT_LEVELS, blockedMessage, canSwitchModel, effortCommand, modeLabel, modelCommand, type ModeInfo } from "./switchModes";
+import { EFFORT_LEVELS, blockedMessage, canSwitchModel, effortCommand, effortLabel, modeLabel, modelCommand, showsMode, type ModeInfo } from "./switchModes";
 
 /** このアプリで送った effort（run ごと）。CLI の今の値は読めないため、送ったものを「送った値」として出す（DEC-205） */
 const sentEffort = new Map<string, string>();
@@ -76,8 +77,7 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
     }
   };
 
-  const supported = info?.supported === true;
-  const why = info && supported ? blockedMessage(info) : null;
+  const why = info && showsMode(info) ? blockedMessage(info) : null;
   const off = disabled || busy;
   const offWhy = disabled ? tr("応答中・承認待ちの間は切り替えられません", "Can't switch while the CLI is responding or waiting for an answer") : undefined;
   return (
@@ -88,16 +88,16 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
           {modelLabel}
         </span>
       )}
-      {canSwitchModel(info) && (
+      {canSwitchModel(info) && modelLabel && (
         <select
           className="composer-select"
           aria-label={tr("モデルを切り替える", "Switch model")}
           title={offWhy ?? tr("このセッションのモデル。選ぶと /model を送ります", "This session's model. Choosing one sends /model")}
           value=""
-          disabled={off || !modelLabel}
+          disabled={off}
           onChange={(e) => void switchModel(e.target.value)}
         >
-          <option value="">{modelLabel ?? tr("モデル不明", "Model unknown")}</option>
+          <option value="">{modelLabel}</option>
           {MODEL_ALIASES.map((m) => (
             <option key={m} value={m}>
               {m}
@@ -109,12 +109,12 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
         <select
           className="composer-select"
           aria-label={tr("effort を切り替える", "Switch effort")}
-          title={offWhy ?? tr("推論の労力。選ぶと /effort を送ります（表示はこの画面から送った値。起動時の値や端末で変えた値は出ません）", "Reasoning effort. Choosing one sends /effort (shows the value sent from here; values set at launch or in the terminal aren't shown)")}
+          title={offWhy ?? tr("推論の労力。選ぶと /effort を送ります（表示はこの画面で送った値か、起動時の指定。指定がなければ「既定」。端末で変えた値は出ません）", "Reasoning effort. Choosing one sends /effort (shows the value sent from here or set at launch, otherwise “default”; changes made in the terminal aren't shown)")}
           value=""
           disabled={off}
           onChange={(e) => void switchEffort(e.target.value)}
         >
-          <option value="">{effort ? `effort ${effort}` : "effort"}</option>
+          <option value="">{effortLabel(effort, info?.effort)}</option>
           {EFFORT_LEVELS.map((x) => (
             <option key={x} value={x}>
               {x}
@@ -122,17 +122,18 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
           ))}
         </select>
       )}
-      {supported && (
+      {info && showsMode(info) && (
         <select
           className="composer-select"
           aria-label={tr("権限モードを切り替える", "Switch permission mode")}
           title={offWhy ?? why ?? tr("権限モード。選ぶと Shift+Tab を送り、着いたことを確かめながら切り替えます", "Permission mode. Choosing one sends Shift+Tab and checks that it lands")}
-          value={info?.mode && info.modes?.includes(info.mode) ? info.mode : ""}
-          disabled={off || !info?.switchable}
+          value={info.mode && info.modes?.includes(info.mode) ? info.mode : ""}
+          disabled={off || !info.switchable}
           onChange={(e) => void switchMode(e.target.value)}
         >
-          {!(info?.mode && info.modes?.includes(info.mode)) && <option value="">{info?.mode ? modeLabel(info.mode) : tr("モード不明", "Mode unknown")}</option>}
-          {(info?.modes ?? []).map((m) => (
+          {/* 循環にないモード（bypassPermissions など）は、選択肢にない今の値として見せる */}
+          {info.mode && !info.modes?.includes(info.mode) && <option value="">{modeLabel(info.mode)}</option>}
+          {(info.modes ?? []).map((m) => (
             <option key={m} value={m}>
               {modeLabel(m)}
             </option>

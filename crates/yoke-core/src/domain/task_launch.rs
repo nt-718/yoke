@@ -135,6 +135,17 @@ pub fn with_effort(
     Ok(out)
 }
 
+/// 起動の引数の `--effort` の値（なければ None。チャットの effort の表示に使う。DEC-223）
+pub fn launched_effort(argv: &[String]) -> Option<&'static str> {
+    argv.iter().enumerate().find_map(|(i, a)| {
+        if a == "--effort" {
+            argv.get(i + 1).and_then(|v| normalize_effort(v))
+        } else {
+            a.strip_prefix("--effort=").and_then(normalize_effort)
+        }
+    })
+}
+
 /// エージェントの追加の引数に権限モードを入れる。もとの `--permission-mode` は置き換える。
 /// 確認を省く指定（`--dangerously-skip-permissions` など）があれば入れずにエラー（どちらが効くか分からないため）。
 pub fn with_permission_mode(argv: &[String], mode: &str) -> Result<Vec<String>, String> {
@@ -223,6 +234,18 @@ mod tests {
             with_effort(&[], "max", &Default::default()).unwrap(),
             v(&["--effort", "max"])
         );
+    }
+
+    #[test]
+    fn launched_effort_reads_both_forms() {
+        assert_eq!(launched_effort(&v(&["--effort", "High"])), Some("high"));
+        assert_eq!(
+            launched_effort(&v(&["--verbose", "--effort=max"])),
+            Some("max")
+        );
+        assert_eq!(launched_effort(&v(&["--model", "opus"])), None);
+        assert_eq!(launched_effort(&v(&["--effort"])), None);
+        assert_eq!(launched_effort(&v(&["--effort", "huge"])), None);
     }
 
     #[test]

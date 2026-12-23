@@ -142,10 +142,10 @@ pdf.js を要るときに読み込み、画面の近くのページだけを描�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ViewPane.tsx` › `ViewPane`（`type: "changes"`）、中身は `sessions/ChangesPanel.tsx` › `ChangesPanel`（`onPick` なし）。差分は `ui.UnifiedDiff` |
+| コード | `ViewPane.tsx` › `ViewPane`（`type: "changes"`）、中身は `sessions/ChangesPanel.tsx` › `ChangesPanel`（`onPick` なし）。差分は `ui.UnifiedDiff`、行へのコメントは `comments/DiffComments.tsx` › `DiffComments` |
 | データ | `git_changes`・`git_diff`・`git_op`（stage_hunk・unstage_hunk・discard_hunk） |
 | 状態 | 選んだファイルと差分の種類はペインごとに覚える。同じ対象の自動更新中は表示済みの差分を保ち、結果が届いてから更新する。別の作業場所・リポジトリ・ファイル・差分の種類に切り替えたら、前の差分とハンクの操作は隠す。差分を読めなければ失敗の枠 |
-| 関連 | DEC-27・DEC-32・DEC-142・DEC-181 |
+| 関連 | DEC-27・DEC-32・DEC-142・DEC-181・DEC-226 |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -153,6 +153,7 @@ pdf.js を要るときに読み込み、画面の近くのページだけを描�
 | `view.diff.back` | 「一覧に戻る」 | ボタン | 押す → 同じペインで一覧を出す | ファイルを選んでいるとき |
 | `view.diff.refresh` | 更新 | ボタン | 押す → 選んだ差分を読み直す | ファイルを選んでいるとき |
 | `view.diff.path` | 選んだファイルのパス | 表示 | — | |
+| `view.diff.dest` | コメントの件数・送り先・» | 選択・ボタン | `view.file.dest`・`view.file.dest-open` と同じ | 差分にコメントを付けたとき（DEC-226） |
 | `view.diff.open-in` | 外部アプリで開く ▾ | ボタン | 押す → 既定のエディタで開く。▾ → アプリを選ぶ | |
 | `view.diff.kind` | 「ステージ済み」「未ステージ」「未追跡」「基準から」 | バッジ | — | |
 | `view.diff.note` | ハンクの注記 | 表示 | — | ハンクの操作ができないときの理由 |
@@ -160,7 +161,8 @@ pdf.js を要るときに読み込み、画面の近くのページだけを描�
 | `view.diff.hunk-discard` | ↺ | ボタン（危険） | 押す → 確認のあと、このハンクを作業ツリーから戻す | 未ステージの差分。ファイルの行の破棄と同じ記号（DEC-177） |
 | `view.diff.hunk-unstage` | − | ボタン | 押す → このハンクのステージを外す | ステージ済みの差分（DEC-177） |
 | `view.diff.hunk-open` | この位置をエディタで開く | ボタン | 押す → エディタのその行 | |
-| `view.diff.body` | 差分 | 表示 | — | 大きすぎる・バイナリ・途中までは、その旨を出す |
+| `view.diff.comment` | 行へのコメント（吹き出し） | ボタン | 押す → その行に書く欄を開く（付けてある行なら直す） | 行にマウスを乗せたとき、行番号の左に1つ。稼働中のセッションがあるとき。書きかけの間は出さない（DEC-226） |
+| `view.diff.body` | 差分 | 表示 | 文字を選ぶ → 「コメント」（`view.comment`） | 大きすぎる・バイナリ・途中までは、その旨を出す |
 
 ### ページのペイン（Page pane） `view.page`
 
@@ -224,18 +226,18 @@ pdf.js を要るときに読み込み、画面の近くのページだけを描�
 
 ### コメント（Comments） `view.comment`
 
-Markdown の文字を選んでコメントを付け、入力欄の本文と1通にまとめて送ります（引用＋コメントの一覧。DEC-129）。チャットの返答・計画の確認カード・ファイル表示の Markdown で使えます。書く欄と「コメント」のボタンはアプリに1つです。
+Markdown か差分の文字を選んでコメントを付け、入力欄の本文と1通にまとめて送ります（引用＋コメントの一覧。DEC-129）。チャットの返答・計画の確認カード・ファイル表示の Markdown・変更の差分で使えます。差分では行を指しても付けられ、消した行は「変更前の n 行目」と伝えます（DEC-226）。書く欄と「コメント」のボタンはアプリに1つです。
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `comments/Comments.tsx` › `CommentHost`・`CommentChips`・`useCommentable`・`useCommentPaint`。まとめ方は `comments/model.ts`、置き場所は `comments/store.ts` |
+| コード | `comments/Comments.tsx` › `CommentHost`・`CommentChips`・`useCommentable`・`useCommentPaint`。まとめ方は `comments/model.ts`、置き場所は `comments/store.ts`、送り先（ファイル表示・差分）は `comments/dest.tsx` › `useCommentDest` |
 | データ | 画面の中だけ（送るまでセッションごとの箱に置く） |
 | 状態 | 付けた範囲を色で示す。送るか外すまで残る |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `view.comment.button` | 「コメント」 | ボタン | 押す → 書く欄を開く | 文字を選んだとき、そのそばに出す。ホバー → 「選んだ部分にコメントを付けます」 |
-| `view.comment.input` | 書く欄 | 入力欄 | Enter → 決める。⇧Enter → 改行。Esc → やめる | |
+| `view.comment.input` | 書く欄 | 入力欄 | Enter → 決める。⇧Enter → 改行。Esc → やめる | 上に引用。差分では行番号も出す |
 | `view.comment.save` | 「追加」／「保存」 | ボタン | 押す → コメントを付ける／直す | |
 | `view.comment.cancel` | 「やめる」 | ボタン | 押す → 閉じる | |
 | `view.comment.chip` | コメントの札 | 表示 | 押す → 直す。× → 外す | 入力欄の「添えるもの」・計画のカードに並べる |

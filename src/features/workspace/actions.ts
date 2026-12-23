@@ -7,7 +7,7 @@ import { baseName } from "../viewer/model";
 import { useDrafts } from "../../shared/drafts";
 import * as reg from "../terminal/registry";
 import { editorAt, isProjectEditor, type EditorInfo } from "../projects/editorPlaces";
-import { newEmptyPane, openRunInWorkspace, useWorkspace, wsApply } from "./store";
+import { closePanes, newEmptyPane, openRunInWorkspace, reopenClosed, useWorkspace, wsApply } from "./store";
 import { tr } from "../../shared/i18n";
 import { openFind } from "../find/store";
 import { cyclePageTabs, focusScreenSearch } from "../../shared/listnav";
@@ -29,6 +29,7 @@ export type WsCommand =
   | "next-attention"
   | "close"
   | "close-ended"
+  | "reopen-closed"
   | "shell"
   | "editor"
   | "view-file"
@@ -89,6 +90,10 @@ export function runWsCommand(cmd: WsCommand) {
       break;
     case "close-ended":
       void closeEndedPanes();
+      break;
+    case "reopen-closed":
+      // 最後に閉じたタブ・ペイン（DEC-224）。シェル・エディタは閉じたときに終了しているので戻さない
+      if (!reopenClosed()) ui.toast("info", tr("開き直せるタブはありません（シェルとエディタは、閉じると終了するため戻せません）", "No closed tab to reopen (shells and editors exit when closed, so they can't be restored)"));
       break;
     case "close": {
       // ワークスペース表示中はペイン（最後の1つならタブ）を閉じる。CLIは停止しない（シェルは終了する）。
@@ -171,7 +176,12 @@ export async function closeEndedPanes() {
     ]);
     const live = new Set(rows.filter((r) => ["starting", "running", "stopping"].includes(r.processState)).map((r) => r.runId));
     const liveShells = new Set(shells.filter((s) => s.live).map((s) => s.id));
-    wsApply((ws) => L.removePanes(ws, (p) => (!!p.runId && ids.includes(p.runId) && !live.has(p.runId)) || (!!p.shell && shellIds.includes(p.shell.id) && !liveShells.has(p.shell.id))));
+    const ended = (p: L.PaneNode) => (!!p.runId && ids.includes(p.runId) && !live.has(p.runId)) || (!!p.shell && shellIds.includes(p.shell.id) && !liveShells.has(p.shell.id));
+    // タブごとに閉じる（⇧⌘T でタブ単位に開き直せるように。DEC-224）
+    for (const t of useWorkspace.getState().ws.tabs) {
+      const gone = L.panesOf(t.root).filter(ended).map((p) => p.id);
+      if (gone.length) closePanes(t.id, gone);
+    }
   } catch (e) {
     useUi.getState().toast("error", errorMessage(e));
   }
@@ -377,13 +387,7 @@ export async function requestClosePanes(tabId: string, paneIds: string[], wholeT
   const panes = L.panesOf(tab.root).filter((p) => paneIds.includes(p.id));
   const shellIds = panes.map((p) => p.shell?.id).filter((x): x is string => !!x);
   const dirty = panes.filter((p) => st.taskDrafts[p.id]?.dirty);
-  const doClose = () =>
-    wsApply((ws) => {
-      if (wholeTab) return L.closeTab(ws, tabId);
-      let next = ws;
-      for (const p of paneIds) next = L.closePane(next, tabId, p);
-      return next;
-    });
+  const doClose = () => closePanes(tabId, paneIds, wholeTab);
   let busy: any[] = [];
   try {
     if (shellIds.length) busy = (await call<any[]>("shell_list", { ids: shellIds })).filter((s) => s.live && s.busy);

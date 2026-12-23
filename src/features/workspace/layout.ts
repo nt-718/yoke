@@ -634,6 +634,69 @@ export function closePane(ws: Workspace, tabId: string, paneId: string): Workspa
   return updateTab(ws, tabId, (t) => ({ ...t, root, focus, zoom }));
 }
 
+// ---- 閉じたタブ・ペインを開き直す（DEC-224） ----
+
+/** 閉じたタブ・ペインの控え。閉じる前のタブの形をそのまま持つ */
+export interface ClosedPanes {
+  tab: Tab;
+  /** タブの並びの中の位置 */
+  index: number;
+  /** 閉じたペイン（閉じる操作の対象。残したペインは含まない） */
+  paneIds: string[];
+}
+
+/** 開き直せるペインか。シェル・エディタは閉じたときに終了しているので戻せない。空のペインは戻す意味がない */
+function reopenable(p: PaneNode): boolean {
+  return !!p.runId || !!p.view;
+}
+
+/** 閉じる前に控えを作る。開き直せるペインが1つもなければ null */
+export function closedPanes(ws: Workspace, tabId: string, paneIds: string[]): ClosedPanes | null {
+  const index = ws.tabs.findIndex((t) => t.id === tabId);
+  if (index < 0) return null;
+  const tab = ws.tabs[index];
+  if (!panesOf(tab.root).some((p) => paneIds.includes(p.id) && reopenable(p))) return null;
+  return { tab, index, paneIds };
+}
+
+/** ペインを除いた形。残るものがなければ null */
+function pruned(root: LayoutNode, drop: (p: PaneNode) => boolean): LayoutNode | null {
+  let next: LayoutNode | null = root;
+  for (const p of panesOf(root)) if (next && drop(p)) next = removePane(next, p.id);
+  return next;
+}
+
+/**
+ * 控えから開き直す。元のタブが残っていて閉じたあとに形が変わっていなければ、元の分割の位置へ戻す。
+ * そうでなければ、閉じたペインだけのタブを元の並びの位置に作る。
+ * すでに表示しているセッション（別ウィンドウを含む）は戻さない（1つの端末は1か所にだけ表示する）。戻すものがなければ null
+ */
+export function reopenPanes(ws: Workspace, c: ClosedPanes): Workspace | null {
+  const shownRuns = new Set([...allRunIds(ws), ...windowsOf(ws).flatMap((w) => allRunIds(windowWorkspace(w)))]);
+  const closed = (p: PaneNode) => c.paneIds.includes(p.id);
+  const lost = (p: PaneNode) => closed(p) && (!reopenable(p) || (!!p.runId && shownRuns.has(p.runId)));
+  const back = panesOf(c.tab.root).filter((p) => closed(p) && !lost(p));
+  if (back.length === 0) return null;
+  const focus = (back.find((p) => p.id === c.tab.focus) ?? back[0]).id;
+  const cur = ws.tabs.find((t) => t.id === c.tab.id);
+  if (cur) {
+    const kept = panesOf(c.tab.root).filter((p) => !closed(p));
+    const now = panesOf(cur.root);
+    const root = pruned(c.tab.root, lost);
+    if (root && now.length === kept.length && now.every((p, i) => p.id === kept[i].id)) {
+      // 残っていたペインは今の中身を使う（閉じたあとにページを移っていても巻き戻さない）
+      const merged = now.reduce<LayoutNode>((n, p) => replacePane(n, p.id, () => p), root);
+      return { ...updateTab(ws, cur.id, (t) => ({ ...t, root: merged, focus, zoom: null })), active: cur.id };
+    }
+  }
+  const root = pruned(c.tab.root, (p) => !back.includes(p));
+  if (!root) return null;
+  const tab: Tab = { id: cur ? newId("t") : c.tab.id, root, focus, zoom: null };
+  const tabs = [...ws.tabs];
+  tabs.splice(Math.min(cur ? ws.tabs.indexOf(cur) + 1 : c.index, tabs.length), 0, tab);
+  return { ...ws, tabs, active: tab.id };
+}
+
 export function closeFocused(ws: Workspace): Workspace {
   const t = activeTab(ws);
   return t ? closePane(ws, t.id, t.focus) : ws;

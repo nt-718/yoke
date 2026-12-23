@@ -779,3 +779,85 @@ describe("タブの別ウィンドウ（DEC-210）", () => {
     expect(back.windows).toEqual([]);
   });
 });
+
+describe("閉じたタブ・ペインを開き直す（DEC-224）", () => {
+  const split3 = () => {
+    let ws = L.openRun(L.emptyWorkspace(), "a");
+    ws = L.openRun(ws, "b", "row");
+    return L.openRun(ws, "c", "col");
+  };
+  const close = (ws: L.Workspace, tabId: string, ids: string[]) => ids.reduce((w, id) => L.closePane(w, tabId, id), ws);
+
+  it("分割の中のペインは、元の位置と大きさへ戻す", () => {
+    const ws = split3();
+    const t = tab0(ws);
+    const b = L.locateRun(ws, "b")!.paneId;
+    const entry = L.closedPanes(ws, t.id, [b])!;
+    const after = L.reopenPanes(close(ws, t.id, [b]), entry)!;
+    expect(tab0(after).root).toEqual(t.root);
+    expect(L.focusedPane(after)?.runId).toBe("b");
+  });
+
+  it("タブごと閉じたら、元の並びの位置に同じ形で戻す", () => {
+    let ws = split3();
+    const t = tab0(ws);
+    ws = L.openRun(ws, "x", "tab");
+    const entry = L.closedPanes(ws, t.id, L.panesOf(t.root).map((p) => p.id))!;
+    const after = L.reopenPanes(L.closeTab(ws, t.id), entry)!;
+    expect(after.tabs.map((x) => x.id)).toEqual(ws.tabs.map((x) => x.id));
+    expect(after.active).toBe(t.id);
+    expect(tab0(after).root).toEqual(t.root);
+  });
+
+  it("閉じたあとに形が変わっていれば、閉じたペインだけのタブを隣に作る", () => {
+    const ws = split3();
+    const t = tab0(ws);
+    const b = L.locateRun(ws, "b")!.paneId;
+    const entry = L.closedPanes(ws, t.id, [b])!;
+    const changed = L.openRun(close(ws, t.id, [b]), "d", "row");
+    const after = L.reopenPanes(changed, entry)!;
+    expect(after.tabs).toHaveLength(2);
+    expect(after.tabs[1].id).not.toBe(t.id);
+    expect(runsIn(after)).toEqual(["b"]);
+    expect(L.panesOf(after.tabs[0].root).map((p) => p.runId)).toEqual(L.panesOf(changed.tabs[0].root).map((p) => p.runId));
+  });
+
+  it("残っていたペインは、閉じたあとに移った先のページのまま", () => {
+    let ws = L.openView(L.emptyWorkspace(), L.pageView("dashboard"));
+    ws = L.openRun(ws, "a", "row");
+    const t = tab0(ws);
+    const page = L.panesOf(t.root).find((p) => p.view)!.id;
+    const a = L.locateRun(ws, "a")!.paneId;
+    const entry = L.closedPanes(ws, t.id, [a])!;
+    const moved = L.setPaneView(close(ws, t.id, [a]), t.id, page, L.pageView("usage"));
+    const after = L.reopenPanes(moved, entry)!;
+    const v = L.findPane(after, page)!.pane.view;
+    expect(v?.type === "page" && v.screen).toBe("usage");
+    expect(runsIn(after)).toContain("a");
+  });
+
+  it("シェル・エディタと空のペインは戻さない。それだけなら控えを作らない", () => {
+    let ws = L.openRun(L.emptyWorkspace(), "a");
+    ws = L.openShell(ws, { id: "sh_1", target: "run:a", label: "x" }, "row");
+    const t = tab0(ws);
+    const shell = L.panesOf(t.root).find((p) => p.shell)!.id;
+    expect(L.closedPanes(ws, t.id, [shell])).toBeNull();
+    const entry = L.closedPanes(ws, t.id, L.panesOf(t.root).map((p) => p.id))!;
+    const after = L.reopenPanes(L.closeTab(ws, t.id), entry)!;
+    expect(L.allShellIds(after)).toEqual([]);
+    expect(runsIn(after)).toEqual(["a"]);
+    const empty = L.addTab(L.emptyWorkspace(), null);
+    expect(L.closedPanes(empty, empty.active!, [tab0(empty).focus])).toBeNull();
+  });
+
+  it("すでに表示しているセッション（別ウィンドウを含む）は、もう1つ出さない", () => {
+    const ws = L.openRun(L.openRun(L.emptyWorkspace(), "a"), "b", "tab");
+    const t = tab0(ws);
+    const entry = L.closedPanes(ws, t.id, [t.focus])!;
+    const closed = L.closeTab(ws, t.id);
+    expect(L.reopenPanes(L.openRun(closed, "b", "tab"), entry)).toBeNull();
+    const again = L.openRun(closed, "b", "tab");
+    const inWindow = L.detachTab(again, again.active!).ws;
+    expect(L.reopenPanes(inWindow, entry)).toBeNull();
+  });
+});

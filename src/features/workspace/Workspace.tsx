@@ -199,7 +199,7 @@ export function Workspace() {
 
 // ---- タブバー ----
 
-function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: boolean) {
+function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: boolean, shown: boolean) {
   const ps = L.panesOf(t.root);
   const rs = ps.map((p) => (p.runId ? data.byId.get(p.runId) : null)).filter(Boolean) as any[];
   const shellPanes = ps.filter((p) => p.shell);
@@ -207,10 +207,11 @@ function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: 
   const view = focused?.view ?? ps.find((p) => p.view)?.view;
   const main = (ps.find((p) => p.id === t.focus)?.runId && data.byId.get(ps.find((p) => p.id === t.focus)!.runId!)) || rs[0] || null;
   const open = (id: string) => data.attention.filter((a) => a.runId === id && a.state !== "closed");
-  // 承認と入力の待ちは分けて数える。言葉はセッションの帯・ダッシュボードと同じ（DEC-195）。バッジは合わせた数
+  // 承認と入力の待ちは分けて数える。言葉はセッションの帯・ダッシュボードと同じ（DEC-195）
   const approvalsOnly = rs.reduce((n, r) => n + open(r.runId).filter((a) => a.kind === "approval").length, 0);
   const inputs = rs.reduce((n, r) => n + open(r.runId).filter((a) => a.kind === "input").length, 0);
-  const approvals = approvalsOnly + inputs;
+  // 件数のバッジは、画面に出ていないペインの分だけ。出ているペインには承認カードがあるので重ねない（DEC-225）
+  const waitingHidden = ps.filter((p) => p.runId && !(shown && (!t.zoom || t.zoom === p.id))).reduce((n, p) => n + open(p.runId!).filter((a) => a.kind === "approval" || a.kind === "input").length, 0);
   const errors = rs.reduce((n, r) => n + open(r.runId).filter((a) => a.kind === "error").length, 0);
   const acts = rs.map((r) => effectiveActivity(r.processState, r.activityState));
   let tone = "muted";
@@ -244,7 +245,7 @@ function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: 
   const color = projectColor(showView ? view.projectId : main?.projectId ?? (firstShell ? data.shells.get(firstShell.id)?.projectId : null));
   // お気に入りのタスク（DEC-139）のセッションは、タブの名前の前に★を出す
   const fav = !showView && !!main?.taskFavoriteAt;
-  return { main, count: ps.length, approvals, tone, label, unseen, title, sub, tip, color, fav };
+  return { main, count: ps.length, waitingHidden, tone, label, unseen, title, sub, tip, color, fav };
 }
 
 function TabBar({ ws, data, sideOpen, sideSuspended, onToggleSide }: { ws: L.Workspace; data: Data; sideOpen: boolean; sideSuspended: boolean; onToggleSide: () => void }) {
@@ -254,6 +255,7 @@ function TabBar({ ws, data, sideOpen, sideSuspended, onToggleSide }: { ws: L.Wor
   const [drop, setDrop] = useState<TabDrop | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const winDrag = useDragRegion();
+  const shownTabs = new Set(L.visibleTabs(ws).map((t) => t.id));
   useEffect(() => {
     // ほかの所に落とした・やめたときに印を消す（左メニューからのドラッグの終わりもここへ届く）
     const clear = () => setDrop(null);
@@ -303,7 +305,7 @@ function TabBar({ ws, data, sideOpen, sideSuspended, onToggleSide }: { ws: L.Wor
     >
       <div ref={list} className="wtabs-list" role="tablist" aria-label={tr("ワークスペースのタブ", "Workspace tabs")}>
         {ws.tabs.map((t, i) => {
-          const s = tabSummary(t, data, seen, t.id === ws.active);
+          const s = tabSummary(t, data, seen, t.id === ws.active, shownTabs.has(t.id));
           const mark = !drop ? "" : "onto" in drop ? (drop.onto === t.id ? "drop-onto" : "") : drop.gap === i ? "drop-before" : drop.gap === ws.tabs.length && i === ws.tabs.length - 1 ? "drop-after" : "";
           return (
             <div
@@ -344,9 +346,9 @@ function TabBar({ ws, data, sideOpen, sideSuspended, onToggleSide }: { ws: L.Wor
                 </span>
               </span>
               <span className="sr-only">{s.label}</span>
-              {s.approvals > 0 && (
+              {s.waitingHidden > 0 && (
                 <span className="wtab-badge" title={s.label}>
-                  {s.approvals}
+                  {s.waitingHidden}
                 </span>
               )}
               {s.unseen && <span className="wtab-new" title={tr("未確認の更新（応答終了・承認待ちなど）があります", "There are unseen updates (response finished, waiting for approval, etc.)")} aria-label={tr("未確認の更新あり", "Unseen updates")} />}

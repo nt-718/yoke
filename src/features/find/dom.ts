@@ -13,8 +13,8 @@ export type FindMatch = { itemId: string; order: number; el: HTMLElement; range:
 const BLOCK = new Set(["P", "DIV", "LI", "UL", "OL", "PRE", "TABLE", "TR", "TD", "TH", "BLOCKQUOTE", "H1", "H2", "H3", "H4", "H5", "H6", "BR", "HR", "SUMMARY", "DETAILS", "BUTTON"]);
 
 function skipped(el: Element): boolean {
-  // 長い依頼の開閉ボタン（DEC-222）は発言の文ではない
-  return el.getAttribute("aria-hidden") === "true" || el.classList.contains("ln") || el.classList.contains("sr-only") || el.classList.contains("msg-fold-btn");
+  // 長い依頼の開閉ボタン（DEC-222）は発言の文、差分のハンクのボタンは差分の文ではない
+  return el.getAttribute("aria-hidden") === "true" || el.classList.contains("ln") || el.classList.contains("sr-only") || el.classList.contains("msg-fold-btn") || el.classList.contains("dl-tools");
 }
 
 export interface Segment {

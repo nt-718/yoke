@@ -13,13 +13,10 @@ import { CsvView } from "./CsvView";
 import { HtmlView } from "./HtmlView";
 import { bytesOf, decodeText, fmtBytes, fileKindOf, headingSlug, isTextKind, KIND_LABEL, resolveRelative, textLines, viewKindOf, type FileKind } from "./model";
 import { tr } from "../../shared/i18n";
-import { sessionLabel } from "../../shared/format";
-import { useQuery } from "../../shared/useQuery";
-import { openRunInWorkspace, useWorkspace } from "../workspace/store";
-import * as L from "../workspace/layout";
 import { cmtAttrs } from "../comments/dom";
 import { useCommentable, useCommentPaint } from "../comments/Comments";
-import { runBox, useComments } from "../comments/store";
+import { CommentDestBar, useCommentDest } from "../comments/dest";
+import { runBox } from "../comments/store";
 import type { CommentSource } from "../comments/model";
 
 const PdfView = lazy(() => import("./PdfView").then((m) => ({ default: m.PdfView })));
@@ -90,7 +87,8 @@ export function FileView({ target, path, back, onOpen, openLines, line, onEdit }
   const { file, error, gone } = useFile(target, path);
   const [source, setSource] = useState(false);
   const kind = fileKindOf(path);
-  const dest = useCommentDest(target, path, kind === "markdown", file?.display ?? null);
+  // 送り先のセッションの場所（run:）で開いたファイルなら相対パス、それ以外はフルパス（ホームは ~）で伝える
+  const dest = useCommentDest({ target, kind: "file", key: `file:${target}:${path}`, here: path, elsewhere: file?.display ?? path, enabled: kind === "markdown" });
   const textual = isTextKind(kind);
   const formatted = textual && kind !== "text";
   const bytes = useMemo(() => (file ? bytesOf(file.base64) : null), [file]);
@@ -115,24 +113,7 @@ export function FileView({ target, path, back, onOpen, openLines, line, onEdit }
             {file.modifiedAt ? tr(` ・ ${fmtRelative(file.modifiedAt)}`, ` · ${fmtRelative(file.modifiedAt)}`) : ""}
           </span>
         )}
-        {dest.count > 0 && dest.runId && (
-          <span className="row small cmt-dest-wrap" title={tr("コメントは送り先の入力欄にあります", "The comments are in the destination's message box")}>
-            <Icon name="comment" size={12} />
-            {dest.count}
-            {dest.options.length > 1 ? (
-              <select className="cmt-dest" value={dest.runId} aria-label={tr("送り先", "Send to")} onChange={(e) => dest.choose(e.target.value)}>
-                {dest.options.map((o) => (
-                  <option key={o.runId} value={o.runId}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            ) : (
-              <span className="ellipsis cmt-dest">{dest.options[0]?.label}</span>
-            )}
-            <Button size="sm" variant="ghost" icon="jump" title={tr("送り先のセッションを開く", "Open the session to send to")} onClick={() => openRunInWorkspace(dest.runId!)} />
-          </span>
-        )}
+        <CommentDestBar dest={dest} />
         {formatted && (
           <Button size="sm" variant="ghost" icon={source ? "eye" : "source"} title={source ? tr("プレビュー（整えた表示に戻す）", "Preview (back to the formatted view)") : tr("原文（ファイルの文字をそのまま表示する）", "Source (show the file's raw text)")} onClick={() => setSource(!source)} />
         )}
@@ -206,41 +187,6 @@ function TextDoc({ text, line }: { text: string; line?: number }) {
       </div>
     </div>
   );
-}
-
-/**
- * ファイルへのコメント（DEC-129）の送り先：そのファイルを開いたセッション（run: の場所）→ 今のタブのセッション → ほかのワークスペースのセッション → 稼働中のほかのセッション。
- * コメントがあるうちは、それを入れたセッションを送り先に保つ（そのセッションが終わったら次の候補へ移す）。
- */
-function useCommentDest(target: string, path: string, enabled: boolean, display: string | null) {
-  const live = useQuery(["runs", "sessions"], () => (enabled ? call<any[]>("session_list", { filter: { liveOnly: true } }) : Promise.resolve([])), [enabled]);
-  const ws = useWorkspace((s) => s.ws);
-  const boxes = useComments((s) => s.boxes);
-  const move = useComments((s) => s.move);
-  const [pick, setPick] = useState<string | null>(null);
-  const key = `file:${target}:${path}`;
-  const options = useMemo(() => {
-    const own = target.startsWith("run:") ? target.slice(4) : null;
-    const tab = L.activeTab(ws);
-    const inTab = new Set(tab ? L.panesOf(tab.root).flatMap((p) => (p.runId ? [p.runId] : [])) : []);
-    const inWs = new Set(L.allRunIds(ws));
-    const rank = (id: string) => (id === own ? 0 : inTab.has(id) ? 1 : inWs.has(id) ? 2 : 3);
-    return (live.data ?? []).map((r) => ({ runId: String(r.runId), label: sessionLabel(r) })).sort((a, b) => rank(a.runId) - rank(b.runId));
-  }, [live.data, ws, target]);
-  const valid = (id: string | null) => !!id && options.some((o) => o.runId === id);
-  const holder =
-    Object.keys(boxes)
-      .find((b) => b.startsWith("run:") && boxes[b].some((c) => c.source.key === key))
-      ?.slice(4) ?? null;
-  const runId = valid(pick) ? pick : valid(holder) ? holder : (options[0]?.runId ?? null);
-  // 送り先のセッションの場所（run:）で開いたファイルなら相対パス、それ以外はフルパス（ホームは ~）で伝える
-  const label = runId && target === `run:${runId}` ? path : (display ?? path);
-  useEffect(() => {
-    if (holder && runId && holder !== runId) move(runBox(holder), runBox(runId), key, label);
-  }, [holder, runId, key, label, move]);
-  const count = runId ? (boxes[runBox(runId)] ?? []).filter((c) => c.source.key === key).length : 0;
-  const source: CommentSource = { kind: "file", key, label };
-  return { runId, options, count, source, choose: setPick };
 }
 
 function MarkdownDoc({ target, path, text, openLines, onOpen, comment }: { target: string; path: string; text: string; openLines?: boolean; onOpen: (path: string, line?: number) => void; comment: { box: string; source: CommentSource } | null }) {

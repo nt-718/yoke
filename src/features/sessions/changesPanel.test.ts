@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { ChangesPanel } from "./ChangesPanel";
+import { ChangesPanel, runsAt } from "./ChangesPanel";
 import * as L from "../workspace/layout";
 
-const fixture = vi.hoisted(() => ({ data: {} as any, ws: null as any, diff: undefined as any, refreshing: false }));
+const fixture = vi.hoisted(() => ({ data: {} as any, ws: null as any, diff: undefined as any, refreshing: false, live: [] as any[] }));
 vi.mock("../../shared/store", () => ({ useUi: (select: (state: any) => unknown) => select({ toast: vi.fn() }) }));
 vi.mock("../../shared/useQuery", () => ({
   useQuery: (entities: string[], _fetcher: unknown, deps: unknown[]) => ({
-    data: entities.length ? [] : deps.length > 1 ? fixture.diff : fixture.data,
+    data: entities.includes("sessions") ? fixture.live : entities.length ? [] : deps.length > 1 ? fixture.diff : fixture.data,
     loading: fixture.refreshing,
     reload: vi.fn(),
   }),
@@ -36,6 +36,7 @@ beforeEach(() => {
   fixture.ws = L.emptyWorkspace();
   fixture.diff = undefined;
   fixture.refreshing = false;
+  fixture.live = [];
 });
 
 function select(selection: L.ChangeSelection) {
@@ -140,5 +141,27 @@ describe("変更の一覧と選んだ差分", () => {
     expect(out).toContain("差分の取得に失敗");
     expect(out).not.toContain("first diff");
     expect(out).not.toContain("この部分だけステージ");
+  });
+});
+
+describe("差分の行へのコメント（DEC-226）", () => {
+  const sel: L.ChangeSelection = { path: "current.ts", kind: "unstaged" };
+  it("差分を文書の範囲として囲み、行に番号（消した行は変更前の側）を付ける", () => {
+    const pane = select(sel);
+    fixture.live = [{ runId: "r", taskTitle: "作業" }];
+    fixture.diff = loadedDiff(sel);
+    const out = render(pane);
+    expect(out).toContain('data-cmt-kind="diff"');
+    expect(out).toContain('data-cmt-key="diff:run:r:current.ts:unstaged"');
+    expect(out).toContain('class="dl dl-del" data-l0="1" data-l1="1" data-side="old"');
+    expect(out).toContain('class="dl dl-add" data-l0="1" data-l1="1"><');
+  });
+  it("相対パスで伝えるのは、セッションの作業フォルダが変更を読んだ場所と同じときだけ", () => {
+    expect(runsAt("/Users/me/dev/app", "~/dev/app")).toBe(true);
+    expect(runsAt("/srv/app", "/srv/app")).toBe(true);
+    expect(runsAt("/Users/me/dev/app/web", "~/dev/app")).toBe(false);
+    expect(runsAt("/Users/me/other/dev/app", "~/dev/app")).toBe(false);
+    expect(runsAt(null, "~/dev/app")).toBe(false);
+    expect(runsAt("/Users/me/dev/app", undefined)).toBe(false);
   });
 });

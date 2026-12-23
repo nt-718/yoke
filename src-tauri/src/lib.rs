@@ -1080,6 +1080,11 @@ fn build_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
             tr!("ペイン／タブを閉じる", "Close Pane / Tab"),
             "CmdOrCtrl+W",
         )?)
+        .item(&ws_item(
+            "ws-reopen-closed",
+            tr!("閉じたタブを開き直す", "Reopen Closed Tab"),
+            "CmdOrCtrl+Shift+T",
+        )?)
         .build()?;
     let app_menu = SubmenuBuilder::new(app, "yoke")
         .item(&PredefinedMenuItem::about(

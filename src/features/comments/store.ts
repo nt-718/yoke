@@ -1,7 +1,7 @@
 // Markdownへのコメント（DEC-129）の置き場。送り先ごと（セッションの入力欄・計画の確認カード）に分けて持つ。
 // 下書きと同じく、アプリの実行中だけメモリに保持する（画面・ペインを移っても消さない。保存はしない）。
 import { create } from "zustand";
-import { newCommentId, type CommentSource, type MdComment } from "./model";
+import { newCommentId, type CommentSource, type LineSide, type MdComment } from "./model";
 
 export interface Rect {
   left: number;
@@ -15,6 +15,7 @@ export interface Draft {
   source: CommentSource;
   quote: string;
   lines: [number, number] | null;
+  side?: LineSide;
 }
 
 /** 選択のそばに出す［コメント］ */
@@ -39,7 +40,7 @@ interface State {
   setEditing: (e: Editing | null) => void;
   save: (box: string, id: string | null, d: Draft, note: string) => void;
   remove: (box: string, ids: string[]) => void;
-  /** 送り先を替える（ファイル表示）。source.key が一致するものを移し、見出しの名前（label）を付け直す */
+  /** 送り先を替える（ファイル表示・差分）。source.key が一致するものを移し、見出しの名前（label）を付け直す */
   move: (from: string, to: string, sourceKey: string, label: string) => void;
 }
 
@@ -59,7 +60,7 @@ export const useComments = create<State>((set) => ({
   save: (box, id, d, note) =>
     set((s) => {
       const list = s.boxes[box] ?? [];
-      const next = id && list.some((c) => c.id === id) ? list.map((c) => (c.id === id ? { ...c, note } : c)) : [...list, { id: newCommentId(), source: d.source, quote: d.quote, lines: d.lines, note }];
+      const next = id && list.some((c) => c.id === id) ? list.map((c) => (c.id === id ? { ...c, note } : c)) : [...list, { id: newCommentId(), source: d.source, quote: d.quote, lines: d.lines, side: d.side, note }];
       return { boxes: put(s.boxes, box, next) };
     }),
   remove: (box, ids) =>

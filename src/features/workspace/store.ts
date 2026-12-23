@@ -36,6 +36,8 @@ interface WsState {
   markSeen: (entries: Record<string, string>) => void;
   confirm: CloseConfirm | null;
   setConfirm: (c: CloseConfirm | null) => void;
+  /** 閉じたタブ・ペイン（新しいものが後ろ）。⇧⌘T で開き直す。アプリの実行中だけ持つ（DEC-224） */
+  closed: L.ClosedPanes[];
   /** ペイン領域の 幅/高さ（px）。一覧表示「自動」に使う。表示前は null */
   aspect: number | null;
   setAspect: (a: number) => void;
@@ -87,6 +89,7 @@ export const useWorkspace = create<WsState>((set, get) => ({
   setTaskDraft: (key, draft) => set((s) => ({ taskDrafts: { ...s.taskDrafts, [key]: draft } })),
   confirm: null,
   setConfirm: (c) => set({ confirm: c }),
+  closed: [],
   aspect: null,
   setAspect: (a) => {
     if (!Number.isFinite(a) || a <= 0 || !aspectChanged(get().aspect, a)) return;
@@ -193,6 +196,32 @@ export function wsApply(f: (ws: L.Workspace) => L.Workspace) {
 let focusWindowOfRun: (runId: string) => boolean = () => false;
 export function setWindowFocuser(f: (runId: string) => boolean) {
   focusWindowOfRun = f;
+}
+
+const MAX_CLOSED = 20;
+
+/** 閉じる操作でペイン・タブを閉じる。⇧⌘T で開き直せるように控えを残す（DEC-224）。アーカイブの片付けなど、yoke が外すペインには使わない */
+export function closePanes(tabId: string, paneIds: string[], wholeTab = false) {
+  const entry = L.closedPanes(useWorkspace.getState().ws, tabId, paneIds);
+  if (entry) useWorkspace.setState((s) => ({ closed: [...s.closed, entry].slice(-MAX_CLOSED) }));
+  wsApply((ws) => {
+    if (wholeTab) return L.closeTab(ws, tabId);
+    let next = ws;
+    for (const p of paneIds) next = L.closePane(next, tabId, p);
+    return next;
+  });
+}
+
+/** 最後に閉じたタブ・ペインを開き直す。もう表示しているものは飛ばして、その前に閉じたものを戻す。戻すものがなければ false */
+export function reopenClosed(): boolean {
+  const left = [...useWorkspace.getState().closed];
+  let next: L.Workspace | null = null;
+  while (!next && left.length > 0) next = L.reopenPanes(useWorkspace.getState().ws, left.pop()!);
+  useWorkspace.setState({ closed: left });
+  if (!next) return false;
+  const ws = next;
+  wsApply(() => ws);
+  return true;
 }
 
 export function openRunInWorkspace(runId: string, where: L.OpenWhere = "auto", into?: { tabId: string; paneId: string } | null, continues?: string[]) {

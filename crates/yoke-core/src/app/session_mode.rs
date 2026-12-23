@@ -11,6 +11,7 @@
 use super::Core;
 use crate::adapters::otlp;
 use crate::domain::permission_mode::{self as pm, Blocked};
+use crate::domain::task_launch::launched_effort;
 use crate::domain::types::Adapter;
 use crate::error::{AppError, Result};
 use serde_json::{Value, json};
@@ -208,6 +209,8 @@ impl Core {
             "switchable": blocked.is_none(),
             "blocked": blocked.map(Blocked::code),
             "modes": pm::TARGETS,
+            // 起動の引数で指定した effort（指定がなければ null＝CLI の既定。DEC-223）
+            "effort": launched_effort(&rm.argv),
         }))
     }
 

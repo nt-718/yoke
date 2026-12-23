@@ -73,6 +73,8 @@ Opening or resuming a conversation from a project or task page uses that page's 
 
 To switch CLIs during a task, choose **Continue with Codex** from the pane's **⋯** menu (or **Continue with Claude Code** when using Codex). Review or edit the handoff note, then start a new session in the same task and working folder. The conversation is carried over as a note; add any decisions you need to preserve. The original session stops after the new CLI starts, unless you turn that option off.
 
+Hover over a message or reply to show its buttons at the top right: copy, branch, and bookmark. Copy takes the full text, including folded parts (replies are copied as Markdown).
+
 To branch from a point in a chat, hover over a message or reply and choose **Branch from here**. Review or edit the conversation text through that message, then choose **Open branch**. A new conversation opens beside the original with your choice of Claude Code or Codex. Both chats share the task and the working folder's current files. The original keeps running. Files are not rolled back, and images, tool results, and internal CLI state are not copied; add any needed details before launching.
 
 ### Work from the keyboard
@@ -82,6 +84,7 @@ To branch from a point in a chat, hover over a message or reply and choose **Bra
 | ⌘N | New work |
 | ⌘P or ⌘K / ⇧⌘P | Quick open (type to include files in the working folder) / command palette (⌘Enter splits right; files open in a new tab) |
 | ⌘T | New tab |
+| ⇧⌘T | Reopen the closed tab or pane |
 | ⌘D / ⇧⌘D | Split right / split down |
 | ⌘W | Close pane (the tab if it is the last pane) |
 | ⌘1–⌘9 | Switch tabs (⌘9 is the last tab) |
@@ -99,6 +102,14 @@ To branch from a point in a chat, hover over a message or reply and choose **Bra
 | ⇧⌘W | Close the window (the app and sessions keep running) |
 | f / ⌘L | Hints: letters on every clickable item; type them to press it (with ⇧ for ⌘-click, with ⌥ for the right-click menu) |
 | ? | All keyboard shortcuts |
+
+### Reopen a closed tab
+
+press ⇧⌘T to bring back the tab or pane you closed last, in its original layout. Shells and editors exit when closed, so they aren't restored.
+
+### Comment on a diff
+
+open a file in **Changes**, hover over a line, and press the button to the left of its line numbers. To comment on several lines, select the text and choose **Comment**. Comments collect in the destination session's message box and are sent together with your message.
 
 ### Separate windows
 
@@ -118,7 +129,7 @@ a playbook describes how a piece of work proceeds: its steps, when each one is d
 
 ### Bookmarks and effort
 
-hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`). Codex has no effort setting.
+hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`; it shows the value sent from there or set at launch, otherwise “default”). Codex has no effort setting.
 
 ## Review and put work away
 

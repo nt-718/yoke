@@ -1,6 +1,7 @@
 ---
 status: accepted
 date: 2026-11-29
+amended-by: [DEC-225]
 amends: [DEC-53]
 ---
 

@@ -154,7 +154,7 @@ export interface KeyHelpGroup {
   items: { keys: string; label: string }[];
 }
 
-/** キー一覧（? で表示）。ネイティブメニューのショートカット（⌘T・⌘D・⌘W・⌘J 等）もここに載せる。 */
+/** キー一覧（? で表示）。ネイティブメニューのショートカット（⌘T・⇧⌘T・⌘D・⌘W・⌘J 等）もここに載せる。 */
 export const keyHelp = (): KeyHelpGroup[] => [
   {
     group: tr("全体", "General"),
@@ -192,6 +192,7 @@ export const keyHelp = (): KeyHelpGroup[] => [
       { keys: "⌘T", label: tr("新しいタブ", "New tab") },
       { keys: tr("⌘D ／ ⇧⌘D", "⌘D / ⇧⌘D"), label: tr("右に分割／下に分割", "Split right / split down") },
       { keys: "⌘W", label: tr("ペインを閉じる", "Close pane") },
+      { keys: "⇧⌘T", label: tr("閉じたタブ・ペインを開き直す", "Reopen closed tab or pane") },
       { keys: tr("⌘1〜9", "⌘1–9"), label: tr("タブ（9は最後）", "Tab (9 is the last)") },
       { keys: tr("⌃Tab ／ ⌃⇧Tab ／ ⇧⌘] ⇧⌘[", "⌃Tab / ⌃⇧Tab / ⇧⌘] ⇧⌘["), label: tr("次／前のタブ", "Next / previous tab") },
       { keys: "⌥⌘← → ↑ ↓", label: tr("隣のペインへ", "Adjacent pane") },

@@ -14,6 +14,7 @@ import { THEME_LABEL, appearanceFromSettings, applyAppearanceToDocument, systemP
 import { PALETTES, PALETTE_IDS, terminalTheme } from "../shared/palette";
 import { blockerText, quitText, type QuitBlocker } from "./quit";
 import { Penguin } from "./Penguin";
+import { navSections } from "./navSessions";
 import { useEditorLabel } from "../features/workspace/editorName";
 import { onHotkey } from "../features/workspace/hotkey";
 import { InterruptedBar } from "../features/workspace/InterruptedBar";
@@ -245,7 +246,7 @@ export function App() {
   );
 
   useEffect(() => {
-    // ⌘T・⌘D・⌘W・⌘J・⌘L・⇧⌘↩・⇧⌘[ ]・⌥⌘[ ] はネイティブメニューのショートカット（ここでは扱わない）
+    // ⌘T・⇧⌘T・⌘D・⌘W・⌘J・⌘L・⇧⌘↩・⇧⌘[ ]・⌥⌘[ ] はネイティブメニューのショートカット（ここでは扱わない）
     let pending: string | null = null;
     let pendingTimer: ReturnType<typeof setTimeout> | null = null;
     const setPending = (p: string | null) => {
@@ -432,9 +433,9 @@ export function App() {
   return (
     <div className={`app ${sidebarOpen ? "" : "no-sidebar"} ${assistantOpen ? (assistantSuspended ? "ast-suspended" : "with-assistant") : ""}`} style={{ "--nav-w": `${sidebarWidth}px`, "--ast-w": `${assistantWidth}px` } as CSSProperties}>
       {sidebarOpen ? (
-        <Nav openCount={openCount} />
+        <Nav />
       ) : (
-        <NavRail openCount={openCount} />
+        <NavRail />
       )}
       <main className="main">
         <InterruptedBar />
@@ -476,12 +477,12 @@ function openAttention() {
  * サイドメニューを隠しているときの細い列（DEC-81）。画面のアイコンと「新しい作業」だけを、開いているときと同じ位置に残す。
  * タイトルバーを隠しているときは、空いた所でウィンドウを動かせる。
  */
-function NavRail({ openCount }: { openCount: number }) {
+function NavRail() {
   return (
     <nav className="nav-rail" aria-label={tr("サイドメニュー", "Side menu")} data-nav-scope="explorer" {...useDragRegion()}>
       <SidebarToggle rail />
       <BackForward rail />
-      <NavScreens openCount={openCount} rail />
+      <NavScreens rail />
       <div className="spacer" />
       <button className="rail-new" onClick={openNewWorkForSelected} aria-label={tr("新しい作業", "New work")} data-tip={tr("新しい作業 (⌘N)", "New work (⌘N)")}>
         <Icon name="plus" />
@@ -545,8 +546,11 @@ function SidebarToggle({ rail }: { rail?: boolean }) {
   );
 }
 
-/** 画面の一覧。rail は名前を出さないアイコンだけの表示（名前・キーはツールチップ、件数・未保存はアイコンの角に出す） */
-function NavScreens({ openCount, rail }: { openCount: number; rail?: boolean }) {
+/**
+ * 画面の一覧。rail は名前を出さないアイコンだけの表示（名前・キーはツールチップ、未保存はアイコンの角に出す）。
+ * 対応待ちの件数はここに出さない（ステータスラインとサイドメニューの「対応待ち」の節にある。DEC-225）
+ */
+function NavScreens({ rail }: { rail?: boolean }) {
   const { route, navigate } = useUi();
   // ⌘クリック・中クリック：ワークスペースの新しいタブでページを開く（DEC-127）
   const go = (screen: Route["screen"]) => (e: React.MouseEvent) => {
@@ -572,16 +576,15 @@ function NavScreens({ openCount, rail }: { openCount: number; rail?: boolean }) 
     <div className="nav-items nav-main">
       {nav().map((n, i) => {
         const on = inNav(n.screen, route.screen);
-        const attention = n.screen === "dashboard" ? openCount : 0;
         const unsaved = draftScreens.split(",").some((d) => inNav(n.screen, d));
         const tip = tr(`${n.label} (⌃⌘${i + 1} ／ g ${GO_KEY_OF[n.screen]})${WL.isPageScreen(n.screen) ? "\n⌘クリック・タブバーへドラッグで新しいタブに開く" : ""}`, `${n.label} (⌃⌘${i + 1} / g ${GO_KEY_OF[n.screen]})${WL.isPageScreen(n.screen) ? "\n⌘-click or drag to the tab bar to open in a new tab" : ""}`);
         if (rail) {
-          const notes = [attention > 0 && tr(`対応待ち ${attention}件`, `${attention} needing attention`), unsaved && tr("未保存の編集", "Unsaved changes")].filter(Boolean).join(tr("・", " · "));
+          const notes = unsaved ? tr("未保存の編集", "Unsaved changes") : "";
           const name = notes ? tr(`${n.label}（${notes}）`, `${n.label} (${notes})`) : n.label;
           return (
             <button key={n.screen} className={`nav-item ${on ? "on" : ""}`} onClick={go(n.screen)} onAuxClick={(e) => e.button === 1 && go(n.screen)(e)} {...drag(n.screen)} aria-label={name} aria-current={on ? "page" : undefined} data-tip={notes ? `${tip}  ${notes}` : tip}>
               <NavIcon name={n.icon} />
-              {attention > 0 ? <span className="rail-count">{attention > 9 ? "9+" : attention}</span> : unsaved ? <span className="rail-dot" /> : null}
+              {unsaved && <span className="rail-dot" />}
             </button>
           );
         }
@@ -589,11 +592,6 @@ function NavScreens({ openCount, rail }: { openCount: number; rail?: boolean }) 
           <button key={n.screen} className={`nav-item ${on ? "on" : ""}`} onClick={go(n.screen)} onAuxClick={(e) => e.button === 1 && go(n.screen)(e)} {...drag(n.screen)} aria-current={on ? "page" : undefined} title={tip}>
             <NavIcon name={n.icon} />
             {n.label}
-            {attention > 0 && (
-              <span className="badge">
-                <Pill tone="amber">{attention}</Pill>
-              </span>
-            )}
             {unsaved && (
               <span className="badge" title={tr("未保存の編集があります（画面を移動しても残っています）", "You have unsaved changes (kept when you switch screens)")}>
                 <Pill tone="amber">{tr("未保存", "Unsaved")}</Pill>
@@ -774,11 +772,11 @@ function WorkItem({ s, allMode, on, shown, step, br, entry, warnTokens }: { s: a
   );
 }
 
-function Section({ id, title, count, collapsed, onToggle, children }: { id: string; title: string; count?: number; collapsed: Set<string>; onToggle: (id: string) => void; children: React.ReactNode }) {
+function Section({ id, title, count, attention, collapsed, onToggle, children }: { id: string; title: string; count?: number; attention?: boolean; collapsed: Set<string>; onToggle: (id: string) => void; children: React.ReactNode }) {
   const open = !collapsed.has(id);
   return (
     <>
-      <button className="nav-section" aria-expanded={open} onClick={() => onToggle(id)} title={open ? tr("折りたたむ", "Collapse") : tr("展開する", "Expand")}>
+      <button className={`nav-section ${attention ? "nav-section-attn" : ""}`} aria-expanded={open} onClick={() => onToggle(id)} title={open ? tr("折りたたむ", "Collapse") : tr("展開する", "Expand")}>
         <span className="nav-caret" aria-hidden="true">
           {open ? "▾" : "▸"}
         </span>
@@ -848,8 +846,11 @@ function SidebarResizer() {
   );
 }
 
-/** サイドメニュー（エクスプローラー）。画面の一覧（見出しなし）と、折りたためる節（作業セッション・未着手のタスク）を並べ、j/k で移動できる。 */
-function Nav({ openCount }: { openCount: number }) {
+/**
+ * サイドメニュー（エクスプローラー）。画面の一覧（見出しなし）と、折りたためる節を並べ、j/k で移動できる。
+ * セッションは状態で分ける（対応待ち・お気に入り・稼働中・終了。DEC-225）。
+ */
+function Nav() {
   const { navigate, selectedProjectId, selectProject } = useUi();
   const [collapsed, toggleSection] = useCollapsed();
   const ws = useWorkspace((s) => s.ws);
@@ -873,30 +874,18 @@ function Nav({ openCount }: { openCount: number }) {
     [pid, allMode],
   );
   const tasks = useQuery(["tasks"], () => (pid ? call<any[]>("task_list", { filter: { projectId: pid } }) : Promise.resolve([])), [pid]);
-  // 1タスクにつき最新のrunだけを補助リストへ
-  const byTask = useMemo(() => {
-    const seen = new Set<string>();
-    return (sessions.data ?? []).filter((s) => {
-      if (seen.has(s.taskId)) return false;
-      seen.add(s.taskId);
-      return true;
-    });
-  }, [sessions.data]);
-  // お気に入り（DEC-139）：すべてのプロジェクトから、タスクごとに最新のセッション。アーカイブしたものは出さない。
-  // ここに出したタスクは下の「セッション」には出さない（同じ行を2回出さない）
+  // お気に入り（DEC-139）：すべてのプロジェクトから、タスクごとに最新のセッション。アーカイブしたものは出さない
   const favorites = useQuery(["runs", "sessions", "tasks"], () => call<any[]>("session_list", { filter: { favoriteOnly: true, hideArchived: true, limit: 120 } }), []);
-  const favByTask = useMemo(() => {
-    const seen = new Set<string>();
-    return (favorites.data ?? []).filter((s) => {
-      if (seen.has(s.taskId)) return false;
-      seen.add(s.taskId);
-      return true;
-    });
-  }, [favorites.data]);
-  const favTasks = new Set(favByTask.map((s) => s.taskId));
-  const restByTask = byTask.filter((s) => !favTasks.has(s.taskId));
-  const idleTasks = allMode ? [] : (tasks.data ?? []).filter((t) => !byTask.some((s) => s.taskId === t.id)).slice(0, 6);
+  // 1タスクにつき1行を、状態の節に分ける（DEC-225）
+  const sections = useMemo(() => navSections<any>(sessions.data ?? [], favorites.data ?? []), [sessions.data, favorites.data]);
+  const started = useMemo(() => new Set((sessions.data ?? []).map((s) => s.taskId)), [sessions.data]);
+  const noSessions = sections.attention.length + sections.favorites.length + sections.live.length + sections.ended.length === 0;
+  const idleTasks = allMode ? [] : (tasks.data ?? []).filter((t) => !started.has(t.id)).slice(0, 6);
   const drag = useDragRegion();
+  // お気に入りはプロジェクトの選択に関わらず出すので、いつもプロジェクトの名前を添える
+  const workItem = (s: any) => (
+    <WorkItem key={s.runId} s={s} allMode={allMode || !!s.taskFavoriteAt} on={focusedRun === s.runId} shown={shown.has(s.runId)} step={now[s.runId]?.step ?? null} entry={now[s.runId]} warnTokens={warnTokens} br={shownBranch[s.runId] ?? s} />
+  );
   return (
     <nav className="nav" aria-label={tr("エクスプローラー", "Explorer")} data-nav-scope="explorer">
       <SidebarResizer />
@@ -906,7 +895,7 @@ function Nav({ openCount }: { openCount: number }) {
         <BackForward />
       </div>
       <div className="nav-sub">
-        <NavScreens openCount={openCount} />
+        <NavScreens />
         {(projects.data ?? []).length > 0 ? (
           <>
             <div className="nav-project">
@@ -919,19 +908,27 @@ function Nav({ openCount }: { openCount: number }) {
                 ))}
               </select>
             </div>
-            {favByTask.length > 0 && (
-              <Section id="favorites" title={tr("お気に入り", "Favorites")} count={favByTask.length} collapsed={collapsed} onToggle={toggleSection}>
-                {favByTask.map((s) => (
-                  <WorkItem key={s.runId} s={s} allMode on={focusedRun === s.runId} shown={shown.has(s.runId)} step={now[s.runId]?.step ?? null} entry={now[s.runId]} warnTokens={warnTokens} br={shownBranch[s.runId] ?? s} />
-                ))}
+            {sections.attention.length > 0 && (
+              <Section id="sessions-attention" title={tr("対応待ち", "Needs attention")} count={sections.attention.length} attention collapsed={collapsed} onToggle={toggleSection}>
+                {sections.attention.map(workItem)}
               </Section>
             )}
-            <Section id="sessions" title={tr("セッション", "Sessions")} count={restByTask.length} collapsed={collapsed} onToggle={toggleSection}>
-              {restByTask.length === 0 && <div className="nav-empty dim small">{tr("なし", "None")}</div>}
-              {restByTask.map((s) => (
-                <WorkItem key={s.runId} s={s} allMode={allMode} on={focusedRun === s.runId} shown={shown.has(s.runId)} step={now[s.runId]?.step ?? null} entry={now[s.runId]} warnTokens={warnTokens} br={shownBranch[s.runId] ?? s} />
-              ))}
-            </Section>
+            {sections.favorites.length > 0 && (
+              <Section id="favorites" title={tr("お気に入り", "Favorites")} count={sections.favorites.length} collapsed={collapsed} onToggle={toggleSection}>
+                {sections.favorites.map(workItem)}
+              </Section>
+            )}
+            {sections.live.length > 0 && (
+              <Section id="sessions-live" title={tr("稼働中", "Running")} count={sections.live.length} collapsed={collapsed} onToggle={toggleSection}>
+                {sections.live.map(workItem)}
+              </Section>
+            )}
+            {sections.ended.length > 0 && (
+              <Section id="sessions-ended" title={tr("終了", "Ended")} count={sections.ended.length} collapsed={collapsed} onToggle={toggleSection}>
+                {sections.ended.map(workItem)}
+              </Section>
+            )}
+            {noSessions && <div className="nav-empty dim small">{tr("セッションなし", "No sessions")}</div>}
             {idleTasks.length > 0 && (
               <Section id="tasks" title={tr("未着手のタスク", "Tasks not started")} count={idleTasks.length} collapsed={collapsed} onToggle={toggleSection}>
                 {idleTasks.map((t) => (
@@ -1042,6 +1039,7 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
       ),
       ws(tr("ファイルを表示", "View file"), "", "view-file", "view open file markdown csv pdf image preview"),
       ws(tr("終了済みのペインを閉じる", "Close exited panes"), "", "close-ended", "close ended exited panes"),
+      ws(tr("閉じたタブを開き直す", "Reopen closed tab"), "⇧⌘T", "reopen-closed", "reopen closed tab pane undo close restore"),
       ...([
         ["tab", tr("タブ表示", "Tabs"), "tab single view"],
         ["auto", tr("一覧表示（自動）", "Overview (auto)"), "overview arrange auto grid aspect side by side"],

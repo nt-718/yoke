@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { setLang } from "../../shared/i18n";
-import { buildCommentMessage, clipQuote, findQuoteAll, linesLabel, normalizeQuote, pickNear, type MdComment } from "./model";
+import { buildCommentMessage, clipQuote, findQuoteAll, linesLabel, normalizeQuote, pickInDiff, pickNear, placeOfRows, sameLines, type MdComment, type Place } from "./model";
 
 afterEach(() => setLang("ja"));
 
@@ -93,5 +93,44 @@ describe("引用を探し直す", () => {
     expect(pickNear(cands, (x) => x.lines, [40, 40])?.at).toBe(1);
     expect(pickNear(cands, (x) => x.lines, null)?.at).toBe(1);
     expect(pickNear([], () => null, null)).toBeNull();
+  });
+});
+
+describe("差分の行（DEC-226）", () => {
+  const diff = { kind: "diff" as const, key: "diff:run:r1:src/a.ts:unstaged", label: "src/a.ts" };
+
+  it("消した行は「変更前の」行番号として送る。空の行は行番号だけ", () => {
+    const out = buildCommentMessage([c("1", diff, "+const a = 1;", "名前を具体的に", [12, 12]), { ...c("2", diff, "-old();", "消さないで", [8, 9]), side: "old" }, c("3", diff, " ", "この空行は不要", [20, 20])], "");
+    expect(out).toBe(["次の箇所にコメントしました。", "", "■ src/a.ts の差分", "1. 変更前の8〜9行目「-old();」", "   → 消さないで", "2. 12行目「+const a = 1;」", "   → 名前を具体的に", "3. 20行目", "   → この空行は不要"].join("\n"));
+    setLang("en");
+    const en = buildCommentMessage([{ ...c("1", diff, "-old();", "keep this", [8, 8]), side: "old" }, c("2", diff, "", "drop this", [20, 20])], "");
+    expect(en).toContain("■ Diff of src/a.ts");
+    expect(en).toContain('1. old line 8 "-old();"\n');
+    expect(en).toContain("2. line 20\n");
+  });
+
+  it("選んだ行の番号は、今ある行があればその範囲。消した行だけなら変更前の番号", () => {
+    expect(placeOfRows([{ line: 5, old: true }, { line: 5, old: false }, { line: 6, old: false }])).toEqual({ lines: [5, 6] });
+    expect(placeOfRows([{ line: 8, old: true }, { line: 9, old: true }])).toEqual({ lines: [8, 9], side: "old" });
+    expect(placeOfRows([])).toEqual({ lines: null });
+  });
+
+  it("同じ番号でも、変更前と今の行は別の行", () => {
+    expect(sameLines({ lines: [5, 5] }, { lines: [5, 5] })).toBe(true);
+    expect(sameLines({ lines: [5, 5] }, { lines: [5, 5], side: "old" })).toBe(false);
+    expect(sameLines({ lines: null }, { lines: null })).toBe(false);
+  });
+
+  it("短い行の引用は、付けた行に重なる候補だけ。ずれていても1つしかなければそれ", () => {
+    const cands: { at: number; p: Place }[] = [
+      { at: 1, p: { lines: [3, 3] } },
+      { at: 2, p: { lines: [9, 9], side: "old" } },
+      { at: 3, p: { lines: [9, 9] } },
+    ];
+    const pick = (list: typeof cands, want: Place) => pickInDiff(list, (x) => [x.p], want)?.at ?? null;
+    expect(pick(cands, { lines: [9, 9] })).toBe(3);
+    expect(pick(cands, { lines: [9, 9], side: "old" })).toBe(2);
+    expect(pick(cands, { lines: [40, 40] })).toBeNull();
+    expect(pick(cands.slice(0, 1), { lines: [40, 40] })).toBe(1);
   });
 });
