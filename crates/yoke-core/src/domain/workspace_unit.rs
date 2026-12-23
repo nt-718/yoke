@@ -248,6 +248,7 @@ yoke で作ったテーマ（ワークスペース単位）。このテーマの
 - 複数のリポジトリにまたがる変更は、片方だけで終わらせない。
 - テーマのルートは git リポジトリではない。git は `git -C <フォルダ>` で呼ぶ。
 - 各リポジトリの規約（`CLAUDE.md`、`.cursor/rules`）にも従う。
+- 着手する前に、各リポジトリの `.claude/skills/`（あれば）にあるスキルの名前と説明を見て、当たるものを読む（このルートから始めると、スキルの一覧に出ないことがある）。
 
 ## 仕様（config/docs/）
 
@@ -282,6 +283,7 @@ A theme (workspace unit) created with yoke. Do this theme's work in the working 
 - Don't finish only one side of a change that spans repositories.
 - The theme's root is not a git repository. Call git as `git -C <folder>`.
 - Follow each repository's conventions (`CLAUDE.md`, `.cursor/rules`) as well.
+- Before you start, check the names and descriptions of the skills in each repository's `.claude/skills/` (if any) and read the ones that apply (they may be missing from your skill list when you start from this root).
 
 ## Specs (config/docs/)
 
@@ -465,6 +467,10 @@ mod tests {
             assert!(task.contains("## Goal") && task.contains("## Current focus"));
             assert!(rule.starts_with("---\ndescription: ") && rule.contains("alwaysApply: true"));
             assert!(rule.contains("`/dev/main/...`") && rule.contains("config/TASK.md"));
+            assert!(
+                rule.contains("`.claude/skills/`"),
+                "各リポジトリのスキルを見るよう伝える"
+            );
             assert!(det.contains("detached: main 0123456789"), "{det}");
         }
         with_lang(Lang::En, || {
