@@ -2,7 +2,8 @@
 //!
 //! Claude CodeのPermissionRequest hookを `yoke-bridge permission` が受け、yokeに登録して答えを待つ（短い間隔で問い合わせる）。
 //! 端末の承認画面も同時に出ていて、先に答えた方が使われる。yokeが答えなければ端末の画面が残るだけ。
-//! - 答えられるのはアプリの画面の操作だけ（Tauriのコマンド）。受信口・制御ソケット（yoke-cli）からは答えられない。
+//! - 答えられるのは、アプリの画面（Tauriのコマンド）と、人が登録した端末（`app/remote.rs`。DEC-230）だけ。
+//!   hook の受信口・制御ソケット（yoke-cli）からは答えられない。
 //! - 入力の全文と答えはメモリだけに置く（DBには今までどおり要約だけ）。
 //! - 問い合わせが止まった＝CLIがフックを終了した（端末でEscなど）。承認待ちを閉じる。
 
@@ -12,7 +13,7 @@ use crate::adapters::ingest::Poll;
 use crate::domain::activity::{self, PermissionOutcome, Signal};
 use crate::domain::types::{EventType, Quality};
 use crate::error::{AppError, Result};
-use crate::util::{new_id, now, ts};
+use crate::util::{new_id, now, truncate, ts};
 use parking_lot::Mutex;
 use rusqlite::params;
 use serde::Deserialize;
@@ -184,6 +185,31 @@ impl Core {
                 })
             })
             .collect()
+    }
+
+    /// 一覧に1行で出す、聞かれていること（質問の文・計画の見出し）。許可を求めているだけなら None
+    pub(crate) fn approval_ask(
+        &self,
+        run_id: &str,
+        request_id: &str,
+    ) -> Option<(cp::Answerable, String)> {
+        let m = self.approvals.map.lock();
+        let p = m
+            .values()
+            .filter(|p| p.run_id == run_id && p.attention == request_id && p.delivered.is_none())
+            .min_by_key(|p| p.order)?;
+        let v = cp::preview(&p.tool, &p.input);
+        let text = match v.answerable {
+            cp::Answerable::Question => v.questions.into_iter().next()?.question,
+            cp::Answerable::Plan => v
+                .plan?
+                .lines()
+                .map(|l| l.trim_start_matches('#').trim())
+                .find(|l| !l.is_empty())?
+                .to_string(),
+            _ => return None,
+        };
+        Some((v.answerable, truncate(&text, 200)))
     }
 
     /// 画面からの答え（人の操作だけ）。次の問い合わせでCLIに渡る。

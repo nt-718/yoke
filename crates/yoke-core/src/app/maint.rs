@@ -141,7 +141,10 @@ impl Core {
         copy_tree(&src.join("skills"), &self.paths.skills)?;
         std::fs::create_dir_all(&self.paths.knowledge)?;
         std::fs::create_dir_all(&self.paths.skills)?;
+        // 端末の登録は復元しない（解除した端末を戻さない。DEC-230）
+        let remote = self.remote_keep()?;
         self.db.restore_from(&db_file)?;
+        self.remote_carry_over(remote)?;
         // 復元したDBで稼働中だったrunは、このプロセスでは管理していない
         self.recover_after_restart()?;
         let _ = self.scan_external_changes();

@@ -1325,7 +1325,7 @@ fn proposal_wait(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
 }
 
 /// 監査記録の対象（IDや名前）。本文・依頼文は記録しない。
-fn audit_target(p: &Value) -> Option<String> {
+pub(crate) fn audit_target(p: &Value) -> Option<String> {
     for k in [
         "runId",
         "sessionId",
@@ -1980,19 +1980,31 @@ impl Core {
     }
 
     fn control_audit(&self, caller: &Caller, m: &Method, params: &Value, r: &Result<Value>) {
+        let who = match caller {
+            Caller::Human => ("human", None, None),
+            Caller::Run(r) => ("run", Some(r.as_str()), None),
+        };
+        self.audit_insert(who, m.name, m.level.as_str(), audit_target(params), r);
+    }
+
+    /// 監査記録に1件足す。who は（種類・セッション・スマホの端末）
+    pub(crate) fn audit_insert(
+        &self,
+        (kind, run, device): (&str, Option<&str>, Option<&str>),
+        method: &str,
+        level: &str,
+        target: Option<String>,
+        r: &Result<Value>,
+    ) {
         let (outcome, message) = match r {
             Ok(_) => ("ok", None),
             Err(e) if e.code == ErrorCode::Denied => ("denied", Some(truncate(&e.message, 300))),
             Err(e) => ("error", Some(truncate(&e.message, 300))),
         };
-        let (kind, run) = match caller {
-            Caller::Human => ("human", None),
-            Caller::Run(r) => ("run", Some(r.as_str())),
-        };
         let res = self.db.with(|c| {
             c.execute(
-                "INSERT INTO control_audit(at, caller_kind, caller_run_id, method, level, target, outcome, message) VALUES(?1,?2,?3,?4,?5,?6,?7,?8)",
-                params![now_str(), kind, run, m.name, m.level.as_str(), audit_target(params), outcome, message],
+                "INSERT INTO control_audit(at, caller_kind, caller_run_id, caller_device_id, method, level, target, outcome, message) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)",
+                params![now_str(), kind, run, device, method, level, target, outcome, message],
             )?;
             Ok(())
         });
@@ -2007,7 +2019,8 @@ impl Core {
             query_json(
                 c,
                 "SELECT a.id, a.at, a.caller_kind, a.caller_run_id, a.method, a.level, a.target, a.outcome, a.message,
-                        (SELECT COALESCE(s.title, t.title) FROM runs r JOIN sessions s ON s.id=r.session_id JOIN tasks t ON t.id=s.task_id WHERE r.id=a.caller_run_id) AS caller_label
+                        (SELECT COALESCE(s.title, t.title) FROM runs r JOIN sessions s ON s.id=r.session_id JOIN tasks t ON t.id=s.task_id WHERE r.id=a.caller_run_id) AS caller_label,
+                        (SELECT d.name FROM remote_devices d WHERE d.id=a.caller_device_id) AS caller_device
                    FROM control_audit a ORDER BY a.id DESC LIMIT ?1",
                 [limit.clamp(1, 500)],
             )

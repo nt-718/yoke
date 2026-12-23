@@ -35,6 +35,7 @@ export default defineConfig({
   clearScreen: false,
   server: { port: 1420, strictPort: true, host: "127.0.0.1", watch: { ignored: ["**/src-tauri/**", "**/target/**", "**/crates/**"] } },
   envPrefix: ["VITE_"],
-  build: { target: "safari16", outDir: "dist", sourcemap: false, chunkSizeWarningLimit: 2000 },
+  // mobile.html はスマホの画面（DEC-230）。アプリに同梱し、本体の受信口（crates/yoke-core/src/adapters/remote.rs）が配る
+  build: { target: "safari16", outDir: "dist", sourcemap: false, chunkSizeWarningLimit: 2000, rollupOptions: { input: ["index.html", "mobile.html"] } },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 } as any);

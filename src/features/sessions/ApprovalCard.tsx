@@ -15,7 +15,7 @@ import { buildCommentMessage } from "../comments/model";
 /** 出た直後の押し間違いを防ぐ（前の確認を押した続きのクリックが、次の確認に当たらないように） */
 const GUARD_MS = 600;
 
-export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p: PendingApproval; more: number; onTerminal: () => void }) {
+export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p: PendingApproval; more: number; /** 端末表示へ切り替える。スマホの画面には端末がないので渡さない（DEC-230） */ onTerminal?: () => void }) {
   const toast = useUi((s) => s.toast);
   const v = p.preview;
   const [ready, setReady] = useState(false);
@@ -144,6 +144,7 @@ export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p:
           </fieldset>
         ))}
         {v.answerable === "terminal" && <div className="small">{v.reason}</div>}
+        {v.answerable === "terminal" && !onTerminal && <div className="small">{tr("Mac の端末で答えてください", "Answer in the terminal on your Mac")}</div>}
       </div>
       {denying && isPlan && comments.length > 0 && (
         <div className="composer-atts" aria-label={tr("伝えるコメント", "Comments to send")}>
@@ -209,7 +210,7 @@ export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p:
           </Button>
         ) : null}
         <span className="spacer" />
-        <Button size="sm" variant={v.answerable === "terminal" ? "amber" : "ghost"} icon="term" onClick={onTerminal} title={tr("端末で答える（「今後も許可」などもこちら）", "Answer in the terminal (also for options like \"always allow\")")} />
+        {onTerminal && <Button size="sm" variant={v.answerable === "terminal" ? "amber" : "ghost"} icon="term" onClick={onTerminal} title={tr("端末で答える（「今後も許可」などもこちら）", "Answer in the terminal (also for options like \"always allow\")")} />}
       </div>
     </section>
   );

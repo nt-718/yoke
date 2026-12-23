@@ -116,6 +116,7 @@
 | [12-settings.md](12-settings.md) | 設定 | `set` | `features/settings` | S07 |
 | [13-assistant.md](13-assistant.md) | アシスタント・操作の許可 | `asst` | `features/assistant`・`features/control` | — |
 | [14-dialogs.md](14-dialogs.md) | 複数の画面から開くダイアログ（新しい作業・開始ダイアログ・セッションの名前・ファイルを選ぶ） | `dlg` | `NewWork.tsx`・`LaunchDialog.tsx`・`RenameSession.tsx`・`FilePicker.tsx` | S02 |
+| [15-mobile.md](15-mobile.md) | スマホの画面（登録・一覧・会話・新しい作業） | `mb` | `src/mobile` | S08 |
 
 1つの画面からしか開かないダイアログは、その画面のファイルに書いています（例：新しいセッションで続ける → 06、アーカイブ → 04）。
 

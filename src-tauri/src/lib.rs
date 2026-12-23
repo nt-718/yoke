@@ -169,6 +169,17 @@ fn init_core(app: &AppHandle, base: &Path, mode: Mode) -> CoreResult<Arc<Core>> 
     Ok(core)
 }
 
+/// スマホの画面（DEC-230）を始める。画面のファイルは、アプリに同梱した dist から返す（開発中は先に `npm run build:web`）。
+/// データを切り替えるときは、前のデータの待ち受けを閉じた後に呼ぶ（同じポートを使うため）。
+fn start_remote(app: &AppHandle, core: &Core) {
+    let resolver = app.asset_resolver();
+    core.remote_start(Arc::new(move |path: &str| {
+        resolver
+            .get(path.to_string())
+            .map(|a| (a.bytes, a.mime_type))
+    }));
+}
+
 // ---- アプリ・設定 ----
 
 command!(
@@ -212,6 +223,7 @@ fn app_set_mode(app: AppHandle, state: State<'_, AppState>, mode: Mode) -> Cmd {
             *state.core.write() = c;
             cur.shutdown();
             cur.release_instance();
+            start_remote(&app, &state.core());
             sync_menu_language(&app);
             let _ = app.emit("app:mode-changed", json!({ "mode": mode }));
             Ok(wrap(Ok(json!({ "mode": mode }))))
@@ -961,6 +973,15 @@ command!(
         | yoke_core::adapters::cli_link::install(&cli_path()?, &cli_link_path()?)
 );
 
+// ---- スマホの画面（DEC-230）。登録・許可・解除はこの画面の操作だけ（yoke-cli・スマホの口には作らない） ----
+
+command!(remote_status() | core | core.remote_status());
+command!(remote_tailscale() | core | core.remote_tailscale());
+command!(remote_pair_begin() | core | core.remote_pair_begin());
+command!(remote_pair_cancel() | core | core.remote_pair_cancel());
+command!(remote_pair_answer(id: String, allow: bool) |core| core.remote_pair_answer(&id, allow));
+command!(remote_device_revoke(id: String) |core| core.remote_device_revoke(&id));
+
 // ---- 保守 ----
 
 command!(backup_create(label: Option<String>) |core| core.backup_create(label.as_deref().unwrap_or(tr!("手動", "Manual"))));
@@ -1246,6 +1267,7 @@ pub fn run() {
                 apply_window_look(&w, &core.settings().unwrap_or_else(|_| json!({})));
             }
             hotkey::sync(app.handle(), &core);
+            start_remote(app.handle(), &core);
             app.manage(tab_windows::TabWindows::default());
             app.manage(AppState {
                 core: RwLock::new(core),
@@ -1539,6 +1561,12 @@ pub fn run() {
             backup_create,
             backup_list,
             backup_restore,
+            remote_status,
+            remote_tailscale,
+            remote_pair_begin,
+            remote_pair_cancel,
+            remote_pair_answer,
+            remote_device_revoke,
             retention_run,
             diagnostics,
         ])

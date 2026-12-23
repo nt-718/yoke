@@ -30,6 +30,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (20, include_str!("migrations/020_session_forks.sql")),
     (21, include_str!("migrations/021_playbooks.sql")),
     (22, include_str!("migrations/022_chat_bookmarks.sql")),
+    (23, include_str!("migrations/023_remote_devices.sql")),
 ];
 
 pub struct Db {
@@ -235,7 +236,7 @@ mod tests {
     #[test]
     fn migrates_and_has_expected_tables() {
         let db = Db::open_in_memory().unwrap();
-        assert_eq!(db.schema_version().unwrap(), 22);
+        assert_eq!(db.schema_version().unwrap(), 23);
         let n: i64 = db
             .with(|c| Ok(c.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'knowledge_fts%'", [], |r| r.get(0))?))
             .unwrap();
@@ -259,7 +260,7 @@ mod tests {
                 INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, created_at) VALUES('p1','memory','pending','human','x','{}','{}','t');").unwrap();
         }
         let db = Db::open(&path, &backups).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 22);
+        assert_eq!(db.schema_version().unwrap(), 23);
         db.with(|c| {
             let n = |sql: &str| c.query_row(sql, [], |r| r.get::<_, i64>(0));
             assert_eq!(
@@ -335,7 +336,7 @@ mod tests {
             c.execute_batch("INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, result_json, revision, created_at) VALUES('p1','work','applied','human','題','{}','{\"a\":1}','{\"taskId\":\"t\"}',3,'t');").unwrap();
         }
         let db = Db::open(&path, &dir.path().join("backups")).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 22);
+        assert_eq!(db.schema_version().unwrap(), 23);
         db.with(|c| {
             let row: (String, String, String, i64) = c.query_row(
                 "SELECT kind, preview_json, result_json, revision FROM proposals WHERE id='p1'",
@@ -348,6 +349,34 @@ mod tests {
             );
             let ins = |kind: &str| c.execute("INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, created_at) VALUES(?1,?1,'pending','human','x','{}','{}','t')", [kind]);
             assert!(ins("memory").is_ok());
+            assert!(ins("other").is_err());
+            Ok(())
+        })
+        .unwrap();
+    }
+
+    /// v23（DEC-230）：操作の記録を作り直しても行が残り、端末からの操作を入れられる
+    #[test]
+    fn v22_control_audit_survives_and_accepts_devices() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v22.sqlite");
+        {
+            let c = Connection::open(&path).unwrap();
+            for (v, sql) in MIGRATIONS.iter().filter(|(v, _)| *v <= 22) {
+                c.execute_batch(sql).unwrap();
+                c.pragma_update(None, "user_version", v).unwrap();
+            }
+            c.execute_batch("INSERT INTO control_audit(at, caller_kind, method, level, target, outcome) VALUES('t','human','session_send','act','runId=r','ok');").unwrap();
+        }
+        let db = Db::open(&path, &dir.path().join("backups")).unwrap();
+        db.with(|c| {
+            let row: (i64, String, String) =
+                c.query_row("SELECT id, method, target FROM control_audit", [], |r| {
+                    Ok((r.get(0)?, r.get(1)?, r.get(2)?))
+                })?;
+            assert_eq!(row, (1, "session_send".into(), "runId=r".into()));
+            let ins = |kind: &str| c.execute("INSERT INTO control_audit(at, caller_kind, method, level, outcome) VALUES('t',?1,'m','act','ok')", [kind]);
+            assert!(ins("device").is_ok());
             assert!(ins("other").is_err());
             Ok(())
         })
@@ -372,7 +401,7 @@ mod tests {
         }
         let backups = dir.path().join("backups");
         let db = Db::open(&path, &backups).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 22);
+        assert_eq!(db.schema_version().unwrap(), 23);
         assert!(
             std::fs::read_dir(&backups).unwrap().any(|e| e
                 .unwrap()

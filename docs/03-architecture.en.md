@@ -72,6 +72,8 @@ Chat input also goes through the PTY. Supported Claude Code approvals and questi
 
 Observation receivers bind to a dynamic port on `127.0.0.1` and require short-lived run tokens. Official OTLP/HTTP protobuf input is separate from yoke's normalized JSON receiver. Existing OpenTelemetry destinations are not silently replaced.
 
+The phone screen uses a separate listener on a fixed loopback port that is off by default. Only devices registered by a person at the Mac can call the operations on its allowlist.
+
 ## Storage and ownership
 
 The default base is `~/Library/Application Support/app.yoke.desktop/`. `real/` and `demo/` keep separate databases and managed files. `YOKE_DATA_DIR` changes that base; development uses the checkout's `.dev-data/`.

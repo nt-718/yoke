@@ -156,6 +156,31 @@ Tasks do not have a status field. Tasks whose response or session has ended appe
 
 The screenshot shows fictional demo values. Check each value's source, retrieval time, and coverage. [Detailed definitions (Japanese)](06-usage-and-dashboard.md) explain the aggregation rules.
 
+## Use yoke from your phone
+
+From a phone browser you can view sessions and conversations, send instructions, stop a session, answer approvals and questions, and start new work. Agents keep running on your Mac.
+
+Your phone reaches the Mac over [Tailscale](https://tailscale.com/download), a network of only your own devices. Nothing is exposed to the internet.
+
+Once per Mac:
+
+1. Install Tailscale on your Mac and phone, and log in with the same account.
+2. In yoke, turn on **Use from your phone** under **Settings → General → Phone**.
+3. Run the command shown (`tailscale serve --bg 47615`) in a terminal on your Mac. The first time, a Tailscale page opens to allow HTTPS. Your Mac's name goes into public certificate logs permanently. If it contains your own name or anything private, change it in the Tailscale admin console first.
+4. Return to yoke and press **Use this name**.
+
+For each phone:
+
+1. Press **Register a phone** and scan the QR code with your phone's camera. It works once, within 5 minutes.
+2. Press **Ask to register** on the phone.
+3. Check that both screens show the same four-digit number, then press **Register** on the Mac.
+
+After that, just open the same address (`https://<your-mac>.ts.net/`) on your phone. To stop, turn off **Use from your phone** and run `tailscale serve --https=443 off`. The phone screen doesn't open through Tailscale Funnel, which exposes services to the internet.
+
+A registered device can answer approvals, which means it can run commands on this Mac. Register only your own devices. Press **Remove** in the same place to remove one.
+
+Codex sessions can only be viewed and stopped, because yoke can't tell whether Codex is waiting for approval. Start work with agents that loosen permissions from the Mac. The screen isn't available while the Mac sleeps or yoke is closed.
+
 ## yoke-cli
 
 `yoke-cli` operates a running yoke from scripts and AIs. Add it to your PATH under **Settings → CLI → yoke-cli**, then run `yoke-cli --help`. Add `--json` for machine-readable output. Operations that start processes or change things outside yoke ask for confirmation on screen when they come from a session started by yoke.

@@ -1,6 +1,6 @@
 // Tauri IPCクライアント。すべてのコマンドは CommandResult<T> を返す（docs/14-ipc-contract.md）。
 import { invoke } from "@tauri-apps/api/core";
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { listen } from "@tauri-apps/api/event";
 import { tr } from "./i18n";
 
 export type ErrorCode = "VALIDATION" | "NOT_FOUND" | "CONFLICT" | "UNSUPPORTED" | "AUTH_REQUIRED" | "PROCESS_FAILED" | "IO" | "INTERNAL" | "DENIED";
@@ -21,11 +21,30 @@ export class IpcError extends Error {
   }
 }
 
+type Handler = (entity: string, id: string | null) => void;
+
+/** 本体との通信。既定は Tauri。スマホの画面（src/mobile）は、最初に HTTP へ差し替える（DEC-230） */
+export interface Transport {
+  invoke: (cmd: string, args?: Record<string, unknown>) => Promise<CommandResult<any>>;
+  /** ドメインの変更通知を受け始める（最初の購読で1回だけ呼ぶ） */
+  listen: (on: Handler) => void;
+}
+
+let transport: Transport = {
+  invoke: (cmd, args) => invoke<CommandResult<any>>(cmd, args),
+  listen: (on) => void listen<{ cursor: number; entity: string; id: string | null }>("domain:changed", (ev) => on(ev.payload.entity, ev.payload.id)),
+};
+
+export function setTransport(t: Transport) {
+  transport = t;
+}
+
 export async function call<T = any>(cmd: string, args?: Record<string, unknown>): Promise<T> {
   let r: CommandResult<T>;
   try {
-    r = await invoke<CommandResult<T>>(cmd, args);
+    r = await transport.invoke(cmd, args);
   } catch (e) {
+    if (e instanceof IpcError) throw e;
     throw new IpcError({ code: "INTERNAL", message: tr(`アプリ内部の呼び出しに失敗しました（${String(e).slice(0, 200)}）`, `An internal call failed (${String(e).slice(0, 200)})`), retryable: false });
   }
   if (r && (r as any).ok === true) return (r as any).data as T;
@@ -39,17 +58,15 @@ export function errorMessage(e: unknown): string {
   return msg.trim() || tr("不明なエラーが起きました", "An unknown error occurred");
 }
 
-// ---- ドメイン変更通知（cursor付き）。購読者はentity単位でsnapshotを再取得する ----
-type Handler = (entity: string, id: string | null) => void;
+// ---- ドメイン変更通知。購読者はentity単位でsnapshotを再取得する ----
 const handlers = new Set<Handler>();
-let listening: Promise<UnlistenFn> | null = null;
-let lastCursor = 0;
+let listening = false;
 
 function ensureListening() {
   if (listening) return;
-  listening = listen<{ cursor: number; entity: string; id: string | null }>("domain:changed", (ev) => {
-    if (ev.payload.cursor > lastCursor) lastCursor = ev.payload.cursor;
-    for (const h of handlers) h(ev.payload.entity, ev.payload.id);
+  listening = true;
+  transport.listen((entity, id) => {
+    for (const h of handlers) h(entity, id);
   });
 }
 

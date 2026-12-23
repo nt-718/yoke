@@ -46,7 +46,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ## ER図
 
-2026-12-18時点の **schema v22**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
+2026-12-24時点の **schema v23**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
 
 見やすさのため領域ごとに分け、列は主要なものだけを載せる。テーブル名・列名は実DBと同じ。`PK` は主キー（複数列なら複合主キー）、`FK` はSQLの外部キー、`UK` は単独列の一意制約。線は実際のFKだけを表し、実線はFK列が子の主キーに含まれる関係、破線は含まれない関係。`||` は1、`o|` は0または1、`o{` は0以上。図をまたいで同じテーブルを再掲する。
 
@@ -94,7 +94,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ### 図を補うテーブルと論理参照
 
-以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v22の全48テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
+以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v23の全49テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
 
 | テーブル | 主キー | 役割・参照の持ち方 |
 | --- | --- | --- |
@@ -108,7 +108,8 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 | `plans` | `id` | 期限・hashを持つplan→applyの計画 |
 | `operation_requests` | `request_id` | 操作名・要求hash・結果を保存し、同じ要求の再実行を防ぐ |
 | `registered_executables` | `id` | CLI実行ファイル・検出版・capability |
-| `control_audit` | `id` | yoke-cli経由の変更・実行の監査。`caller_run_id` はFKではない |
+| `control_audit` | `id` | yoke-cliと、登録したスマホからの変更・実行の監査。`caller_run_id`・`caller_device_id` はFKではない |
+| `remote_devices` | `id` | 登録したスマホ（DEC-230）。鍵はSHA-256だけを持つ。解除しても行は残し、監査に名前を出す |
 | `proposals` | `id` | アシスタント等からの変更案。対象はJSON、`caller_run_id` はFKではない |
 | `main_tests` | `main_path` | 本線のクローンで試すときの持込元・戻し先・commitを記録 |
 | `settings` | `key` | アプリ設定・内部の保存状態 |
