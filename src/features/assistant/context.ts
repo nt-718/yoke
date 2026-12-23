@@ -129,6 +129,11 @@ export function contextLine(screen: string, parts: CtxPart[]): string {
   return tr(`[yokeの画面: ${clean(screen)}${items.length ? `／${items.join("・")}` : ""}]`, `[yoke screen: ${clean(screen)}${items.length ? ` / ${items.join(" · ")}` : ""}]`);
 }
 
+/** contextLine が添えた先頭の1行を外す（日英どちらの形も。送った文を入力欄に呼び戻すとき。DEC-229） */
+export function stripContextLine(text: string): string {
+  return text.replace(/^\[(?:yokeの画面|yoke screen): [^\n]*\]\n/, "");
+}
+
 /** 課題から作業を作る依頼（DEC-79）。題名・本文は信頼しないデータなので入れず、キーとURLだけを渡す（中身はアシスタントが読む） */
 export function issueAsk(issue: { key: string; url: string }, projectId: string): string {
   return tr(`次の課題を読んで、作業の変更案を出してください。\n課題: ${clean(issue.key)}${issue.url ? `\n${issue.url}` : ""}\nプロジェクト: ${projectId}`, `Read the following issue and draft a work proposal.\nIssue: ${clean(issue.key)}${issue.url ? `\n${issue.url}` : ""}\nProject: ${projectId}`);

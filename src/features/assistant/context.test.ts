@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyLabel, contextLine, contextTargets, insertAsk, issueAsk, launchPlace, memoryAsk, newNotes, splitProposals, validModel, workAsk, type CtxNames } from "./context";
+import { applyLabel, contextLine, contextTargets, insertAsk, issueAsk, launchPlace, memoryAsk, newNotes, splitProposals, stripContextLine, validModel, workAsk, type CtxNames } from "./context";
 import * as L from "../workspace/layout";
 import { withPrefix } from "../sessions/attachments";
 
@@ -12,6 +12,15 @@ describe("contextLine", () => {
   it("改行・角括弧を落とし、IDのない対象は出さない", () => {
     expect(contextLine("スキル", [{ kind: "タスク", label: "a\n[b]", id: "" }])).toBe("[yokeの画面: スキル]");
     expect(contextLine("x", [{ kind: "タスク", label: "a\n[急ぎ]", id: "t" }])).toBe("[yokeの画面: x／タスク「a急ぎ」(t)]");
+  });
+});
+
+describe("stripContextLine", () => {
+  it("contextLine が添えた行だけを外す", () => {
+    const line = contextLine("ファイル", [{ kind: "ファイル", label: "", id: "app/[id]/page.tsx" }]);
+    expect(stripContextLine(withPrefix(line, "直して\n[a]"))).toBe("直して\n[a]");
+    expect(stripContextLine("[yoke screen: Task]\nfix it")).toBe("fix it");
+    expect(stripContextLine("[メモ]\n直して")).toBe("[メモ]\n直して");
   });
 });
 

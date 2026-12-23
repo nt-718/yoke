@@ -14,6 +14,7 @@ import { bytesToBase64, canSend, formatSize, IMAGES_PER_MESSAGE, kindLabel, spli
 import { plural, tr } from "../../shared/i18n";
 import { SessionControls } from "./SessionControls";
 import { acceptsSuggestion, visibleSuggestion, type Suggestion } from "./suggest";
+import { activeRecall, addSent, promptHistory, recallDirection, stepRecall, type Recall, type SentPrompt } from "./promptHistory";
 import { ApprovalCard } from "./ApprovalCard";
 import type { PendingApproval } from "./approval";
 import { ChatFind } from "../find/ChatFind";
@@ -104,6 +105,9 @@ interface Conv {
 
 /** 入力中の下書き（表示の切替やペインの移動で消さない。アプリの実行中だけ保持） */
 const drafts = new Map<string, string>();
+/** この画面から送った文と、↑↓ で呼び戻している途中の状態（DEC-229。どちらもアプリの実行中だけ。保存しない） */
+const sentPrompts = new Map<string, SentPrompt[]>();
+const recalls = new Map<string, Recall>();
 
 /**
  * prefix：送信時に本文の先頭へ添える1行（アシスタントの画面の文脈。DEC-67）。スラッシュコマンドには添えない。
@@ -412,7 +416,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
         </div>
       )}
       {/* 終了したセッションでは入力欄を出さない（再開・新しく起動はペイン下部の帯に出す） */}
-      {live && <Composer runId={runId} features={run.features ?? null} model={run.modelLabel ?? null} onTerminal={onTerminal} blocked={waiting} working={working} dropRef={dropRef} prefix={prefix ?? null} top={composerTop} insert={conv?.available ? (insert ?? null) : null /* 読み込み中は入れない：この後に端末表示へ替わると、入れた文が見えなくなる */} onInserted={onInserted} wantFocus={wantFocus} onFocused={onFocused} meter={meter} bar={bar} />}
+      {live && <Composer runId={runId} items={items} features={run.features ?? null} model={run.modelLabel ?? null} onTerminal={onTerminal} blocked={waiting} working={working} dropRef={dropRef} prefix={prefix ?? null} top={composerTop} insert={conv?.available ? (insert ?? null) : null /* 読み込み中は入れない：この後に端末表示へ替わると、入れた文が見えなくなる */} onInserted={onInserted} wantFocus={wantFocus} onFocused={onFocused} meter={meter} bar={bar} />}
       {/* 終わったセッションでも、量の振り返りは右下に出す */}
       {!live && meter && <div className="chat-meter-row">{meter}</div>}
       {fileLink.chooser}
@@ -867,8 +871,9 @@ const agentCache = new Map<string, { at: number; list: SubagentList }>();
  * 先頭に / を打つとスラッシュコマンドの候補を出す（DEC-64）。↑↓で選び、Tabで補完、Enterで補完（引数のないものはそのまま送信）、Escで閉じる。
  * 端末に画面を開くコマンド（/help・/model 等）を送ったら端末表示へ切り替える（チャットからは見えないため）。
  * Claude Code では、行頭か空白の直後に @ を打つとサブエージェントの候補を出し、選ぶと `@agent-<名前>` を入れる（DEC-137）。
+ * 空の欄か文の先頭で ↑ を押すと、前に送った指示を呼び戻す。↓ で新しいほうへ、最後は書きかけに戻る（DEC-229）。
  */
-function Composer({ runId, features, model, blocked, working, onTerminal, dropRef, prefix, top, insert, onInserted, wantFocus, onFocused, meter, bar }: { runId: string; features: RunFeatures | null; model: string | null; blocked: boolean; working: boolean; onTerminal: () => void; dropRef: { current: ((files: File[]) => void) | null }; prefix: string | null; top?: ReactNode; insert: string | null; onInserted?: () => void; wantFocus?: boolean; onFocused?: () => void; meter?: ReactNode; bar?: ChatBar }) {
+function Composer({ runId, items, features, model, blocked, working, onTerminal, dropRef, prefix, top, insert, onInserted, wantFocus, onFocused, meter, bar }: { runId: string; items: Item[]; features: RunFeatures | null; model: string | null; blocked: boolean; working: boolean; onTerminal: () => void; dropRef: { current: ((files: File[]) => void) | null }; prefix: string | null; top?: ReactNode; insert: string | null; onInserted?: () => void; wantFocus?: boolean; onFocused?: () => void; meter?: ReactNode; bar?: ChatBar }) {
   const toast = useUi((s) => s.toast);
   // 画像の添付（DEC-65）：保存はyoke、送信時にIDだけを渡す
   const [atts, setAttsState] = useState<Attachment[]>(() => attachDrafts.get(runId) ?? []);
@@ -1103,11 +1108,14 @@ function Composer({ runId, features, model, blocked, working, onTerminal, dropRe
     setBusy(true);
     try {
       const attachments = attsRef.current.map((a) => a.id);
+      const full = withPrefix(prefix, buildCommentMessage(cmts, value));
       const r = await call<{
         sent: boolean;
         openTerminal?: boolean;
         command?: string | null;
-      }>("session_send_prompt", { runId, text: withPrefix(prefix, buildCommentMessage(cmts, value)), attachments });
+      }>("session_send_prompt", { runId, text: full, attachments });
+      sentPrompts.set(runId, addSent(sentPrompts.get(runId) ?? [], { text: value, full, at: Date.now() }));
+      recalls.delete(runId);
       update("");
       // 送った画像のファイルは残す（CLIが読み直すことがある。7日後に片付ける）
       setAtts(() => []);
@@ -1253,8 +1261,8 @@ function Composer({ runId, features, model, blocked, working, onTerminal, dropRe
           placeholder={ghost ?? tr("メッセージ", "Message")}
           title={
             mentions && withFiles
-              ? tr("Enterで送信・⇧Enterで改行。先頭に / でコマンドの候補、@ でサブエージェントの候補（↑↓で選択・Tabで補完）。画像・ファイルは貼り付け・ドロップ・左下の「＋」で添付", "Enter to send, ⇧Enter for a new line. Start with / for commands, type @ for subagents (↑↓ to select, Tab to complete). Attach images and files by pasting, dropping, or with + at the bottom left")
-              : tr("Enterで送信・⇧Enterで改行。先頭に / でコマンドの候補（↑↓で選択・Tabで補完）。画像は貼り付け・ドロップ・左下の「＋」で添付", "Enter to send, ⇧Enter for a new line. Start with / for commands (↑↓ to select, Tab to complete). Attach images by pasting, dropping, or with + at the bottom left")
+              ? tr("Enterで送信・⇧Enterで改行・↑で前の指示。先頭に / でコマンドの候補、@ でサブエージェントの候補（↑↓で選択・Tabで補完）。画像・ファイルは貼り付け・ドロップ・左下の「＋」で添付", "Enter to send, ⇧Enter for a new line, ↑ for earlier instructions. Start with / for commands, type @ for subagents (↑↓ to select, Tab to complete). Attach images and files by pasting, dropping, or with + at the bottom left")
+              : tr("Enterで送信・⇧Enterで改行・↑で前の指示。先頭に / でコマンドの候補（↑↓で選択・Tabで補完）。画像は貼り付け・ドロップ・左下の「＋」で添付", "Enter to send, ⇧Enter for a new line, ↑ for earlier instructions. Start with / for commands (↑↓ to select, Tab to complete). Attach images by pasting, dropping, or with + at the bottom left")
           }
           onChange={(e) => {
             update(e.target.value);
@@ -1319,6 +1327,20 @@ function Composer({ runId, features, model, blocked, working, onTerminal, dropRe
             if (acceptsSuggestion(e, ghost)) {
               e.preventDefault();
               update(ghost ?? "", (ghost ?? "").length);
+              return;
+            }
+            const el = e.currentTarget;
+            const recall = activeRecall(recalls.get(runId), text);
+            const dir = recallDirection(e, text, el.selectionStart, el.selectionEnd, recall !== null);
+            const step = dir && stepRecall(recall, dir, text, () => promptHistory(items, sentPrompts.get(runId) ?? []));
+            // いちばん古い指示で ↑ を押しても、カーソルを動かさない（続けて ↓ で戻れるように）
+            if (step || (dir && recall)) e.preventDefault();
+            if (step) {
+              if (step.recall) recalls.set(runId, step.recall);
+              else recalls.delete(runId);
+              // / や @ を含む文でも候補を開かない（開くと ↑↓ が候補の選択に取られる）
+              setDismissed(step.text);
+              update(step.text, step.text.length);
               return;
             }
             if (e.key === "Enter" && !e.shiftKey) {
