@@ -1725,3 +1725,11 @@ memo.md と添付画像の指摘。検証対象のプロジェクト を読み�
 - [x] 自動検証：`promptHistory.test.ts`・`context.test.ts`、`npm run check` の各項目、`npm run lint:rust`。cargo test は、yoke のセッションから引き継いだ `CLAUDE_CODE_ENABLE_TELEMETRY`・`CLAUDE_CODE_DISABLE_AUTO_MEMORY` があると起動のテスト7件が落ちるため、外して実行した
 - [x] 画面：実物の `ChatView` を、IPC を差し替えてヘッドレス Chrome で操作して確認
 - [ ] 実アプリ（WKWebView）・実 CLI・実際の日本語 IME では未確認
+
+## jsdom を 29.1.1 に上げて parse5 の脆弱性を解消（2026-12-24）
+
+`npm audit --audit-level=high` が parse5 7.0.0〜8.1.0 のサービス拒否（GHSA-wp8c-jm64-5g84、重大度 high）で落ち、GitHub の documentation の検査が失敗していた。
+
+- [x] jsdom を 26.1.0 から 29.1.1 へ（parse5 は 7.3.0 から 8.1.1）。使うのは文書の生成・検査とそのテストだけで、アプリの配布物には入らない
+- [x] 自動検証：`npm audit --audit-level=high` は0件。`check:docs`（生成済みの HTML は変わらない）・`test:tooling`・`check:public`・`typecheck`・`test:web`・`build:web`
+- [ ] GitHub 上の検査は、PR を作るまで未確認
