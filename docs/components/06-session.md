@@ -262,16 +262,16 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ChatView.tsx` › `Composer`（目印：`.composer`）。モデル・権限モードは `SessionControls.tsx`、円は `context/CtxMeter.tsx` |
+| コード | `ChatView.tsx` › `Composer`（目印：`.composer`）。モデル・権限モードは `SessionControls.tsx`、円は `context/CtxMeter.tsx`、↑↓ の履歴は `promptHistory.ts` |
 | 部品 | `ui.ComposerAddButton`・`ui.SendButton`・`ui.StopButton`・`ui.Spinner`・`comments/Comments.tsx` › `CommentChips` |
 | データ | `session_send_prompt`・`session_attachment_*`・`session_slash_commands`・`session_subagents`・`prompt_suggestion_get`・`session_mode_get`・`session_mode_set` |
 | 出る条件 | 稼働中のとき。終わったセッションでは出さず、円だけを右下に残す |
 | 状態 | 承認・入力の待ちの間は送れない（送ろうとすると「承認待ち・入力待ちに答えてから送ってください」。書いた文は残る）。コメントとコマンドは一緒に送れない。端末に画面を開くコマンド（/help・/model など）を送ったら端末表示に切り替える。セッションのペインでは、状態行の切替・状態・経過・中断を下の行へまとめ、状態行は出さない（`RunPane` が `ChatBar` を渡す。アシスタントは渡さない。DEC-177） |
-| 関連 | DEC-64・DEC-65・DEC-118・DEC-129・DEC-137・DEC-140・DEC-167・DEC-177 |
+| 関連 | DEC-64・DEC-65・DEC-118・DEC-129・DEC-137・DEC-140・DEC-167・DEC-177・DEC-229 |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `pane.composer.text` | 「メッセージ」 | 入力欄 | Enter → 送信。⇧Enter → 改行。画像・ファイルを貼り付け → 添付 | 次の指示の候補があれば薄い字で出す |
+| `pane.composer.text` | 「メッセージ」 | 入力欄 | Enter → 送信。⇧Enter → 改行。空の欄か文の先頭で ↑ → 前に送った指示を入れる（続けて ↑↓ でたどり、最後は書きかけに戻る。DEC-229）。画像・ファイルを貼り付け → 添付 | 次の指示の候補があれば薄い字で出す |
 | `pane.composer.slash` | スラッシュコマンドの候補 | 一覧 | 先頭に / を打つ → 候補。↑↓ で選び、Tab で補完、Enter で補完（引数がなければ送信）、Esc で閉じる | 「端末」の札は、端末に画面を開くもの |
 | `pane.composer.mention` | サブエージェントの候補 | 一覧 | @ を打つ → 候補。Tab・Enter → `@agent-<名前>` を入れる（送らない） | `run.features.subagentMentions` が true のとき（今は Claude Code。DEC-137・193） |
 | `pane.composer.atts` | 添えるもの | 表示 | — | 画面の文脈（アシスタント）・コメント・添付があるとき |

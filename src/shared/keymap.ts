@@ -209,6 +209,7 @@ export const keyHelp = (): KeyHelpGroup[] => [
     group: tr("チャットの入力欄", "Chat input"),
     items: [
       { keys: tr("Enter ／ ⇧Enter", "Enter / ⇧Enter"), label: tr("送る／改行", "Send / new line") },
+      { keys: "↑ / ↓", label: tr("前に送った指示を呼び戻す／新しいほうへ戻る（空の欄か文の先頭で）", "Bring back earlier instructions / go back to newer (in an empty box or at the start of the text)") },
       { keys: "/", label: tr("コマンドの候補（先頭で）", "Command suggestions (at the start)") },
       { keys: "@", label: tr("サブエージェントの候補（Claude Code）", "Subagent suggestions (Claude Code)") },
       { keys: tr("↑ ↓ ／ Tab ／ Esc", "↑ ↓ / Tab / Esc"), label: tr("候補を選ぶ／入れる／閉じる", "Select / insert / close a suggestion") },
