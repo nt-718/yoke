@@ -21,6 +21,7 @@ import { useNow } from "./now";
 import { NowLine } from "./NowLine";
 import { useFind, useFindSurface } from "../find/store";
 import { hiddenTextOf } from "./chatFindText";
+import { foldLongText } from "./longText";
 import { collapsedText, groupHeadline, groupItems, summarize, toolHeadline, type ChatEntry } from "./toolGroups";
 import { fmtTime } from "../../shared/format";
 import { cmtAttrs } from "../comments/dom";
@@ -136,6 +137,11 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     atBottomRef.current = v;
     setAtBottomState(v);
   };
+  /** 最下部にいるかを測り直す。長い依頼を開いて伸びたときに、次の更新で最下部へ引き戻さない（DEC-222） */
+  const syncBottom = useCallback(() => {
+    const el = logRef.current;
+    if (el) setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 24);
+  }, []);
   const fileLink = useFileLink(`run:${runId}`);
   // 画像のドロップ（DEC-65）：チャット全体で受け、入力欄の添付に渡す
   const dropRef = useRef<((files: File[]) => void) | null>(null);
@@ -277,8 +283,8 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
   }, [jump, runId, conv, goToBookmark]);
   const renderNested = useCallback(
     (list: any[]) =>
-      renderEntries(groupItems(list as Item[]), revealed, false, (it) => <ChatItem key={it.id} runId={runId} it={it} pendingTool={false} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} />),
-    [runId, fileLink.link, revealed],
+      renderEntries(groupItems(list as Item[]), revealed, false, (it) => <ChatItem key={it.id} runId={runId} it={it} pendingTool={false} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} onResize={syncBottom} />),
+    [runId, fileLink.link, revealed, syncBottom],
   );
   const shared = useMemo<AgentsShared>(
     () => ({ runId, live, byCall: new Map((agentList?.agents ?? []).map((a) => [a.toolUseId, a])), renderItems: renderNested, focusItem }),
@@ -349,7 +355,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
             if (el.closest("[hidden]")) return collapsedText(it);
             // 返答のたたんだ見出しの中（DEC-141）
             if (it.kind === "assistant") return foldedText(el);
-            return hiddenTextOf(it, { toolOpen: !!el.querySelector(".tool-body"), detailsOpen: (el as Partial<HTMLDetailsElement>).open === true });
+            return hiddenTextOf(it, { toolOpen: !!el.querySelector(".tool-body"), detailsOpen: (el as Partial<HTMLDetailsElement>).open === true, textOpen: !!el.querySelector('.msg-fold-btn[aria-expanded="true"]') });
           }}
           reveal={reveal}
           focusBack={() => rootRef.current?.querySelector<HTMLElement>("textarea")?.focus()}
@@ -364,10 +370,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
       <div
         className={`chat-log${bookmarks.list.length > 0 ? " with-bookmarks" : ""}`}
         ref={logRef}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 24);
-        }}
+        onScroll={syncBottom}
       >
         {!conv && !err && (
           <div className="chat-note">
@@ -380,7 +383,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
         {conv && items.length === 0 && <div className="chat-empty">{tr("会話なし", "No conversation")}</div>}
         {/* 続けて呼んだツールは1行にまとめる（DEC-203）。いま動いている最後のまとまりは開いておく */}
         {renderEntries(entries, revealed, working || waiting, (it, i) => (
-          <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === openTool} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} bookmarks={conv?.available ? marks : undefined} />
+          <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === openTool} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} bookmarks={conv?.available ? marks : undefined} onResize={syncBottom} />
         ))}
         {/* いま動いているもの（DEC-166）：メインと、動いているサブエージェント・裏の作業 */}
         <AgentTray working={working} main={nowEntry?.step ? <NowLine step={nowEntry.step} /> : tr("作業中", "Working")} agents={runningAgents} background={runningBg} onFocus={focusItem} />
@@ -496,8 +499,8 @@ function lastOpenTool(items: Item[]): number {
   return -1;
 }
 
-/** reveal：検索で開く合図（0 は開かない） */
-function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bookmarks }: { runId: string; it: Item; pendingTool: boolean; codeLink: CodeLink; reveal: number; growth?: Growth; onFork?: (itemId: string) => void; bookmarks?: Map<string, Bookmark> }) {
+/** reveal：検索で開く合図（0 は開かない）。onResize：長い依頼を開閉して高さが変わった */
+function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bookmarks, onResize }: { runId: string; it: Item; pendingTool: boolean; codeLink: CodeLink; reveal: number; growth?: Growth; onFork?: (itemId: string) => void; bookmarks?: Map<string, Bookmark>; onResize?: () => void }) {
   const mark = bookmarks?.get(it.id);
   const markButton = bookmarks && <BookmarkToggle runId={runId} itemId={it.id} mark={mark} />;
   const actions = !!(onFork || bookmarks);
@@ -513,7 +516,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
             ❯
           </span>
           <div className="msg-body">
-            <UserText text={it.text ?? ""} />
+            <UserText text={it.text ?? ""} reveal={reveal} onResize={onResize} />
             {it.images && it.images.length > 0 && <MsgImages runId={runId} itemId={it.id} images={it.images} />}
           </div>
           {/* この依頼で増えたコンテキストの量（DEC-167） */}
@@ -568,9 +571,23 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
 /** 会話の画像の本体（data URL）。セッション・項目ごとに覚える（アプリの実行中だけ） */
 const imageCache = new Map<string, string | null>();
 
-/** ユーザーの発言。先頭の添付ファイルの指名（DEC-140）は、長いパスの代わりにファイル名の札で出す */
-function UserText({ text }: { text: string }) {
-  const { files, rest } = splitAttachmentMentions(text);
+/** ユーザーの発言。先頭の添付ファイルの指名（DEC-140）は、長いパスの代わりにファイル名の札で出す。長い文は先頭だけ出して閉じておく（DEC-222） */
+function UserText({ text, reveal, onResize }: { text: string; reveal: number; onResize?: () => void }) {
+  const { files, rest } = useMemo(() => splitAttachmentMentions(text), [text]);
+  const fold = useMemo(() => foldLongText(rest), [rest]);
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  const shown = useRef(open);
+  useLayoutEffect(() => {
+    if (reveal) setOpen(true);
+  }, [reveal]);
+  useLayoutEffect(() => {
+    if (shown.current === open) return;
+    shown.current = open;
+    // 下の方まで読んでから閉じても、その依頼が見えるところに留める
+    if (!open) btn.current?.closest(".msg")?.scrollIntoView({ block: "nearest" });
+    onResize?.();
+  }, [open, onResize]);
   if (!text) return null;
   return (
     <>
@@ -583,7 +600,12 @@ function UserText({ text }: { text: string }) {
           ))}
         </div>
       )}
-      {rest && <div className="msg-text">{rest}</div>}
+      {rest && <div className={`msg-text${fold && !open ? " msg-text-folded" : ""}`}>{fold && !open ? fold.head : rest}</div>}
+      {fold && (
+        <button ref={btn} type="button" className="msg-fold-btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? tr("▾ たたむ", "▾ Collapse") : tr(`▸ 全文を開く（${rest.length.toLocaleString()}文字）`, `▸ Show all (${rest.length.toLocaleString()} characters)`)}
+        </button>
+      )}
     </>
   );
 }

@@ -3755,6 +3755,33 @@ tr.click:focus > td:last-child {
   overflow-wrap: anywhere;
   min-width: 0;
 }
+/* 長い依頼（DEC-222）。閉じているときは先頭だけを出し、続きがあることを「…」で示す（CSS で描き、本文の文字に混ぜない） */
+.msg-text-folded::after {
+  content: " …";
+  color: var(--text-3);
+}
+/* 開いている間は、長い文の途中でもたためるよう、見えている範囲の下端に帯で留める（-18px は .chat-log の下の余白の分） */
+.msg-body:has(> .msg-fold-btn) {
+  flex: 1;
+}
+.msg-fold-btn {
+  position: sticky;
+  bottom: -18px;
+  padding: 3px 0;
+  text-align: left;
+  border: 0;
+  background: var(--panel-2);
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.msg-fold-btn:hover,
+.msg-fold-btn:focus-visible {
+  color: var(--accent);
+}
 .msg-body {
   min-width: 0;
   display: flex;
