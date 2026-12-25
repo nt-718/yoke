@@ -9504,7 +9504,12 @@ fn removed_phone_stays_removed() {
     // オフにすると、つながらない。オンに戻せば登録は残っている
     c.update_settings(&json!({ "remoteEnabled": false }))
         .unwrap();
-    assert!(std::net::TcpStream::connect(("127.0.0.1", port)).is_err());
+    // 待ち受けが閉じきるまで、わずかに間がある（その間につながっても、要求には答えない）
+    assert!(wait_until(5, || std::net::TcpStream::connect((
+        "127.0.0.1",
+        port
+    ))
+    .is_err()));
     assert!(c.remote_pair_begin().is_err());
     c.update_settings(&json!({ "remoteEnabled": true }))
         .unwrap();
