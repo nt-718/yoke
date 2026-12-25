@@ -286,6 +286,9 @@ planは期限・hash・revを持つ。plan→apply間に対象が変わってい
 | session_send_prompt | runId, text | `!` で始まる文と、端末に画面を開く `/` コマンドは断る |
 | session_stop | runId, mode | interrupt・graceful だけ |
 | approval_answer | runId, id, answer | 画面と同じ |
+| push_state | — | 呼んだ端末の通知の状態 `{publicKey, endpoint}`（DEC-233）。オフなら `endpoint` は null |
+| push_on | endpoint, p256dh, auth | 呼んだ端末に通知を送るようにする。初めてなら確かめの通知を1つ送り、送れなければエラー（オンにしない）。通知のサーバーでない送り先は VALIDATION |
+| push_off | — | 呼んだ端末への通知をやめ、送り先と鍵を消す |
 
 ## ストリーム
 

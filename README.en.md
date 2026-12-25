@@ -35,7 +35,7 @@ Available observations depend on the CLI version and account. Unknown values rem
 
 ## Data
 
-yoke stores its management data locally in SQLite and Markdown without encryption. The installed app uses `~/Library/Application Support/app.yoke.desktop/`. Registered text, such as task objectives, is saved; complete terminal output and terminal input history are not. Chat views read the CLI's own conversation logs. The CLIs contact their model services, and explicit Git and issue integrations follow their settings. See the [data and security design](docs/09-security-and-operations.md).
+yoke stores its management data locally in SQLite and Markdown without encryption. The installed app uses `~/Library/Application Support/app.yoke.desktop/`. Registered text, such as task objectives, is saved; complete terminal output and terminal input history are not. Chat views read the CLI's own conversation logs. The CLIs contact their model services, and explicit Git, issue and phone-notification features follow their settings. See the [data and security design](docs/09-security-and-operations.md).
 
 ## License
 

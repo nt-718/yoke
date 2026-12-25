@@ -4,6 +4,7 @@ import { tr } from "../shared/i18n";
 import { errorMessage } from "../shared/ipc";
 import { Button, Field, Spinner } from "../shared/ui";
 import { keepPageKey, post } from "./http";
+import { supportHere } from "./push";
 import { codeReady, deviceNameGuess, formatCode, pairCode } from "./model";
 
 const POLL_MS = 1500;
@@ -98,6 +99,7 @@ export function PairScreen({ onDone }: { onDone: () => void }) {
           }}
         >
           <p>{scanned && scanned === code ? tr("合言葉は入っています。「登録を頼む」を押してください。", "The code is filled in. Press “Ask to register”.") : tr("Mac の yoke で「設定 → スマホ → スマホを登録」を押し、出てきた合言葉を入れてください。", "On your Mac, open yoke's Settings → Phone → Register a phone, then type the code shown.")}</p>
+          {supportHere() === "needsHome" && <p className="dim small">{tr("通知も受け取るなら、先に 共有 →「ホーム画面に追加」をして、ホーム画面の yoke から登録してください。合言葉は Mac の画面に出ています。", "To get alerts too, first tap Share → Add to Home Screen, then register from yoke on your Home Screen. The code is on your Mac.")}</p>}
           <Field label={tr("合言葉", "Code")}>
             <input className="mono mb-code" value={code} onChange={(e) => setCode(formatCode(e.target.value))} placeholder="ABCD-2345" autoComplete="off" autoCapitalize="characters" autoCorrect="off" spellCheck={false} />
           </Field>

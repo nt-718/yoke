@@ -29,6 +29,13 @@ export function replaceRoute(r: PhoneRoute) {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
+/** 通知から会話を開く（DEC-233）。一覧からなら先へ進み、ほかの画面からなら置き換える。どちらも「←」で一覧に戻る */
+export function openRun(runId: string) {
+  const next: PhoneRoute = { screen: "run", runId };
+  if (parseRoute(location.hash).screen === "list") location.hash = routeHash(next);
+  else replaceRoute(next);
+}
+
 /** 「←」。一覧から来ていれば履歴を1つ戻し、直接開いた画面なら一覧に置き換える */
 export function goBack() {
   if (isFromList(history.state)) history.back();

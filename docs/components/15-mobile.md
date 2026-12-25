@@ -1,6 +1,6 @@
 # スマホの画面（Phone） `mb`
 
-スマホのブラウザで開く、操作だけの画面です。エージェントは Mac で動き、ここには登録した端末だけが入れます（DEC-230・232）。写真は架空のデータです。
+スマホのブラウザで開く、操作だけの画面です。エージェントは Mac で動き、ここには登録した端末だけが入れます（DEC-230・232・233）。写真は架空のデータです。
 
 ## 画面から読む
 
@@ -17,11 +17,11 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | アプリ本体とは別の入口 `mobile.html`。`#/`（一覧）・`#/run/<ID>`（会話）・`#/new`（新しい作業）。`src/mobile/model.ts` › `parseRoute` |
-| コード | `src/mobile/MobileApp.tsx` › `MobileApp`、`PairScreen.tsx` › `PairScreen`、`RunList.tsx` › `RunList`、`RunScreen.tsx` › `RunScreen`、`ChatLog.tsx` › `ChatLog`、`NewWorkScreen.tsx` › `NewWorkScreen`。行き来は `src/mobile/nav.ts`、今していることは `src/mobile/now.tsx`、通信は `src/mobile/http.ts`、見た目は `src/mobile/mobile.css` |
+| コード | `src/mobile/MobileApp.tsx` › `MobileApp`、`PairScreen.tsx` › `PairScreen`、`RunList.tsx` › `RunList`、`RunScreen.tsx` › `RunScreen`、`ChatLog.tsx` › `ChatLog`、`NewWorkScreen.tsx` › `NewWorkScreen`。行き来は `src/mobile/nav.ts`、今していることは `src/mobile/now.tsx`、通知は `src/mobile/push.ts` と `public/phone-sw.js`、通信は `src/mobile/http.ts`、見た目は `src/mobile/mobile.css` |
 | 入口 | スマホのブラウザ（Tailscale の https の名前。DEC-231）。オン・オフと端末の登録は設定の「スマホ」（[12-settings.md](12-settings.md) `set.general.phone`） |
-| データ | `app_info`・`session_list`・`attention_list`・`session_now`・`conversation_read`・`approval_pending`・`approval_answer`・`session_send_prompt`・`session_stop`・`project_list`・`project_repo_branches`・`profile_list`・`work_preview`・`work_start`（docs/14「スマホの画面の口」） |
+| データ | `app_info`・`session_list`・`attention_list`・`session_now`・`conversation_read`・`approval_pending`・`approval_answer`・`session_send_prompt`・`session_stop`・`project_list`・`project_repo_branches`・`profile_list`・`work_preview`・`work_start`・`push_state`・`push_on`・`push_off`（docs/14「スマホの画面の口」） |
 | 参考画面 | [撮影時点を明記した写真](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S08・docs/09。DEC-101・230・231・232 |
+| 要件 | docs/02 S08・docs/09。DEC-101・230・231・232・233 |
 
 言葉は Mac の yoke の設定に、明暗はスマホの設定に合わせます。押せるものは 44px 以上の高さにし、主なボタンは下に置きます。
 
@@ -32,6 +32,7 @@
 ├ 端末の登録 mb.pair          … 登録していないときだけ
 ├ つながらないときの帯 mb.offline
 ├ 一覧 mb.list
+│ └ 通知 mb.push
 ├ 会話 mb.run
 └ 新しい作業 mb.new
 ```
@@ -52,6 +53,7 @@
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `mb.pair.code` | 「合言葉」 | 入力欄 | 書く（大文字と区切りは自動） | QR で開いたら入っていて、「合言葉は入っています」と出す（DEC-231） |
+| `mb.pair.home` | 通知も受け取るなら、先に「ホーム画面に追加」をする案内 | 表示 | — | iPhone・iPad を、ホーム画面からでなくブラウザで開いたとき |
 | `mb.pair.name` | 「この端末の名前」 | 入力欄 | 書く | 端末の種類から候補を入れておく。Mac の確認・一覧・操作の記録に出る |
 | `mb.pair.ask` | 「登録を頼む」 | ボタン（主） | 押す → Mac に登録の確認を出す | 合言葉が8文字そろうまで押せない |
 | `mb.pair.check` | 4桁の番号・「Mac での操作を待っています」 | 表示 | — | 頼んだ後。Mac にも同じ番号が出る |
@@ -79,12 +81,32 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
+| `mb.list.push` | 「通知 オン」「通知 オフ」 | 切替（開閉） | 押す → `mb.push` | 状態を確かめるまでは出さない |
 | `mb.list.new` | 「＋ 新しい作業」 | リンク | 押す → `mb.new` | いつも下に出す |
 | `mb.list.section` | 「対応待ち」「次の指示待ち」「作業中」「最近」と件数 | 表示 | — | 1件以上あるものだけ。次の指示待ちは、CLI が動いていて応答が終わったもの |
 | `mb.list.more` | 「もっと見る」と残りの件数 | ボタン | 押す → 最近の残りを出す | 最近が6件以上のとき |
 | `mb.list.row` | セッションの行（名前・プロジェクト・エージェント・時刻。状態〔質問・計画の確認は「承認待ち」と分ける〕は、見出しで分からないときだけ） | 行 | 押す → `mb.run` | 名前がエージェント名のままなら、タスク名を出す（`src/mobile/model.ts` › `runName`） |
 | `mb.list.row.ask` | 求められていること（許可する操作・質問の文・計画の見出し） | 表示 | — | 対応待ちのとき |
 | `mb.list.row.now` | 計画の「今」（なければ「次」）と「残り」の数。計画がなければ実行中のツール | 表示 | — | 作業中のとき。どちらも取れなければ出さない |
+
+### 通知（Alerts） `mb.push`
+
+答えを待っている会話を、画面を閉じていてもこの端末に知らせます。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `PushMenu.tsx` › `PushMenu`。状態は `src/mobile/push.ts` › `usePush`。通知を受けて出すのは `public/phone-sw.js` |
+| 部品 | `ui.Button` |
+| 状態 | 既定はオフ。通知には種類とタスク名だけを出す。押すとその会話が開き、画面を開くと残りの通知を消す |
+| 関連 | DEC-233 |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `mb.push.on` | 「通知を受け取る」 | ボタン（主） | 押す → 端末の許可を聞き、確かめの通知を1つ送る | オフのとき。送れなければ理由を出し、オフのまま |
+| `mb.push.off` | 「やめる」 | ボタン | 押す → この端末に送らなくする | オンのとき |
+| `mb.push.home` | ホーム画面に追加して登録し直す手順 | 表示 | — | iPhone・iPad を、ホーム画面からでなくブラウザで開いたとき |
+| `mb.push.denied` | 「この端末の設定で、yoke の通知が止められています。スマホの設定かブラウザの設定で、通知を許してください。」 | 表示 | — | 端末の側で通知を断っているとき |
+| `mb.push.none` | 「このブラウザでは通知を受け取れません。」 | 表示 | — | 対応していないブラウザのとき |
 
 ### 会話（Conversation） `mb.run`
 

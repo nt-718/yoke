@@ -17,7 +17,7 @@ const CHANGES_TIMEOUT = 35_000;
 /** 番号がつながらないとき（yoke の再起動・長い中断）に取り直すもの */
 export const ENTITIES = ["runs", "attention", "sessions", "tasks", "projects", "profiles", "units"];
 /** 動かす操作。返事がなくても届いていることがある */
-const ACTS = new Set(["session_send_prompt", "session_stop", "approval_answer", "work_start"]);
+const ACTS = new Set(["session_send_prompt", "session_stop", "approval_answer", "work_start", "push_on", "push_off"]);
 
 const KEY = "yoke.deviceKey";
 /** 保存できないブラウザの設定でも、開いている間は使えるように控えておく */

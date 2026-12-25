@@ -6,7 +6,8 @@ import { useUi } from "../shared/store";
 import { Button, Spinner } from "../shared/ui";
 import { useLink } from "./http";
 import { parseRoute, type PhoneRoute } from "./model";
-import { watchRoute } from "./nav";
+import { openRun, watchRoute } from "./nav";
+import { watchNotifications } from "./push";
 import { NewWorkScreen } from "./NewWorkScreen";
 import { PairScreen } from "./PairScreen";
 import { RunList } from "./RunList";
@@ -37,6 +38,8 @@ export function MobileApp() {
   }, []);
   // 変更の知らせを受け始める（つながり直しの確認も兼ねる）
   useEffect(() => (link === "ok" ? onDomainChanged(() => undefined) : undefined), [link]);
+
+  useEffect(() => watchNotifications(openRun), []);
 
   if (link === "checking") {
     return (

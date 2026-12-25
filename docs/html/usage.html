@@ -109,6 +109,8 @@ npm run dev      # yoke-bridgeとyoke-cliをビルドしてから tauri dev を�
 </ol>
 <p>次からは、同じ場所（<code>https://&lt;Macの名前&gt;.ts.net/</code>）をスマホで開くだけです。やめるときは「スマホから使う」をオフにし、<code>tailscale serve --https=443 off</code> を実行します。Tailscale の Funnel（インターネットへの公開）を使うと、スマホの画面は開けません。</p>
 <p>登録した端末は承認に答えられるので、この Mac でコマンドを実行できるのと同じです。自分の端末だけを登録してください。使わなくなった端末は、同じ場所の「解除」で外せます。</p>
+<p>承認や質問に気づけるように、通知も受け取れます。スマホの一覧の右上の「通知」から「通知を受け取る」を押します。20秒答えがないときに、種類とタスク名だけが届きます。中身は暗号化してあり、途中の Apple・Google のサーバーには読めません。</p>
+<p>iPhone・iPad では、先に 共有 →「ホーム画面に追加」をして、ホーム画面の yoke から登録してください。Safari で登録したものは引き継がれないので、合言葉を出し直して入れます。</p>
 <p>Codex のセッションは、承認待ちを確かめられないため、見る・止めるだけです。権限を緩めるエージェントでの新しい作業は、Mac から始めてください。Mac がスリープ中・yoke の終了中は使えません。</p>
 <h2 id="yoke-cli">yoke-cli<a class="heading-anchor" href="#yoke-cli" aria-label="yoke-cli — このページ">#</a></h2>
 <p><code>yoke-cli</code> は、起動中のyokeをスクリプトやAIから操作するコマンドです。設定 → CLI → yoke-cli でPATHに追加し、<code>yoke-cli --help</code> で使い方を見られます。<code>--json</code> で機械向けの出力になります。yokeから起動したセッションが、起動や外部への変更を伴う操作をするときは、画面で許可を求めます。</p>

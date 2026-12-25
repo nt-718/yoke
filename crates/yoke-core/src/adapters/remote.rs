@@ -259,11 +259,16 @@ fn serve(mut req: Request, port: u16, h: &dyn RemoteHandler, rate: &Mutex<rules:
         let Some((body, mime)) = rules::asset_path(&path).and_then(|p| h.asset(&p)) else {
             return send(req, 404, b"", &[("Cache-Control", "no-store")]);
         };
-        // assets/ の名前には内容のハッシュが入っている。入口のページは毎回取り直す
-        let cache = if path == "/" {
-            "no-store"
-        } else {
+        // assets/ の名前には内容のハッシュが入っている。そのほか（入口のページなど）は毎回取り直す
+        let cache = if path.starts_with("/assets/") {
             "private, max-age=31536000, immutable"
+        } else {
+            "no-store"
+        };
+        let mime = if path.ends_with(".webmanifest") {
+            "application/manifest+json".to_string()
+        } else {
+            mime
         };
         return send(
             req,

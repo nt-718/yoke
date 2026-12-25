@@ -179,6 +179,10 @@ After that, just open the same address (`https://<your-mac>.ts.net/`) on your ph
 
 A registered device can answer approvals, which means it can run commands on this Mac. Register only your own devices. Press **Remove** in the same place to remove one.
 
+You can also get alerts, so you notice approvals and questions. On the phone's list, press **Alerts** at the top right, then **Get alerts**. An alert arrives when something goes unanswered for 20 seconds, and shows only the kind and the task name. It is encrypted, so the Apple or Google server it passes through can't read it.
+
+On iPhone and iPad, first tap Share → Add to Home Screen, then register from yoke on your Home Screen. A registration made in Safari doesn't carry over, so show a new code and type it in.
+
 Codex sessions can only be viewed and stopped, because yoke can't tell whether Codex is waiting for approval. Start work with agents that loosen permissions from the Mac. The screen isn't available while the Mac sleeps or yoke is closed.
 
 ## yoke-cli

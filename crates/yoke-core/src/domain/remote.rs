@@ -125,6 +125,13 @@ pub fn asset_path(url_path: &str) -> Option<String> {
     if url_path == "/" {
         return Some("mobile.html".into());
     }
+    // ホーム画面への追加と通知（DEC-233）。通知を受ける部品は、画面全体を受け持つために / の直下に置く
+    if matches!(
+        url_path,
+        "/phone-sw.js" | "/phone.webmanifest" | "/phone-icon-180.png" | "/phone-icon-512.png"
+    ) {
+        return Some(url_path[1..].into());
+    }
     let name = url_path.strip_prefix("/assets/")?;
     let ok = !name.is_empty()
         && name.len() <= 200
@@ -404,7 +411,11 @@ mod tests {
             asset_path("/assets/mobile-Ab_1.js").as_deref(),
             Some("assets/mobile-Ab_1.js")
         );
+        for name in ["phone-sw.js", "phone.webmanifest", "phone-icon-180.png"] {
+            assert_eq!(asset_path(&format!("/{name}")).as_deref(), Some(name));
+        }
         for bad in [
+            "/phone-other.js",
             "/index.html",
             "/mobile.html",
             "/assets/",
