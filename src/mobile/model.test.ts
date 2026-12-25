@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { asksLabel, codeReady, deviceNameGuess, formatCode, needsAnswer, nextWaiting, pairCode, parseRoute, routeHash, runName, showsState, splitRuns, type PhoneRun } from "./model";
 import { backoff } from "./http";
 import { isFromList, openedFromList } from "./nav";
+import { isIos, keyBytes, pushSupport } from "./push";
 
 const run = (o: Partial<PhoneRun>): PhoneRun => ({ runId: "r", processState: "running", activityState: "working", attached: true, openApprovals: 0, openAttention: 0, features: { sendPrompt: true }, ...o }) as PhoneRun;
 
@@ -75,5 +76,20 @@ describe("スマホの画面", () => {
   });
   it("つながらないときは間を空けて試す", () => {
     expect([1, 2, 3, 4, 5, 9].map(backoff)).toEqual([1000, 2000, 4000, 8000, 15000, 15000]);
+  });
+});
+
+describe("スマホへの通知", () => {
+  it("iPhone は、ホーム画面から開くまで受け取れないと分かる", () => {
+    expect(pushSupport({ api: true, ios: true, home: true })).toBe("ok");
+    expect(pushSupport({ api: true, ios: false, home: false })).toBe("ok");
+    expect(pushSupport({ api: false, ios: true, home: false })).toBe("needsHome");
+    expect([pushSupport({ api: false, ios: true, home: true }), pushSupport({ api: false, ios: false, home: false })]).toEqual(["unsupported", "unsupported"]);
+  });
+  it("iPad は Mac と名乗るので、触れる点の数で見分ける", () => {
+    expect([isIos("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)", 5), isIos("Mozilla/5.0 (Macintosh)", 5), isIos("Mozilla/5.0 (Macintosh)", 0), isIos("Mozilla/5.0 (Linux; Android 15)", 5)]).toEqual([true, true, false, false]);
+  });
+  it("本体の鍵を、ブラウザに渡す形にする", () => {
+    expect([...keyBytes("-_8B")]).toEqual([251, 255, 1]);
   });
 });

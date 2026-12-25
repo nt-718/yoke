@@ -107,6 +107,15 @@ body.mb :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   background: var(--bg-deep);
   font-size: 13px;
 }
+.mb-push {
+  width: auto;
+  padding: 0 12px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.mb-menu p {
+  margin: 0 0 8px;
+}
 .mb-menu .mb-kv {
   margin-bottom: 10px;
 }

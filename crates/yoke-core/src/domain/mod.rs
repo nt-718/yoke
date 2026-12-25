@@ -27,6 +27,7 @@ pub mod permission_mode;
 pub mod playbook;
 pub mod playbook_presets;
 pub mod profile;
+pub mod push;
 pub mod quota;
 pub mod remote;
 pub mod run_features;

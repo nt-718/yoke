@@ -1,4 +1,4 @@
-// スマホの一覧（DEC-230・232）：対応待ち・次の指示待ち・作業中・最近終わったもの。
+// スマホの一覧（DEC-230・232・233）：対応待ち・次の指示待ち・作業中・最近終わったもの。
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { tr } from "../shared/i18n";
 import { call } from "../shared/ipc";
@@ -7,6 +7,8 @@ import { Button, Empty, ErrorBox, Loading, Pill } from "../shared/ui";
 import { useQuery, useTick } from "../shared/useQuery";
 import { asksLabel, routeHash, runName, showsState, splitRuns, type PhoneAttention, type PhoneRun, type PhoneSections } from "./model";
 import { NowBrief, usePhoneNow } from "./now";
+import { usePush } from "./push";
+import { PushMenu, pushLabel } from "./PushMenu";
 
 /** 「最近」に最初から出す件数 */
 const RECENT = 5;
@@ -23,6 +25,9 @@ export function RunList() {
   const loaded = !!runs.data && (!!attention.data || !!attention.error);
   const s = splitRuns(loaded ? (runs.data ?? []) : []);
   const now = usePhoneNow(s.live.length > 0);
+
+  const [push, setPush] = usePush();
+  const [menu, setMenu] = useState(false);
 
   const body = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -44,7 +49,13 @@ export function RunList() {
     <>
       <header className="mb-head">
         <h1 className="grow">yoke</h1>
+        {push && (
+          <button type="button" className="mb-more mb-push" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+            {pushLabel(push)}
+          </button>
+        )}
       </header>
+      {menu && push && <PushMenu state={push} onChange={setPush} />}
       <main
         className="mb-body"
         ref={body}

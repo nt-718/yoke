@@ -1,5 +1,5 @@
 // 設定の「スマホ」（DEC-230）：スマホの画面のオンオフ、スマホから開けるようにする手順（DEC-231）、端末の登録・解除。
-// 登録の許可・解除は、この画面の操作だけ（スマホ・yoke-cli からはできない）。
+// 通知を受け取るかは、スマホの画面で決める（DEC-233）。登録の許可・解除は、この画面の操作だけ（スマホ・yoke-cli からはできない）。
 import { useEffect } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { askConfirm } from "../../shared/confirm";
@@ -19,7 +19,7 @@ interface RemoteStatus {
   publicUrl: string | null;
   offer: { code: string; expiresInSec: number; qr: { size: number; path: string } | null } | null;
   request: { id: string; name: string; check: string } | null;
-  devices: { id: string; name: string; createdAt: string; lastUsedAt: string | null }[];
+  devices: { id: string; name: string; createdAt: string; lastUsedAt: string | null; push: 0 | 1 }[];
 }
 
 /** この Mac の Tailscale の状態（読むだけ） */
@@ -111,6 +111,7 @@ export function PhoneSettings({ enabled, publicHost, save }: { enabled: boolean;
         <div key={d.id} className="row small" style={{ padding: "4px 0", borderBottom: "1px solid var(--border-soft)" }}>
           <span className="grow">
             {d.name} <span className="dim">{d.lastUsedAt ? tr(`最後に使用 ${fmtRelative(d.lastUsedAt)}`, `Last used ${fmtRelative(d.lastUsedAt)}`) : tr("未使用", "Not used yet")}</span>
+            {d.push === 1 && <span className="dim"> · {tr("通知オン", "Alerts on")}</span>}
           </span>
           <Button size="sm" onClick={() => revoke(d)}>
             {tr("解除", "Remove")}

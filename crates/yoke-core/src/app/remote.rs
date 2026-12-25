@@ -8,6 +8,7 @@
 
 use super::control::{Caller, audit_target};
 use super::proposals::notes_of;
+use super::push::{self, PushState};
 use super::{Core, Mode, default_settings};
 use crate::adapters::pty::StopMode;
 use crate::adapters::remote::{Claim, Device, DeviceKey, RemoteHandler, RemoteServer};
@@ -138,6 +139,8 @@ pub(crate) struct RemoteState {
     used: Mutex<HashMap<String, Instant>>,
     /// 端末に見せた新しい作業の内容（開始はこの中からだけ。1回使うと消える）
     works: Mutex<HashMap<String, WorkShown>>,
+    /// スマホへの通知（DEC-233）
+    pub(crate) push: PushState,
 }
 
 struct WorkShown {
@@ -156,14 +159,20 @@ struct Method {
     name: &'static str,
     /// 動かす操作（監査に残す）
     act: bool,
-    call: fn(&Core, &Value) -> Result<Value>,
+    call: Call,
+}
+
+enum Call {
+    Any(fn(&Core, &Value) -> Result<Value>),
+    /// 呼んだ端末自身のこと（どの端末かは鍵で決まる。引数では選べない）
+    Own(fn(&Core, &Device, &Value) -> Result<Value>),
 }
 
 const fn read(name: &'static str, call: fn(&Core, &Value) -> Result<Value>) -> Method {
     Method {
         name,
         act: false,
-        call,
+        call: Call::Any(call),
     }
 }
 
@@ -171,7 +180,19 @@ const fn act(name: &'static str, call: fn(&Core, &Value) -> Result<Value>) -> Me
     Method {
         name,
         act: true,
-        call,
+        call: Call::Any(call),
+    }
+}
+
+const fn own(
+    name: &'static str,
+    act: bool,
+    call: fn(&Core, &Device, &Value) -> Result<Value>,
+) -> Method {
+    Method {
+        name,
+        act,
+        call: Call::Own(call),
     }
 }
 
@@ -191,6 +212,9 @@ static METHODS: &[Method] = &[
     act("session_send_prompt", session_send_prompt),
     act("session_stop", session_stop),
     act("approval_answer", approval_answer),
+    own("push_state", false, push::push_state),
+    own("push_on", true, push::push_on),
+    own("push_off", true, push::push_off),
 ];
 
 fn req_str<'a>(p: &'a Value, key: &str) -> Result<&'a str> {
@@ -259,7 +283,7 @@ fn session_list(c: &Core, p: &Value) -> Result<Value> {
         .collect())
 }
 
-fn attention_list(c: &Core, _: &Value) -> Result<Value> {
+pub(super) fn attention_list(c: &Core, _: &Value) -> Result<Value> {
     let rows = c.attention_list(false)?;
     Ok(rows
         .iter()
@@ -581,7 +605,7 @@ fn key_hash(k: &DeviceKey) -> String {
 
 /// 復元の前に控えた、端末の登録とスマホの設定
 pub(crate) struct RemoteKeep {
-    devices: Vec<[Option<String>; 6]>,
+    devices: Vec<[Option<String>; 7]>,
     settings: Vec<(&'static str, Value)>,
 }
 
@@ -679,7 +703,7 @@ impl Core {
         let devices = self.db.with(|c| {
             super::query_json(
                 c,
-                "SELECT id, name, created_at, last_used_at FROM remote_devices WHERE revoked_at IS NULL ORDER BY created_at DESC",
+                "SELECT id, name, created_at, last_used_at, json_extract(push_json, '$.to') IS NOT NULL AS push FROM remote_devices WHERE revoked_at IS NULL ORDER BY created_at DESC",
                 [],
             )
         })?;
@@ -854,7 +878,7 @@ impl Core {
     pub fn remote_device_revoke(&self, id: &str) -> Result<Value> {
         let n = self.db.with(|c| {
             Ok(c.execute(
-                "UPDATE remote_devices SET revoked_at=?2 WHERE id=?1 AND revoked_at IS NULL",
+                "UPDATE remote_devices SET revoked_at=?2, push_json=NULL WHERE id=?1 AND revoked_at IS NULL",
                 params![id, now_str()],
             )?)
         })?;
@@ -926,7 +950,10 @@ impl Core {
                 "This action isn't available from the phone"
             ))
         })?;
-        let r = (m.call)(self, params);
+        let r = match m.call {
+            Call::Any(f) => f(self, params),
+            Call::Own(f) => f(self, device, params),
+        };
         if m.act {
             // 新しい作業は、できたもの（セッションかタスク）を残す
             let made = r.as_ref().ok().and_then(audit_target);
@@ -957,10 +984,10 @@ impl Core {
     pub(crate) fn remote_keep(&self) -> Result<RemoteKeep> {
         let devices = self.db.with(|c| {
             let mut st = c.prepare(
-                "SELECT id, name, token_hash, created_at, last_used_at, revoked_at FROM remote_devices",
+                "SELECT id, name, token_hash, created_at, last_used_at, revoked_at, push_json FROM remote_devices",
             )?;
             let rows = st.query_map([], |r| {
-                Ok([r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?])
+                Ok([r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?])
             })?;
             Ok(rows.collect::<std::result::Result<Vec<_>, _>>()?)
         })?;
@@ -977,7 +1004,7 @@ impl Core {
             tx.execute("DELETE FROM remote_devices", [])?;
             for d in &keep.devices {
                 tx.execute(
-                    "INSERT INTO remote_devices(id, name, token_hash, created_at, last_used_at, revoked_at) VALUES(?1,?2,?3,?4,?5,?6)",
+                    "INSERT INTO remote_devices(id, name, token_hash, created_at, last_used_at, revoked_at, push_json) VALUES(?1,?2,?3,?4,?5,?6,?7)",
                     rusqlite::params_from_iter(d.iter()),
                 )?;
             }
@@ -1071,6 +1098,7 @@ mod tests {
                 "project_repo_branches",
                 "profile_list",
                 "work_preview",
+                "push_state",
             ]
         );
         assert_eq!(
@@ -1079,7 +1107,9 @@ mod tests {
                 "work_start",
                 "session_send_prompt",
                 "session_stop",
-                "approval_answer"
+                "approval_answer",
+                "push_on",
+                "push_off",
             ]
         );
     }

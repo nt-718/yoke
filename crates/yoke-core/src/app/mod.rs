@@ -31,6 +31,7 @@ pub mod project_files;
 pub mod project_repos;
 pub mod projects;
 pub mod proposals;
+mod push;
 pub mod remote;
 pub mod screen;
 pub mod session_mode;

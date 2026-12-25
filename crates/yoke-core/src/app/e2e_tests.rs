@@ -2135,9 +2135,11 @@ fn shell_pane_opens_in_registered_folder_and_confirms_before_closing_busy_shell(
         .unwrap()
         .to_string();
     c.session_input(&id2, b"exit 3\n").unwrap();
-    assert!(wait_until(10, || c
-        .shell_list(Some(std::slice::from_ref(&id2)))[0]["live"]
-        == false));
+    // 止まったことと終了コードの記録には、わずかな差がある
+    assert!(wait_until(10, || {
+        let sh = &c.shell_list(Some(std::slice::from_ref(&id2)))[0];
+        sh["live"] == false && !sh["exit"].is_null()
+    }));
     assert_eq!(
         c.shell_list(Some(std::slice::from_ref(&id2)))[0]["exit"]["exitCode"],
         3
@@ -9297,6 +9299,148 @@ fn phone_starts_only_the_work_it_was_shown() {
     c.session_stop(&run, crate::adapters::pty::StopMode::Force)
         .unwrap();
     c.shutdown();
+}
+
+/// スマホへの通知（DEC-233）：オンにした端末だけに、答えを待ち続けている会話の種類とタスク名だけを送る
+#[test]
+fn phone_is_told_only_about_what_still_waits() {
+    use crate::adapters::push::PushRequest;
+    use crate::domain::push as rules;
+    // 端末のブラウザの鍵（RFC 8291 の例）
+    let me = rules::secret("q1dXpw3UpT5VOmu_cf_v6ih07Aems3njxI-JWgLcM94").unwrap();
+    let auth = "BTBZMqHH6r4Tts7J_aSIgg";
+
+    let tmp = tempfile::tempdir().unwrap();
+    let (c, run, _) = approval_session(tmp.path());
+    let port = open_remote(&c);
+    let key = pair_phone(&c, port, "iPhone");
+    let quiet = pair_phone(&c, port, "通知を使わないスマホ");
+    let call = |m: &str, p: Value| phone_call(port, &key, m, p);
+
+    let sent: Arc<parking_lot::Mutex<Vec<PushRequest>>> = Arc::default();
+    let code = Arc::new(std::sync::atomic::AtomicU16::new(403));
+    let (s, k) = (sent.clone(), code.clone());
+    *c.remote.push.sender.lock() = Arc::new(move |r| {
+        s.lock().push(PushRequest {
+            url: r.url.clone(),
+            authorization: r.authorization.clone(),
+            topic: r.topic.clone(),
+            ttl_sec: r.ttl_sec,
+            body: r.body.clone(),
+        });
+        Ok((k.load(std::sync::atomic::Ordering::SeqCst), "x".into()))
+    });
+    let reply = |n: u16| code.store(n, std::sync::atomic::Ordering::SeqCst);
+    let count = || sent.lock().len();
+    let last = || {
+        let g = sent.lock();
+        let text = rules::unseal(&g.last().unwrap().body, &me, auth).unwrap();
+        serde_json::from_slice::<Value>(&text).unwrap()
+    };
+    let on = |endpoint: &str| {
+        call(
+            "push_on",
+            json!({ "endpoint": endpoint, "p256dh": rules::public_text(&me), "auth": auth }),
+        )
+    };
+    let url = "https://web.push.apple.com/abc";
+
+    // オンにする：通知のサーバーでない送り先と、送れなかったときは断る
+    assert_eq!(on(url)["error"]["code"], "CONFLICT", "鍵を受け取る前");
+    let state = call("push_state", json!({}));
+    assert!(state["data"]["endpoint"].is_null());
+    assert_eq!(call("push_state", json!({})), state, "鍵は作り直さない");
+    assert_eq!(on("https://127.0.0.1/x")["error"]["code"], "VALIDATION");
+    assert_eq!(count(), 0);
+    assert_eq!(on(url)["ok"], false);
+    assert!(call("push_state", json!({}))["data"]["endpoint"].is_null());
+    reply(201);
+    assert_eq!(on(url)["ok"], true);
+    assert_eq!(last()["title"], "yoke");
+    assert!(
+        sent.lock()[1]
+            .authorization
+            .ends_with(state["data"]["publicKey"].as_str().unwrap())
+    );
+    assert_eq!(call("push_state", json!({}))["data"]["endpoint"], url);
+    // 送り先が変わっただけなら、確かめの通知は送り直さない
+    assert_eq!(on(url)["ok"], true);
+    assert_eq!(count(), 2);
+    // ほかの端末のものは見えない
+    let other = phone_call(port, &quiet, "push_state", json!({}));
+    assert!(other["data"]["endpoint"].is_null());
+    let shown = |c: &Core| {
+        let s = c.remote_status().unwrap();
+        assert!(!s.to_string().contains("web.push"), "{s}");
+        let on = s["devices"].as_array().unwrap().iter();
+        on.filter(|d| d["push"] == 1).count()
+    };
+    assert_eq!(shown(&c), 1);
+
+    // すぐ答えたものは知らせない
+    let answer = |p: &Value| {
+        answer(&c, &run, p, json!({ "decision": "allow" })).unwrap();
+        assert!(wait_until(10, || c.approval_pending(&run).is_empty()));
+    };
+    let p = ask_approval(&c, &run, "run");
+    answer(&p);
+    std::thread::sleep(Duration::from_millis(1500));
+    assert_eq!(count(), 2);
+
+    // 待ち続けているものだけ。種類とタスク名だけで、コマンドは入れない
+    let p = ask_approval(&c, &run, "run");
+    assert!(wait_until(5, || count() == 3));
+    let title = c.run_ctx(&run).unwrap().task_title;
+    assert_eq!(
+        last(),
+        json!({ "title": "承認待ち", "body": title, "run": run })
+    );
+    answer(&p);
+
+    // 一覧に出ない会話（アシスタント）は知らせない
+    let set = |sql: &str| c.db.with(|d| Ok(d.execute(sql, [])?)).unwrap();
+    set("UPDATE projects SET kind='assistant'");
+    let p = ask_approval(&c, &run, "run");
+    std::thread::sleep(Duration::from_millis(1500));
+    answer(&p);
+    set("UPDATE projects SET kind='normal'");
+    // 待っている間にオフにしたものも、送らない
+    let p = ask_approval(&c, &run, "run");
+    c.update_settings(&json!({ "remoteEnabled": false }))
+        .unwrap();
+    std::thread::sleep(Duration::from_millis(1500));
+    answer(&p);
+    c.update_settings(&json!({ "remoteEnabled": true }))
+        .unwrap();
+    assert_eq!(count(), 3);
+
+    // なくなった送り先には、次から送らない
+    reply(410);
+    let p = ask_approval(&c, &run, "run");
+    assert!(wait_until(5, || count() == 4 && shown(&c) == 0));
+    answer(&p);
+
+    // やめる・解除で、送り先を消す
+    reply(201);
+    call("push_state", json!({}));
+    assert_eq!(on(url)["ok"], true);
+    assert_eq!(call("push_off", json!({}))["ok"], true);
+    assert_eq!(shown(&c), 0);
+    call("push_state", json!({}));
+    assert_eq!(on(url)["ok"], true);
+    for d in c.remote_status().unwrap()["devices"].as_array().unwrap() {
+        c.remote_device_revoke(d["id"].as_str().unwrap()).unwrap();
+    }
+    let left: i64 =
+        c.db.with(|d| {
+            Ok(
+                d.query_row("SELECT count(push_json) FROM remote_devices", [], |r| {
+                    r.get(0)
+                })?,
+            )
+        })
+        .unwrap();
+    assert_eq!(left, 0);
 }
 
 #[test]

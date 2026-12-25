@@ -300,6 +300,9 @@ impl Core {
                 &a.summary,
                 Some(run_id),
             );
+            if matches!(a.kind, AttentionKind::Approval | AttentionKind::Input) {
+                self.push_when_waiting(run_id);
+            }
         }
         self.note_permission_mode(run_id, obs.permission_mode.as_deref());
         // 計画の承認でモードが変わった（会話ログにはモードの行が書かれない。DEC-121）

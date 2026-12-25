@@ -33,6 +33,10 @@ ruzstd = "0.8"
 log = "0.4"
 # スマホで登録の画面を開く QR（DEC-231）。依存のない純Rust
 qrcodegen = "1.8"
+# スマホへの通知（Web Push）の暗号化と署名（DEC-233）。純Rust。sha2 0.10 と組になる版
+p256 = { version = "0.13", features = ["ecdh", "ecdsa"] }
+aes-gcm = "0.10"
+hkdf = "0.12"
 
 [dev-dependencies]
 tempfile = "3"
