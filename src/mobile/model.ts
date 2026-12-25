@@ -44,16 +44,39 @@ export const needsAnswer = (r: PhoneRun) => isLive(r) && (r.openApprovals > 0 ||
 /** 状態の名前。質問・計画の確認は「承認待ち」と分ける（承認カードの見出しと同じ言葉） */
 export const asksLabel = (a: Pick<PhoneAttention, "asks"> | undefined): string | null => (a?.asks === "question" ? tr("質問", "Question") : a?.asks === "plan" ? tr("計画の確認", "Plan review") : null);
 
-/** 対応待ち → 動いているもの → 終わったもの。それぞれの中は本体の順（新しい順） */
-export function splitRuns(rows: PhoneRun[]): { waiting: PhoneRun[]; live: PhoneRun[]; ended: PhoneRun[] } {
-  const out = { waiting: [] as PhoneRun[], live: [] as PhoneRun[], ended: [] as PhoneRun[] };
-  for (const r of rows) (needsAnswer(r) ? out.waiting : isLive(r) ? out.live : out.ended).push(r);
+/** 応答が終わり、次の指示を待っている（CLI は動いている） */
+export const isIdle = (r: PhoneRun) => isLive(r) && !needsAnswer(r) && r.activityState === "response_finished";
+
+export interface PhoneSections {
+  waiting: PhoneRun[];
+  idle: PhoneRun[];
+  live: PhoneRun[];
+  ended: PhoneRun[];
+}
+
+/** 対応待ち → 次の指示待ち → 作業中 → 終わったもの。それぞれの中は本体の順（新しい順） */
+export function splitRuns(rows: PhoneRun[]): PhoneSections {
+  const out: PhoneSections = { waiting: [], idle: [], live: [], ended: [] };
+  for (const r of rows) (needsAnswer(r) ? out.waiting : isIdle(r) ? out.idle : isLive(r) ? out.live : out.ended).push(r);
   return out;
+}
+
+/** 今の会話のほかに、答えを待っているもの。一覧と同じ順の先頭と、その残りの数 */
+export function nextWaiting(rows: PhoneRun[], runId: string): { run: PhoneRun | null; more: number } {
+  const w = rows.filter((r) => r.runId !== runId && needsAnswer(r));
+  return { run: w[0] ?? null, more: Math.max(0, w.length - 1) };
+}
+
+/** 一覧の行に状態を出すか。見出し（次の指示待ち・作業中・最近）で分かるものは出さない */
+export function showsState(section: keyof PhoneSections, r: PhoneRun): boolean {
+  if (section === "waiting") return true;
+  if (section === "idle") return false;
+  return section === "live" ? r.processState !== "running" || r.activityState !== "working" : r.processState !== "exited";
 }
 
 export type PhoneRoute = { screen: "list" } | { screen: "new" } | { screen: "run"; runId: string };
 
-/** 行き来は URL の # で持つ（スマホの「戻る」で一覧に戻れるように） */
+/** 行き来は URL の # で持つ（スマホの「戻る」で一覧に戻れるように。履歴の扱いは nav.ts） */
 export function parseRoute(hash: string): PhoneRoute {
   if (hash === "#/new") return { screen: "new" };
   const m = /^#\/run\/([A-Za-z0-9_-]+)$/.exec(hash);

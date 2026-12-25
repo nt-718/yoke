@@ -6,19 +6,16 @@ import { useUi } from "../shared/store";
 import { Button, Spinner } from "../shared/ui";
 import { useLink } from "./http";
 import { parseRoute, type PhoneRoute } from "./model";
+import { watchRoute } from "./nav";
 import { NewWorkScreen } from "./NewWorkScreen";
 import { PairScreen } from "./PairScreen";
 import { RunList } from "./RunList";
 import { RunScreen } from "./RunScreen";
 
 function useRoute(): PhoneRoute {
-  const [hash, setHash] = useState(location.hash);
-  useEffect(() => {
-    const on = () => setHash(location.hash);
-    window.addEventListener("hashchange", on);
-    return () => window.removeEventListener("hashchange", on);
-  }, []);
-  return parseRoute(hash);
+  const [route, setRoute] = useState(() => parseRoute(location.hash));
+  useEffect(() => watchRoute(setRoute), []);
+  return route;
 }
 
 export function MobileApp() {

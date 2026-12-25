@@ -1,14 +1,43 @@
 import { describe, expect, it } from "vitest";
-import { asksLabel, codeReady, deviceNameGuess, formatCode, needsAnswer, pairCode, parseRoute, routeHash, runName, splitRuns, type PhoneRun } from "./model";
+import { asksLabel, codeReady, deviceNameGuess, formatCode, needsAnswer, nextWaiting, pairCode, parseRoute, routeHash, runName, showsState, splitRuns, type PhoneRun } from "./model";
 import { backoff } from "./http";
+import { isFromList, openedFromList } from "./nav";
 
 const run = (o: Partial<PhoneRun>): PhoneRun => ({ runId: "r", processState: "running", activityState: "working", attached: true, openApprovals: 0, openAttention: 0, features: { sendPrompt: true }, ...o }) as PhoneRun;
 
 describe("スマホの画面", () => {
-  it("対応待ちを先頭に、動いているもの・終わったものに分ける", () => {
-    const rows = [run({ runId: "a" }), run({ runId: "b", openApprovals: 1 }), run({ runId: "c", processState: "exited", attached: false }), run({ runId: "d", activityState: "awaiting_input" })];
+  it("対応待ち・次の指示待ち・作業中・終わったものに分ける", () => {
+    const rows = [
+      run({ runId: "a" }),
+      run({ runId: "b", openApprovals: 1 }),
+      run({ runId: "c", processState: "exited", attached: false }),
+      run({ runId: "d", activityState: "awaiting_input" }),
+      run({ runId: "e", activityState: "response_finished" }),
+      run({ runId: "f", activityState: "response_finished", openApprovals: 1 }),
+      run({ runId: "g", activityState: "unknown" }),
+      run({ runId: "h", activityState: "response_finished", processState: "exited", attached: false }),
+    ];
     const s = splitRuns(rows);
-    expect([s.waiting, s.live, s.ended].map((l) => l.map((r) => r.runId))).toEqual([["b", "d"], ["a"], ["c"]]);
+    expect([s.waiting, s.idle, s.live, s.ended].map((l) => l.map((r) => r.runId))).toEqual([["b", "d", "f"], ["e"], ["a", "g"], ["c", "h"]]);
+  });
+  it("見出しと違う状態のものだけ、行に状態を出す", () => {
+    expect(showsState("waiting", run({}))).toBe(true);
+    expect(showsState("idle", run({ activityState: "response_finished" }))).toBe(false);
+    expect([showsState("live", run({})), showsState("live", run({ activityState: "unknown" })), showsState("live", run({ processState: "starting" }))]).toEqual([false, true, true]);
+    expect([showsState("ended", run({ processState: "exited" })), showsState("ended", run({ processState: "failed" })), showsState("ended", run({ processState: "lost" }))]).toEqual([false, true, true]);
+  });
+  it("次の対応待ちは、今の会話と答えを待っていないものを除いた先頭", () => {
+    const rows = [run({ runId: "a", openApprovals: 1 }), run({ runId: "b" }), run({ runId: "c", openApprovals: 1 }), run({ runId: "d", activityState: "awaiting_input" })];
+    expect(nextWaiting(rows, "a")).toMatchObject({ run: { runId: "c" }, more: 1 });
+    expect(nextWaiting(rows, "c")).toMatchObject({ run: { runId: "a" }, more: 1 });
+    expect(nextWaiting([rows[0], rows[1]], "a")).toEqual({ run: null, more: 0 });
+  });
+  it("一覧から進んだものだけ、「←」で履歴を戻す", () => {
+    const [list, one, two] = ["#/", "#/run/a", "#/run/b"].map(parseRoute);
+    expect(openedFromList(list, one, null)).toBe(true);
+    // 会話から一覧へ・会話から会話へ・端末の「進む」で来たもの
+    expect([openedFromList(one, list, null), openedFromList(one, two, null), openedFromList(list, one, { yokeFromList: true })]).toEqual([false, false, false]);
+    expect([null, undefined, "x", {}, { yokeFromList: true }].map(isFromList)).toEqual([false, false, false, false, true]);
   });
   it("yoke の管理から外れたセッションは、承認待ちの記録が残っていても対応待ちにしない", () => {
     expect(needsAnswer(run({ attached: false, openApprovals: 1 }))).toBe(false);

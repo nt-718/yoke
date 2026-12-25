@@ -279,6 +279,7 @@ planは期限・hash・revを持つ。plan→apply間に対象が変わってい
 | 操作 | params | 結果・備考 |
 | --- | --- | --- |
 | app_info・session_list・attention_list・conversation_read・approval_pending | 画面の同名のコマンドの一部 | 読むだけ。スマホで使う項目だけを返す（パス・引数・設定は返さない）。attention_list は `asks`（question・plan・なし）を足し、質問・計画では `summary` を聞かれていることにする |
+| session_now | — | 読むだけ。稼働中のセッションごとに `{step, plan}`（DEC-232）。`step` は画面の `session_now` と同じ、`plan` は `{now[], next[], done: 件数}`。取れないものは null。計画のファイルの場所・会話ログの版・サブエージェントは返さない。アシスタントは含めない |
 | project_list・project_repo_branches・profile_list | — ／ projectId, repo ／ — | 新しい作業の選択肢。名前だけ |
 | work_preview | projectId, title, objective, agent?, home か（branch, repos） | 始める内容 `{id, title, projectName, place, newFolder, branch, agent, warnings, blocked}`。何も作らない。`blocked` があれば始められない |
 | work_start | previewId | 見せた内容で、作業フォルダ・タスク・起動。15分・1回。注意が増えていれば CONFLICT。`{taskId, runId, launched, launchBlockers, warnings}` |

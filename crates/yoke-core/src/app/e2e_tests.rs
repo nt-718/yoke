@@ -6457,6 +6457,8 @@ fn assistant_starts_in_hidden_project_with_model_and_cli_on_path() {
     );
 
     let r = c.assistant_start(&json!({ "model": "opus" })).unwrap();
+    // スマホに渡すもの（DEC-232）にも、アシスタントは入れない
+    assert!(c.live_plans().unwrap().is_empty());
     assert_eq!(r["existing"], false, "{r}");
     let run = r["runId"].as_str().unwrap().to_string();
     let out = capture(&c, &run);
@@ -9232,6 +9234,34 @@ fn phone_starts_only_the_work_it_was_shown() {
         call("session_list", json!({ "runId": run }))["data"][0]["taskTitle"],
         "ログイン修正"
     );
+    // 今していることと計画（DEC-232）：雛形のままなら空。AI が書けば今・残り・済みの数。場所は渡さない
+    let now = || call("session_now", json!({}));
+    assert_eq!(
+        now()["data"][&run],
+        json!({ "step": null, "plan": { "now": [], "next": [], "done": 0 } })
+    );
+    let file = std::fs::read_dir(tmp.path().join("worktrees"))
+        .unwrap()
+        .filter_map(|d| std::fs::read_dir(d.ok()?.path().join("config/plans")).ok())
+        .flatten()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    std::fs::write(
+        &file,
+        "## Now\n\n- [ ] 期限を直す\n\n## Next\n\n- [ ] テスト\n- [ ] 確認\n\n## Done\n\n- [x] 読む\n",
+    )
+    .unwrap();
+    let r = now();
+    assert_eq!(
+        r["data"][&run]["plan"],
+        json!({ "now": ["期限を直す"], "next": ["テスト", "確認"], "done": 1 })
+    );
+    assert!(!r.to_string().contains("plans/"), "{r}");
+    // ファイルがなければ null（空の計画と分ける）
+    std::fs::remove_file(&file).unwrap();
+    assert!(now()["data"][&run]["plan"].is_null());
     // 押し直しても2つ目は始まらない
     assert_eq!(start()["error"]["code"], "CONFLICT");
     assert_eq!(tasks(), 1);

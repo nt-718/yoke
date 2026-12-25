@@ -1,4 +1,4 @@
-// スマホから新しい作業を始める（DEC-230）：頼むことを書く → 内容を確かめる → 開始。
+// スマホから新しい作業を始める（DEC-230・232）：頼むことを書く → 内容を確かめる → 開始。
 // 選べるのはプロジェクト・リポジトリ・エージェントまで。名前とブランチは Mac の「新しい作業」と同じ規則で付ける。
 import { useState } from "react";
 import { tr } from "../shared/i18n";
@@ -7,7 +7,8 @@ import { useUi } from "../shared/store";
 import { Button, ErrorBox, Field, Loading } from "../shared/ui";
 import { useQuery } from "../shared/useQuery";
 import { autoBranchName, defaultProjectId, titleFromObjective } from "../features/projects/newWorkDraft";
-import { routeHash } from "./model";
+import { useArmed } from "./armed";
+import { goBack, replaceRoute } from "./nav";
 
 interface PhoneProject {
   id: string;
@@ -53,6 +54,10 @@ export function NewWorkScreen() {
   const home = project?.homeUnit?.exists ? project.homeUnit : null;
   const repos = project ? (project.repos.length === 1 ? [project.repos[0].repo] : project.repos.map((r) => r.repo).filter((r) => chosen.includes(r))) : [];
   const title = titleFromObjective(f.objective);
+  const writing = !!project && !shown && !held;
+  const armed = useArmed(!!shown);
+  /** 「プロジェクトの既定」が何になるか */
+  const usual = agents.data?.find((a) => a.id === project?.defaultProfileId)?.name;
   const ready = !!project && title !== "" && (!!home || repos.length > 0);
 
   const preview = async () => {
@@ -76,7 +81,7 @@ export function NewWorkScreen() {
       const r = await call<{ runId: string | null; launched: boolean; launchBlockers: string[]; warnings: string[] }>("work_start", { previewId: shown.id });
       set({ objective: "" });
       for (const w of r.warnings) toast("info", w);
-      if (r.launched && r.runId) location.replace(routeHash({ screen: "run", runId: r.runId }));
+      if (r.launched && r.runId) replaceRoute({ screen: "run", runId: r.runId });
       else {
         setHeld({ title: shown.title, reasons: r.launchBlockers });
         setShown(null);
@@ -91,12 +96,12 @@ export function NewWorkScreen() {
   return (
     <>
       <header className="mb-head">
-        <a className="mb-back" href="#/" aria-label={tr("一覧へ戻る", "Back to the list")}>
+        <button type="button" className="mb-back" onClick={goBack} aria-label={tr("一覧へ戻る", "Back to the list")}>
           ←
-        </a>
+        </button>
         <h1 className="grow">{tr("新しい作業", "New work")}</h1>
       </header>
-      <main className="mb-body">
+      <main className={`mb-body${writing ? " mb-form" : ""}`}>
         <ErrorBox error={projects.error ?? agents.error} onRetry={projects.reload} />
         {projects.loading && !projects.data && <Loading />}
         {projects.data?.length === 0 && <p className="dim">{tr("プロジェクトがありません。Mac で作ってください", "No projects. Create one on your Mac")}</p>}
@@ -106,21 +111,14 @@ export function NewWorkScreen() {
           </p>
         )}
         {held && (
-          <>
-            <div className="notice notice-amber" role="alert">
-              <b>{tr(`「${held.title}」のタスクは作りましたが、起動していません。Mac で確かめて始めてください`, `Created the task “${held.title}” but didn't start it. Check it on your Mac, then start it there`)}</b>
-              {held.reasons.map((x) => (
-                <div key={x} className="small">
-                  {x}
-                </div>
-              ))}
-            </div>
-            <div className="mb-actions">
-              <a className="btn btn-secondary btn-md" href="#/">
-                {tr("一覧へ", "Back to the list")}
-              </a>
-            </div>
-          </>
+          <div className="notice notice-amber" role="alert">
+            <b>{tr(`「${held.title}」のタスクは作りましたが、起動していません。Mac で確かめて始めてください`, `Created the task “${held.title}” but didn't start it. Check it on your Mac, then start it there`)}</b>
+            {held.reasons.map((x) => (
+              <div key={x} className="small">
+                {x}
+              </div>
+            ))}
+          </div>
         )}
         {project && shown && (
           <>
@@ -161,17 +159,9 @@ export function NewWorkScreen() {
                 {w}
               </div>
             ))}
-            <div className="mb-actions">
-              <Button onClick={() => setShown(null)}>{tr("直す", "Edit")}</Button>
-              {shown.blocked.length === 0 && (
-                <Button variant="primary" onClick={start} busyLabel={tr("始めています…", "Starting…")}>
-                  {tr("開始", "Start")}
-                </Button>
-              )}
-            </div>
           </>
         )}
-        {project && !shown && !held && (
+        {writing && (
           <>
             <Field label={tr("頼むこと", "Request")}>
               <textarea rows={6} value={f.objective} onChange={(e) => set({ objective: e.target.value })} placeholder={tr("ログインの不具合を直して、テストを追加して", "Fix the login bug and add tests")} />
@@ -208,7 +198,7 @@ export function NewWorkScreen() {
             {!home && project.repos.length === 0 && <p className="dim">{tr("このプロジェクトにはリポジトリがありません", "This project has no repositories")}</p>}
             <Field label={tr("エージェント", "Agent")}>
               <select value={f.agent} onChange={(e) => set({ agent: e.target.value })}>
-                <option value="">{tr("プロジェクトの既定", "Project default")}</option>
+                <option value="">{usual ? tr(`プロジェクトの既定（${usual}）`, `Project default (${usual})`) : tr("プロジェクトの既定", "Project default")}</option>
                 {(agents.data ?? []).map((a) => (
                   <option key={a.id} value={a.id}>
                     {[a.icon, a.name].filter(Boolean).join(" ")}
@@ -216,14 +206,29 @@ export function NewWorkScreen() {
                 ))}
               </select>
             </Field>
-            <div className="mb-actions">
-              <Button variant="primary" disabled={!ready} onClick={preview} busyLabel={tr("確かめています…", "Checking…")}>
-                {tr("内容を確かめる", "Review")}
-              </Button>
-            </div>
           </>
         )}
       </main>
+      {(held || shown || writing) && (
+        <footer className="mb-bar">
+          {held ? (
+            <Button onClick={goBack}>{tr("一覧へ", "Back to the list")}</Button>
+          ) : shown ? (
+            <>
+              <Button onClick={() => setShown(null)}>{tr("直す", "Edit")}</Button>
+              {shown.blocked.length === 0 && (
+                <Button variant="primary" disabled={!armed} onClick={start} busyLabel={tr("始めています…", "Starting…")}>
+                  {tr("開始", "Start")}
+                </Button>
+              )}
+            </>
+          ) : (
+            <Button variant="primary" disabled={!ready} onClick={preview} busyLabel={tr("確かめています…", "Checking…")}>
+              {tr("内容を確かめる", "Review")}
+            </Button>
+          )}
+        </footer>
+      )}
     </>
   );
 }

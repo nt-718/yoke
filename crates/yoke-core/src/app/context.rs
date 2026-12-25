@@ -6,12 +6,22 @@ use crate::adapters::claude::InstructionLoad;
 use crate::adapters::instructions::{self, ClaudeScan, Scan};
 use crate::domain::context_estimate::{self as ce, ContextSource, Load};
 use crate::domain::types::Adapter;
+use crate::domain::work_plan;
 use crate::error::Result;
 use crate::util::now_str;
 use rusqlite::{OptionalExtension, params};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use yoke_i18n::tr;
+
+/// 作業の計画（DEC-180）：タスクごとのファイルの場所と中身。AI と人が書き換えるので毎回読む
+fn read_plan(unit_path: &str, task_id: &str) -> (PathBuf, Option<work_plan::Plan>) {
+    let file = PathBuf::from(unit_path).join(work_plan::file_rel(task_id));
+    let plan = std::fs::read_to_string(&file)
+        .ok()
+        .map(|t| work_plan::parse(&t));
+    (file, plan)
+}
 
 /// yoke が起動時に足す文（役割の指示・知識・ツールの一覧・作業場所の案内・最初のメッセージ）
 #[derive(Default)]
@@ -757,6 +767,27 @@ impl Core {
         Ok(out)
     }
 
+    /// 稼働中のセッションと、その計画（作業フォルダで起動し、ファイルがあるときだけ。DEC-232）。
+    /// アシスタントは含めない（一覧に出さないため）。
+    pub(crate) fn live_plans(&self) -> Result<Vec<(String, Option<work_plan::Plan>)>> {
+        let rows: Vec<(String, String, Option<String>)> = self.db.with(|c| {
+            let mut st = c.prepare_cached(
+                "SELECT r.id, s.task_id, u.canonical_path
+                 FROM runs r JOIN sessions s ON s.id=r.session_id JOIN tasks t ON t.id=s.task_id JOIN projects p ON p.id=t.project_id
+                 LEFT JOIN workspace_units u ON u.id=r.unit_id AND u.removed_at IS NULL
+                 WHERE r.process_state IN ('starting','running','stopping') AND p.kind='normal'",
+            )?;
+            let v = st
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+                .collect::<std::result::Result<Vec<_>, _>>()?;
+            Ok(v)
+        })?;
+        Ok(rows
+            .into_iter()
+            .map(|(run, task, unit)| (run, unit.and_then(|p| read_plan(&p, &task).1)))
+            .collect())
+    }
+
     /// セッションが従っているもの（DEC-175 の次。DEC-176）：今やる1件（作業フォルダの TASK.md の今の内容）・
     /// エージェント・起動時に渡した知識・読み込んだスキル・読まれた指示ファイル。読むだけ。
     /// 取れないもの（作業フォルダでない・CLI が知らせない）は null で、空（0件）と分ける。
@@ -784,13 +815,10 @@ impl Core {
             })?,
             None => None,
         };
-        // 作業の計画（DEC-180）：タスクごとのファイル。AI と人が書き換えるので毎回読む
+        // 作業の計画（DEC-180）
         let plan = match (&unit_path, row["taskId"].as_str()) {
             (Some(p), Some(tid)) if !tid.is_empty() => {
-                let file = PathBuf::from(p).join(crate::domain::work_plan::file_rel(tid));
-                let read = std::fs::read_to_string(&file)
-                    .ok()
-                    .map(|t| crate::domain::work_plan::parse(&t));
+                let (file, read) = read_plan(p, tid);
                 Some(json!({
                     "file": crate::util::display_path(&file),
                     "exists": read.is_some(),

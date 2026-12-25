@@ -1,4 +1,4 @@
-/* スマホの画面（DEC-230）。配色・部品は styles.css を使い、ここでは並べ方と指で押せる大きさだけを決める */
+/* スマホの画面（DEC-230・232）。配色・部品は styles.css を使い、ここでは並べ方と指で押せる大きさだけを決める */
 body.mb {
   font-size: 15px;
   -webkit-text-size-adjust: 100%;
@@ -61,22 +61,75 @@ body.mb :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
 .mb-head-text {
   min-width: 0;
 }
-.mb-back {
+/* 見出しは切らずに折り返す。とても長い名前だけ3行で止める */
+.mb-head-text h1 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mb-head-sub {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.mb-head-sub .pill {
+  flex-shrink: 0;
+}
+.mb-back,
+.mb-more {
   display: grid;
   place-content: center;
+  flex-shrink: 0;
   width: 44px;
   height: 44px;
-  margin-left: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 20px;
-  text-decoration: none;
 }
-.mb-tools {
+.mb-back {
+  margin-left: -12px;
+  color: var(--accent);
+}
+.mb-more {
+  margin-right: -12px;
+}
+.mb-menu {
+  flex-shrink: 0;
+  max-height: 50%;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-deep);
+  font-size: 13px;
+}
+.mb-menu .mb-kv {
+  margin-bottom: 10px;
+}
+.mb-menu-act {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+/* 画面の下に置く主な操作（新しい作業・内容を確かめる・開始） */
+.mb-bar {
+  display: flex;
+  gap: 10px;
   flex-shrink: 0;
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--border-soft);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+  background: var(--bg-deep);
+}
+.mb-bar .btn {
+  flex: 1 1 0;
+  justify-content: center;
+}
+body.mb .mb-bar .btn {
+  min-height: 48px;
 }
 .mb-body {
   flex: 1;
@@ -103,9 +156,24 @@ body.mb :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   color: inherit;
   text-decoration: none;
 }
+/* 答えを待っているものは枠で囲む（色だけで分けない。状態の名前も出す） */
+.mb-row-wait {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--amber);
+  background: var(--amber-dim);
+}
 .mb-row-top {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.mb-row-top .pill {
+  flex-shrink: 0;
+}
+.mb-row-time {
+  flex-shrink: 0;
 }
 .mb-row-name {
   overflow-wrap: anywhere;
@@ -114,6 +182,21 @@ body.mb :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   color: var(--amber);
   font-size: 13px;
   overflow-wrap: anywhere;
+}
+.mb-row-now {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+.mb-row-now > .dim {
+  flex-shrink: 0;
+}
+.mb-now-label {
+  flex-shrink: 0;
+  color: var(--working);
 }
 .mb-log {
   display: flex;
@@ -162,12 +245,91 @@ body.mb :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   min-height: 36px;
   margin: 4px 12px;
 }
+/* 今していることと計画（DEC-232）、次の対応待ち */
+.mb-now {
+  flex-shrink: 0;
+  max-height: 45%;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+}
+.mb-now-head,
+.mb-next {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  text-align: left;
+}
+.mb-now-text,
+.mb-next-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mb-now-step {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.mb-now-step > .dim,
+.mb-now-left {
+  flex-shrink: 0;
+}
+.mb-plan {
+  padding: 0 12px 10px 29px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.mb-kv .mb-plan {
+  padding: 4px 0 0;
+}
+.mb-plan :is(ol, ul) {
+  margin: 0 0 6px;
+  padding-left: 22px;
+}
+.mb-next {
+  flex-shrink: 0;
+  border-top: 1px solid var(--amber);
+  background: var(--amber-dim);
+}
+.mb-next b {
+  font-size: 14px;
+}
+.mb-next-label {
+  color: var(--amber);
+  font-size: 12px;
+}
+/* 書いている間（キーボードが出ている間）は、会話を読める高さを優先する */
+.mb-app:has(.mb-composer textarea:focus) :is(.mb-now, .mb-next) {
+  display: none;
+}
+.mb-app:has(.mb-composer textarea:focus) .mb-head-text h1 {
+  -webkit-line-clamp: 1;
+}
 .mb-note {
   flex-shrink: 0;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--amber);
   background: var(--amber-dim);
   overflow-wrap: anywhere;
+}
+.mb-readonly {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* 答えを求めていない説明 */
+.mb-note-plain {
+  border-top-color: var(--border);
+  background: var(--bg-deep);
+  color: var(--text-2);
 }
 .mb-composer {
   display: flex;
@@ -182,24 +344,69 @@ body.mb :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
   min-width: 0;
   resize: none;
 }
-.mb-composer .send-btn {
+.mb-composer .send-btn,
+.mb-readonly .send-btn {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
 }
+/* 承認カードは Mac と同じ部品。大きさだけを指に合わせる */
 body.mb .approval-card {
   flex-shrink: 0;
+  gap: 8px;
   max-height: 70%;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   font-size: 14px;
 }
+body.mb .approval-card-body .tool-io {
+  padding: 8px 10px;
+  font-size: 13px;
+}
+body.mb .approval-card-actions .btn {
+  flex: 1 1 40%;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 15px;
+  white-space: normal;
+}
+body.mb .approval-card-actions .spacer {
+  display: none;
+}
 body.mb .approval-opt {
   align-items: center;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+}
+body.mb .approval-opt.on {
+  border-color: var(--accent);
 }
 a.btn {
   display: inline-grid;
   place-content: center;
   text-decoration: none;
+}
+/* 新しい作業：書く欄を残りの高さいっぱいに広げ、選ぶものは1行ずつ */
+.mb-form {
+  display: flex;
+  flex-direction: column;
+}
+.mb-form > .field {
+  flex-shrink: 0;
+}
+.mb-form > .field:has(textarea) {
+  flex: 1 0 auto;
+}
+.mb-form textarea {
+  flex: 1;
+  min-height: 120px;
+  resize: none;
+}
+.mb-form > .field:has(select) {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
 }
 .mb-repo {
   display: flex;
@@ -220,11 +427,6 @@ a.btn {
 .mb-kv dd {
   margin: 0;
   white-space: pre-wrap;
-}
-.mb-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
 }
 .mb-pair {
   max-width: 420px;
