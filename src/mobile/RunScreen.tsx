@@ -1,16 +1,19 @@
-// スマホの会話（DEC-230）：読む・答える・送る・止める。
+// スマホの会話（DEC-230・232）：読む・答える・送る・止める。答えたら、次の対応待ちへ進める。
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tr } from "../shared/i18n";
 import { call, errorMessage, onDomainChanged } from "../shared/ipc";
-import { effectiveActivity } from "../shared/format";
+import { ADAPTER, effectiveActivity } from "../shared/format";
 import { notifyOnFail } from "../shared/notify";
 import { useUi } from "../shared/store";
-import { Button, ErrorBox, Loading, Pill, SendButton } from "../shared/ui";
+import { Button, ErrorBox, Loading, Pill, SendButton, StopButton } from "../shared/ui";
 import { useQuery } from "../shared/useQuery";
 import { ApprovalCard } from "../features/sessions/ApprovalCard";
 import type { PendingApproval } from "../features/sessions/approval";
+import { useArmed } from "./armed";
 import { ChatLog, type PhoneItem } from "./ChatLog";
-import { asksLabel, isLive, needsAnswer, runName, type PhoneAttention, type PhoneRun } from "./model";
+import { asksLabel, isIdle, isLive, needsAnswer, nextWaiting, runName, type PhoneAttention, type PhoneRun } from "./model";
+import { goBack, replaceRoute } from "./nav";
+import { NowBar, PlanList, usePhoneNow, type PhoneNow } from "./now";
 
 interface Conv {
   available: boolean;
@@ -106,6 +109,14 @@ function useApprovals(runId: string, waiting: boolean): PendingApproval[] {
   return cards;
 }
 
+/** ほかに答えを待っているセッション。待ちの知らせがあるときだけ、一覧を読む */
+function useNextWaiting(runId: string, attention: PhoneAttention[] | undefined) {
+  const others = (attention ?? []).filter((a) => a.runId !== runId).map((a) => a.runId);
+  const key = Array.from(new Set(others)).sort().join(",");
+  const q = useQuery(["attention"], () => (key ? call<PhoneRun[]>("session_list") : Promise.resolve([])), [key]);
+  return nextWaiting(q.data ?? [], runId);
+}
+
 export function RunScreen({ runId }: { runId: string }) {
   const q = useQuery(["runs", "attention", "sessions", "tasks"], () => call<PhoneRun[]>("session_list", { runId }).then((v) => v[0] ?? null), [runId]);
   const attention = useQuery(["attention", "runs"], () => call<PhoneAttention[]>("attention_list"), []);
@@ -114,57 +125,43 @@ export function RunScreen({ runId }: { runId: string }) {
   const waiting = !!r && needsAnswer(r);
   const { conv, error } = useConversation(runId, live);
   const cards = useApprovals(runId, waiting);
-  const [ending, setEnding] = useState(false);
+  const next = useNextWaiting(runId, attention.data);
+  const now = usePhoneNow(live)[runId];
+  const [menu, setMenu] = useState(false);
 
   // いちばん下を見ているときだけ、新しい発言についていく
   const body = useRef<HTMLElement>(null);
   const [follow, setFollow] = useState(true);
+  const working = live && !waiting && !!r && !isIdle(r);
   useLayoutEffect(() => {
     if (follow && body.current) body.current.scrollTop = body.current.scrollHeight;
-  }, [conv, follow, cards.length, r === undefined]);
+  }, [conv, follow, cards.length, r === undefined, working, !!now, !!next.run]);
 
   const act = r ? effectiveActivity(r.processState, r.activityState) : null;
-  const ask = (attention.data ?? []).find((a) => a.runId === runId);
+  const askOf = (id: string) => (attention.data ?? []).find((a) => a.runId === id);
+  const ask = askOf(runId);
   const stop = (mode: "interrupt" | "graceful") => notifyOnFail(call("session_stop", { runId, mode }));
 
   return (
     <>
       <header className="mb-head">
-        <a className="mb-back" href="#/" aria-label={tr("一覧へ戻る", "Back to the list")}>
+        <button type="button" className="mb-back" onClick={goBack} aria-label={tr("一覧へ戻る", "Back to the list")}>
           ←
-        </a>
+        </button>
         <div className="grow mb-head-text">
-          <h1 className="ellipsis">{r ? runName(r) : " "}</h1>
-          <div className="dim small ellipsis">{r && [r.projectName, r.branch].filter(Boolean).join(" · ")}</div>
+          <h1>{r ? runName(r) : " "}</h1>
+          <div className="mb-head-sub">
+            <span className="dim small ellipsis">{r?.projectName}</span>
+            {act && <Pill tone={act.tone}>{(waiting ? asksLabel(ask) : null) ?? act.label}</Pill>}
+          </div>
         </div>
-        {act && <Pill tone={act.tone}>{(waiting ? asksLabel(ask) : null) ?? act.label}</Pill>}
+        {r && (
+          <button type="button" className="mb-more" aria-expanded={menu} aria-label={live ? tr("詳細・中断・終了", "Details, interrupt and quit") : tr("詳細", "Details")} onClick={() => setMenu(!menu)}>
+            ⋯
+          </button>
+        )}
       </header>
-      {live && (
-        <div className="mb-tools">
-          {ending ? (
-            <>
-              <span className="grow small">{tr("CLI を終了しますか？", "Quit the CLI?")}</span>
-              {/* 「終了」と同じ位置には「やめる」を置く（二度押しで終わらせない） */}
-              <Button size="sm" variant="danger" onClick={() => stop("graceful").then(() => setEnding(false))}>
-                {tr("終了する", "Quit")}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setEnding(false)}>
-                {tr("やめる", "Cancel")}
-              </Button>
-            </>
-          ) : (
-            <>
-              <span className="spacer" />
-              <Button size="sm" onClick={() => stop("interrupt")} title={tr("中断（Ctrl-Cを送る）", "Interrupt (sends Ctrl-C)")}>
-                {tr("中断", "Interrupt")}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setEnding(true)}>
-                {tr("終了", "Quit")}
-              </Button>
-            </>
-          )}
-        </div>
-      )}
+      {menu && r && <RunMenu r={r} plan={live && !working ? now?.plan : null} live={live} onStop={(mode) => stop(mode).then(() => setMenu(false))} />}
       <main
         className="mb-body mb-chat"
         ref={body}
@@ -186,6 +183,8 @@ export function RunScreen({ runId }: { runId: string }) {
           {tr("↓ 最新へ", "↓ Latest")}
         </button>
       )}
+      {working && <NowBar now={now} />}
+      {!waiting && cards.length === 0 && next.run && <NextWaiting r={next.run} more={next.more} ask={askOf(next.run.runId)} />}
       {/* keyで作り直す：次の確認に、前の確認の入力や押せる状態を引き継がない */}
       {cards.length > 0 ? (
         <ApprovalCard key={cards[0].id} runId={runId} p={cards[0]} more={cards.length - 1} />
@@ -196,16 +195,89 @@ export function RunScreen({ runId }: { runId: string }) {
         </div>
       ) : live && r ? (
         r.features.sendPrompt ? (
-          <Composer runId={runId} onSent={() => setFollow(true)} />
+          <Composer runId={runId} busy={r.activityState === "working"} onSent={() => setFollow(true)} onStop={() => stop("interrupt").then(() => undefined)} />
         ) : (
-          <div className="mb-note small">{tr("このCLIは承認待ちを確かめられないため、スマホからは送れません（見る・止めるだけ）", "yoke can't tell whether this CLI is waiting for approval, so you can only view and stop it here")}</div>
+          <div className="mb-note mb-note-plain mb-readonly small">
+            <span className="grow">{tr("このCLIは承認待ちを確かめられないため、スマホからは送れません（見る・止めるだけ）", "yoke can't tell whether this CLI is waiting for approval, so you can only view and stop it here")}</span>
+            {r.activityState === "working" && <StopButton onClick={() => stop("interrupt").then(() => undefined)} title={tr("中断（Ctrl-Cを送る）", "Interrupt (sends Ctrl-C)")} />}
+          </div>
         )
+      ) : r ? (
+        <div className="mb-note mb-note-plain small">{tr("終了しています。続きは Mac で", "This session has ended. Continue it on your Mac")}</div>
       ) : null}
     </>
   );
 }
 
-function Composer({ runId, onSent }: { runId: string; onSent: () => void }) {
+/** 「⋯」：ふだんは要らない詳細と、止める操作 */
+function RunMenu({ r, plan, live, onStop }: { r: PhoneRun; plan: PhoneNow["plan"] | undefined; live: boolean; onStop: (mode: "interrupt" | "graceful") => Promise<void> }) {
+  const [ending, setEnding] = useState(false);
+  return (
+    <div className="mb-menu">
+      <dl className="mb-kv">
+        {r.branch && (
+          <>
+            <dt>{tr("ブランチ", "Branch")}</dt>
+            <dd>{r.branch}</dd>
+          </>
+        )}
+        <dt>{tr("エージェント", "Agent")}</dt>
+        <dd>{r.agentName ?? ADAPTER[r.adapter]}</dd>
+        {plan && plan.now.length + plan.next.length + plan.done > 0 && (
+          <>
+            <dt>{tr("計画", "Plan")}</dt>
+            <dd>
+              {plan.now[0]}
+              <PlanList plan={plan} />
+            </dd>
+          </>
+        )}
+      </dl>
+      {live &&
+        (ending ? (
+          <div className="mb-menu-act">
+            <span className="grow small">{tr("CLI を終了しますか？", "Quit the CLI?")}</span>
+            {/* 「終了」と同じ位置には「やめる」を置く（二度押しで終わらせない） */}
+            <Button size="sm" variant="danger" onClick={() => onStop("graceful")}>
+              {tr("終了する", "Quit")}
+            </Button>
+            <Button size="sm" onClick={() => setEnding(false)}>
+              {tr("やめる", "Cancel")}
+            </Button>
+          </div>
+        ) : (
+          <div className="mb-menu-act">
+            <span className="grow" />
+            <Button size="sm" onClick={() => onStop("interrupt")} title={tr("中断（Ctrl-Cを送る）", "Interrupt (sends Ctrl-C)")}>
+              {tr("中断", "Interrupt")}
+            </Button>
+            <Button size="sm" onClick={() => setEnding(true)}>
+              {tr("終了", "Quit")}
+            </Button>
+          </div>
+        ))}
+    </div>
+  );
+}
+
+/** 次の対応待ちへ。一覧へ戻らずに進み、「←」では一覧に戻る */
+function NextWaiting({ r, more, ask }: { r: PhoneRun; more: number; ask?: PhoneAttention }) {
+  const act = effectiveActivity(r.processState, r.activityState);
+  return (
+    <button type="button" className="mb-next" onClick={() => replaceRoute({ screen: "run", runId: r.runId })}>
+      <span className="grow mb-next-text">
+        <span className="mb-next-label">
+          {tr("次の対応待ち", "Next to answer")} <Pill tone={act.tone}>{asksLabel(ask) ?? act.label}</Pill>
+          {more > 0 && <span> {tr(`ほか${more}件`, `${more} more`)}</span>}
+        </span>
+        <b className="ellipsis">{runName(r)}</b>
+      </span>
+      <span aria-hidden="true">→</span>
+    </button>
+  );
+}
+
+function Composer({ runId, busy, onSent, onStop }: { runId: string; busy: boolean; onSent: () => void; onStop: () => Promise<void> }) {
   const toast = useUi((s) => s.toast);
   const [text, setTextState] = useState(drafts.get(runId) ?? "");
   const setText = (v: string) => {
@@ -222,10 +294,13 @@ function Composer({ runId, onSent }: { runId: string; onSent: () => void }) {
       toast("error", errorMessage(e));
     }
   };
+  // 応答中で入力が空なら、送信の位置に中断を出す（Mac のチャットと同じ。DEC-177）
+  const stops = busy && !text.trim();
+  const armed = useArmed(stops);
   return (
     <div className="mb-composer">
       <textarea rows={Math.min(6, Math.max(1, text.split("\n").length))} value={text} onChange={(e) => setText(e.target.value)} placeholder={tr("指示を書く", "Write an instruction")} aria-label={tr("指示", "Instruction")} />
-      <SendButton disabled={!text.trim()} onClick={send} />
+      {stops ? <StopButton disabled={!armed} onClick={onStop} title={tr("中断（Ctrl-Cを送る）", "Interrupt (sends Ctrl-C)")} /> : <SendButton disabled={!text.trim()} onClick={send} />}
     </div>
   );
 }

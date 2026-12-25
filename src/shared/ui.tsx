@@ -217,7 +217,7 @@ export function SendButton({ onClick, disabled, title = tr("送信", "Send"), bu
 }
 
 /** 送信ボタンの位置に出す中断（丸に■。DEC-177）。応答中で入力が空のとき */
-export function StopButton({ onClick, title }: { onClick: () => void | Promise<void>; title: string }) {
+export function StopButton({ onClick, title, disabled }: { onClick: () => void | Promise<void>; title: string; disabled?: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
     <button
@@ -225,7 +225,7 @@ export function StopButton({ onClick, title }: { onClick: () => void | Promise<v
       className="send-btn send-stop"
       title={title}
       aria-label={title}
-      disabled={busy}
+      disabled={disabled || busy}
       onClick={async () => {
         setBusy(true);
         try {

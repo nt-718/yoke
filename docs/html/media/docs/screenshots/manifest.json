@@ -196,5 +196,16 @@
       "ja": "スマホの画面",
       "en": "Phone screens"
     }
+  },
+  "2026-12-26-phone.jpg": {
+    "date": "2026-12-26",
+    "width": 2880,
+    "height": 1800,
+    "format": "image/jpeg",
+    "mode": "demo",
+    "title": {
+      "ja": "スマホの画面",
+      "en": "Phone screens"
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countsLabel, focusText, planLine, type Guidance } from "./guidance";
+import { countsLabel, focusText, planLine, planProgress, type Guidance } from "./guidance";
 
 const base: Guidance = { runId: "r", adapter: "claude_code", focus: null, agent: null, knowledge: [], skills: [], instructions: [] };
 
@@ -35,5 +35,13 @@ describe("planLine", () => {
     expect(planLine(plan([], [], []))?.text).toMatch(/まだ|Not yet/);
     expect(planLine(plan([], [], ["読む"]))?.text).toMatch(/すべて済み|All done/);
     expect(planLine(plan([], [], [], false))?.text).toMatch(/ファイルなし|No file/);
+  });
+});
+
+describe("planProgress", () => {
+  it("is null while nothing is written, so a screen can leave the line out", () => {
+    expect(planProgress([], [], 0)).toBeNull();
+    expect(planProgress(["a"], ["b"], 3)).toMatchObject({ text: "a", left: 1 });
+    expect(planProgress([], [], 2)).toMatchObject({ left: 0 });
   });
 });

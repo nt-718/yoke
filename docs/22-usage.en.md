@@ -158,7 +158,7 @@ The screenshot shows fictional demo values. Check each value's source, retrieval
 
 ## Use yoke from your phone
 
-From a phone browser you can view sessions and conversations, send instructions, stop a session, answer approvals and questions, and start new work. Agents keep running on your Mac.
+From a phone browser you can view sessions and conversations, send instructions, stop a session, answer approvals and questions, and start new work. While a session is working, you can also see what it is doing now and what is left in its plan. Agents keep running on your Mac.
 
 Your phone reaches the Mac over [Tailscale](https://tailscale.com/download), a network of only your own devices. Nothing is exposed to the internet.
 

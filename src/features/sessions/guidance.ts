@@ -31,16 +31,21 @@ export interface PlanLine {
   left: number;
 }
 
+/** 計画の今・残り。まだ何も書かれていなければ null。スマホの画面でも使う（DEC-232） */
+export function planProgress(now: string[], next: string[], done: number): PlanLine | null {
+  if (now.length > 0) return { label: tr("今", "Now"), text: now[0], left: next.length };
+  if (next.length > 0) return { label: tr("次", "Next"), text: next[0], left: next.length };
+  if (done > 0) return { label: tr("計画", "Plan"), text: tr("すべて済み", "All done"), left: 0 };
+  return null;
+}
+
 /** 計画の今の状態。作業フォルダでなければ null（TASK.md の「今やること」を出す） */
 export function planLine(g: Guidance): PlanLine | null {
   const p = g.plan;
   if (!p) return null;
   const plan = tr("計画", "Plan");
   if (!p.exists) return { label: plan, text: tr("ファイルなし", "No file"), left: 0 };
-  if (p.now.length > 0) return { label: tr("今", "Now"), text: p.now[0], left: p.next.length };
-  if (p.next.length > 0) return { label: tr("次", "Next"), text: p.next[0], left: p.next.length };
-  if (p.done.length > 0) return { label: plan, text: tr("すべて済み", "All done"), left: 0 };
-  return { label: plan, text: tr("まだ", "Not yet"), left: 0 };
+  return planProgress(p.now, p.next, p.done.length) ?? { label: plan, text: tr("まだ", "Not yet"), left: 0 };
 }
 
 const count = (n: number | null) => (n == null ? "—" : String(n));

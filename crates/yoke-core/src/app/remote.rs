@@ -180,6 +180,7 @@ static METHODS: &[Method] = &[
     read("app_info", app_info),
     read("session_list", session_list),
     read("attention_list", attention_list),
+    read("session_now", session_now),
     read("conversation_read", conversation_read),
     read("approval_pending", approval_pending),
     read("project_list", project_list),
@@ -276,6 +277,23 @@ fn attention_list(c: &Core, _: &Value) -> Result<Value> {
             v
         })
         .collect())
+}
+
+/// 稼働中のセッションが今していること（DEC-120）と、計画の今・残り（DEC-180）。どちらも取れないものは null。
+/// 計画のファイルの場所・会話ログの版・サブエージェントは渡さない（DEC-232）
+fn session_now(c: &Core, _: &Value) -> Result<Value> {
+    let now = c.session_now()?;
+    Ok(Value::Object(
+        c.live_plans()?
+            .into_iter()
+            .map(|(run, plan)| {
+                let step = now[&run]["step"].clone();
+                let plan =
+                    plan.map(|p| json!({ "now": p.now, "next": p.next, "done": p.done.len() }));
+                (run, json!({ "step": step, "plan": plan }))
+            })
+            .collect(),
+    ))
 }
 
 fn conversation_read(c: &Core, p: &Value) -> Result<Value> {
@@ -1046,6 +1064,7 @@ mod tests {
                 "app_info",
                 "session_list",
                 "attention_list",
+                "session_now",
                 "conversation_read",
                 "approval_pending",
                 "project_list",
