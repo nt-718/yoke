@@ -215,7 +215,7 @@ npm run check       # type check, text check, frontend and Rust tests (with fixt
 npm run lint:rust   # rustfmt and clippy (-D warnings)
 ```
 
-To work in a separate worktree, run `npm run worktree:new -- <name>`. It creates `../yoke-<name>` on a new branch from main, shares node_modules, and reuses main's built `target/debug` through an APFS clone (first build about 6 min → under 1 min). Use `--from <worktree>` to copy from another one. `.cargo/config.toml` sets cargo's `MACOSX_DEPLOYMENT_TARGET` to match tauri; change it together with `minimumSystemVersion` in `src-tauri/tauri.conf.json` ([DEC-20261212-reuse-build-cache](adr/DEC-20261212-reuse-build-cache.md)).
+To work in a separate worktree, run `npm run worktree:new -- <name>`. It creates `yoke-<name>/yoke` under `~/dev/worktrees` (the default location for working folders made in yoke) on a new branch from main, shares node_modules, and reuses main's built `target/debug` through an APFS clone (first build about 6 min → under 1 min). Use `--from <worktree>` to copy from another one. `.cargo/config.toml` sets cargo's `MACOSX_DEPLOYMENT_TARGET` to match tauri; change it together with `minimumSystemVersion` in `src-tauri/tauri.conf.json` ([DEC-20261212-reuse-build-cache](adr/DEC-20261212-reuse-build-cache.md), [DEC-20261226-worktree-location](adr/DEC-20261226-worktree-location.md)).
 
 User-visible text is written in both languages side by side, and `npm run check:i18n` fails if English is missing. See [docs/19-english-plan.md](19-english-plan.md) (Japanese).
 

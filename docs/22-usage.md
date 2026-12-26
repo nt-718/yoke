@@ -249,7 +249,7 @@ npm run check       # 型検査・文言の検査・画面とRustのテスト（
 npm run lint:rust   # rustfmt と clippy（-D warnings）
 ```
 
-作業ごとに worktree を分けるときは `npm run worktree:new -- <名前>` を使います。`../yoke-<名前>` に main から同名の枝を作り、node_modules を共有し、main のビルド済み `target/debug` を APFS のクローンで流用します（初回ビルド約6分 → 1分弱）。写し元を変えるときは `--from <作業ツリー>` を付けます。cargo の `MACOSX_DEPLOYMENT_TARGET` は `.cargo/config.toml` で tauri と揃えています。値を変えるときは `src-tauri/tauri.conf.json` の `minimumSystemVersion` と一緒に変えます（[DEC-20261212-reuse-build-cache](adr/DEC-20261212-reuse-build-cache.md)）。
+作業ごとに worktree を分けるときは `npm run worktree:new -- <名前>` を使います。yoke の画面で作る作業フォルダの既定と同じ `~/dev/worktrees` の下（`yoke-<名前>/yoke`）に、main から同名の枝を作り、node_modules を共有し、main のビルド済み `target/debug` を APFS のクローンで流用します（初回ビルド約6分 → 1分弱）。写し元を変えるときは `--from <作業ツリー>` を付けます。cargo の `MACOSX_DEPLOYMENT_TARGET` は `.cargo/config.toml` で tauri と揃えています。値を変えるときは `src-tauri/tauri.conf.json` の `minimumSystemVersion` と一緒に変えます（[DEC-20261212-reuse-build-cache](adr/DEC-20261212-reuse-build-cache.md)・[DEC-20261226-worktree-location](adr/DEC-20261226-worktree-location.md)）。
 
 実CLIでの確認（モデル呼出が発生します。一時フォルダで実行）：
 

@@ -18,6 +18,7 @@
 
 - macOS 14以降・Apple Siliconを初期対象。Tauri 2 / Rust / React / TypeScript / Vite / xterm.js / SQLiteを使用。
 - Node.jsは `.node-version`、Rustは `rust-toolchain.toml`、依存はlockfileに従う。Pythonの文書検証依存は requirements-dev.txt に固定する。
+- 作業を worktree に分けるときは `npm run worktree:new -- <名前>` で作る。場所は `~/dev/worktrees/yoke-<名前>/yoke` に固定し、`git worktree add` でリポジトリの隣や中に作らない（DEC-20261226-worktree-location）。
 - 既存の機能を起点に変更する。R0〜R3は初期開発の履歴で、最初から作り直さない。
 - CLIはユーザーが導入・認証したものを使用。モデルループや独自OAuthは作らない。
 - macOS専用機能は境界を分ける。Linux環境で検証しただけならmacOSで成功したと報告しない。

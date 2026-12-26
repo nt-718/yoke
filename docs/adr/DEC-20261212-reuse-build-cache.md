@@ -1,6 +1,7 @@
 ---
 status: accepted
 date: 2026-12-12
+amended-by: [DEC-20261226-worktree-location]
 ---
 
 # DEC-20261212-reuse-build-cache：ビルドの作り直しをなくし、新しい worktree はビルド済みの target を流用する

@@ -1,12 +1,15 @@
 // 作業用の git worktree を作り、ビルド済みの target を APFS のクローンで流用する（DEC-20261212-reuse-build-cache）。
 //   node scripts/new-worktree.mjs <名前> [--base <ref>] [--from <フォルダ>] [--no-target]
-// 例：node scripts/new-worktree.mjs termside → ../yoke-termside に、main から枝 termside を作る。
+// 例：node scripts/new-worktree.mjs termside → ~/dev/worktrees/yoke-termside/yoke に、main から枝 termside を作る。
+// - 作成先は yoke の画面で作る作業フォルダの既定と同じ場所・同じ形に固定する（DEC-20261226-worktree-location）。
+//   別の場所に作るときだけ、名前の代わりに絶対パスを渡す。
 // - node_modules は main のものへのシンボリックリンクにする（npm install を省く）。
 // - target/debug は --from（既定は main の作業ツリー）から `cp -c`（clonefile）で写す。ディスクは書き換えた分しか増えず、
 //   依存クレートを作り直さずに済む（新規なら約3分 → 自前のクレートだけで約45秒）。incremental は場所ごとなので写さない。
 // - 写し元がビルド中なら写さない（cargo の .cargo-build-lock を共有ロックで確かめ、写す間も持つ）。
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, symlinkSync } from "node:fs";
+import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 const argv = process.argv.slice(2);
@@ -30,14 +33,21 @@ if (!name || argv.length > 1 || name.startsWith("-")) {
   console.error("使い方: node scripts/new-worktree.mjs <名前> [--base <ref>] [--from <フォルダ>] [--no-target]");
   process.exit(2);
 }
+// `../x` や `a/b` で決めた場所の外や別の深さに作らせない
+if (!isAbsolute(name) && !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
+  console.error(`名前に使えるのは英数字と - _ . だけです: ${name}`);
+  process.exit(2);
+}
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 // 一番目の worktree が main の作業ツリー（このスクリプトをどの worktree から呼んでも同じ）
 const main = git("worktree", "list", "--porcelain").split("\n")[0].replace(/^worktree /, "");
-const dest = isAbsolute(name) ? name : join(dirname(main), `${basename(main)}-${name}`);
+const dest = isAbsolute(name) ? name : join(homedir(), "dev", "worktrees", `${basename(main)}-${name}`, basename(main));
 const branch = basename(name);
-if (existsSync(dest)) {
-  console.error(`既にあります: ${dest}`);
+// 名前の付いたフォルダごと見る（yoke の画面で作った、別のリポジトリの作業フォルダに混ぜない）。worktree を消した後の空のフォルダは使う
+const taken = isAbsolute(name) ? dest : dirname(dest);
+if (existsSync(taken) && (isAbsolute(name) || readdirSync(taken).some((e) => e !== ".DS_Store"))) {
+  console.error(`既にあります: ${taken}`);
   process.exit(1);
 }
 
