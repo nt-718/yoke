@@ -135,7 +135,19 @@ export function RunScreen({ runId }: { runId: string }) {
   const working = live && !waiting && !!r && !isIdle(r);
   useLayoutEffect(() => {
     if (follow && body.current) body.current.scrollTop = body.current.scrollHeight;
-  }, [conv, follow, cards.length, r === undefined, working, !!now, !!next.run]);
+  }, [conv, follow]);
+  // 下の帯・承認カード・キーボードで会話の高さが変わっても、いちばん下を見せ続ける
+  const height = useRef(0);
+  useEffect(() => {
+    const el = body.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => {
+      height.current = el.clientHeight;
+      if (follow) el.scrollTop = el.scrollHeight;
+    });
+    o.observe(el);
+    return () => o.disconnect();
+  }, [follow]);
 
   const act = r ? effectiveActivity(r.processState, r.activityState) : null;
   const askOf = (id: string) => (attention.data ?? []).find((a) => a.runId === id);
@@ -167,7 +179,8 @@ export function RunScreen({ runId }: { runId: string }) {
         ref={body}
         onScroll={(e) => {
           const el = e.currentTarget;
-          setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 40);
+          // 高さが変わったためのずれは、人が送ったものではない（上の ResizeObserver が合わせる）
+          if (el.clientHeight === height.current) setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 40);
         }}
       >
         <ErrorBox error={q.error ?? (conv ? null : error)} onRetry={q.reload} />
@@ -272,7 +285,9 @@ function NextWaiting({ r, more, ask }: { r: PhoneRun; more: number; ask?: PhoneA
         </span>
         <b className="ellipsis">{runName(r)}</b>
       </span>
-      <span aria-hidden="true">→</span>
+      <span className="mb-next-arrow" aria-hidden="true">
+        →
+      </span>
     </button>
   );
 }

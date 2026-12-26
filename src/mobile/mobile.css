@@ -184,6 +184,13 @@ body.mb .mb-bar .btn {
 .mb-row-time {
   flex-shrink: 0;
 }
+/* 対応待ちの行：プロジェクトと時刻は右上。名前が長ければプロジェクトだけを縮める */
+.mb-row-place {
+  margin-left: auto;
+}
+.mb-row-wait .mb-row-top > .small {
+  color: var(--text-2);
+}
 .mb-row-name {
   overflow-wrap: anywhere;
 }
@@ -282,6 +289,7 @@ body.mb .mb-bar .btn {
 }
 .mb-now-step {
   display: flex;
+  align-items: flex-end;
   gap: 8px;
   min-width: 0;
   color: var(--text-2);
@@ -290,6 +298,17 @@ body.mb .mb-bar .btn {
 .mb-now-step > .dim,
 .mb-now-left {
   flex-shrink: 0;
+}
+.mb-now-step > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 後ろ（ファイル名など）が見えるように、2行まで出す */
+.mb-now-cmd {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 .mb-plan {
   padding: 0 12px 10px 29px;
@@ -310,6 +329,11 @@ body.mb .mb-bar .btn {
 }
 .mb-next b {
   font-size: 14px;
+}
+.mb-next-arrow {
+  flex-shrink: 0;
+  color: var(--amber);
+  font-size: 20px;
 }
 .mb-next-label {
   color: var(--amber);
@@ -378,17 +402,37 @@ body.mb .approval-card-actions .btn {
   font-size: 15px;
   white-space: normal;
 }
+/* 枠はカードの地の上でも見える濃さにする（押せる範囲を見せる） */
+body.mb .approval-card-actions .btn:not(.btn-primary, .btn-danger, .btn-ghost) {
+  border-color: var(--text-faint);
+  font-weight: 700;
+}
 body.mb .approval-card-actions .spacer {
   display: none;
 }
 body.mb .approval-opt {
   align-items: center;
+  gap: 10px;
+  min-height: 52px;
   margin-bottom: 8px;
   padding: 6px 12px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--text-faint);
 }
 body.mb .approval-opt.on {
   border-color: var(--accent);
+  background: var(--accent-dim);
+}
+body.mb .approval-opt > input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+body.mb .approval-opt-text > :is(b, .muted) {
+  display: block;
+}
+body.mb .approval-opt-text > .muted {
+  font-size: 12px;
 }
 a.btn {
   display: inline-grid;

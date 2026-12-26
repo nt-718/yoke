@@ -66,13 +66,14 @@ export function NowBrief({ now }: { now: PhoneNow | undefined }) {
   );
 }
 
-function StepLine({ step }: { step: NowStep }) {
+/** 長いコマンドは2行まで。full なら全文 */
+function StepLine({ step, full }: { step: NowStep; full: boolean }) {
   useTick(1000);
   const t = stepText(step);
   const sec = elapsedSec(step.since, Date.now());
   return (
     <span className="mb-now-step">
-      <span className="ellipsis">{`${t.head} ${t.detail}`}</span>
+      <span className={full ? undefined : "mb-now-cmd"}>{`${t.head} ${t.detail}`}</span>
       {sec !== null && <span className="dim">{fmtSeconds(sec)}</span>}
     </span>
   );
@@ -92,7 +93,7 @@ export function NowBar({ now }: { now: PhoneNow | undefined }) {
             <span className="mb-now-label">{plan.label}</span> {plan.text}
           </span>
         )}
-        {now.step && <StepLine step={now.step} />}
+        {now.step && <StepLine step={now.step} full={open} />}
       </span>
       {plan && (
         <span className="dim mb-now-left">

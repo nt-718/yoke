@@ -1,5 +1,5 @@
 // スマホの画面（DEC-230）の純粋な部分：一覧の分け方、画面の行き来、端末の名前の候補。
-import { sessionName } from "../shared/format";
+import { fmtRelative, sessionName } from "../shared/format";
 import { tr } from "../shared/i18n";
 
 export interface PhoneRun {
@@ -33,7 +33,7 @@ export interface PhoneAttention {
   createdAt: string;
 }
 
-/** 見出し。名前がエージェント名のままなら、並んだときに見分けられるようタスク名を出す（エージェント名は下の行にある） */
+/** 見出し。名前がエージェント名のままなら、並んだときに見分けられるようタスク名を出す（エージェント名は会話の「⋯」にある） */
 export const runName = (r: Pick<PhoneRun, "sessionTitle" | "taskTitle" | "agentName">) => sessionName(r.taskTitle && r.sessionTitle?.trim() === r.agentName ? { taskTitle: r.taskTitle } : r);
 
 /** yoke が端末をつかんでいて、操作できる */
@@ -72,6 +72,22 @@ export function showsState(section: keyof PhoneSections, r: PhoneRun): boolean {
   if (section === "waiting") return true;
   if (section === "idle") return false;
   return section === "live" ? r.processState !== "running" || r.activityState !== "working" : r.processState !== "exited";
+}
+
+/** 行の時刻の文。作業中のものと、時刻が分からないものには出さない */
+export function timeLabel(section: keyof PhoneSections, r: Pick<PhoneRun, "activityUpdatedAt" | "startedAt" | "endedAt">): string | null {
+  if (section === "idle") return since(r.activityUpdatedAt, tr("応答終了", "responded"));
+  if (section !== "ended") return null;
+  // 終わった時刻が取れていないものを「終了」と書かない
+  return r.endedAt ? since(r.endedAt, tr("終了", "ended")) : since(r.startedAt, tr("開始", "started"));
+}
+
+function since(iso: string | null, what: string): string | null {
+  const t = Date.parse(iso ?? "");
+  if (Number.isNaN(t)) return null;
+  // 「たった今に」とはつながらない（境目は fmtRelative と同じ）
+  if (Math.round((Date.now() - t) / 1000) < 5) return tr(`たった今、${what}`, `${what} just now`);
+  return tr(`${fmtRelative(iso)}に${what}`, `${what} ${fmtRelative(iso)}`);
 }
 
 export type PhoneRoute = { screen: "list" } | { screen: "new" } | { screen: "run"; runId: string };
