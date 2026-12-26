@@ -401,3 +401,7 @@ input[type="radio"]:disabled {
   color: var(--ib-bg);
   font-weight: 700;
 }
+/* 反転した背景では印の色が読めないので、タブの文字色にそろえる */
+.tab-on .pill {
+  color: inherit;
+}

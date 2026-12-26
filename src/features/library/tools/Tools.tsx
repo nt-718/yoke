@@ -9,6 +9,7 @@ import { askDiscard } from "../../../shared/confirm";
 import { sameFields, useDrafts, useViewState } from "../../../shared/drafts";
 import { Button, Card, Empty, ErrorBox, Field, KV, Loading, Pill, Tabs } from "../../../shared/ui";
 import { LibraryActions } from "../LibraryActions";
+import { LibrarySelect } from "../LibrarySelect";
 import { PageHead } from "../../../app/window/PageHead";
 import { fmtRelative } from "../../../shared/format";
 import { fmtBytes } from "../../viewer/model";
@@ -39,24 +40,17 @@ export function Tools({ head }: { head: ReactNode }) {
     <div className="content content-three">
       <PageHead>
         {head}
+        <label className="toggle small">
+          <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
+        </label>
         <LibraryActions registerTitle={tr("ファイルを参照します（コピー・実行しません）", "References a file (doesn't copy or run it)")} onRegister={register} />
       </PageHead>
       <div className="three">
         <div>
-          <div className="filter-group">
-            <h4>{tr("種類", "Type")}</h4>
-            {[["", tr("すべて", "All")], ...Object.entries(KIND)].map(([k, v]) => (
-              <button key={k} className={`filter-btn ${kind === k ? "on" : ""}`} onClick={() => setKind(k)}>
-                {v}
-              </button>
-            ))}
-          </div>
-          <label className="toggle small">
-            <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
-          </label>
-        </div>
-        <div>
           <input type="search" placeholder={tr("検索", "Search")} value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 8 }} />
+          <div className="lib-filters">
+            <LibrarySelect label={tr("種類", "Type")} value={kind} onChange={setKind} options={[["", tr("すべて", "All")], ...Object.entries(KIND)]} />
+          </div>
           <ErrorBox error={list.error} onRetry={list.reload} />
           {list.data && list.data.length === 0 && <Empty title={tr("なし", "None")} />}
           <div className="listing">
@@ -79,7 +73,7 @@ export function Tools({ head }: { head: ReactNode }) {
             ))}
           </div>
         </div>
-        <div>{sel ? <ToolDetail key={sel} id={sel} /> : <Empty title={tr("未選択", "Nothing selected")} />}</div>
+        <div>{sel ? <ToolDetail key={sel} id={sel} /> : (list.data ?? []).length > 0 ? <Empty title={tr("未選択", "Nothing selected")} /> : null}</div>
       </div>
     </div>
   );
@@ -105,7 +99,7 @@ function ToolDetail({ id }: { id: string }) {
   const t = q.data;
   const shown: TTab = tab === "endpoints" && !t.api ? "settings" : tab;
   return (
-    <Card title={t.name} actions={<><Pill>r{t.revision}</Pill><Pill tone="info">{KIND[t.kind]}</Pill></>}>
+    <div className="col">
       <Tabs<TTab>
         value={shown}
         onChange={setTab}
@@ -115,10 +109,12 @@ function ToolDetail({ id }: { id: string }) {
           { id: "content", label: tr("中身", "Contents") },
         ]}
       />
-      {shown === "settings" && <ToolSettings t={t} toast={toast} />}
-      {shown === "endpoints" && <Endpoints api={t.api} />}
-      {shown === "content" && <Content t={t} />}
-    </Card>
+      <Card title={t.name} actions={<><Pill>r{t.revision}</Pill><Pill tone="info">{KIND[t.kind]}</Pill></>}>
+        {shown === "settings" && <ToolSettings t={t} toast={toast} />}
+        {shown === "endpoints" && <Endpoints api={t.api} />}
+        {shown === "content" && <Content t={t} />}
+      </Card>
+    </div>
   );
 }
 

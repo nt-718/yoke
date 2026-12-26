@@ -8,6 +8,7 @@ import { askDiscard } from "../../../shared/confirm";
 import { sameFields, useDrafts, useViewState } from "../../../shared/drafts";
 import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs, Toggle } from "../../../shared/ui";
 import { LibraryActions } from "../LibraryActions";
+import { LibrarySelect } from "../LibrarySelect";
 import { PageHead } from "../../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, KNOWLEDGE_KIND, SCOPE, VERIFICATION, fmtRelative, fmtTime, shortHash } from "../../../shared/format";
 import { tr } from "../../../shared/i18n";
@@ -48,60 +49,29 @@ export function Knowledge({ group, head }: { group: KnowledgeGroup; head: ReactN
     if (g !== group) navigate({ screen: "knowledge", id: g });
   };
   const allTags = useMemo(() => Array.from(new Set((list.data ?? []).flatMap((i) => i.tags ?? []))).sort(), [list.data]);
-  const F = ({ value, cur, set, label }: { value: string; cur: string; set: (v: string) => void; label: string }) => (
-    <button className={`filter-btn ${cur === value ? "on" : ""}`} onClick={() => set(value)}>
-      {label}
-    </button>
-  );
+  // 選んでいるタグは、一覧が0件でも選択肢に残す（絞り込み中なのが分かり、外せるように）
+  const tagOptions: string[] = tag && !allTags.includes(tag) ? [tag, ...allTags] : allTags;
   return (
     <div className="content content-three">
       <PageHead>
         {head}
-        <Button variant="ghost" title={tr("選んだルール・メモリをまとめて、端末へ貼り付けます", "Pastes the selected rules and memory into a terminal together")} onClick={() => setPackOpen(true)}>
+        <label className="toggle small">
+          <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
+        </label>
+        <Button title={tr("選んだルール・メモリをまとめて、端末へ貼り付けます", "Pastes the selected rules and memory into a terminal together")} onClick={() => setPackOpen(true)}>
           {tr("パック", "Pack")}
         </Button>
         <LibraryActions registerTitle={tr("既存のファイルを参照します（コピーしません）", "References an existing file (doesn't copy it)")} onRegister={() => setNativeOpen(true)} onCreate={() => setSel("new")} drafting={!!drafts[`knowledge:new:${group}`]} />
       </PageHead>
       <div className="three">
         <div>
-          {group === "memory" && (
-            <div className="filter-group">
-              <h4>{tr("種類", "Type")}</h4>
-              <F value="" cur={kind} set={setKind} label={tr("すべて", "All")} />
-              {Object.entries(KNOWLEDGE_KIND).filter(([k]) => k !== "rule").map(([k, v]) => (
-                <F key={k} value={k} cur={kind} set={setKind} label={v} />
-              ))}
-            </div>
-          )}
-          <div className="filter-group">
-            <h4>{tr("範囲", "Scope")}</h4>
-            <F value="" cur={scope} set={setScope} label={tr("すべて", "All")} />
-            {Object.entries(SCOPE).map(([k, v]) => (
-              <F key={k} value={k} cur={scope} set={setScope} label={v} />
-            ))}
-          </div>
-          <div className="filter-group">
-            <h4>{tr("状態", "Status")}</h4>
-            <F value="" cur={status} set={setStatus} label={tr("すべて", "All")} />
-            {Object.entries(VERIFICATION).map(([k, v]) => (
-              <F key={k} value={k} cur={status} set={setStatus} label={v} />
-            ))}
-          </div>
-          {allTags.length > 0 && (
-            <div className="filter-group">
-              <h4>{tr("タグ", "Tags")}</h4>
-              <F value="" cur={tag} set={setTag} label={tr("すべて", "All")} />
-              {allTags.map((t) => (
-                <F key={t} value={t} cur={tag} set={setTag} label={`#${t}`} />
-              ))}
-            </div>
-          )}
-          <label className="toggle small">
-            <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
-          </label>
-        </div>
-        <div>
           <input type="search" placeholder={tr("検索", "Search")} value={qtext} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 8 }} />
+          <div className="lib-filters">
+            {group === "memory" && <LibrarySelect label={tr("種類", "Type")} value={kind} onChange={setKind} options={[["", tr("すべて", "All")], ...Object.entries(KNOWLEDGE_KIND).filter(([k]) => k !== "rule")]} />}
+            <LibrarySelect label={tr("範囲", "Scope")} value={scope} onChange={setScope} options={[["", tr("すべて", "All")], ...Object.entries(SCOPE)]} />
+            <LibrarySelect label={tr("状態", "Status")} value={status} onChange={setStatus} options={[["", tr("すべて", "All")], ...Object.entries(VERIFICATION)]} />
+            {tagOptions.length > 0 && <LibrarySelect label={tr("タグ", "Tags")} value={tag} onChange={setTag} options={[["", tr("すべて", "All")], ...tagOptions.map((t): [string, string] => [t, `#${t}`])]} />}
+          </div>
           <ErrorBox error={list.error} onRetry={list.reload} />
           {list.data && list.data.length === 0 && <Empty title={tr("なし", "None")} />}
           <div className="listing">
@@ -129,7 +99,7 @@ export function Knowledge({ group, head }: { group: KnowledgeGroup; head: ReactN
           </div>
         </div>
         <div>
-          {sel === null && <Empty title={tr("未選択", "Nothing selected")} />}
+          {sel === null && (list.data ?? []).length > 0 && <Empty title={tr("未選択", "Nothing selected")} />}
           {sel === "new" && <Editor key="new" id={null} newKind={group} projects={projects.data ?? []} onCreated={openItem} />}
           {sel && sel !== "new" && <Editor key={sel} id={sel} newKind={group} projects={projects.data ?? []} onCreated={openItem} />}
         </div>
@@ -229,30 +199,7 @@ function Editor({ id, newKind, projects, onCreated }: { id: string | null; newKi
   };
   const readOnly = d?.readOnly;
   return (
-    <Card
-      title={id ? d.title : newKind === "rule" ? tr("新しいルール", "New rule") : tr("新しいメモリ", "New memory")}
-      actions={
-        id && (
-          <>
-            <Pill>r{d.revision}</Pill>
-            {!d.inSync && d.fileExists && <Pill tone="amber" title={tr("索引と原本が一致していません", "The index doesn't match the original")}>{tr("不一致", "Mismatch")}</Pill>}
-          </>
-        )
-      }
-    >
-      {d?.externalChange && (
-        <div className="notice notice-amber small" style={{ marginTop: 8 }}>
-          {d.externalChange === "deleted" ? tr("原本なし", "Original missing") : tr(`外部で変更 → r${d.revision}（${fmtTime(d.externalChange)}）`, `Changed externally → r${d.revision} (${fmtTime(d.externalChange)})`)}
-        </div>
-      )}
-      {readOnly && (
-        <div className="notice small" style={{ marginTop: 8 }}>
-          <Pill>{tr("読取専用", "Read-only")}</Pill>{" "}
-          <Button size="sm" onClick={() => call<any>("knowledge_copy_to_managed", { id }).then((r) => { toast("success", tr("コピーを作成しました", "Created a copy")); onCreated(r.id); })}>
-            {tr("複製", "Duplicate")}
-          </Button>
-        </div>
-      )}
+    <div className="col">
       <Tabs
         value={tab}
         onChange={setTab}
@@ -262,166 +209,191 @@ function Editor({ id, newKind, projects, onCreated }: { id: string | null; newKi
           ...(id ? [{ id: "history" as const, label: tr("履歴", "History") }, { id: "deploy" as const, label: tr("反映先", "Applied to") }] : []),
         ]}
       />
-      {tab === "edit" && (
-        <>
-          {staleBase && (
-            <div className="notice notice-amber small" style={{ marginBottom: 8 }}>
-              {tr(<>別の場所で更新（r{draft?.baseRevision} → r{d.revision}）</>, <>Updated elsewhere (r{draft?.baseRevision} → r{d.revision})</>)}
-            </div>
-          )}
-          <Field label={tr("タイトル", "Title")}>
-            <input value={form.title} disabled={readOnly} onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          </Field>
-          <div className="grid grid-2 grid-fields">
-            <Field label={tr("範囲", "Scope")} hint={tr("CLIの読込順は変わりません", "Doesn't change the CLI's load order")}>
-              <select value={form.scopeKind} onChange={(e) => setForm({ ...form, scopeKind: e.target.value })}>
-                <option value="personal">{tr("個人", "Personal")}</option>
-                <option value="project">{tr("プロジェクト", "Project")}</option>
-              </select>
+      <Card
+        title={id ? d.title : newKind === "rule" ? tr("新しいルール", "New rule") : tr("新しいメモリ", "New memory")}
+        actions={
+          id && (
+            <>
+              <Pill>r{d.revision}</Pill>
+              {!d.inSync && d.fileExists && <Pill tone="amber" title={tr("索引と原本が一致していません", "The index doesn't match the original")}>{tr("不一致", "Mismatch")}</Pill>}
+            </>
+          )
+        }
+      >
+        {d?.externalChange && (
+          <div className="notice notice-amber small" style={{ marginTop: 8 }}>
+            {d.externalChange === "deleted" ? tr("原本なし", "Original missing") : tr(`外部で変更 → r${d.revision}（${fmtTime(d.externalChange)}）`, `Changed externally → r${d.revision} (${fmtTime(d.externalChange)})`)}
+          </div>
+        )}
+        {readOnly && (
+          <div className="notice small" style={{ marginTop: 8 }}>
+            <Pill>{tr("読取専用", "Read-only")}</Pill>{" "}
+            <Button size="sm" onClick={() => call<any>("knowledge_copy_to_managed", { id }).then((r) => { toast("success", tr("コピーを作成しました", "Created a copy")); onCreated(r.id); })}>
+              {tr("複製", "Duplicate")}
+            </Button>
+          </div>
+        )}
+        {tab === "edit" && (
+          <>
+            {staleBase && (
+              <div className="notice notice-amber small" style={{ marginBottom: 8 }}>
+                {tr(<>別の場所で更新（r{draft?.baseRevision} → r{d.revision}）</>, <>Updated elsewhere (r{draft?.baseRevision} → r{d.revision})</>)}
+              </div>
+            )}
+            <Field label={tr("タイトル", "Title")}>
+              <input value={form.title} disabled={readOnly} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             </Field>
-            {form.scopeKind === "project" && (
-              <Field label={tr("プロジェクト", "Project")}>
-                <select value={form.scopeId ?? ""} onChange={(e) => setForm({ ...form, scopeId: e.target.value })}>
-                  {projects.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.displayName}
+            <div className="grid grid-2 grid-fields">
+              <Field label={tr("範囲", "Scope")} hint={tr("CLIの読込順は変わりません", "Doesn't change the CLI's load order")}>
+                <select value={form.scopeKind} onChange={(e) => setForm({ ...form, scopeKind: e.target.value })}>
+                  <option value="personal">{tr("個人", "Personal")}</option>
+                  <option value="project">{tr("プロジェクト", "Project")}</option>
+                </select>
+              </Field>
+              {form.scopeKind === "project" && (
+                <Field label={tr("プロジェクト", "Project")}>
+                  <select value={form.scopeId ?? ""} onChange={(e) => setForm({ ...form, scopeId: e.target.value })}>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
+              <Field label={tr("タグ", "Tags")} hint={tr("カンマ区切り", "Comma-separated")}>
+                <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+              </Field>
+              <Field label={tr("状態", "Status")} hint={tr("モデルの確信度ではありません", "Not the model's confidence")}>
+                <select value={form.verificationStatus} onChange={(e) => setForm({ ...form, verificationStatus: e.target.value })}>
+                  {Object.entries(VERIFICATION).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
                     </option>
                   ))}
                 </select>
               </Field>
-            )}
-            <Field label={tr("タグ", "Tags")} hint={tr("カンマ区切り", "Comma-separated")}>
-              <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
-            </Field>
-            <Field label={tr("状態", "Status")} hint={tr("モデルの確信度ではありません", "Not the model's confidence")}>
-              <select value={form.verificationStatus} onChange={(e) => setForm({ ...form, verificationStatus: e.target.value })}>
-                {Object.entries(VERIFICATION).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label={tr("出典", "Source")} hint={tr("会話ID・ファイルなど", "Conversation ID, file, etc.")}>
-              <input value={form.sourceReference} onChange={(e) => setForm({ ...form, sourceReference: e.target.value })} />
-            </Field>
-          </div>
-          <div className="grid grid-2 grid-fields">
-            <Toggle checked={!!form.autoApply} onChange={(v) => setForm({ ...form, autoApply: v })} label={tr("常に渡す", "Always pass")} hint={alwaysHint(form.scopeKind)} />
-            <Field label={tr("渡し方", "How to pass")} hint={tr("全文は起動時の指示に入れます。必要なときだけは名前と説明だけを入れ、本文は AI が読むときに入ります（Claude Code。Codex は全文）", "Full text goes into the launch instructions. Only when needed adds just the name and description; the body enters when the AI reads it (Claude Code; Codex gets the full text)")}>
-              <select value={form.delivery ?? "always"} onChange={(e) => setForm({ ...form, delivery: e.target.value })}>
-                <option value="always">{tr("全文", "Full text")}</option>
-                <option value="on_demand">{tr("必要なときだけ", "Only when needed")}</option>
-              </select>
-            </Field>
-            {form.delivery === "on_demand" && (
-              <Field label={tr("使う場面", "When to use")} hint={tr("AI はこれを見て本文を読むか決めます。空なら題名から作ります", "The AI decides from this whether to read the body. Built from the title if empty")}>
-                <input value={form.useWhen ?? ""} maxLength={200} placeholder={tr("例：ログインまわりを変えるとき", "e.g. when changing login code")} onChange={(e) => setForm({ ...form, useWhen: e.target.value })} />
+              <Field label={tr("出典", "Source")} hint={tr("会話ID・ファイルなど", "Conversation ID, file, etc.")}>
+                <input value={form.sourceReference} onChange={(e) => setForm({ ...form, sourceReference: e.target.value })} />
               </Field>
-            )}
-          </div>
-          <Field label={tr("本文", "Body")} hint={tr("Markdown。APIキーなどの秘密は保存しないでください", "Markdown. Don't save secrets such as API keys")}>
-            <textarea className="editor" rows={16} value={form.body} disabled={readOnly} onChange={(e) => setForm({ ...form, body: e.target.value })} />
-          </Field>
-          <div className="row">
-            <Button variant="primary" onClick={save} disabled={!form.title.trim() || (readOnly && form.body !== d?.body) || (!!id && !dirty)}>
-              {tr("保存", "Save")}
-            </Button>
-            {dirty && (
-              <>
-                <span className="small" style={{ color: "var(--amber)" }} title={tr("画面を移動しても残ります", "Kept when you switch screens")}>{tr("未保存", "Unsaved")}</span>
-                <Button size="sm" variant="ghost" onClick={discard}>
-                  {tr("破棄", "Discard")}
-                </Button>
-              </>
-            )}
-            <div className="spacer" />
-            {id && (
-              <Button
-                size="sm"
-                onClick={() => call("knowledge_archive", { id, expectedRevision: d.revision, archived: !d.archivedAt }).then(() => toast("success", d.archivedAt ? tr("アーカイブを解除しました", "Restored from the archive") : tr("アーカイブしました（原本は削除していません）", "Archived (the original isn't deleted)")))}
-              >
-                {d.archivedAt ? tr("戻す", "Restore") : d.sourceKind === "native_reference" ? tr("参照を解除", "Remove reference") : tr("アーカイブ", "Archive")}
+            </div>
+            <div className="grid grid-2 grid-fields">
+              <Toggle checked={!!form.autoApply} onChange={(v) => setForm({ ...form, autoApply: v })} label={tr("常に渡す", "Always pass")} hint={alwaysHint(form.scopeKind)} />
+              <Field label={tr("渡し方", "How to pass")} hint={tr("全文は起動時の指示に入れます。必要なときだけは名前と説明だけを入れ、本文は AI が読むときに入ります（Claude Code。Codex は全文）", "Full text goes into the launch instructions. Only when needed adds just the name and description; the body enters when the AI reads it (Claude Code; Codex gets the full text)")}>
+                <select value={form.delivery ?? "always"} onChange={(e) => setForm({ ...form, delivery: e.target.value })}>
+                  <option value="always">{tr("全文", "Full text")}</option>
+                  <option value="on_demand">{tr("必要なときだけ", "Only when needed")}</option>
+                </select>
+              </Field>
+              {form.delivery === "on_demand" && (
+                <Field label={tr("使う場面", "When to use")} hint={tr("AI はこれを見て本文を読むか決めます。空なら題名から作ります", "The AI decides from this whether to read the body. Built from the title if empty")}>
+                  <input value={form.useWhen ?? ""} maxLength={200} placeholder={tr("例：ログインまわりを変えるとき", "e.g. when changing login code")} onChange={(e) => setForm({ ...form, useWhen: e.target.value })} />
+                </Field>
+              )}
+            </div>
+            <Field label={tr("本文", "Body")} hint={tr("Markdown。APIキーなどの秘密は保存しないでください", "Markdown. Don't save secrets such as API keys")}>
+              <textarea className="editor" rows={16} value={form.body} disabled={readOnly} onChange={(e) => setForm({ ...form, body: e.target.value })} />
+            </Field>
+            <div className="row">
+              <Button variant="primary" onClick={save} disabled={!form.title.trim() || (readOnly && form.body !== d?.body) || (!!id && !dirty)}>
+                {tr("保存", "Save")}
               </Button>
+              {dirty && (
+                <>
+                  <span className="small" style={{ color: "var(--amber)" }} title={tr("画面を移動しても残ります", "Kept when you switch screens")}>{tr("未保存", "Unsaved")}</span>
+                  <Button size="sm" variant="ghost" onClick={discard}>
+                    {tr("破棄", "Discard")}
+                  </Button>
+                </>
+              )}
+              <div className="spacer" />
+              {id && (
+                <Button
+                  size="sm"
+                  onClick={() => call("knowledge_archive", { id, expectedRevision: d.revision, archived: !d.archivedAt }).then(() => toast("success", d.archivedAt ? tr("アーカイブを解除しました", "Restored from the archive") : tr("アーカイブしました（原本は削除していません）", "Archived (the original isn't deleted)")))}
+                >
+                  {d.archivedAt ? tr("戻す", "Restore") : d.sourceKind === "native_reference" ? tr("参照を解除", "Remove reference") : tr("アーカイブ", "Archive")}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+        {tab === "preview" && <MarkdownFile text={form.body} />}
+        {tab === "history" && id && (
+          <>
+            <KV
+              items={[
+                [tr("場所", "Location"), <span className="mono small">{d.sourceDisplay}</span>],
+                ["hash", <span className="mono small">{shortHash(d.fileHash)}</span>],
+              ]}
+            />
+            <History id={id} currentHash={d.fileHash} readOnly={readOnly} />
+          </>
+        )}
+        {tab === "deploy" && id && (
+          <div>
+            <div className="row" style={{ marginBottom: 8 }}>
+              <span className="grow" />
+              <Button size="sm" variant="primary" onClick={() => setDeploy(true)} disabled={d.body === null}>
+                {tr("反映", "Apply")}
+              </Button>
+            </div>
+            {(d.deployments ?? []).length === 0 ? (
+              <div className="dim">{tr("なし", "None")}</div>
+            ) : (
+              <table className="tbl">
+                <thead>
+                  <tr>
+                    <th>CLI</th>
+                    <th>{tr("反映先", "Applied to")}</th>
+                    <th>{tr("版", "Revision")}</th>
+                    <th><Hint text={tr("「配置済み」は読込の保証ではありません", "Deployed doesn't guarantee it was loaded")}>{tr("状態", "Status")}</Hint></th>
+                    <th>{tr("更新", "Updated")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.deployments.map((x: any) => (
+                    <tr key={x.id}>
+                      <td>{ADAPTER[x.adapter]}</td>
+                      <td className="mono small">{x.targetDisplay ?? (x.method === "session_paste" ? tr("貼付", "Pasted") : "—")}</td>
+                      <td>r{x.artifactRevision}</td>
+                      <td title={x.effectiveNote ?? ""}>
+                        <Pill tone={x.state === "read_confirmed" ? "done" : x.state === "deployed" ? "teal" : "muted"}>{DEPLOY_STATE[x.effectiveState ?? x.state]}</Pill>
+                      </td>
+                      <td className="dim small">{fmtRelative(x.updatedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             )}
           </div>
-        </>
-      )}
-      {tab === "preview" && <MarkdownFile text={form.body} />}
-      {tab === "history" && id && (
-        <>
-          <KV
-            items={[
-              [tr("場所", "Location"), <span className="mono small">{d.sourceDisplay}</span>],
-              ["hash", <span className="mono small">{shortHash(d.fileHash)}</span>],
-            ]}
-          />
-          <History id={id} currentHash={d.fileHash} readOnly={readOnly} />
-        </>
-      )}
-      {tab === "deploy" && id && (
-        <div>
-          <div className="row" style={{ marginBottom: 8 }}>
-            <span className="grow" />
-            <Button size="sm" variant="primary" onClick={() => setDeploy(true)} disabled={d.body === null}>
-              {tr("反映", "Apply")}
-            </Button>
-          </div>
-          {(d.deployments ?? []).length === 0 ? (
-            <div className="dim">{tr("なし", "None")}</div>
-          ) : (
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>CLI</th>
-                  <th>{tr("反映先", "Applied to")}</th>
-                  <th>{tr("版", "Revision")}</th>
-                  <th><Hint text={tr("「配置済み」は読込の保証ではありません", "Deployed doesn't guarantee it was loaded")}>{tr("状態", "Status")}</Hint></th>
-                  <th>{tr("更新", "Updated")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.deployments.map((x: any) => (
-                  <tr key={x.id}>
-                    <td>{ADAPTER[x.adapter]}</td>
-                    <td className="mono small">{x.targetDisplay ?? (x.method === "session_paste" ? tr("貼付", "Pasted") : "—")}</td>
-                    <td>r{x.artifactRevision}</td>
-                    <td title={x.effectiveNote ?? ""}>
-                      <Pill tone={x.state === "read_confirmed" ? "done" : x.state === "deployed" ? "teal" : "muted"}>{DEPLOY_STATE[x.effectiveState ?? x.state]}</Pill>
-                    </td>
-                    <td className="dim small">{fmtRelative(x.updatedAt)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      )}
-      {conflict && (
-        <ConflictModal
-          conflict={conflict}
-          mine={form.body}
-          onClose={() => setConflict(null)}
-          onReload={() => {
-            // 本文は現在のファイルの内容にし、タイトル等の編集は残す
-            const next = { ...form, body: conflict.current };
-            putDraft(draftKey, { value: next, baseHash: conflict.currentHash, baseRevision: conflict.currentRevision, label: next.title.trim() || tr("新しい項目", "New item"), screen: "knowledge" });
-            setConflict(null);
-          }}
-          onSave={async (text: string) => {
-            try {
-              const r = await call<any>("knowledge_save", { request: payload(conflict.currentHash, text) });
-              afterSave(r, { ...form, body: text });
+        )}
+        {conflict && (
+          <ConflictModal
+            conflict={conflict}
+            mine={form.body}
+            onClose={() => setConflict(null)}
+            onReload={() => {
+              // 本文は現在のファイルの内容にし、タイトル等の編集は残す
+              const next = { ...form, body: conflict.current };
+              putDraft(draftKey, { value: next, baseHash: conflict.currentHash, baseRevision: conflict.currentRevision, label: next.title.trim() || tr("新しい項目", "New item"), screen: "knowledge" });
               setConflict(null);
-              toast("success", tr("保存しました", "Saved"));
-            } catch (e) {
-              toast("error", errorMessage(e));
-            }
-          }}
-        />
-      )}
-      {deploy && id && <DeployModal ids={[id]} projects={projects} defaultProject={d.scopeKind === "project" ? d.scopeId : null} onClose={() => setDeploy(false)} />}
-    </Card>
+            }}
+            onSave={async (text: string) => {
+              try {
+                const r = await call<any>("knowledge_save", { request: payload(conflict.currentHash, text) });
+                afterSave(r, { ...form, body: text });
+                setConflict(null);
+                toast("success", tr("保存しました", "Saved"));
+              } catch (e) {
+                toast("error", errorMessage(e));
+              }
+            }}
+          />
+        )}
+        {deploy && id && <DeployModal ids={[id]} projects={projects} defaultProject={d.scopeKind === "project" ? d.scopeId : null} onClose={() => setDeploy(false)} />}
+      </Card>
+    </div>
   );
 }
 

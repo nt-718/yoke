@@ -20,6 +20,9 @@ const libraryTabs = (): { id: LibraryTab; label: string; route: Route }[] => [
   { id: "playbook", label: tr("プレイブック", "Playbooks"), route: { screen: "playbooks" } },
 ];
 
+// タブを移るとペインの中身（タブの部品も）が作り直されるので、フォーカスがあったペインと移り先を覚えておく
+let refocus: { pane: Element; tab: LibraryTab } | null = null;
+
 /** ルート → タブ（knowledge だけならルール） */
 export function libraryTab(r: Route): LibraryTab {
   return r.screen === "skills" ? "skill" : r.screen === "tools" ? "tool" : r.screen === "playbooks" ? "playbook" : r.id === "memory" ? "memory" : "rule";
@@ -35,13 +38,26 @@ export function Library({ tab }: { tab: LibraryTab }) {
   const tabs = (
     <Tabs<LibraryTab>
       value={tab}
-      onChange={(v) => navigate(libraryTabs().find((t) => t.id === v)!.route)}
+      onChange={(v) => {
+        const focused = document.activeElement;
+        const pane = focused?.getAttribute("role") === "tab" ? focused.closest("[data-pane-id]") : null;
+        refocus = pane ? { pane, tab: v } : null;
+        navigate(libraryTabs().find((t) => t.id === v)!.route);
+      }}
       tabs={libraryTabs().map((t) => ({
         id: t.id,
         label: (
-          <>
+          <span
+            data-library-tab
+            ref={(el) => {
+              const button = el?.closest<HTMLElement>('[role="tab"]');
+              if (!button || t.id !== tab || refocus?.tab !== tab || button.closest("[data-pane-id]") !== refocus.pane) return;
+              refocus = null;
+              button.focus();
+            }}
+          >
             {t.label} {dirty.includes(t.id) && <Pill tone="amber">{tr("未保存", "Unsaved")}</Pill>}
-          </>
+          </span>
         ),
       }))}
     />

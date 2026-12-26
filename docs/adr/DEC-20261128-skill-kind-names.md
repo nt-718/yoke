@@ -1,6 +1,7 @@
 ---
 status: accepted
 date: 2026-11-28
+amended-by: [DEC-20261226-library-two-columns]
 ---
 
 # DEC-20261128-skill-kind-names：スキルの種類の表示名を「原本がどこにあるか」で呼ぶ
