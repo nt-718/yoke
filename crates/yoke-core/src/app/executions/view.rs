@@ -1,6 +1,6 @@
 //! 管理実行の照会。親・画面には全体、担当には自分の工程だけを返す。
 
-use super::judge::{artifacts, attempts_of, facts, fill, steps_now};
+use super::judge::{Artifact, artifacts, attempts_of, facts, fill, steps_now};
 use super::plan::previous_spec;
 use super::steps::{digest, final_ok};
 use super::{Caller, Exec, Role, plan_at, spec_at};
@@ -12,8 +12,9 @@ use crate::domain::gate::{GateKind, Outcome, Reason};
 use crate::error::{AppError, Result};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::{Value, json};
+use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
-use yoke_i18n::tr;
+use yoke_i18n::{tr, trf};
 
 /// 理由コードに文を添える
 fn reason_json(code: &str) -> Value {
@@ -34,49 +35,54 @@ impl Core {
         })
     }
 
-    /// 人の判断を待っている管理実行（ダッシュボード用）
-    pub fn executions_waiting(&self) -> Result<Vec<Value>> {
-        let rows = self.db.with(|c| {
-            query_json(
-                c,
-                "SELECT e.id, e.task_id, t.title AS task_title, p.id AS project_id, p.display_name AS project_name, e.state, e.stop_reason, e.parent_run_id, e.updated_at,
-                        (SELECT count(*) FROM execution_steps s WHERE s.execution_id=e.id AND s.plan_version=e.plan_version AND s.state='awaiting_approval') AS approvals,
-                        (SELECT count(*) FROM execution_plans x WHERE x.execution_id=e.id AND x.state='proposed') AS proposals
-                 FROM task_executions e JOIN tasks t ON t.id=e.task_id JOIN projects p ON p.id=t.project_id
-                 WHERE t.archived_at IS NULL AND (e.state IN ('awaiting_input','final_review','paused')
-                    OR (e.state='running' AND EXISTS(SELECT 1 FROM execution_steps s WHERE s.execution_id=e.id AND s.plan_version=e.plan_version AND s.state='awaiting_approval')))
-                 ORDER BY e.updated_at",
-                [],
-            )
+    /// 任せていること（終わっていないもの。待っているものを先に、古い順）。人に求めていることがあれば `waitingFor` と `ask` を付ける。
+    /// ホーム・サイドメニュー・対応待ちの件数・通知・アシスタントが、この1つを使う（DEC-20261226-hand-off）
+    pub fn executions_active(&self) -> Result<Vec<Value>> {
+        let mut rows = self.db.with(|c| {
+            let ids: Vec<String> = c
+                .prepare_cached(
+                    "SELECT e.id FROM task_executions e JOIN tasks t ON t.id=e.task_id
+                     WHERE t.archived_at IS NULL AND e.state NOT IN ('completed','cancelled','failed') ORDER BY e.updated_at, e.rowid",
+                )?
+                .query_map([], |r| r.get(0))?
+                .collect::<rusqlite::Result<_>>()?;
+            ids.iter().map(|id| active_row(c, id)).collect::<Result<Vec<_>>>()
         })?;
-        Ok(rows
-            .into_iter()
-            .map(|mut r| {
-                // 何を待っているか：止まっている・計画の合意・質問・最終の承認・工程の承認
-                let kind = match r["state"].as_str() {
-                    Some("paused") => "paused",
-                    Some("awaiting_input") if r["proposals"].as_i64() > Some(0) => "plan",
-                    Some("awaiting_input") => "questions",
-                    Some("final_review") => "final",
-                    _ => "gate",
-                };
-                r["waitingFor"] = json!(kind);
-                if let Some(s) = r["stopReason"].as_str() {
-                    r["stopReason"] = reason_json(s);
-                }
-                r
-            })
-            .collect())
+        for r in &mut rows {
+            let id = r["id"].as_str().unwrap_or("").to_string();
+            let run = r["parentRunId"].as_str().map(str::to_string);
+            let seq = r["lastSeq"].as_i64().unwrap_or(0);
+            if r["waitingFor"] == "questions" && self.answer_in_hand(&id, run.as_deref(), seq) {
+                r["waitingFor"] = Value::Null;
+                r["ask"] = Value::Null;
+            } else if r["waitingFor"].is_null()
+                && let Some(w) = self.lead_stopped(&id, run.as_deref(), seq)
+            {
+                r["waitingFor"] = w["kind"].clone();
+                r["ask"] = json!({ "title": super::watch::lead_title(w["limit"].as_u64()) });
+            }
+        }
+        rows.sort_by_key(|r| r["waitingFor"].is_null());
+        Ok(rows)
+    }
+
+    /// 任せていることのうち、人の返事を待っているもの
+    pub fn executions_waiting(&self) -> Result<Vec<Value>> {
+        let mut rows = self.executions_active()?;
+        rows.retain(|r| !r["waitingFor"].is_null());
+        Ok(rows)
     }
 
     /// 今の状態。担当には自分の工程だけを返す
     pub fn execution_get(&self, who: &Caller, exec_id: &str) -> Result<Value> {
         let contents = self.exec_contents(exec_id)?;
         let mut seen = None;
-        let v = self.db.with(|c| {
+        let mut human = false;
+        let mut v = self.db.with(|c| {
             let e = Exec::load(c, exec_id)?;
             let role = e.role(c, who)?;
             seen = matches!(role, Role::Orchestrator(_)).then_some(e.last_seq);
+            human = matches!(role, Role::Human);
             match role {
                 Role::Worker { attempt_id, .. } => worker_view(c, &e, &attempt_id),
                 role => {
@@ -95,6 +101,16 @@ impl Core {
         if let Some(seq) = seen {
             self.exec_seen.lock().insert(exec_id.into(), seq);
         }
+        if human {
+            let run = v["parentRunId"].as_str().map(str::to_string);
+            let seq = v["lastSeq"].as_i64().unwrap_or(0);
+            let answered = self.answer_in_hand(exec_id, run.as_deref(), seq);
+            let lead = self.lead_stopped(exec_id, run.as_deref(), seq);
+            if let Some(l) = v["waiting"].as_array_mut() {
+                l.retain(|w| !(answered && w["kind"] == "questions"));
+                l.extend(lead);
+            }
+        }
         Ok(v)
     }
 
@@ -104,13 +120,22 @@ impl Core {
             return Ok(Value::Null);
         };
         self.db.with(|c| {
-            Ok(query_one_json(
+            let mut v = query_one_json(
                 c,
-                "SELECT e.id, e.task_id, e.state, e.parent_run_id, a.step_id, a.state AS attempt_state, a.number
+                "SELECT e.id, e.task_id, e.state, e.parent_run_id, a.step_id, a.state AS attempt_state, a.number, a.plan_version
                  FROM task_executions e LEFT JOIN step_attempts a ON a.execution_id=e.id AND a.run_id=?2 WHERE e.id=?1",
                 [id.as_str(), run_id],
             )?
-            .unwrap_or(Value::Null))
+            .unwrap_or(Value::Null);
+            // 担当の会話には、内部の ID ではなく「何番目の工程の、だれか」を出す
+            if let (Some(step), Some(version)) = (v["stepId"].as_str(), v["planVersion"].as_i64()) {
+                let e = Exec::load(c, &id)?;
+                let plan = plan_at(c, &id, version)?;
+                if let Some(i) = plan.steps.iter().position(|s| s.id == step) {
+                    v["step"] = json!({ "id": step, "title": plan.steps[i].title, "index": i + 1, "agent": agent_names(c, &e, &plan)?.get(step) });
+                }
+            }
+            Ok(v)
         })
     }
 
@@ -161,6 +186,165 @@ impl Core {
     }
 }
 
+/// 任せていることの1行：今の工程・終わった数・次に人が決める工程・いま求めていること
+pub(super) fn active_row(c: &Connection, id: &str) -> Result<Value> {
+    let e = Exec::load(c, id)?;
+    let mut r = query_one_json(
+        c,
+        "SELECT e.id, e.task_id, t.title AS task_title, p.id AS project_id, p.display_name AS project_name, s.adapter, e.state,
+                e.parent_run_id, e.parent_session_id, e.last_seq, e.updated_at,
+                (SELECT json_group_array(a.run_id) FROM step_attempts a WHERE a.execution_id=e.id AND a.run_id IS NOT NULL) AS worker_run_ids_json
+         FROM task_executions e JOIN tasks t ON t.id=e.task_id JOIN projects p ON p.id=t.project_id LEFT JOIN sessions s ON s.id=e.parent_session_id
+         WHERE e.id=?1",
+        [id],
+    )?
+    .unwrap_or(Value::Null);
+    r["finalApproval"] = json!(e.policy.final_approval);
+    r["stopReason"] = e.stop_reason.as_deref().map_or(Value::Null, reason_json);
+    let mut ask: Option<(&str, Value)> = None;
+    if let Some(version) = e.plan_version {
+        let plan = plan_at(c, id, version)?;
+        let now = steps_now(c, &e)?;
+        let names = agent_names(c, &e, &plan)?;
+        let at = |i: usize| {
+            now.get(&plan.steps[i].id)
+                .map_or(StepState::Pending, |s| s.state)
+        };
+        let closed = |s: StepState| matches!(s, StepState::Passed | StepState::Skipped);
+        let row = |i: usize| {
+            let s = &plan.steps[i];
+            json!({ "id": s.id, "title": s.title, "index": i + 1, "state": at(i).as_str(), "agent": names.get(&s.id) })
+        };
+        let all = 0..plan.steps.len();
+        r["stepsTotal"] = json!(plan.steps.len());
+        r["stepsDone"] = json!(all.clone().filter(|i| closed(at(*i))).count());
+        // 進んでいる工程があればそれを、なければ次に始める工程を「今」とする
+        let current = all
+            .clone()
+            .find(|i| !closed(at(*i)) && at(*i) != StepState::Pending)
+            .or_else(|| all.clone().find(|i| !closed(at(*i))));
+        if let Some(i) = current {
+            let s = &plan.steps[i];
+            r["step"] = row(i);
+            let attempt = query_one_json(
+                c,
+                "SELECT a.run_id, a.started_at, a.state, r.activity_state FROM execution_steps x JOIN step_attempts a ON a.id=x.current_attempt_id LEFT JOIN runs r ON r.id=a.run_id
+                 WHERE x.execution_id=?1 AND x.plan_version=?2 AND x.step_id=?3",
+                params![id, version, s.id],
+            )?
+            .unwrap_or(Value::Null);
+            r["step"]["runId"] = attempt["runId"].clone();
+            r["step"]["startedAt"] = attempt["startedAt"].clone();
+            if at(i) == StepState::AwaitingApproval {
+                let a = artifacts(c, id)?.remove(&s.id);
+                let g = s.gates.iter().find(|g| g.kind == GateKind::Approval);
+                ask = Some((
+                    "gate",
+                    ask_or_text(
+                        a.as_ref().and_then(|a| a.ask.as_ref()),
+                        g.map_or("", |g| &g.text),
+                        &s.title,
+                    ),
+                ));
+            } else if attempt["state"] == "running"
+                && attempt["activityState"] == "response_finished"
+            {
+                ask = Some((
+                    "worker",
+                    json!({ "title": tr!("担当が結果を出さないまま止まっています。会話を見てください", "A worker stopped without giving a result. Check its conversation") }),
+                ));
+            }
+        }
+        // 次に声をかける工程（今の承認待ちは除く）
+        r["nextAsk"] = all
+            .clone()
+            .find(|i| {
+                matches!(
+                    at(*i),
+                    StepState::Pending
+                        | StepState::Assigned
+                        | StepState::Running
+                        | StepState::Submitted
+                        | StepState::Checking
+                        | StepState::Rework
+                        | StepState::Held
+                ) && plan.steps[*i]
+                    .gates
+                    .iter()
+                    .any(|g| g.kind == GateKind::Approval)
+            })
+            .map_or(Value::Null, row);
+    }
+    let title = |s: &str| json!({ "title": s });
+    match e.state {
+        ExecState::AwaitingInput => {
+            let p = proposal(c, &e)?;
+            ask = Some(if p["plan"].is_null() {
+                let q = p["spec"]["openQuestions"]
+                    .as_array()
+                    .cloned()
+                    .unwrap_or_default();
+                let n = q.len();
+                (
+                    "questions",
+                    title(&match (n, q.first().and_then(Value::as_str)) {
+                        (1, Some(q)) => q.to_string(),
+                        _ => trf!(
+                            "教えていただきたいことが{n}件あります",
+                            "{n} questions for you"
+                        ),
+                    }),
+                )
+            } else {
+                (
+                    "plan",
+                    title(tr!(
+                        "この進め方で始めてよいですか",
+                        "Can we start this way?"
+                    )),
+                )
+            });
+        }
+        ExecState::FinalReview => {
+            ask = Some((
+                "final",
+                title(tr!(
+                    "できあがりました。完了にしてよいですか",
+                    "It's ready. Can we call it done?"
+                )),
+            ));
+        }
+        // 自分で止めたものは、返事を求めない
+        ExecState::Paused => {
+            ask = (e.stop_reason != Some(Reason::PausedByUser.as_str())).then(|| {
+                let why = r["stopReason"]["text"].as_str().unwrap_or("").to_string();
+                (
+                    "paused",
+                    title(&trf!(
+                        "止まっています（{why}）。続けてよいですか",
+                        "It stopped ({why}). Shall we continue?"
+                    )),
+                )
+            });
+        }
+        _ => {}
+    }
+    if let Some((kind, v)) = ask {
+        r["waitingFor"] = json!(kind);
+        r["ask"] = v;
+    } else {
+        r["waitingFor"] = Value::Null;
+    }
+    Ok(r)
+}
+
+/// 決めてもらうこと。v25 までの成果物には無いので、判定の「見るところ」を問いに使う
+fn ask_or_text(ask: Option<&Value>, text: &str, step: &str) -> Value {
+    ask.cloned().unwrap_or_else(
+        || json!({ "title": if text.trim().is_empty() { step } else { text.trim() } }),
+    )
+}
+
 /// 確定待ちの案（計画のない質問だけの案も含む）
 fn proposal(c: &Connection, e: &Exec) -> Result<Value> {
     let plan: Option<(i64, i64, String)> = c
@@ -172,9 +356,10 @@ fn proposal(c: &Connection, e: &Exec) -> Result<Value> {
         .optional()?;
     if let Some((v, s, reason)) = plan {
         let previous = previous_spec(c, e)?;
+        let plan = plan_at(c, &e.id, v)?;
         return Ok(json!({
             "planVersion": v, "specVersion": s, "reason": reason,
-            "spec": spec_at(c, &e.id, s)?, "plan": plan_at(c, &e.id, v)?,
+            "spec": spec_at(c, &e.id, s)?, "plan": plan, "agents": agent_names(c, e, &plan)?,
             "previousSpec": previous,
             "previousPlan": e.plan_version.map(|v| plan_at(c, &e.id, v)).transpose()?
         }));
@@ -190,6 +375,43 @@ fn proposal(c: &Connection, e: &Exec) -> Result<Value> {
         Some(v) => json!({ "specVersion": v, "spec": spec_at(c, &e.id, v)? }),
         None => Value::Null,
     })
+}
+
+/// 依頼者が決めたこと。承認に添えた返事も、まとめ役と担当へ言葉のまま渡す
+fn decisions(c: &Connection, e: &Exec, version: i64, plan: &Plan) -> Result<Vec<Value>> {
+    // 進め方への一言は、計画を直した後も効く
+    let notes: Vec<String> = c
+        .prepare_cached(
+            "SELECT note FROM execution_plans WHERE execution_id=?1 AND version<=?2 AND note<>'' ORDER BY version",
+        )?
+        .query_map(params![e.id, version], |r| r.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut list = vec![];
+    if !notes.is_empty() {
+        list.push(json!({ "stepId": null, "title": tr!("進め方", "The plan"), "said": notes }));
+    }
+    let mut st = c.prepare_cached(
+        "SELECT g.step_id, g.detail_json FROM gate_evidence g
+         JOIN execution_steps x ON x.execution_id=g.execution_id AND x.plan_version=g.plan_version AND x.step_id=g.step_id AND x.current_attempt_id=g.attempt_id
+         WHERE g.execution_id=?1 AND g.plan_version=?2 AND g.source='human' AND g.verdict='pass' AND x.state='passed' ORDER BY g.rowid",
+    )?;
+    let rows = st.query_map(params![e.id, version], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+    })?;
+    // やり直しに戻った工程の返事は使わない。承認が2つある工程は、後の返事が全部を含む
+    let mut said: BTreeMap<String, Value> = BTreeMap::new();
+    for r in rows {
+        let (step, detail) = r?;
+        let detail: Value = serde_json::from_str(&detail)?;
+        said.insert(step, detail);
+    }
+    list.extend(plan.steps.iter().filter_map(|s| {
+        let d = said
+            .get(&s.id)
+            .filter(|d| d.as_array().is_some_and(|l| !l.is_empty()))?;
+        Some(json!({ "stepId": s.id, "title": s.title, "said": d }))
+    }));
+    Ok(list)
 }
 
 fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Result<Value> {
@@ -212,7 +434,7 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
     .unwrap_or(Value::Null);
     let Some(version) = e.plan_version else {
         v["steps"] = json!([]);
-        v["waiting"] = waiting(e, None, &v, "");
+        v["waiting"] = waiting(e, None, &v, "", &Default::default());
         v["nextActions"] = json!(next_actions(e.state, None, &Default::default()));
         return Ok(v);
     };
@@ -220,6 +442,8 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
     let spec = e.spec(c)?;
     let (f, notes) = facts(c, e, contents)?;
     let arts = artifacts(c, &e.id)?;
+    let asks = asks_now(&arts, &f);
+    let names = agent_names(c, e, &plan)?;
     let mut steps = vec![];
     let mut passed: Vec<(String, String, String)> = vec![];
     for s in &plan.steps {
@@ -256,7 +480,7 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
             .collect();
         let mut o = json!({
             "id": s.id, "title": s.title, "required": s.required, "needs": s.needs, "output": s.output,
-            "instructions": s.instructions, "skillIds": s.skill_ids, "profileId": s.profile_id,
+            "instructions": s.instructions, "skillIds": s.skill_ids, "profileId": s.profile_id, "agent": names.get(&s.id),
             "state": state.as_str(), "gates": gates, "attemptsUsed": used, "attemptsMax": max,
             "reason": why.and_then(|w| serde_json::from_str::<Value>(&w).ok()),
             "attempts": query_json(
@@ -283,6 +507,7 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
         steps.push(o);
     }
     v["spec"] = json!(spec);
+    v["decisions"] = json!(decisions(c, e, version, &plan)?);
     v["criteria"] = json!(
         spec.criteria
             .iter()
@@ -316,13 +541,61 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
                 .collect::<Vec<_>>()
         );
     }
-    v["waiting"] = waiting(e, Some((&plan, &f)), &v, &set);
+    v["waiting"] = waiting(e, Some((&plan, &f)), &v, &set, &asks);
     v["nextActions"] = json!(next_actions(e.state, Some(&plan), &f.steps));
     Ok(v)
 }
 
+/// 今の試行が出した「決めてもらうこと」。開くファイルは、出した run の作業場所から読む
+fn asks_now(arts: &BTreeMap<String, Artifact>, f: &Facts) -> BTreeMap<String, Value> {
+    arts.iter()
+        .filter(|(id, a)| {
+            f.steps
+                .get(*id)
+                .is_some_and(|s| s.attempt_id.as_deref() == Some(&a.attempt_id))
+        })
+        .filter_map(|(id, a)| {
+            let mut ask = a.ask.clone()?;
+            ask["runId"] = json!(a.run_id);
+            Some((id.clone(), ask))
+        })
+        .collect()
+}
+
+/// 工程ごとの担当の名前とアイコン。選んでいない工程は、まとめ役と同じエージェント
+fn agent_names(c: &Connection, e: &Exec, plan: &Plan) -> Result<BTreeMap<String, Value>> {
+    let own: Option<String> = c
+        .query_row(
+            "SELECT json_extract(profile_snapshot_json,'$.profileId') FROM sessions WHERE id=?1",
+            [&e.parent_session_id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .flatten();
+    let mut out = BTreeMap::new();
+    for s in &plan.steps {
+        let Some(id) = s.profile_id.as_ref().or(own.as_ref()) else {
+            continue;
+        };
+        if let Some(v) = query_one_json(
+            c,
+            "SELECT id, name, json_extract(config_json,'$.icon') AS icon FROM profiles WHERE id=?1",
+            [id],
+        )? {
+            out.insert(s.id.clone(), v);
+        }
+    }
+    Ok(out)
+}
+
 /// 人の判断を待っているもの。判断に付ける版・ハッシュも一緒に返す
-fn waiting(e: &Exec, now: Option<(&Plan, &Facts)>, v: &Value, digest: &str) -> Value {
+fn waiting(
+    e: &Exec,
+    now: Option<(&Plan, &Facts)>,
+    v: &Value,
+    digest: &str,
+    asks: &BTreeMap<String, Value>,
+) -> Value {
     let mut out = vec![];
     if e.state == ExecState::AwaitingInput {
         let p = &v["proposal"];
@@ -368,7 +641,8 @@ fn waiting(e: &Exec, now: Option<(&Plan, &Facts)>, v: &Value, digest: &str) -> V
                     out.push(json!({
                         "kind": "gate", "stepId": s.id, "gateId": g.id, "planVersion": e.plan_version, "text": g.text,
                         "artifactId": a.target.artifact_id, "artifactVersion": a.target.version, "artifactHash": a.target.hash,
-                        "readable": a.readable, "criteria": g.criteria
+                        "readable": a.readable, "criteria": g.criteria,
+                        "ask": ask_or_text(asks.get(&s.id), &g.text, &s.title)
                     }));
                 }
             }
@@ -447,6 +721,7 @@ fn worker_view(c: &Connection, e: &Exec, attempt_id: &str) -> Result<Value> {
         .flatten()
         .collect();
     let assets: Value = serde_json::from_str(&assets)?;
+    let decisions = decisions(c, e, version, &plan)?;
     let active = state == "running" && !e.state.is_terminal() && e.plan_version == Some(version);
     let now = steps_now(c, e)?.get(&step_id).map(|s| s.state.as_str());
     Ok(json!({
@@ -454,7 +729,7 @@ fn worker_view(c: &Connection, e: &Exec, attempt_id: &str) -> Result<Value> {
         "goal": spec.goal, "constraints": spec.constraints, "outOfScope": spec.out_of_scope,
         "step": { "id": step.id, "title": step.title, "instructions": step.instructions, "output": step.output, "state": now },
         "attempt": { "id": attempt_id, "number": number, "state": state },
-        "gates": judged, "criteria": criteria, "inputs": inputs, "returned": input["returned"], "assets": assets,
+        "gates": judged, "criteria": criteria, "inputs": inputs, "decisions": decisions, "returned": input["returned"], "assets": assets,
         "nextActions": if active { json!([{ "action": "read" }, { "action": "submit" }]) } else { json!([]) }
     }))
 }

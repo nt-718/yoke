@@ -58,7 +58,7 @@ yoke 本体が起動しているときだけ使える（本体が開いた制御
 | `yoke-cli agent usage <名前>` | エージェントのスキル・必要なときだけの知識が直近の起動で呼ばれた回数（未使用を見つける） |
 | `yoke-cli session interrupted` → `session resume --interrupted` | yoke の終了・クラッシュで途切れたセッションの一覧・まとめて再開 |
 | `yoke-cli session continue <runId> [--message <文>\|-] [--keep] [--yes]` | 会話が長くなったセッションを区切る。引き継ぎメモを最初のメッセージに、同じ作業フォルダ・エージェントで起動（--yes なしはメモと計画だけ。既定で元を止める） |
-| `yoke-cli attention list` | 承認待ち・入力待ちの一覧 |
+| `yoke-cli attention list` | 承認待ち・入力待ちと、任せた作業で決めてほしいこと（`kind` が `managed`。問い・おすすめは `ask`）の一覧 |
 | `yoke-cli usage summary [--from YYYY-MM-DD] [--to YYYY-MM-DD]` | 使用量（実測トークン・推定費用・利用枠は別々の値） |
 | `yoke-cli workspace open <runId>` / `workspace arrange tab\|auto\|row\|col` | 画面の表示を変える |
 | `yoke-cli screen show` | 今の画面（表示中の画面・タブとペインのID・開いているダイアログ） |
@@ -75,7 +75,7 @@ yoke 本体が起動しているときだけ使える（本体が開いた制御
 | `yoke-cli propose launch --task <id> [--agent <名前かID>] [--workspace …] [--prompt] [--reason <理由>] [--wait]` | 既存のタスクを起動する変更案 |
 | `yoke-cli propose memory --project <id> --title <題> --body …\|--body-file f [--run <runId>] [--reason <理由>] [--wait]` | 作業から分かった「覚えておくこと」の変更案（4000文字まで）。人が直し、渡すエージェントを選んで保存する。セッションから `knowledge import` でメモリを直接は保存できない |
 | `yoke-cli proposal list [--status pending\|…] [--mine]` / `proposal get <id>` / `proposal wait <id> [--timeout 秒]` | 変更案の状態（pending 確認待ち・applied 反映済み・rejected 却下・handed_off 画面で編集・failed 失敗・expired 期限切れ） |
-| `yoke-cli execution …` | 管理実行の親・担当のセッションだけが使う。そのセッションには、起動時に使い方が渡される。人の承認・停止・再開は yoke の画面だけ |
+| `yoke-cli execution …` | 任された作業のまとめ役・担当のセッションだけが使う。そのセッションには、起動時に使い方が渡される。人の承認・停止・再開は yoke の画面だけ |
 
 ## エージェントのファイル形式
 

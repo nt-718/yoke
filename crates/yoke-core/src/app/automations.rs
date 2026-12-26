@@ -80,8 +80,8 @@ fn kind_of(t: &Trigger) -> &'static str {
 
 fn managed_note() -> String {
     tr!(
-        "管理実行中のタスクです",
-        "The task has an unfinished managed run"
+        "任せている途中のタスクです",
+        "The task has unfinished handed-off work"
     )
     .into()
 }

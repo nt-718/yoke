@@ -34,7 +34,7 @@ pub(crate) struct YokeParts {
     pub tools_text: String,
     pub tool_count: usize,
     pub guide: Option<String>,
-    /// 管理実行の進め方と資料の目次（DEC-20261226-task-orchestration）
+    /// 任された作業の進め方と資料の目次（DEC-20261226-task-orchestration）
     pub managed: Option<String>,
     pub prompt: Option<String>,
 }
@@ -114,7 +114,7 @@ impl YokeParts {
         }
         if let Some(m) = &self.managed {
             push(
-                tr!("管理実行の進め方", "Managed task guide").into(),
+                tr!("任された作業の進め方", "Handed-off work guide").into(),
                 m,
                 None,
                 "yoke",

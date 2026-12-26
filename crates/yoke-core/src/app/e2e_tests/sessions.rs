@@ -344,6 +344,39 @@ fn fixture_claude_session_end_to_end() {
     c.shutdown();
 }
 
+/// 同じ文で2件の起動が重なっても、それぞれに最初のメッセージを渡す（同じプレイブックの作業を2件任せると、担当への依頼が同じ文になる）
+#[test]
+fn launches_with_the_same_first_message_do_not_take_each_others() {
+    let tmp = tempfile::tempdir().unwrap();
+    let (c, _) = core(&tmp.path().join("data"));
+    let pid = c.project_register(&repo(tmp.path())).unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let exe = fixture_cli(tmp.path());
+    c.agent_register_manual(Adapter::ClaudeCode, &exe).unwrap();
+    let plans: Vec<String> = (0..2)
+        .map(|i| {
+            let t = c.task_create(&pid, &format!("作業{i}"), "").unwrap();
+            c.session_plan_launch(&json!({ "taskId": t["id"], "adapter": "claude_code", "workspace": { "kind": "project" }, "firstMessage": "同じ依頼" }))
+                .unwrap()["planId"]
+                .as_str()
+                .unwrap()
+                .to_string()
+        })
+        .collect();
+    for (i, p) in plans.iter().enumerate() {
+        let r = c.session_launch(&format!("same-{i}"), p).unwrap();
+        let out = capture(&c, r["runId"].as_str().unwrap());
+        assert!(
+            wait_until(15, || text(&out).contains("INITIAL_PROMPT[同じ依頼]")),
+            "{i}: {}",
+            text(&out)
+        );
+    }
+    assert!(c.pending_prompts.lock().is_empty());
+}
+
 /// 依頼文を起動時の引数（`--` の後の1要素）で最初のメッセージとして渡す（DEC-20261126-request-as-first-message）。
 /// 本文は計画・保存する引数に出さず、起動時にDBから読み直す。計画後に変わったら起動しない。
 #[test]

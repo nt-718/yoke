@@ -158,7 +158,7 @@ fn managed_execution_runs_from_request_to_report_without_switching_tabs() {
     assert!(
         pv["context"]["sources"]
             .to_string()
-            .contains("管理実行の進め方")
+            .contains("任された作業の進め方")
     );
     // 管理実行の計画は、ふつうの起動の口からは始められない
     let e = c
@@ -490,7 +490,7 @@ fn managed_execution_recovers_from_worker_and_parent_stops() {
     assert!(wait_until(20, || f
         .logs()
         .iter()
-        .any(|l| l.contains("管理実行を続けてください"))));
+        .any(|l| l.contains("続きを進めてください"))));
     let ok = wait_until(20, || {
         run_row(c, &parent2)["activityState"] == "response_finished"
     });
@@ -635,4 +635,105 @@ fn managed_codex_needs_an_explicit_choice_and_gets_skills_as_an_index() {
     assert_eq!(p["managed"]["assets"][0]["id"], skill);
     assert_eq!(p["managed"]["assets"][0]["kind"], "skill");
     assert!(!p.to_string().contains("本文マーク丙"));
+}
+
+/// 依頼者が決める工程（DEC-20261226-hand-off）：担当が yoke-cli で出した問いが画面に届き、返事が次の担当に言葉のまま渡る
+#[test]
+fn worker_ask_travels_through_yoke_cli_and_the_reply_reaches_the_next_worker() {
+    let tmp = tempfile::tempdir().unwrap();
+    let f = fix(tmp.path());
+    let plan = json!({
+        "spec": { "goal": "表の形を決める", "criteria": [{ "id": "C1", "text": "選んだ形になっている" }] },
+        "plan": { "steps": [
+            { "id": "S1", "title": "形を選ぶ", "gates": [{ "id": "a", "kind": "approval", "criteria": ["C1"], "text": "形" }] },
+            { "id": "S2", "title": "清書する", "needs": ["S1"], "gates": [{ "id": "x", "kind": "check", "check": { "type": "exists" } }] }
+        ] }
+    });
+    let ask = json!({
+        "title": "この形でよいですか", "recommend": "縦に並べる", "questions": [{ "text": "色は", "options": ["青", "緑"], "recommended": "青" }],
+        "open": [{ "label": "見本", "path": "見本.md" }]
+    });
+    // 作業場所は、リポジトリの下のフォルダ。画面はリポジトリの直下からのパスで開く
+    git(tmp.path(), &["init", "-q"]);
+    std::fs::write(f.dir.join("見本.md"), "見本").unwrap();
+    std::fs::write(f.dir.join(".fixture/plan.json"), plan.to_string()).unwrap();
+    std::fs::write(f.dir.join(".fixture/ask.json"), ask.to_string()).unwrap();
+    let (e, _) =
+        f.start(json!({ "confirmPlan": false, "finalApproval": false, "autoDelegate": true }));
+    let gate = || {
+        f.get(&e)["waiting"]
+            .as_array()
+            .and_then(|l| l.iter().find(|w| w["kind"] == "gate").cloned())
+    };
+    assert!(
+        wait_until(40, || gate().is_some()),
+        "{}",
+        f.logs().join("\n")
+    );
+    let g = gate().unwrap();
+    assert_eq!(g["ask"]["title"], "この形でよいですか");
+    let target = format!("run:{}", g["ask"]["runId"].as_str().unwrap());
+    let path = g["ask"]["open"][0]["path"].as_str().unwrap();
+    let file = f.c.file_view(&target, path, None).unwrap();
+    assert_eq!(file["kind"], "markdown", "{path}: {file}");
+    let mut p =
+        json!({ "target": "gate", "decision": "approve", "answers": [1], "reason": "太字はなし" });
+    for k in [
+        "stepId",
+        "gateId",
+        "planVersion",
+        "artifactVersion",
+        "artifactHash",
+    ] {
+        p[k] = g[k].clone();
+    }
+    f.c.execution_decide(&f.act(&e, p)).unwrap();
+    // 人が決めるまで止まっていたまとめ役に、yoke が続きを頼む
+    f.reached(&e, "completed");
+    let said: String =
+        f.c.db
+            .with(|c| {
+                Ok(c.query_row(
+            "SELECT detail_json FROM gate_evidence WHERE execution_id=?1 AND source='human'",
+            [&e],
+            |r| r.get(0),
+        )?)
+            })
+            .unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&said).unwrap(),
+        json!(["色は → 緑", "太字はなし"])
+    );
+}
+
+/// まとめ役が、頼めるのに頼まずに応答を終えたら、少し待って人の番にする。続けてもらうと進む
+#[test]
+fn stalled_lead_becomes_a_wait_and_continues_when_asked() {
+    let tmp = tempfile::tempdir().unwrap();
+    let f = fix(tmp.path());
+    let stall = f.dir.join(".fixture/stall");
+    std::fs::write(&stall, "").unwrap();
+    let (e, run) = f.start(json!({ "autoDelegate": true }));
+    f.reached(&e, "ready");
+    let row = || f.c.executions_active().unwrap().remove(0);
+    assert!(
+        wait_until(20, || row()["waitingFor"] == "lead"),
+        "{:#}",
+        row()
+    );
+    let v = f.get(&e);
+    assert_eq!(
+        v["waiting"],
+        json!([{ "kind": "lead", "runId": run, "limit": null }])
+    );
+    assert_eq!(f.c.executions_waiting().unwrap().len(), 1);
+    // まとめ役自身が見る状態には出さない
+    let own =
+        f.c.execution_get(&crate::app::executions::Caller::Run(run), &e)
+            .unwrap();
+    assert_eq!(own["waiting"], json!([]));
+    std::fs::remove_file(&stall).unwrap();
+    f.c.execution_resume(&f.act(&e, json!({}))).unwrap();
+    f.reached(&e, "completed");
+    assert!(f.c.executions_active().unwrap().is_empty());
 }

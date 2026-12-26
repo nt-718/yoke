@@ -83,7 +83,7 @@
 | `execution_pause` | `request: Value` | [Rust](../../src-tauri/src/commands/executions.rs#L12) |
 | `execution_resume` | `request: Value` | [Rust](../../src-tauri/src/commands/executions.rs#L13) |
 | `execution_start` | `requestId: String, planId: String` | [Rust](../../src-tauri/src/commands/executions.rs#L11) |
-| `executions_waiting` | `—` | [Rust](../../src-tauri/src/commands/executions.rs#L6) |
+| `executions_active` | `—` | [Rust](../../src-tauri/src/commands/executions.rs#L6) |
 | `external_apps` | `—` | [Rust](../../src-tauri/src/commands/projects.rs#L40) |
 | `file_ref_exists` | `target: String, references: Vec<String>` | [Rust](../../src-tauri/src/commands/projects.rs#L60) |
 | `file_ref_resolve` | `target: String, reference: String` | [Rust](../../src-tauri/src/commands/projects.rs#L53) |

@@ -3,6 +3,7 @@ pub mod activity;
 pub mod activity_log;
 pub mod agent_file;
 pub mod appearance;
+pub mod ask;
 pub mod attachment;
 pub mod automation;
 pub mod context_analysis;

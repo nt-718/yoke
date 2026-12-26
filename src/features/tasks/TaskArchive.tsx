@@ -46,7 +46,7 @@ export function TaskArchiveActions({ taskId, task, unitId, showTitle = true, siz
           </Button>
         </>
       ) : (
-        <Button size={showTitle ? "sm" : size} title={tr("サイドメニュー・作業一覧・ダッシュボードから外します（いつでも戻せます）", "Removes it from the side menu, work list, and dashboard (you can restore it any time)")} onClick={() => setAsking(true)}>
+        <Button size={showTitle ? "sm" : size} title={tr("サイドメニュー・作業一覧・ホームから外します（いつでも戻せます）", "Removes it from the side menu, work list, and dashboard (you can restore it any time)")} onClick={() => setAsking(true)}>
           {tr("アーカイブ", "Archive")}
         </Button>
       )}

@@ -319,6 +319,7 @@ impl Core {
                 .or_else(|| seq.map(|s| format!("seq{s}")))
                 .unwrap_or_else(|| now_t.timestamp_millis().to_string());
             self.suggest_after_response(run_id, &turn_key);
+            self.execution_watch(run_id);
             self.automation_notify(super::automations::AutoEvent::ResponseFinished {
                 run_id: run_id.to_string(),
                 turn_key,
@@ -349,12 +350,15 @@ impl Core {
     }
 
     pub(crate) fn os_notify_if(&self, key: &str, title: &str, body: &str, run_id: Option<&str>) {
-        if self.mode == super::Mode::Real
-            && self.setting_bool("notificationsEnabled", false)
-            && self.setting_bool(key, true)
-        {
+        if self.os_notify_on(key) {
             self.sink.os_notify(title, body, run_id);
         }
+    }
+
+    pub(crate) fn os_notify_on(&self, key: &str) -> bool {
+        self.mode == super::Mode::Real
+            && self.setting_bool("notificationsEnabled", false)
+            && self.setting_bool(key, true)
     }
 
     // ---- status line ----

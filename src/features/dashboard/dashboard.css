@@ -6,6 +6,33 @@
 .dash-cols {
   gap: 0 18px;
 }
+/* 見出しは1文（DEC-20261226-hand-off）。件数はその下に小さく並べる */
+.home-head {
+  margin: 4px 0 16px;
+}
+.home-head h1 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.5;
+}
+.home-lead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--text-2);
+}
+.home-lead button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.home-lead button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 .dash-side {
   min-width: 0;
 }

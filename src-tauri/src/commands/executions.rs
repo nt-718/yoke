@@ -3,7 +3,7 @@ use crate::*;
 // ---- 管理実行（DEC-20261226-task-orchestration） ----
 // 開始・停止・再開・取消・承認は、画面だけの操作。制御ソケットには同じ名前の口を置かない。
 command!(execution_list(task_id: String) |core| core.execution_list(&task_id));
-command!(executions_waiting() | core | core.executions_waiting());
+command!(executions_active() | core | core.executions_active());
 command!(execution_get(id: String) |core| core.execution_get(&ExecutionCaller::Human, &id));
 command!(execution_for_run(run_id: String) |core| core.execution_for_run(&run_id));
 command!(execution_events(id: String, after: i64) |core| core.execution_events(&ExecutionCaller::Human, &id, after));

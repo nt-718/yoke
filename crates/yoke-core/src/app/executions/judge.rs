@@ -29,6 +29,8 @@ pub(crate) struct Artifact {
     pub path: Option<String>,
     pub bytes: i64,
     pub summary: String,
+    /// 人に決めてもらうこと（承認を求める工程だけ）
+    pub ask: Option<Value>,
 }
 
 /// 読み直した内容。`None` は、今は同じ内容を確かめられない
@@ -40,6 +42,15 @@ fn key(t: &Target) -> (String, i64) {
 
 /// root の中のファイルだけを読む。リンクで外へ出るもの・大きすぎるもの・普通のファイルでないものは読まない
 pub(crate) fn read_inside(root: &Path, rel: &str) -> Option<Vec<u8>> {
+    let p = file_inside(root, rel)?;
+    if std::fs::metadata(&p).ok()?.len() > FILE_MAX {
+        return None;
+    }
+    std::fs::read(&p).ok()
+}
+
+/// root の中の普通のファイルの場所。リンクで外へ出るものは返さない
+pub(crate) fn file_inside(root: &Path, rel: &str) -> Option<std::path::PathBuf> {
     let r = Path::new(rel);
     if r.is_absolute()
         || r.components()
@@ -52,11 +63,7 @@ pub(crate) fn read_inside(root: &Path, rel: &str) -> Option<Vec<u8>> {
     if !p.starts_with(&root) {
         return None;
     }
-    let m = std::fs::metadata(&p).ok()?;
-    if !m.is_file() || m.len() > FILE_MAX {
-        return None;
-    }
-    std::fs::read(&p).ok()
+    std::fs::metadata(&p).ok()?.is_file().then_some(p)
 }
 
 impl Artifact {
@@ -74,7 +81,7 @@ impl Artifact {
     }
 }
 
-const COLS: &str = "a.artifact_id, a.version, a.hash, a.attempt_id, t.run_id, a.kind, a.content, a.root, a.path, a.bytes, a.summary";
+const COLS: &str = "a.artifact_id, a.version, a.hash, a.attempt_id, t.run_id, a.kind, a.content, a.root, a.path, a.bytes, a.summary, a.ask_json";
 
 fn artifact_row(r: &rusqlite::Row) -> rusqlite::Result<Artifact> {
     Ok(Artifact {
@@ -91,6 +98,9 @@ fn artifact_row(r: &rusqlite::Row) -> rusqlite::Result<Artifact> {
         path: r.get(8)?,
         bytes: r.get(9)?,
         summary: r.get(10)?,
+        ask: r
+            .get::<_, Option<String>>(11)?
+            .and_then(|s| serde_json::from_str(&s).ok()),
     })
 }
 

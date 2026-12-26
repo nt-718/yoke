@@ -21,6 +21,8 @@ import { useDrafts } from "../../shared/drafts";
 import { defaultProjectId } from "../../features/projects/newWorkDraft";
 import { FavoriteToggle } from "../../features/tasks/FavoriteToggle";
 import { inNav, nav, ALL, GO_KEY_OF } from "./screens";
+import { shortText, type ActiveWork } from "../../features/executions/active";
+import { useActiveWork } from "../../features/executions/useActive";
 
 /**
  * サイドメニューを隠しているときの細い列（DEC-20261129-side-menu-collapsed-icons）。画面のアイコンと「新しい作業」だけを、開いているときと同じ位置に残す。
@@ -178,13 +180,17 @@ function useCollapsed(): [Set<string>, (id: string) => void] {
   return [set, toggle];
 }
 
-/** サイドメニューのセッションの1行（タスクごとに最新のrun）。★でお気に入り（DEC-20261205-favorite-tasks） */
-function WorkItem({ s, allMode, on, shown, step, br, entry, warnTokens }: { s: any; allMode: boolean; on: boolean; shown: boolean; step: any; br: { branch?: string | null; branchRecorded?: string | null }; entry?: NowEntry | null; warnTokens: number }) {
+/**
+ * サイドメニューのセッションの1行（タスクごとに最新のrun）。★でお気に入り（DEC-20261205-favorite-tasks）。
+ * 任せたタスク（work。DEC-20261226-hand-off）は、会話の状態の代わりに進み具合を出し、返事を待っている間は押すと決める画面へ移る
+ */
+function WorkItem({ s, work, allMode, on, shown, step, br, entry, warnTokens }: { s: any; work?: ActiveWork; allMode: boolean; on: boolean; shown: boolean; step: any; br: { branch?: string | null; branchRecorded?: string | null }; entry?: NowEntry | null; warnTokens: number }) {
   const navigate = useUi((x) => x.navigate);
   const a = effectiveActivity(s.processState, s.activityState);
   const tone = s.openApprovals > 0 ? "amber" : a.tone;
   // 動いているサブエージェント・バックグラウンドの作業（DEC-20261210-show-subagents-and-background）と、今の会話の量（DEC-20261210-context-size-breakdown）。
   // 狭いので文字ではなくアイコンと数で出し、意味はホバーで出す（DEC-20261212-background-work-wording）
+  const asking = !!work?.waitingFor && s.openApprovals === 0;
   const counts = runningCounts(entry);
   const busy = counts.agents + counts.background > 0 && (
     <span className="busy-counts">
@@ -208,23 +214,32 @@ function WorkItem({ s, allMode, on, shown, step, br, entry, warnTokens }: { s: a
     <div
       className={`work-item ${on ? "on" : ""} ${shown ? "shown" : ""}`}
       onClick={(e) => {
+        if (asking && !e.metaKey) {
+          navigate({ screen: "task", id: s.taskId });
+          return;
+        }
         // ⌘クリック：フォーカス中のペインの右に分割して開く
         if (e.metaKey) openRunInWorkspace(s.runId, "row");
         navigate({ screen: "session", id: s.runId });
       }}
-      title={shown ? tr("ワークスペースに表示中（左の線）。クリック・Enterでそこへ移動（⌘クリックで右に分割）", "Shown in the workspace (line on the left). Click or press Enter to go there (⌘-click to split right)") : tr("クリック・Enterでワークスペースに開く（⌘クリックで右に分割）", "Click or press Enter to open in the workspace (⌘-click to split right)")}
+      title={asking ? tr("クリック・Enterで、決める画面を開く（⌘クリックで会話を右に開く）", "Click or press Enter to open what needs deciding (⌘-click for the conversation)") : shown ? tr("ワークスペースに表示中（左の線）。クリック・Enterでそこへ移動（⌘クリックで右に分割）", "Shown in the workspace (line on the left). Click or press Enter to go there (⌘-click to split right)") : tr("クリック・Enterでワークスペースに開く（⌘クリックで右に分割）", "Click or press Enter to open in the workspace (⌘-click to split right)")}
     >
       <div className="work-item-head">
         <div className="work-item-title ellipsis">
           {/* ワークスペースに表示中は、行の左の線で示す（記号「*」はやめた。DEC-20261210-dashboard-visual-hierarchy）。読み上げには文で伝える */}
           {shown && <span className="sr-only">{tr("ワークスペースに表示中：", "Shown in the workspace: ")}</span>}
-          {sessionLabel(s)}
+          {work ? work.taskTitle : sessionLabel(s)}
         </div>
         <FavoriteToggle taskId={s.taskId} on={!!s.taskFavoriteAt} />
       </div>
-      {s.sessionTitle && <div className="work-item-line ellipsis dim">{s.taskTitle}</div>}
+      {s.sessionTitle && !work && <div className="work-item-line ellipsis dim">{s.taskTitle}</div>}
       {/* 動いている間は、状態の代わりにいまの動きを出す（DEC-20261202-live-activity-in-overview） */}
-      {step && s.openApprovals === 0 ? (
+      {work && s.openApprovals === 0 ? (
+        <div className="work-item-line">
+          <StatusDot tone={asking ? "amber" : work.state === "paused" ? "muted" : "teal"} live={!asking && work.state !== "paused"} />
+          <span className={asking ? "amber" : "ellipsis"}>{shortText(work)}</span>
+        </div>
+      ) : step && s.openApprovals === 0 ? (
         <div className="work-item-line">
           <StatusDot tone={tone} live /> <NowLine step={step} />
           {busy}
@@ -366,14 +381,17 @@ export function Nav() {
   // お気に入り（DEC-20261205-favorite-tasks）：すべてのプロジェクトから、タスクごとに最新のセッション。アーカイブしたものは出さない
   const favorites = useQuery(["runs", "sessions", "tasks"], () => call<any[]>("session_list", { filter: { favoriteOnly: true, hideArchived: true, limit: 120 } }), []);
   // 1タスクにつき1行を、状態の節に分ける（DEC-20261223-group-sidebar-sessions）
-  const sections = useMemo(() => navSections<any>(sessions.data ?? [], favorites.data ?? []), [sessions.data, favorites.data]);
+  // 任せたタスクは、返事を待っていれば「対応待ち」、進んでいれば「稼働中」（DEC-20261226-hand-off）
+  const activeWork = useActiveWork();
+  const work = useMemo(() => new Map((activeWork.data ?? []).map((w) => [w.taskId, w])), [activeWork.data]);
+  const sections = useMemo(() => navSections<any>(sessions.data ?? [], favorites.data ?? [], work), [sessions.data, favorites.data, work]);
   const started = useMemo(() => new Set((sessions.data ?? []).map((s) => s.taskId)), [sessions.data]);
   const noSessions = sections.attention.length + sections.favorites.length + sections.live.length + sections.ended.length === 0;
   const idleTasks = allMode ? [] : (tasks.data ?? []).filter((t) => !started.has(t.id)).slice(0, 6);
   const drag = useDragRegion();
   // お気に入りはプロジェクトの選択に関わらず出すので、いつもプロジェクトの名前を添える
   const workItem = (s: any) => (
-    <WorkItem key={s.runId} s={s} allMode={allMode || !!s.taskFavoriteAt} on={focusedRun === s.runId} shown={shown.has(s.runId)} step={now[s.runId]?.step ?? null} entry={now[s.runId]} warnTokens={warnTokens} br={shownBranch[s.runId] ?? s} />
+    <WorkItem key={s.runId} s={s} work={work.get(s.taskId)} allMode={allMode || !!s.taskFavoriteAt} on={focusedRun === s.runId} shown={shown.has(s.runId)} step={now[s.runId]?.step ?? null} entry={now[s.runId]} warnTokens={warnTokens} br={shownBranch[s.runId] ?? s} />
   );
   return (
     <nav className="nav" aria-label={tr("エクスプローラー", "Explorer")} data-nav-scope="explorer">

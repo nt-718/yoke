@@ -1,12 +1,12 @@
-// 段の管理実行の設定（DEC-20261226-task-orchestration）：判定・担当・成果物・省略できるか。ふつうの起動では使わない。
+// 工程を任せるときの設定（DEC-20261226-task-orchestration）：確かめ方・担当・成果物・省略できるか。ふつうの起動では使わない。
 import { tr } from "../../../shared/i18n";
 import { Button } from "../../../shared/ui";
 import type { PGate, PStep } from "./model";
 
 const kinds = (): [PGate["kind"], string][] => [
-  ["check", tr("yoke の検査", "Checked by yoke")],
-  ["review", tr("前の段のレビュー", "Review of the previous step")],
-  ["approval", tr("自分の承認", "Approved by me")],
+  ["check", tr("yoke が検査する", "Checked by yoke")],
+  ["review", tr("別の担当が確かめる", "Checked by another worker")],
+  ["approval", tr("自分が決める", "I decide")],
 ];
 
 const formats = (): [string, string][] => [
@@ -29,15 +29,15 @@ export function StepManaged({ s, first, agents, onChange }: { s: PStep; first: b
   const setGate = (i: number, patch: Partial<PGate>) => onChange({ gates: gates.map((g, j) => (j === i ? { ...g, ...patch } : g)) });
   return (
     <details className="advanced playbook-step-managed">
-      <summary title={tr("管理実行で始めたときだけ使います", "Used only when started as a managed task")}>
-        {tr("管理実行", "Managed task")} {gates.length > 0 && <span className="dim">{tr(`判定 ${gates.length}`, `Gates ${gates.length}`)}</span>}
+      <summary title={tr("「任せる」で始めたときだけ使います", "Used only when you hand the work off")}>
+        {tr("任せるときの設定", "When handed off")} {gates.length > 0 && <span className="dim">{tr(`確かめ方 ${gates.length}`, `Checks ${gates.length}`)}</span>}
       </summary>
       <div className="playbook-step-fields">
         <span className="dim small">{tr("成果物", "Output")}</span>
         <input value={s.output ?? ""} placeholder={tr("例：比較表", "e.g. comparison table")} onChange={(e) => onChange({ output: e.target.value })} aria-label={tr("成果物", "Output")} />
         <span className="dim small">{tr("担当", "Worker")}</span>
         <select value={s.profileId ?? ""} onChange={(e) => onChange({ profileId: e.target.value })} aria-label={tr("担当", "Worker")}>
-          <option value="">{tr("親と同じ", "Same as the parent")}</option>
+          <option value="">{tr("まとめ役と同じ", "Same as the lead")}</option>
           {agents.map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
@@ -45,13 +45,13 @@ export function StepManaged({ s, first, agents, onChange }: { s: PStep; first: b
           ))}
           {s.profileId && !agents.some((a) => a.id === s.profileId) && <option value={s.profileId}>{tr("（見つかりません）", "(not found)")}</option>}
         </select>
-        <span className="dim small">{tr("判定", "Gates")}</span>
+        <span className="dim small">{tr("確かめ方", "Checks")}</span>
         <div className="col">
           {gates.map((g, i) => {
             const columns = g.check?.type === "columns" ? g.check.columns : [];
             return (
               <div key={i} className="row playbook-gate">
-                <select value={g.kind} aria-label={tr("判定の種類", "Gate kind")} onChange={(e) => setGate(i, { kind: e.target.value as PGate["kind"], check: e.target.value === "check" ? { type: "exists" } : null })}>
+                <select value={g.kind} aria-label={tr("確かめ方の種類", "Kind of check")} onChange={(e) => setGate(i, { kind: e.target.value as PGate["kind"], check: e.target.value === "check" ? { type: "exists" } : null })}>
                   {kinds().map(([k, label]) => (
                     <option key={k} value={k} disabled={k === "review" && first}>
                       {label}
@@ -82,7 +82,7 @@ export function StepManaged({ s, first, agents, onChange }: { s: PStep; first: b
           })}
           <div>
             <Button size="sm" icon="plus" disabled={gates.length >= 10} onClick={() => onChange({ gates: [...gates, { id: "", kind: "check", text: "", check: { type: "exists" } }] })}>
-              {tr("判定を足す", "Add gate")}
+              {tr("確かめ方を足す", "Add check")}
             </Button>
           </div>
         </div>

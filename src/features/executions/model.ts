@@ -1,5 +1,6 @@
-// 管理実行（DEC-20261226-task-orchestration）の表示の言葉と、要求の形。純粋関数だけ。
+// 任せた作業（内部の名前は管理実行。DEC-20261226-task-orchestration・DEC-20261226-hand-off）の表示の言葉と、要求の形。純粋関数だけ。
 import { tr } from "../../shared/i18n";
+import { stepName } from "./active";
 
 /** 始めるときに人が選ぶ確認 */
 export interface ManagedPolicy {
@@ -18,15 +19,15 @@ export const FINISHED = ["completed", "cancelled", "failed"];
 export function execState(s: string): { label: string; tone: string } {
   switch (s) {
     case "drafting":
-      return { label: tr("計画中", "Planning"), tone: "info" };
+      return { label: tr("進め方を考え中", "Planning"), tone: "info" };
     case "awaiting_input":
-      return { label: tr("確認待ち", "Needs your input"), tone: "amber" };
+      return { label: tr("返事待ち", "Waiting for you"), tone: "amber" };
     case "ready":
       return { label: tr("着手前", "Ready"), tone: "info" };
     case "running":
       return { label: tr("進行中", "In progress"), tone: "teal" };
     case "final_review":
-      return { label: tr("完了の承認待ち", "Completion needs approval"), tone: "amber" };
+      return { label: tr("できあがりの確認待ち", "Ready for you to check"), tone: "amber" };
     case "paused":
       return { label: tr("停止中", "Paused"), tone: "amber" };
     case "completed":
@@ -50,11 +51,11 @@ export function stepState(s: string): { label: string; tone: string } {
       return { label: tr("作業中", "Working"), tone: "teal" };
     case "submitted":
     case "checking":
-      return { label: tr("判定中", "Being judged"), tone: "info" };
+      return { label: tr("確かめ中", "Being checked"), tone: "info" };
     case "awaiting_approval":
-      return { label: tr("承認待ち", "Needs approval"), tone: "amber" };
+      return { label: tr("返事待ち", "Waiting for you"), tone: "amber" };
     case "rework":
-      return { label: tr("差し戻し", "Sent back"), tone: "amber" };
+      return { label: tr("やり直し", "Being redone"), tone: "amber" };
     case "held":
       return { label: tr("保留", "On hold"), tone: "amber" };
     case "passed":
@@ -67,7 +68,7 @@ export function stepState(s: string): { label: string; tone: string } {
 }
 
 export function gateKind(k: string): string {
-  return k === "check" ? tr("検査", "Check") : k === "review" ? tr("レビュー", "Review") : tr("承認", "Approval");
+  return k === "check" ? tr("検査", "Check") : k === "review" ? tr("別の担当の確認", "Second look") : tr("あなたの判断", "Your decision");
 }
 
 /** 工程が進んでいない理由。承認を待つ間は、前の版の差し戻しの理由を今の版のものと取り違えないよう出さない */
@@ -99,32 +100,53 @@ export function gateDetail(g: { kind: string; text?: string; check?: any }): str
   return c.format === "markdown_table" ? tr("Markdown の表", "Markdown table") : String(c.format).toUpperCase();
 }
 
-/** 終わっていない管理実行の会話。続きは管理実行の「再開」から始める */
+/** 終わっていない、任せた作業の会話。続きは進み具合の「再開」から始める */
 export function managedSessions(list: any[] | undefined): Set<string> {
   const open = (list ?? []).filter((e) => !FINISHED.includes(e.state));
   return new Set(open.flatMap((e) => [e.parentSessionId, ...(e.workerSessionIds ?? [])]).filter(Boolean));
 }
 
-/** ダッシュボードの「何を待っているか」 */
-export function waitingLabel(k: string): string {
-  switch (k) {
-    case "plan":
-      return tr("計画の確認", "Plan review");
-    case "questions":
-      return tr("質問", "Questions");
-    case "final":
-      return tr("完了の承認", "Completion approval");
-    case "gate":
-      return tr("成果物の承認", "Result approval");
-    case "paused":
-      return tr("停止中", "Paused");
+/** 自分で止めたのではなく、続けてよいかの返事を待って止まっている */
+export function stopped(e: { state: string; stopReason?: { code?: string } | null }): boolean {
+  return e.state === "paused" && e.stopReason?.code !== "PAUSED_BY_USER";
+}
+
+/** 工程の一覧の印：済み・いま・あなた待ち・これから */
+export function stepMark(s: string): { mark: string; tone: "done" | "now" | "wait" | "todo" } {
+  switch (s) {
+    case "passed":
+      return { mark: "✓", tone: "done" };
+    case "skipped":
+      return { mark: "–", tone: "done" };
+    case "awaiting_approval":
+      return { mark: "!", tone: "wait" };
+    case "pending":
+      return { mark: "·", tone: "todo" };
     default:
-      return k;
+      return { mark: "▸", tone: "now" };
   }
 }
 
+/** 始める前の質問への返事。まとめ役の会話に送る文 */
+export function answersText(questions: string[], answers: string[]): string {
+  const lines = questions.map((q, i) => `${i + 1}. ${q}\n→ ${answers[i]?.trim() || tr("（任せます）", "(up to you)")}`);
+  return [tr("質問への返事です。これで進めてください。", "Here are my answers. Please go ahead."), ...lines].join("\n");
+}
+
+/** 会話ごとの呼び名（まとめ役・工程4 デザイナー）。セッションの一覧で使う */
+export function sessionRoles(e: any | null): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!e) return out;
+  for (const r of e.runs ?? []) {
+    const i = e.steps.findIndex((s: any) => s.id === r.stepId);
+    out.set(r.sessionId, i < 0 ? tr("担当", "Worker") : stepName({ index: i + 1, agent: e.steps[i].agent }));
+  }
+  if (e.parentSessionId) out.set(e.parentSessionId, tr("まとめ役", "Lead"));
+  return out;
+}
+
 export function actorLabel(a: string): string {
-  return a === "yoke" ? "yoke" : a === "human" ? tr("自分", "You") : a === "orchestrator" ? tr("親", "Parent") : tr("担当", "Worker");
+  return a === "yoke" ? "yoke" : a === "human" ? tr("自分", "You") : a === "orchestrator" ? tr("まとめ役", "Lead") : tr("担当", "Worker");
 }
 
 /** 履歴の1件に出す語。知らないものは、そのまま出す */
@@ -138,7 +160,7 @@ export function eventLabel(kind: string): string {
     plan_confirmed: tr("計画の確定", "Plan confirmed"),
     plan_rejected: tr("計画の差し戻し", "Plan sent back"),
     decide_plan: tr("計画の判断", "Plan decision"),
-    delegate: tr("委任", "Delegated"),
+    delegate: tr("担当に依頼", "Given to a worker"),
     read: tr("資料の読み取り", "Reference read"),
     submit: tr("提出", "Submitted"),
     checked: tr("検査", "Checked"),
@@ -155,7 +177,7 @@ export function eventLabel(kind: string): string {
     resume: tr("再開", "Resume"),
     resumed: tr("再開", "Resumed"),
     plan: tr("計画", "Plan"),
-    parent_replaced: tr("親の開き直し", "Parent reopened"),
+    parent_replaced: tr("まとめ役の開き直し", "Lead reopened"),
     cancel: tr("取り消し", "Cancel"),
     cancelled: tr("取り消し", "Cancelled"),
   };

@@ -451,7 +451,7 @@ pub(crate) fn print_playbooks(v: &Value) {
         &[
             "ID",
             tr!("名前", "Name"),
-            tr!("段", "Steps"),
+            tr!("工程", "Steps"),
             tr!("使う場面", "Use when"),
         ],
         rows,

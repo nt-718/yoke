@@ -156,8 +156,8 @@ impl Core {
         };
         match missing {
             Some(why) => Err(AppError::unsupported(trf!(
-                "管理実行を始められません：{why}。通常の起動は使えます",
-                "Can't start a managed task: {why}. A normal launch still works"
+                "任せられません：{why}。通常の起動は使えます",
+                "Can't hand off: {why}. A normal launch still works"
             ))),
             None => Ok(()),
         }
@@ -400,8 +400,8 @@ impl Core {
                 Role::Orchestrator(_)
             ) {
                 return Err(AppError::denied(tr!(
-                    "この操作は、この管理実行の親の会話だけが行えます",
-                    "Only the parent conversation of this managed run can do this"
+                    "この操作は、この作業のまとめ役の会話だけが行えます",
+                    "Only this work's lead conversation can do this"
                 )));
             }
             if e.plan_version.is_none() || e.plan_version != p["planVersion"].as_i64() {
@@ -677,7 +677,13 @@ impl Core {
         } else {
             Some(self.reparent_plan(&e, done, p["confirmed"] == json!(true))?)
         };
-        if !done {
+        // 止めていないのに、まとめ役が先へ進まないとき（DEC-20261226-hand-off）は、声をかけ直すだけ
+        let stalled = live
+            && matches!(
+                e.state,
+                ExecState::Drafting | ExecState::Ready | ExecState::Running
+            );
+        if !done && !stalled {
             self.execution_unpause(&req)?;
         }
         let Some(plan_id) = plan else {
@@ -793,6 +799,8 @@ impl Core {
         if let Err(e) = self.session_send_prompt(run, &guide::resume_prompt(done)) {
             log::warn!("managed run nudge failed: {e:?}");
         }
+        // 声をかけても動き出さなければ、人に知らせる
+        self.execution_watch(run);
     }
 
     /// 結果を受け取った担当を、応答が終わってから止める（応答の終わりが分からない CLI は少し待つ）

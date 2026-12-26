@@ -20,8 +20,8 @@ pub(super) fn session_plan(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     }
     if !req["managed"].is_null() {
         return Err(AppError::denied(tr!(
-            "管理実行は yoke の画面から始めてください",
-            "Start a managed task from the yoke window"
+            "「任せる」は yoke の画面から始めてください",
+            "Hand off work from the yoke window"
         )));
     }
     Ok(with_quota_note(c.session_plan_launch(&req)?))
@@ -235,7 +235,16 @@ pub(super) fn session_tail(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
 }
 
 pub(super) fn attention_list(c: &Core, _: &Caller, _: &Value) -> Result<Value> {
-    Ok(json!(c.attention_list(false)?))
+    let mut rows = c.attention_list(false)?;
+    // 任せたことの確認待ちも同じ一覧に出す（DEC-20261226-hand-off）。答えるのは人で、ここからは答えられない
+    for r in c.executions_waiting()? {
+        rows.push(json!({
+            "id": r["id"], "runId": r["parentRunId"], "kind": "managed", "state": "open", "waitingFor": r["waitingFor"],
+            "summary": r["ask"]["title"], "ask": r["ask"], "createdAt": r["updatedAt"], "adapter": r["adapter"],
+            "sessionId": r["parentSessionId"], "taskId": r["taskId"], "taskTitle": r["taskTitle"], "projectName": r["projectName"]
+        }));
+    }
+    Ok(json!(rows))
 }
 
 /// 使用量の要約。実測トークン・CLI報告の推定費用・アカウントの利用枠は別々の値のまま返す。

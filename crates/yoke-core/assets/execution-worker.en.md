@@ -1,14 +1,34 @@
 ## How to work on this step (yoke)
 
-You are the worker for one step of a managed task. Do only this step and submit the result with `yoke-cli execution submit`. Don't work on other steps, start workers, or judge whether the whole task is complete.
+You are the worker for one step of handed-off work. Do only this step and submit the result with `yoke-cli execution submit`. Don't work on other steps, start workers, or judge whether the whole task is complete.
 
-1. `yoke-cli execution get`: read the goal, this step (`step`), how it is judged (`gates`, `criteria`), the deliverables you were given (`inputs`), and why it was returned (`returned`).
+1. `yoke-cli execution get`: read the goal, this step (`step`), how it is judged (`gates`, `criteria`), the deliverables you were given (`inputs`), what the requester decided (`decisions`), and why it was returned (`returned`). Always follow `decisions`.
 2. Read a given deliverable with `yoke-cli execution read --artifact <artifactId> --version <version>`.
 3. Do the work.
 4. Submit with `yoke-cli execution submit --revision <revision> --plan <planVersion> --step <step ID> --attempt <attempt.id> --body '<JSON>'`.
    - Text or a table: `{"artifact":{"content":"…"},"summary":"…"}`
    - A file in the working folder: `{"artifact":{"path":"relative path"},"summary":"…"}`
    - A review (when your step has a `review` gate): `{"summary":"…","reviews":[{"gateId":"g2","artifactId":"S1","version":2,"verdict":"pass or fail","reason":"what you looked at and why"}]}`. Give the version you actually looked at, and don't pass what you couldn't verify.
+   - A step the requester decides (when your step has an `approval` gate): add `ask` to any of the above. It isn't accepted without one.
 5. If it is refused because the revision is out of date, read again with `get`. When `accepted` is true, you are done.
+
+### When the requester decides (`ask`)
+
+The requester decides from what is on the screen, which is only this. Write it so they don't have to read the conversation or the deliverable again.
+
+```json
+{"title":"Shall we build option A?","recommend":"Option A (list and detail, two columns)","why":"It matches the other screens and gives the detail more room","tradeoff":"Switching the filter takes one more click",
+ "unverified":["How it looks in the real app"],
+ "questions":[{"text":"Is it OK if the filter takes two clicks?","note":"If so, it sits in the same place as on other screens","options":["Yes","Keep one click"],"recommended":"Yes"}],
+ "open":[{"label":"Now","path":"shots/now.png"},{"label":"Option A","path":"shots/a.png"},{"label":"Clickable demo","path":"demo/index.html"}]}
+```
+
+- `title` is a one-sentence question. `recommend`, `why` and `tradeoff` are one or two sentences, conclusion first. Leave out step IDs, internal terms and file names. Leave trade-offs and unverified points empty if there are none, and never hide one.
+- `questions` holds up to five things only the requester can decide. Give `options` they can simply pick, and repeat the one you suggest in `recommended`. Decide what you can yourself and note it in `summary`.
+- `open` is what they need to see. Use relative paths inside the working folder. List screenshots to compare (png, jpg, gif, webp) in the order to compare them.
+
+### Always ask
+
+Merging to main, pushing, publishing, deleting, sending anything outside, and loosening permissions: unless `goal`, `step` or `decisions` clearly says so, don't do them. Tell the lead in `summary`.
 
 yoke judges the deliverable itself. Claiming something is done doesn't make it pass. In the summary, briefly write what you did, what you verified, and what problems remain.

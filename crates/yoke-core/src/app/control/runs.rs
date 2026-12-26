@@ -39,6 +39,11 @@ impl Core {
             .count()
     }
 
+    /// 同時に動かせる上限に達しているときだけ、その数
+    pub(crate) fn live_run_limit(&self) -> Option<u64> {
+        (self.live_cli_runs() >= MAX_LIVE_RUNS).then_some(MAX_LIVE_RUNS as u64)
+    }
+
     /// runの起動の段数（人が起動したrunが0）。
     pub(super) fn launch_depth(&self, run_id: &str) -> Result<i64> {
         self.db.with(|c| {
