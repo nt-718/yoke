@@ -113,7 +113,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | コード | `RunScreen.tsx` › `RunScreen`、会話の並びは `ChatLog.tsx` › `ChatLog` |
-| 部品 | `ui.Markdown`・`ui.SendButton`・`ui.StopButton`・`sessions/ApprovalCard.tsx` › `ApprovalCard`（Mac と同じ承認カード）。まとめ方は `sessions/toolGroups.ts`、長い依頼は `sessions/longText.ts` |
+| 部品 | `ui.Markdown`・`ui.SendButton`・`ui.StopButton`・`sessions/approvals/ApprovalCard.tsx` › `ApprovalCard`（Mac と同じ承認カード）。まとめ方は `sessions/chat/toolGroups.ts`、長い依頼は `sessions/chat/longText.ts` |
 | 状態 | 直近120項目まで。それより前は「これより前の会話は Mac で見られます」。会話がまだなければ理由を出す。画像は枚数だけ。指示を書いている間は、`mb.run.now` と `mb.run.next` を隠し、見出しを1行にする |
 | 関連 | DEC-20261130-chat-approvals-questions・DEC-20261202-plan-approval-in-chat・DEC-20261212-merge-status-into-input・DEC-20261223-collapse-long-requests・DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps |
 

@@ -2,10 +2,10 @@
 // 選べるのはプロジェクト・リポジトリ・エージェントまで。名前とブランチは Mac の「新しい作業」と同じ規則で付ける。
 import { useState } from "react";
 import { tr } from "../shared/i18n";
-import { call, errorMessage } from "../shared/ipc";
+import { call, errorMessage } from "../shared/api/ipc";
 import { useNotifications } from "../shared/notifications/store";
 import { Button, ErrorBox, Field, Loading } from "../shared/ui";
-import { useQuery } from "../shared/useQuery";
+import { useQuery } from "../shared/api/useQuery";
 import { autoBranchName, defaultProjectId, titleFromObjective } from "../features/projects/newWorkDraft";
 import { useArmed } from "./armed";
 import { goBack, replaceRoute } from "./nav";

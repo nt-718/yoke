@@ -2,10 +2,10 @@
 // 動いているエディタは本体の一覧（shell_list）から探す。画面を移っても動き続け、戻ると続きから使える。
 // ワークスペースのペインにあるものも、ここで表示できる（端末のDOMは1つ。2つの画面は同時に出ない）。
 import { useEffect, useRef, useState } from "react";
-import { call } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
+import { call } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
 import { useViewState } from "../../shared/drafts";
-import { useQuery, type QueryState } from "../../shared/useQuery";
+import { useQuery, type QueryState } from "../../shared/api/useQuery";
 import { askTerminate } from "../../shared/confirm";
 import { Button, Empty, ErrorBox, Loading, StatusDot } from "../../shared/ui";
 import { TerminalView } from "../terminal/TerminalView";

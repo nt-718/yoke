@@ -1,6 +1,6 @@
 // ワークスペースの操作（メニュー・ショートカット・コマンドパレット共通）。
-import { call, errorMessage } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
 import * as L from "./layout";
 import { openFilePicker } from "../viewer/filePickerStore";
 import { baseName } from "../viewer/model";

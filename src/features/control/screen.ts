@@ -2,10 +2,10 @@
 // - 人の操作を邪魔しない：入力中は待ち、ダイアログが開いていれば断る。キー入力の受け先を奪わない
 // - 移動・表示・ダイアログへの入力まで。作成・起動・保存・確認への回答は人が押す
 // - シェル・エディタのペインは開くだけ（DEC-20261129-assistant-open-and-read。セッションからは確認の後に届く）
-import { call, errorMessage } from "../../shared/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { useDrafts } from "../../shared/drafts";
 import { useNotifications } from "../../shared/notifications/store";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { openEditorPane, openFileInEditorPane, openFileView, openShellPane, openViewInWorkspace } from "../workspace/actions";
 import * as L from "../workspace/layout";
 import { closePanes, openRunInWorkspace, useWorkspace, wsApply } from "../workspace/store";

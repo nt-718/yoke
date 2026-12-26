@@ -2,8 +2,8 @@
 // 出すかどうかは session_mode_get の能力（modelSwitch・supported）で決める（DEC-20261212-model-picker-when-switchable）。
 // まだ分からないモデル・権限モードは出さない（「不明」や項目名だけを並べない。DEC-20261223-hide-unknown-input-values）。
 import { useEffect, useState } from "react";
-import { call, errorMessage, onDomainChanged } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
+import { call, errorMessage, onDomainChanged } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
 import { tr } from "../../shared/i18n";
 import { MODEL_ALIASES } from "../assistant/context";
 import { EFFORT_LEVELS, blockedMessage, canSwitchModel, effortCommand, effortLabel, modeLabel, modelCommand, showsMode, type ModeInfo } from "./switchModes";

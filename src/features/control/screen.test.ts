@@ -2,12 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as L from "../workspace/layout";
 import { useWorkspace, wsApply } from "../workspace/store";
 import { useDrafts } from "../../shared/drafts";
-import { useUi } from "../../shared/store";
-import { call } from "../../shared/ipc";
+import { useUi } from "../../app/navigation/store";
+import { call } from "../../shared/api/ipc";
 import { applyOpen, applyScreen } from "./screen";
 import { closeProblem, IDLE_EDITING_MS, IDLE_MS, MAX_WAIT_MS, openTarget, screenState, waitMs } from "./screenModel";
 
-vi.mock("../../shared/ipc", () => ({ call: vi.fn(), errorMessage: String }));
+vi.mock("../../shared/api/ipc", () => ({ call: vi.fn(), errorMessage: String }));
 vi.mock("../terminal/registry", () => ({ dispose: vi.fn() }));
 
 beforeEach(() => {

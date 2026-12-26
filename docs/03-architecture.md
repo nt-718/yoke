@@ -47,7 +47,7 @@ Claude Codeのhooks・status line・OTLPは、yokeから起動したrunに紐づ
 | Search | SQLite FTS5（利用可能な場合） | 知識の全文検索索引 |
 | Metadata | serde / UUID / SHA-256 | 契約・識別・競合判定 |
 | CLI連携 | yoke-bridge / yoke-cli | 観測用HTTPへの転送 / 制御ソケット経由の操作 |
-| 表示言語 | yoke-i18n / src/shared/i18n.ts | Rust・CLIと画面の日本語・英語 |
+| 表示言語 | yoke-i18n / src/shared/i18n/index.ts | Rust・CLIと画面の日本語・英語 |
 
 依存ライブラリの版は [package.json](../package.json)・[Cargo.lock](../Cargo.lock) を参照。認証はユーザーが導入したCLIに任せ、アプリ独自のOAuthやモデルループは持たない。
 
@@ -57,7 +57,8 @@ Claude Codeのhooks・status line・OTLPは、yokeから起動したrunに紐づ
 src/
   app/                        画面の骨組み・メニュー・終了制御
   features/                   各画面・ワークスペース・チャット・端末
-  shared/                     IPCクライアント・共通部品・表示状態
+  mobile/                     スマホの画面・HTTP通信
+  shared/                     api/・ui/・notifications/・theme/・i18n/。デスクトップ専用の app/ や features/ に依存しない
 src-tauri/src/                Tauriコマンド・Channel・通知・メニュー
 crates/
   yoke-core/src/
@@ -98,7 +99,7 @@ CLIごとの差は `adapters/claude.rs`・`adapters/codex.rs` 等に置き、セ
 
 チャット入力もPTYへ送る。Claude Codeで対応している承認・質問は例外で、画面の `approval_answer` → Coreのメモリ上の回答 → bridgeの `/v1/decision` 取得 → hook応答の経路でCLIへ返す。CLIの画面出力から承認結果を推測しない。
 
-実装： [会話ログの読取・送信](../crates/yoke-core/src/app/conversation.rs)、[ChatView](../src/features/sessions/ChatView.tsx)、[承認処理](../crates/yoke-core/src/app/approvals.rs)、[bridge](../crates/yoke-bridge/src/main.rs)。
+実装： [会話ログの読取・送信](../crates/yoke-core/src/app/conversation.rs)、[ChatView](../src/features/sessions/chat/ChatView.tsx)、[承認処理](../crates/yoke-core/src/app/approvals.rs)、[bridge](../crates/yoke-bridge/src/main.rs)。
 
 ## 実行プロセスとPTY
 
@@ -112,7 +113,7 @@ PTY出力はバイト列としてチャネルで渡し、xterm側でUTF-8分割�
 
 PTY output経路と、状態/usageの構造化経路を分離する。出力を全量SQLiteへ保存しない。構造化イベントはschema検証→出典/対応runを検証→冪等保存→投影更新→UI通知。
 
-UIは `domain:changed`（cursor・entity・id）を受け取ったら、該当するsnapshotをIPCで再取得する。通知自体にレコードの差分は載せない。初回表示でもsnapshotを取得する。rendererの再描画だけで起動/停止が発火しないよう、起動requestにidempotency keyを持つ。実装は [IPCクライアント](../src/shared/ipc.ts)・[useQuery](../src/shared/useQuery.ts)。
+UIは `domain:changed`（cursor・entity・id）を受け取ったら、該当するsnapshotをIPCで再取得する。通知自体にレコードの差分は載せない。初回表示でもsnapshotを取得する。rendererの再描画だけで起動/停止が発火しないよう、起動requestにidempotency keyを持つ。実装は [IPCクライアント](../src/shared/api/ipc.ts)・[useQuery](../src/shared/api/useQuery.ts)。
 
 ## 収集器
 

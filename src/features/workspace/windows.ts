@@ -2,12 +2,12 @@
 // 状態の持ち主はメインの画面（保存もメイン）。別ウィンドウは中身が変わるたびに tab_window_sync で送る。
 // 端末の購読は run ごとに1か所なので、移す側は購読を外さずに端末を捨て、受け取る側が付け直す（直近の出力を再送）。
 import { listen } from "@tauri-apps/api/event";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { toastError } from "../../shared/notify";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { tr } from "../../shared/i18n";
 import * as reg from "../terminal/registry";
-import { useBookmarkJump } from "../sessions/bookmarks";
+import { useBookmarkJump } from "../sessions/chat/bookmarks";
 import * as L from "./layout";
 import { flushPersist, openRunInWorkspace, setWindowFocuser, useWorkspace, wsApply } from "./store";
 

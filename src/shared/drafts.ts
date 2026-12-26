@@ -3,7 +3,7 @@
 // 本文はlocalStorageへ保存しない（DEC-20261126-non-terminal-panesと同じ方針）。終了時は未保存の下書きを確認する（DEC-20261126-keep-drafts-and-selection）。
 import { useCallback } from "react";
 import { create } from "zustand";
-import type { Screen } from "./store";
+import type { Screen } from "./routes";
 
 export interface Draft<T = any> {
   value: T;

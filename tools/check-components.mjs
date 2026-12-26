@@ -55,7 +55,7 @@ function loadSources() {
   return { ts, rs, byName, tsText, rsText };
 }
 
-const PATH_HEAD = /^(src|crates|src-tauri|tools|app|shared|features|sessions|mobile|workspace|viewer|projects|context|find|comments|terminal|assistant|control|hints|library|knowledge|skills|profiles|automations|settings|usage|dashboard)\//;
+const PATH_HEAD = /^(src|crates|src-tauri|tools|app|shared|features|sessions|mobile|workspace|viewer|projects|context|find|comments|terminal|assistant|control|hints|library|knowledge|skills|agents|tasks|automations|settings|usage|dashboard)\//;
 const FILE_EXT = /\.(tsx|ts|rs|css|mjs)$/;
 
 /** パスに見える字句か（CSS のクラス・~/…・設定ファイルの例は除く） */

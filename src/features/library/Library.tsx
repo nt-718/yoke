@@ -2,12 +2,12 @@
 // 1つの画面のタブにまとめる。タブは画面のルート（knowledge＋id＝rule／memory、skills、tools、playbooks）に対応させ、戻る／進む・g r／g s／g t／g m／g b・
 // エージェント画面からのリンクがそのまま使える。一覧・編集・下書きの保持は元の画面のまま。
 import { useDrafts } from "../../shared/drafts";
-import { useUi, type Route } from "../../shared/store";
+import { useUi, type Route } from "../../app/navigation/store";
 import { Pill, Tabs } from "../../shared/ui";
-import { groupOf, Knowledge } from "../knowledge/Knowledge";
-import { Skills } from "../skills/Skills";
-import { Tools } from "../tools/Tools";
-import { Playbooks } from "../playbooks/Playbooks";
+import { groupOf, Knowledge } from "./knowledge/Knowledge";
+import { Skills } from "./skills/Skills";
+import { Tools } from "./tools/Tools";
+import { Playbooks } from "./playbooks/Playbooks";
 import { tr } from "../../shared/i18n";
 
 export type LibraryTab = "rule" | "skill" | "tool" | "memory" | "playbook";

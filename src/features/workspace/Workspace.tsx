@@ -5,14 +5,14 @@
 // - シェルペインは閉じるとシェルも終了する（実行中のプロセスがあれば確認する）
 import { labels, tr } from "../../shared/i18n";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { call } from "../../shared/ipc";
-import { useQuery, useTick } from "../../shared/useQuery";
-import { openNewWorkForSelected, useDragRegion, useUi } from "../../shared/store";
+import { call } from "../../shared/api/ipc";
+import { useQuery, useTick } from "../../shared/api/useQuery";
+import { openNewWorkForSelected, useDragRegion, useUi } from "../../app/navigation/store";
 import { Button, Empty, ErrorBox, Icon, Loading, NavIcon, Pill, StatusDot } from "../../shared/ui";
 import { ADAPTER, effectiveActivity, fmtRelative, projectColor, sessionLabel, sessionName } from "../../shared/format";
 import { openRenameSession } from "../sessions/RenameSession";
-import { useNowAll } from "../sessions/now";
-import { NowLine } from "../sessions/NowLine";
+import { useNowAll } from "../sessions/activity/now";
+import { NowLine } from "../sessions/activity/NowLine";
 import * as reg from "../terminal/registry";
 import { LIVE_STATES, RunPane, RunSide } from "../sessions/RunPane";
 import { placeOf, shownBranches, usePlace } from "./place";

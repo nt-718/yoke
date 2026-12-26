@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { setLang } from "../../shared/i18n";
 import { barText, resumeToast, type Interrupted } from "./interrupted";
 import { copyTargets, isBranchName } from "./paneMenu";
-import { hiddenTextOf } from "../sessions/chatFindText";
+import { hiddenTextOf } from "../sessions/chat/chatFindText";
 
 beforeAll(() => setLang("ja"));
 

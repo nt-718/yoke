@@ -6,7 +6,7 @@ vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 
 const { notifyOnFail, toastError } = await import("./notify");
-const { IpcError, errorMessage } = await import("./ipc");
+const { IpcError, errorMessage } = await import("./api/ipc");
 
 describe("失敗を知らせる（DEC-20261212-toast-failed-actions）", () => {
   it("errorMessage は message がなくても空や undefined にしない", () => {

@@ -19,9 +19,9 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | すべて |
-| コード | `src/app/App.tsx` › `App`・`Nav`・`NavRail`・`NavScreens`・`BackForward`・`SidebarToggle`・`SidebarResizer`・`Section`・`WorkItem`・`StatusLine`・`AssistantToggle`・`Palette`・`KeyHelp`・`QuitDialog`。ほかに `app/ContextMenu.tsx`・`app/Penguin.tsx`・`features/hints/Hints.tsx`・`features/workspace/InterruptedBar.tsx`。キーは `shared/keymap.ts` |
+| コード | `src/app/App.tsx` › `App`。`app/navigation/Sidebar.tsx` › `Nav`・`NavRail`・`WorkItem`。キー操作は `app/shortcuts/useShortcuts.ts`。ほかに `app/ContextMenu.tsx`・`app/Penguin.tsx`・`features/hints/Hints.tsx`・`features/workspace/InterruptedBar.tsx`。キーは `shared/keymap.ts` |
 | 入口 | アプリの起動。前回のタブを戻す。タブがなければ、最後の画面がページならそのページ、タブを全部閉じて終わっていれば遊び場（`ws.play`）、初回はダッシュボード（DEC-20261203-everything-in-tabs・DEC-20261224-penguin-playground） |
-| データ | `project_list`・`session_list`（選んだプロジェクト・お気に入り）・`task_list`・`attention_list`・`proposal_list`・`interrupted_list`・`settings_get`。画面の状態は `useUi`（`shared/store.ts`） |
+| データ | `project_list`・`session_list`（選んだプロジェクト・お気に入り）・`task_list`・`attention_list`・`proposal_list`・`interrupted_list`・`settings_get`。画面の状態は `useUi`（`app/navigation/store.ts`） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 共通レイアウト。DEC-20261127-side-menu-icons・DEC-20261127-less-screen-duplication・DEC-20261128-assistant-and-proposals・DEC-20261129-side-menu-collapsed-icons・DEC-20261129-quit-confirmation・DEC-20261201-resume-interrupted-sessions・DEC-20261202-penguin-status-icon・DEC-20261203-everything-in-tabs・DEC-20261205-remove-key-target-indicator・DEC-20261205-show-branch-and-folder・DEC-20261205-favorite-tasks・DEC-20261205-quick-open-recents・DEC-20261206-narrow-window-panels・DEC-20261206-open-single-waiting・DEC-20261206-keyboard-only-operation・DEC-20261210-dashboard-visual-hierarchy |
 
@@ -54,8 +54,8 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `App.tsx` › `Nav`（目印：`nav.nav`・`[data-nav-scope="explorer"]`）。節の分け方は `navSessions.ts` › `navSections` |
-| 部品 | `ui.Button`・`ui.Pill`・`ui.StatusDot`・`ui.Branch`・`ui.NavIcon`・`sessions/NowLine`・`projects/FavoriteToggle` |
+| コード | `app/navigation/Sidebar.tsx` › `Nav`（目印：`nav.nav`・`[data-nav-scope="explorer"]`）。節の分け方は `navSessions.ts` › `navSections` |
+| 部品 | `ui.Button`・`ui.Pill`・`ui.StatusDot`・`ui.Branch`・`ui.NavIcon`・`sessions/activity/NowLine`・`tasks/FavoriteToggle` |
 | データ | `project_list`・`session_list`（選んだプロジェクト、または全部で60件。アーカイブを除く）・`session_list`（お気に入り）・`task_list`・`settings_get`（`contextWarnTokens`）・`useNowAll`。折りたたみは localStorage `yoke.ui.explorer.collapsed` |
 | 出る条件 | サイドメニューを開いているとき（⌘B で開閉） |
 | 状態 | プロジェクトがないときは画面の一覧の下に「セッションなし」。プロジェクトを選んでいなければ、稼働中の多いプロジェクトを使う |
@@ -116,7 +116,7 @@ yoke の終了・クラッシュで止まったセッションを、まとめて
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `App.tsx` › `StatusLine`・`AssistantToggle`（目印：`footer.statusline`・`.sl-item`）。いまの場所は `workspace/place.ts` |
+| コード | `app/window/StatusLine.tsx` › `StatusLine`・`AssistantToggle`（目印：`footer.statusline`・`.sl-item`）。いまの場所は `workspace/place.ts` |
 | データ | `attention_list`（承認・入力の数）・稼働数・`proposal_list`（確認待ちの変更案）・`usePlace` |
 | 出る条件 | いつも |
 | 関連 | DEC-20261128-assistant-and-proposals・DEC-20261205-remove-key-target-indicator・DEC-20261205-show-branch-and-folder・DEC-20261206-narrow-window-panels・DEC-20261206-open-single-waiting |
@@ -136,7 +136,7 @@ yoke の終了・クラッシュで止まったセッションを、まとめて
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `App.tsx` › `Palette`（目印：`.palette`）。一致は `shared/keymap.ts` › `fuzzyMatch` |
+| コード | `app/palette/CommandPalette.tsx` › `Palette`（目印：`.palette`）。一致は `shared/keymap.ts` › `fuzzyMatch` |
 | 部品 | — |
 | データ | `session_list`・`task_list`・`project_list`・最近開いたもの（DEC-20261205-quick-open-recents）・`file_view_list`（文字を入れてから。フォーカス中のペインの作業フォルダ、なければ選んでいるプロジェクト。一致は `viewer/quickFiles.ts` › `matchFile`） |
 | 状態 | 一致がなければ「一致なし」。お気に入り → 最近開いたもの → 元の順。補足や英語の語だけに一致したものは後ろ。ファイルは名前に一致すれば画面・セッションと同じ強さ、パスだけの一致はその下。探せなければ「ファイルを探せません：理由」 |
@@ -164,7 +164,7 @@ yoke の終了・クラッシュで止まったセッションを、まとめて
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `App.tsx` › `KeyHelp`。中身は `shared/keymap.ts` › `keyHelp` |
+| コード | `app/shortcuts/KeyHelp.tsx` › `KeyHelp`。中身は `shared/keymap.ts` › `keyHelp` |
 | 部品 | `ui.Modal`（wide）・`ui.Pill` |
 | 出る条件 | ? を押したとき・コマンドの「ヘルプ: キー一覧」 |
 
@@ -217,7 +217,7 @@ WebView の標準のメニュー（再読み込みだけ）の代わりに、ワ
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `App.tsx` › `QuitDialog`。文は `app/quit.ts` › `quitText`・`blockerText` |
+| コード | `app/window/QuitDialog.tsx` › `QuitDialog`。文は `app/quit.ts` › `quitText`・`blockerText` |
 | 部品 | `ui.Modal`・`ui.Button` |
 | データ | 終了を止めるもの（blockers）・未保存の下書き（`useDrafts`）・`window_hide`・`app_quit` |
 
@@ -234,7 +234,7 @@ WebView の標準のメニュー（再読み込みだけ）の代わりに、ワ
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `App.tsx` › `App` の `.toasts`、出し方は `shared/store.ts` › `toast` |
+| コード | `App.tsx` › `App` の `.toasts`、出し方は `shared/notifications/store.ts` › `toast` |
 | 状態 | 4秒（エラーは8秒）で消える。押しても消える。自動化の結果もトーストで出す |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |

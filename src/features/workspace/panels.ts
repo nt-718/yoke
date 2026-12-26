@@ -1,6 +1,6 @@
 // 右パネルとアシスタントのどちらを一時的に隠すか（DEC-20261206-narrow-window-panels）。判定は shared/panels.ts の純粋関数。
 import { RAIL_W, suspendedPanel, usePanels, type Panel } from "../../shared/panels";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { useAssistant } from "../assistant/store";
 
 function layout(a: { open: boolean; width: number }, nav: { sidebarOpen: boolean; sidebarWidth: number }, p: ReturnType<typeof usePanels.getState>) {

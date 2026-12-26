@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as L from "./layout";
 import { closePanes, reopenClosed, useWorkspace, wsApply } from "./store";
 import { requestClosePanes } from "./actions";
-import { call } from "../../shared/ipc";
-import { taskDraft } from "../projects/taskDraft";
+import { call } from "../../shared/api/ipc";
+import { taskDraft } from "../tasks/taskDraft";
 
-vi.mock("../../shared/ipc", () => ({ call: vi.fn(), errorMessage: String }));
+vi.mock("../../shared/api/ipc", () => ({ call: vi.fn(), errorMessage: String }));
 vi.mock("../terminal/registry", () => ({ dispose: vi.fn() }));
 
 const view: L.ViewRef = { type: "task", taskId: "t1", label: "要件", projectId: "p1", projectName: "repo" };

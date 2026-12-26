@@ -1,14 +1,14 @@
 // プロジェクトの「エディタ」タブ（DEC-20261129-project-page-editor）の操作：開く先・終了・ワークスペースとの行き来。
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { useDrafts } from "../../shared/drafts";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { dispose } from "../terminal/registry";
 import { editInProject, openFileInEditorPane, requestCloseShell } from "./actions";
 import * as L from "./layout";
 import { useWorkspace, wsApply } from "./store";
 
-vi.mock("../../shared/ipc", () => ({ call: vi.fn(), errorMessage: String }));
+vi.mock("../../shared/api/ipc", () => ({ call: vi.fn(), errorMessage: String }));
 vi.mock("../terminal/registry", () => ({ dispose: vi.fn() }));
 
 const ed = (x: object = {}) => ({ id: "sh_1", target: "project:p", label: "web", projectId: "p", tool: "editor", live: true, busy: false, foreground: null, ...x });

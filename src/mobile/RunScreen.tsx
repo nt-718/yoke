@@ -1,14 +1,14 @@
 // スマホの会話（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps）：読む・答える・送る・止める。答えたら、次の対応待ちへ進める。
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tr } from "../shared/i18n";
-import { call, errorMessage, onDomainChanged } from "../shared/ipc";
+import { call, errorMessage, onDomainChanged } from "../shared/api/ipc";
 import { ADAPTER, effectiveActivity } from "../shared/format";
 import { notifyOnFail } from "../shared/notify";
 import { useNotifications } from "../shared/notifications/store";
 import { Button, ErrorBox, Loading, Pill, SendButton, StopButton } from "../shared/ui";
-import { useQuery } from "../shared/useQuery";
-import { ApprovalCard } from "../features/sessions/ApprovalCard";
-import type { PendingApproval } from "../features/sessions/approval";
+import { useQuery } from "../shared/api/useQuery";
+import { ApprovalCard } from "../features/sessions/approvals/ApprovalCard";
+import type { PendingApproval } from "../features/sessions/approvals/approval";
 import { useArmed } from "./armed";
 import { ChatLog, type PhoneItem } from "./ChatLog";
 import { asksLabel, isIdle, isLive, needsAnswer, nextWaiting, runName, type PhoneAttention, type PhoneRun } from "./model";

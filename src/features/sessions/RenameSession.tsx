@@ -2,8 +2,8 @@
 // 名前はyoke内の表示名で、CLIには送らない。空にするとタスク名の表示に戻る。
 import { useState } from "react";
 import { create } from "zustand";
-import { call, errorMessage } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
 import { Button, Field, Modal } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 

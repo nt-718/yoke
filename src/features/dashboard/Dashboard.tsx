@@ -1,17 +1,17 @@
 // S01 ダッシュボード：対応待ち・レビュー待ち・稼働数、対応待ちの一覧、レビュー待ち、状態別のセッション、重い会話（並びは DEC-20261210-dashboard-visual-hierarchy）。
 import { useMemo, useRef, useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery, useTick } from "../../shared/useQuery";
-import { openNewWorkForSelected, useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery, useTick } from "../../shared/api/useQuery";
+import { openNewWorkForSelected, useUi } from "../../app/navigation/store";
 import { Branch, Card, Empty, ErrorBox, Hint, Icon, Loading, MetricCard, Pill, StackedBars, StatusDot, Button } from "../../shared/ui";
 import { PageHead } from "../../app/window/PageHead";
 import { ADAPTER, addDays, effectiveActivity, fmtDuration, fmtNum, fmtPct, fmtRelative, fmtTime, fmtTokens, sessionLabel, sessionName, sourceLabel, tokenTotal } from "../../shared/format";
 import { openViewInWorkspace } from "../workspace/actions";
-import { TaskArchiveActions } from "../projects/TaskArchive";
+import { TaskArchiveActions } from "../tasks/TaskArchive";
 import { StartFromFolder } from "../projects/ProjectRepos";
 import { plural, tr } from "../../shared/i18n";
-import { useNowAll } from "../sessions/now";
-import { NowLine } from "../sessions/NowLine";
+import { useNowAll } from "../sessions/activity/now";
+import { NowLine } from "../sessions/activity/NowLine";
 import { RecentContext } from "../context/RunContext";
 import { groupSessions, type SessionGroup } from "./groups";
 import { useToday } from "../../shared/today";

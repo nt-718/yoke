@@ -1,19 +1,19 @@
 // S07 設定：一般（作業フォルダ・モデル・文脈・通知など）・表示・CLI（検出・計測・PATH）・データ・診断。検索で全部のタブから探せる（DEC-20261206-settings-search）。
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { HotkeyField } from "./HotkeyField";
 import { PhoneSettings } from "./PhoneSettings";
 import { TextSetting } from "./TextSetting";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { LANG_PREFS, langPrefLabel, parseLangPref, tr, labels, plural } from "../../shared/i18n";
 import { INTEGRATION_HINT, INTEGRATION_LABEL, INTEGRATION_SCOPE } from "../../shared/integration";
 import { askConfirm } from "../../shared/confirm";
 import { Button, Card, ErrorBox, Field, Hint, Icon, KV, Loading, Modal, Pill, Tabs, Toggle } from "../../shared/ui";
 import { PageHead } from "../../app/window/PageHead";
 import { ADAPTER, fmtRelative, fmtTime } from "../../shared/format";
-import { THEME_LABEL, parseThemePref, resolveTheme, systemPrefersLight, type ThemePref } from "../../shared/theme";
-import { OPACITY_MIN, PALETTES, PALETTE_IDS, parseOpacity, parsePalette, resolveColors } from "../../shared/palette";
+import { THEME_LABEL, parseThemePref, resolveTheme, systemPrefersLight, type ThemePref } from "../../shared/theme/theme";
+import { OPACITY_MIN, PALETTES, PALETTE_IDS, parseOpacity, parsePalette, resolveColors } from "../../shared/theme/palette";
 import { MODEL_ALIASES, validModel } from "../assistant/context";
 import { autocompactChoices, autocompactLabel } from "../context/autocompact";
 import { cliContexts, parseCliContext } from "../context/cliContext";

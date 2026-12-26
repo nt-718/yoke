@@ -6,9 +6,9 @@ import { EMPTY_NEW_WORK, useNewWorkDraft } from "./newWorkStore";
 import { setLang } from "../../shared/i18n";
 
 const fixture = vi.hoisted(() => ({ project: {} as any }));
-vi.mock("../../shared/store", () => ({ useUi: () => ({ navigate: vi.fn(), toast: vi.fn(), requestLaunch: vi.fn() }) }));
+vi.mock("../../app/navigation/store", () => ({ useUi: () => ({ navigate: vi.fn(), toast: vi.fn(), requestLaunch: vi.fn() }) }));
 vi.mock("./ProjectRepos", () => ({ StartFromFolder: () => null }));
-vi.mock("../../shared/useQuery", () => ({
+vi.mock("../../shared/api/useQuery", () => ({
   useQuery: (entities: string[], _fetcher: unknown, deps: unknown[]) => ({
     data: entities.includes("profiles") ? []
       : entities.includes("settings") ? {}

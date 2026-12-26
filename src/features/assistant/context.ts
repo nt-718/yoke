@@ -1,7 +1,7 @@
 // アシスタント（DEC-20261128-assistant-and-proposals）の純粋な部分：画面の文脈の1行、モデルの選択肢、変更案の表示判定。
 
 import { labels, lang, tr } from "../../shared/i18n";
-import type { Route } from "../../shared/store";
+import type { Route } from "../../app/navigation/store";
 import * as L from "../workspace/layout";
 
 export interface CtxPart {

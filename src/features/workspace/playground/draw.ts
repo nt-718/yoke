@@ -1,6 +1,6 @@
 // 遊び場（DEC-20261224-penguin-playground）を低解像度の canvas に描く。1マス＝1ドットで描き、CSS で拡大する。
 // 空は塗らない（背景透過の設定で、ウィンドウの地がそのまま見えるように）。
-import { mix } from "../../../shared/palette";
+import { mix } from "../../../shared/theme/palette";
 import { FX_ROWS, IGLOO, ITEM_ROWS, penguinRows, SLEEP_MARK } from "./sprites";
 import { FX_LIFE, type World } from "./world";
 

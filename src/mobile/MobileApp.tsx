@@ -1,7 +1,7 @@
 // スマホの画面（DEC-20261224-phone-remote）の全体：登録の確認 → 一覧・会話の行き来。
 import { useEffect, useState } from "react";
 import { setLang, tr } from "../shared/i18n";
-import { call, IpcError, onDomainChanged } from "../shared/ipc";
+import { call, IpcError, onDomainChanged } from "../shared/api/ipc";
 import { useNotifications } from "../shared/notifications/store";
 import { Button, Spinner } from "../shared/ui";
 import { useLink } from "./http";

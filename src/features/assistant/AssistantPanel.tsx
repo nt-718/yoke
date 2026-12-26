@@ -5,18 +5,18 @@
 // - 送信時に今見ている画面の文脈を1行添える（入力欄の上に表示し、外せる）
 import { labels, tr } from "../../shared/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery, useTick } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery, useTick } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
 import { useDrafts } from "../../shared/drafts";
 import { isImeComposing } from "../../shared/ime";
 import { PermissionNotes, type PermissionNote } from "../../shared/PermissionNotes";
 import { askStop } from "../../shared/confirm";
 import { Branch, Button, Icon, Pill, SendButton, Spinner, StatusDot } from "../../shared/ui";
 import { effectiveActivity, fmtRelative, sessionLabel } from "../../shared/format";
-import { ChatView } from "../sessions/ChatView";
+import { ChatView } from "../sessions/chat/ChatView";
 import { copyText } from "../sessions/objective";
-import { withPrefix } from "../sessions/attachments";
+import { withPrefix } from "../sessions/chat/composer/attachments";
 import { showRunWithChanges } from "../workspace/actions";
 import { TerminalView } from "../terminal/TerminalView";
 import { useWorkspace } from "../workspace/store";

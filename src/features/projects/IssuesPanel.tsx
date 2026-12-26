@@ -2,11 +2,11 @@
 // 取得だけで課題の更新はしない。本文は信頼しない表示データ（MarkdownのHTMLは描画しない）。
 // 「この課題で作業を始める」で「新しい作業」に課題の参照を入れて開く（DEC-20261127-start-from-issue）。
 import { useEffect, useMemo, useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { notifyOnFail } from "../../shared/notify";
 import { useViewState } from "../../shared/drafts";
-import { useUi } from "../../shared/store";
-import { useQuery } from "../../shared/useQuery";
+import { useUi } from "../../app/navigation/store";
+import { useQuery } from "../../shared/api/useQuery";
 import { Button, Card, Empty, ErrorBox, Markdown, Pill, Spinner } from "../../shared/ui";
 import { fmtRelative } from "../../shared/format";
 import { issueAsk } from "../assistant/context";

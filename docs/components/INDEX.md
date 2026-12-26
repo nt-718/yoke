@@ -101,7 +101,7 @@
 
 | ファイル | ページ | 頭文字 | 主なコード | docs/02 |
 | --- | --- | --- | --- | --- |
-| [00-shared.md](00-shared.md) | 共有部品・確認ダイアログ・権限の注意 | `ui` | `src/shared/ui.tsx`・`confirm.tsx`・`PermissionNotes.tsx` | — |
+| [00-shared.md](00-shared.md) | 共有部品・確認ダイアログ・権限の注意 | `ui` | `src/shared/ui/index.ts`・`confirm.tsx`・`PermissionNotes.tsx` | — |
 | [01-app-shell.md](01-app-shell.md) | アプリの枠（サイドメニュー・細い列・途切れたセッションの帯・ステータスライン・パレット・キー一覧・ヒント・右クリックメニュー・終了の確認・トースト） | `app` | `src/app/*`・`features/hints`・`workspace/InterruptedBar.tsx` | 共通レイアウト |
 | [02-dashboard.md](02-dashboard.md) | ダッシュボード | `dash` | `features/dashboard` | S01 |
 | [03-projects.md](03-projects.md) | プロジェクト（一覧・詳細の各タブ・新しいプロジェクト・作業フォルダ） | `proj` | `features/projects`（Projects・ProjectRepos・UnitPanel・WorktreePanel・IssuesPanel・ProjectFiles・ProjectEditor）・`context/ContextPanel.tsx` | S02 |
@@ -111,7 +111,7 @@
 | [07-viewers.md](07-viewers.md) | ファイル・変更レビュー・ページ・シェルのペイン、検索バー、コメント | `view` | `features/viewer`・`find`・`comments`・`workspace/ShellPane.tsx`・`ViewPane.tsx` | S03 |
 | [08-usage.md](08-usage.md) | 使用量 | `usage` | `features/usage`・`dashboard/Dashboard.tsx` › `DailyChart`・`QuotaList` | S04 |
 | [09-library.md](09-library.md) | ライブラリ（ルール・スキル・ツール・メモリ・プレイブック） | `lib` | `features/library`・`knowledge`・`skills`・`tools`・`playbooks` | S05・S06・S06b |
-| [10-agents.md](10-agents.md) | エージェント | `agent` | `features/profiles` | S07 |
+| [10-agents.md](10-agents.md) | エージェント | `agent` | `features/agents` | S07 |
 | [11-automations.md](11-automations.md) | 自動化 | `auto` | `features/automations` | — |
 | [12-settings.md](12-settings.md) | 設定 | `set` | `features/settings` | S07 |
 | [13-assistant.md](13-assistant.md) | アシスタント・操作の許可 | `asst` | `features/assistant`・`features/control` | — |

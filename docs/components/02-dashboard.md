@@ -20,7 +20,7 @@
 | --- | --- |
 | ルート | `{ screen: "dashboard" }` |
 | コード | `src/features/dashboard/Dashboard.tsx` › `Dashboard`。セッションの分け方は `groups.ts`、絞り込みは `filters.ts`。Rust は `crates/yoke-core/src/app/usage.rs` › `dashboard_query` |
-| 入口 | サイドメニューの「ダッシュボード」。状態行の「対応待ち」（`App.tsx` › `openAttention` → `scrollToAttention`）。ワークスペースのページペイン（`app/pages.tsx` › `renderPage`。DEC-20261203-pages-in-tabs） |
+| 入口 | サイドメニューの「ダッシュボード」。状態行の「対応待ち」（`app/navigation/screens.ts` › `openAttention` → `scrollToAttention`）。ワークスペースのページペイン（`app/pages.tsx` › `renderPage`。DEC-20261203-pages-in-tabs） |
 | データ | `project_list`・`agent_list`・`dashboard_query`（期間・プロジェクト・CLI）・`task_list`（`awaiting: true`・プロジェクト・CLI）・`context_recent`（`limit: 8`・プロジェクト・CLI）・`settings_get`。`useNowAll`（いまの動き） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 S01。DEC-20261126-cli-missing-guidance・DEC-20261127-less-screen-duplication・DEC-20261127-archive-instead-of-status・DEC-20261128-stress-free-usability・DEC-20261128-prune-weak-features・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261205-context-review・DEC-20261210-dashboard-visual-hierarchy・DEC-20261212-dashboard-waiting-consistency・DEC-20261212-today-by-timezone・DEC-20261213-dashboard-filters |
@@ -159,7 +159,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Dashboard.tsx` › `ReviewList`（目印：`.review-item`）。アーカイブは `features/projects/TaskArchive.tsx` › `TaskArchiveActions` |
+| コード | `Dashboard.tsx` › `ReviewList`（目印：`.review-item`）。アーカイブは `features/tasks/TaskArchive.tsx` › `TaskArchiveActions` |
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Button`・`ui.Pill`・`ui.Branch` |
 | データ | `task_list`（`awaiting: true`、プロジェクト・CLI で絞る。CLI は、その CLI で起動したことのあるタスク。DEC-20261213-dashboard-filters）。確認待ち＝セッションがあり、作業中の起動がないタスク（docs/14） |
 | 出る条件 | 1件以上のとき |
@@ -183,7 +183,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | コード | `Dashboard.tsx` › `Dashboard` の `.dash-tbl`、1行は `SessionRow`。分け方は `groups.ts` › `groupSessions` |
-| 部品 | `ui.Card`・`ui.Empty`・`ui.StatusDot`・`ui.Pill`・`sessions/NowLine` |
+| 部品 | `ui.Card`・`ui.Empty`・`ui.StatusDot`・`ui.Pill`・`sessions/activity/NowLine` |
 | データ | `dashboard_query` の `sessions`（期間・プロジェクト・CLI で絞る。アーカイブしたタスクを除く）・`useNowAll` |
 | 出る条件 | `dashboard_query` を読めたとき |
 | 状態 | 0件は、理由に合わせた文と次の操作を1つ出す（`dash.sessions.empty`。DEC-20261213-dashboard-filters）。経過は、動いているセッションがあれば毎秒、なければ30秒ごとに進める（DEC-20261202-live-activity-in-overview） |

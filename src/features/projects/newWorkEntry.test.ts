@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ALL_PROJECTS, openNewWorkForSelected, useUi } from "../../shared/store";
+import { ALL_PROJECTS, openNewWorkForSelected, useUi } from "../../app/navigation/store";
 import { defaultProjectId } from "./newWorkDraft";
 
-vi.mock("../../shared/ipc", () => ({ call: vi.fn(), errorMessage: String }));
+vi.mock("../../shared/api/ipc", () => ({ call: vi.fn(), errorMessage: String }));
 vi.mock("../terminal/registry", () => ({ dispose: vi.fn() }));
 
 describe("新しい作業の入口（DEC-20261212-new-work-dialog）", () => {

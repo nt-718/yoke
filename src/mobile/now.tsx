@@ -1,12 +1,12 @@
 // 稼働中のセッションが今していることと、計画の今・残り（DEC-20261226-phone-fewer-taps）。言葉は Mac のペインの見出し・いまの動きと同じ規則を使う。
 import { useEffect, useState } from "react";
 import { tr } from "../shared/i18n";
-import { call } from "../shared/ipc";
+import { call } from "../shared/api/ipc";
 import { StatusDot } from "../shared/ui";
-import { useTick } from "../shared/useQuery";
-import { fmtSeconds } from "../features/sessions/activityView";
-import { planProgress } from "../features/sessions/guidance";
-import { elapsedSec, stepText, type NowStep } from "../features/sessions/now";
+import { useTick } from "../shared/api/useQuery";
+import { fmtSeconds } from "../features/sessions/activity/activityView";
+import { planProgress } from "../features/sessions/activity/guidance";
+import { elapsedSec, stepText, type NowStep } from "../features/sessions/activity/now";
 
 export interface PhoneNow {
   /** 実行中のツール・考え中。分からないときは null */

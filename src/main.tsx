@@ -6,7 +6,7 @@ import { App } from "./app/App";
 import { DetachedApp } from "./app/DetachedApp";
 import { currentWindowId } from "./features/workspace/windows";
 import { lang, useLang } from "./shared/i18n";
-import { applyAppearanceToDocument, readCachedAppearance } from "./shared/theme";
+import { applyAppearanceToDocument, readCachedAppearance } from "./shared/theme/theme";
 
 // 前回の配色・デザイン・背景透過を描画前に当てる（設定の読込を待つ間に既定の見た目で一瞬表示しない。DEC-20261127-light-and-system-theme・DEC-20261128-color-themes-and-transparency）
 applyAppearanceToDocument(readCachedAppearance());

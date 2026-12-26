@@ -40,11 +40,13 @@ Claude Code hooks, status line, and OTLP observations are tied to runs started b
 | Host | Rust | Use cases, process supervision, Git, files, and collectors |
 | Storage | SQLite / rusqlite / Markdown | Managed records, observations, indexes, and knowledge |
 | CLI integration | yoke-bridge / yoke-cli | Observation forwarding / control of the running app |
-| Language | yoke-i18n / src/shared/i18n.ts | Japanese and English text |
+| Language | yoke-i18n / src/shared/i18n/index.ts | Japanese and English text |
 
 Dependencies flow from views through the IPC client and Tauri commands to `yoke-core::app`. The app layer combines pure domain decisions, adapter side effects, and persistence. The domain layer does not depend on Tauri, SQLite, or CLI execution.
 
 CLI differences live in `adapters/claude.rs` and `adapters/codex.rs`. `app/sessions.rs` coordinates session launch. A shared Supervisor owns the processes; `Db` owns the connection. The core reports UI changes through `UiSink`, implemented by Tauri.
+
+Desktop navigation lives in `src/app/navigation/`. The phone uses `src/mobile/`. Keep `src/shared/` independent of `app/` and `features/` so shared UI can load without the terminal.
 
 ## Launch and terminal I/O
 

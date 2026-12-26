@@ -1,7 +1,7 @@
 // どこからでも yoke を呼ぶキーの登録（DEC-20261201-global-hotkey）。押した組み合わせをそのまま登録する。Esc でやめる。
 import { useEffect, useRef, useState } from "react";
-import { call } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { Button, Hint, Icon } from "../../shared/ui";
 import { accelerator, hotkeyLabel } from "../../shared/hotkey";
 import { tr } from "../../shared/i18n";

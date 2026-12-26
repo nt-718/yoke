@@ -31,7 +31,9 @@ try {
   const page = await browser.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.waitForFunction(() => !!window.mermaid);
+  const selected = new Set(process.argv.slice(2));
   for (const { name, source } of diagramSources(root)) {
+    if (selected.size && !selected.has(name)) continue;
     let svg = await page.evaluate(async ({ name, source, config }) => {
       window.mermaid.initialize({ ...config, deterministicIDSeed: name });
       const result = await window.mermaid.render(name, source);

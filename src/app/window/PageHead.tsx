@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useDragRegion } from "../../shared/store";
+import { useDragRegion } from "../navigation/store";
 
 /**
  * ページの見出し行の置き場所（DEC-20261204-single-header-row）。ペインで描くページは、見出し行をペインの見出し行へ描いて1行にまとめる。

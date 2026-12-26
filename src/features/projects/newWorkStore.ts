@@ -2,7 +2,7 @@
 // 作成したときだけ消す。本文はlocalStorageへ保存せず、アプリの実行中だけメモリに置く（DEC-20261126-non-terminal-panes/DEC-20261126-keep-drafts-and-selectionと同じ）。
 // 未作成のまま終了しようとしたら、他の下書きと同じく終了前に確認する。
 import { create } from "zustand";
-import { EMPTY_LAUNCH, type LaunchFields } from "./taskLaunch";
+import { EMPTY_LAUNCH, type LaunchFields } from "../tasks/taskLaunch";
 
 export interface NewWorkDoc {
   pickId: string;

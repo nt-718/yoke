@@ -1,9 +1,9 @@
 // 自動化（DEC-20261127-automations）：きっかけ（スケジュール・イベント）→やること。左に一覧、右に編集と実行の記録。
 // 判定・実行はRust側。起動は手動と同じ通常の端末セッションで、承認が要る操作はCLIで止まる。
 import { useEffect, useMemo, useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
 import { useViewState } from "../../shared/drafts";
 import { askConfirm } from "../../shared/confirm";
 import { Button, Card, Empty, ErrorBox, Field, Hint, Loading, Pill, Toggle } from "../../shared/ui";
@@ -29,7 +29,7 @@ import {
 } from "./model";
 import { tr } from "../../shared/i18n";
 import { LaunchSelects, useLaunchContext } from "../projects/LaunchFields";
-import { EMPTY_LAUNCH } from "../projects/taskLaunch";
+import { EMPTY_LAUNCH } from "../tasks/taskLaunch";
 
 export function Automations() {
   const list = useQuery(["automations"], () => call<any[]>("automation_list"), []);

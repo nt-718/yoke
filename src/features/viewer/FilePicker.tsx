@@ -1,10 +1,10 @@
 // 表示できるファイルを、作業フォルダから探して開く（DEC-20261129-file-viewers）。新しいものから並べ、あいまい一致で絞り込む。
 import { useMemo, useState } from "react";
 import { usePicker } from "./filePickerStore";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { fuzzyMatch } from "../../shared/keymap";
 import { isImeComposing } from "../../shared/ime";
-import { useQuery } from "../../shared/useQuery";
+import { useQuery } from "../../shared/api/useQuery";
 import { ErrorBox, Loading, Modal } from "../../shared/ui";
 import { openFileView } from "../workspace/actions";
 import { KIND_LABEL, type FileKind } from "./model";

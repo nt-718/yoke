@@ -83,8 +83,8 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 | 計画の雛形・読み取り・起動時の指示 | [domain/work_plan.rs](../crates/yoke-core/src/domain/work_plan.rs) | `skeleton_with`、`parse`（Now・Next・Done だけを読む。`[ ]` `[x]` `[-]` `[~]` `[>]` を外す）、`instructions` |
 | 起動時に計画の雛形を置く | `app/sessions.rs`（`plan_seed`・`skeleton_with` を呼ぶ所） | 作業フォルダで起動し、計画がないときだけ置く |
 | 計画を画面へ渡す | `app/context.rs`（`run_guidance` の `plan`） | `{file, exists, now[], next[], done[]}` |
-| 画面（計画） | `src/features/sessions/RunGuidance.tsx`（`RunGuidance`・`TaskPlan`・`PlanList`）、`guidance.ts`（`planLine`） | ペインの見出し `pane.guide.plan`、タスク画面のカード `task.plan` |
-| 画面（プレイブック） | `src/features/playbooks/Playbooks.tsx`・`model.ts` | 一覧・編集（`lib.p.*`）。「新しい作業」へ入れる値は `applyPlaybook` |
+| 画面（計画） | `src/features/sessions/activity/RunGuidance.tsx`（`RunGuidance`・`TaskPlan`・`PlanList`）、`guidance.ts`（`planLine`） | ペインの見出し `pane.guide.plan`、タスク画面のカード `task.plan` |
+| 画面（プレイブック） | `src/features/library/playbooks/Playbooks.tsx`・`model.ts` | 一覧・編集（`lib.p.*`）。「新しい作業」へ入れる値は `applyPlaybook` |
 | 画面（新しい作業） | `src/features/projects/NewWork.tsx` | `dlg.new-work.playbook` の選択 |
 | yoke-cli | `crates/yoke-cli/src/main.rs`（`playbook_cmd`） | `playbook list / get`（読むだけ） |
 
@@ -225,7 +225,7 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 - 大文字・小文字を区別せずに重複を除く。
 - 秘密の検査の対象にも入れる。
 
-**照合**：純粋関数 `suggestPlaybooks(request, playbooks)` を `src/features/playbooks/model.ts` に置く（vitest で確かめる）。
+**照合**：純粋関数 `suggestPlaybooks(request, playbooks)` を `src/features/library/playbooks/model.ts` に置く（vitest で確かめる）。
 
 - 頼むことと各キーワードを NFKC で正規化し、小文字にしてから比べる。
 - 英数字だけのキーワードは、単語の境目で一致させる。例えば `bug` は `debug` に当たらない（AI-DLC と同じ）。
@@ -341,10 +341,10 @@ ALTER TABLE playbooks ADD COLUMN preset_id TEXT;
 | Rust（副作用） | `app/context.rs` | `run_guidance.plan` に `paused`・`skipped`・`decisions` |
 | Tauri | `src-tauri/src/lib.rs` | `playbook_presets` の登録 |
 | yoke-cli | `crates/yoke-cli/src/main.rs`、`assets/yoke-cli-skill*/SKILL.md` | `playbook get` にキーワードと「止まる」を出す（作成・変更は今までどおり画面だけ） |
-| Web | `playbooks/Playbooks.tsx`・`model.ts`（＋test） | ひな形から作る、キーワード、止まる、`suggestPlaybooks` |
+| Web | `library/playbooks/Playbooks.tsx`・`model.ts`（＋test） | ひな形から作る、キーワード、止まる、`suggestPlaybooks` |
 | Web | `projects/NewWork.tsx` | 候補の行 |
-| Web | `sessions/RunGuidance.tsx`・`guidance.ts`（＋test） | 止まっている・飛ばした・決めたこと |
-| Web | `projects/TaskDetail.tsx` | `task.playbook.steps` の止まる印 |
+| Web | `sessions/activity/RunGuidance.tsx`・`guidance.ts`（＋test） | 止まっている・飛ばした・決めたこと |
+| Web | `tasks/TaskDetail.tsx` | `task.playbook.steps` の止まる印 |
 
 ## 7. 文書の更新（同じ変更で）
 

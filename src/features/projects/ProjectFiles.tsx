@@ -1,9 +1,9 @@
 // プロジェクトの「ファイル」タブ（DEC-20261129-project-files-tab）：設定されている場所（基準フォルダ・リポジトリ・CLIの指示や設定）と、その中のツリー。
 // ファイルは右に表示する（DEC-20261129-view-text-files。読み取り専用）。編集は行のボタンから「エディタ」タブ（DEC-20261129-project-page-editor）で。フォルダの中身は開いたときに読む。
 import { useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
-import { useQuery } from "../../shared/useQuery";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
+import { useQuery } from "../../shared/api/useQuery";
 import { useViewState } from "../../shared/drafts";
 import { ADAPTER } from "../../shared/format";
 import { Button, Card, Empty, ErrorBox, Icon, Loading, Pill } from "../../shared/ui";

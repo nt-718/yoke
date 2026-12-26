@@ -1,9 +1,9 @@
 // プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意、DEC-20261126-project-repository-list）。本線のクローンを参照し、作業は作業フォルダで行う（DEC-20261203-read-only-main-clone）。
 // 作成ダイアログと、プロジェクト設定のリポジトリ・基準フォルダの管理。フォルダはネイティブのダイアログで選ぶ（パスは渡さない）。
 import { useEffect, useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
-import { useQuery } from "../../shared/useQuery";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
+import { useQuery } from "../../shared/api/useQuery";
 import { Branch, Button, Card, ErrorBox, Field, Hint, Icon, KV, Loading, Modal, Pill, Toggle } from "../../shared/ui";
 import { autoBasePick, buildProjectRequest, chosenCount, emptyProjectDraft, slugFromName, toggleChosen, type FolderPick, type ProjectDraft, type SourceRoot } from "./projectDraft";
 import { chosenByRoot, pickIdOfRoot, restoreProjectDraft, rootOfPickId, useDialogDrafts } from "./dialogDrafts";

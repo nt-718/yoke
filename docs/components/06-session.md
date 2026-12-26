@@ -68,7 +68,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | コード | `RunPane.tsx` › `RunPane` の `.pane-head`。シェルは `mainTest.tsx` › `TerminalButton`（目印：`.term-button`）、右端は `workspace/PaneTools.tsx` › `PaneTools` |
-| 部品 | `ui.Branch`・`projects/FavoriteToggle` |
+| 部品 | `ui.Branch`・`tasks/FavoriteToggle` |
 | データ | `run.sessionTitle`・`taskTitle`・`unitSlug`・`branch`・`branchRecorded`・`taskFavoriteAt` |
 | 出る条件 | いつも |
 | 状態 | ホバーで、セッション名（タスク名）・エージェント・プロジェクト/ブランチ・CLI・モデル・作業フォルダのパスを出す |
@@ -185,7 +185,7 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ChatView.tsx` › `ChatView`（目印：`.chat`・`.chat-log`）・`ChatItem` |
+| コード | `ChatView.tsx` › `ChatView`（目印：`.chat`・`.chat-log`）。`ChatItem.tsx`・`ToolGroup.tsx`・`ToolCard.tsx`・`MessageImages.tsx`・`BookmarkMenu.tsx` |
 | 部品 | `ui.Markdown`・`ui.CopyButton`・`ui.Spinner`・`ui.Modal`・`find/ChatFind`・`comments/*`・`AgentCard.tsx` |
 | データ | `conversation_read`（`knownRev` で差分だけ）・`conversation_image`・`conversation_agents`・`bookmark_list`・`bookmark_add`・`bookmark_remove`（`bookmarks.ts`） |
 | 出る条件 | 表示の切替が「チャット」のとき（Claude Code の既定） |
@@ -220,7 +220,7 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 | `pane.chat.tray` | いま動いているもの | 表示 | 行を押す → 会話のその呼出へスクロール | 作業中・サブエージェント・バックグラウンドの作業があるとき。応答が終わってもバックグラウンドで動いていれば「応答は完了・バックグラウンドでn件実行中」。行ごとの印は付けない（DEC-20261212-background-work-wording） |
 | `pane.chat.jump` | 「↓ 最新へ」 | ボタン | 押す → 最下部へ | 最下部にいないとき |
 | `pane.chat.drop` | 「添付」 | 表示 | ファイルを落とす → 入力欄の添付へ | 稼働中にファイルを持ってきたとき |
-| `pane.chat.file-choose` | 「… の候補（n件）」 | ダイアログ | 候補を押す → 開く | ファイルの参照に候補が複数あるとき（`sessions/fileLink.tsx` › `useFileLink`。作業フォルダにない参照はリンクにしない。DEC-20261127-open-chat-file-refs・DEC-20261128-link-only-existing-files・DEC-20261129-file-viewers） |
+| `pane.chat.file-choose` | 「… の候補（n件）」 | ダイアログ | 候補を押す → 開く | ファイルの参照に候補が複数あるとき（`sessions/chat/fileLink.tsx` › `useFileLink`。作業フォルダにない参照はリンクにしない。DEC-20261127-open-chat-file-refs・DEC-20261128-link-only-existing-files・DEC-20261129-file-viewers） |
 
 ### 承認カード（Approval card） `pane.approval`
 
@@ -262,7 +262,7 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ChatView.tsx` › `Composer`（目印：`.composer`）。モデル・権限モードは `SessionControls.tsx`、円は `context/CtxMeter.tsx`、↑↓ の履歴は `promptHistory.ts` |
+| コード | `Composer.tsx` › `Composer`（目印：`.composer`）。モデル・権限モードは `SessionControls.tsx`、円は `context/CtxMeter.tsx`、↑↓ の履歴は `promptHistory.ts` |
 | 部品 | `ui.ComposerAddButton`・`ui.SendButton`・`ui.StopButton`・`ui.Spinner`・`comments/Comments.tsx` › `CommentChips` |
 | データ | `session_send_prompt`・`session_attachment_*`・`session_slash_commands`・`session_subagents`・`prompt_suggestion_get`・`session_mode_get`・`session_mode_set` |
 | 出る条件 | 稼働中のとき。終わったセッションでは出さず、円だけを右下に残す |
@@ -480,7 +480,7 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ChangesPanel.tsx` の `head`、`projects/TaskArchive.tsx` › `TaskArchiveActions` |
+| コード | `ChangesPanel.tsx` の `head`、`tasks/TaskArchive.tsx` › `TaskArchiveActions` |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |

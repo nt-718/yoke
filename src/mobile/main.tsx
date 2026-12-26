@@ -3,9 +3,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./mobile.css";
 import { lang, useLang } from "../shared/i18n";
-import { setTransport } from "../shared/ipc";
-import { DEFAULT_PALETTE, OPACITY_DEFAULT } from "../shared/palette";
-import { applyAppearanceToDocument, systemPrefersLight } from "../shared/theme";
+import { setTransport } from "../shared/api/ipc";
+import { DEFAULT_PALETTE, OPACITY_DEFAULT } from "../shared/theme/palette";
+import { applyAppearanceToDocument, systemPrefersLight } from "../shared/theme/theme";
 import { httpTransport } from "./http";
 import { MobileApp } from "./MobileApp";
 

@@ -2,14 +2,14 @@
 // エディタやターミナルアプリを開かずに、テスト・git・開発サーバーをその場で扱うためのもの。
 // ペインを閉じるとシェルも終了する（実行中のプロセスがあれば確認する）。
 // エディタペイン（DEC-20261127-editor-pane）も同じ部品で表示する：ユーザーのnvim/vimを開き、閉じる前に未保存のファイルを確認する。
-import { call, errorMessage } from "../../shared/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { notifyOnFail } from "../../shared/notify";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { askTerminate } from "../../shared/confirm";
 import { Button, Pill, StatusDot } from "../../shared/ui";
 import { projectColor } from "../../shared/format";
 import { TerminalView } from "../terminal/TerminalView";
-import { ChangesPanel } from "../sessions/ChangesPanel";
+import { ChangesPanel } from "../sessions/changes/ChangesPanel";
 import { SideBody } from "./SideBody";
 import * as L from "./layout";
 import { PaneTools, type PaneCtx } from "./PaneTools";

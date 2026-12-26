@@ -1,9 +1,9 @@
 // テーマ（複数リポジトリの作業単位、DEC-20261126-themes）：作成（リポジトリとブランチを選ぶ→作成内容を確認→作成）・一覧・読み込み・片付け。
 // 構成は secretary theme と同じ（<作成先>/<名前>/ に各リポジトリのworktree・config/TASK.md・CLAUDE.md・.code-workspace）。
 import { useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
 import { Branch, Button, Card, Empty, ErrorBox, Field, Hint, KV, Loading, Modal, Pill, Toggle } from "../../shared/ui";
 import { fmtRelative } from "../../shared/format";
 import { OpenInMenu } from "../workspace/PaneTools";

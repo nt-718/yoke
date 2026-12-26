@@ -1,7 +1,7 @@
 // セッションの「詳細」に出す文脈の振り返り（DEC-20261205-context-review）：起動時・見積もり・最大・圧縮、読まれた指示ファイル、大きかったツールの出力。
 // analysis のときは会話ログの分析（DEC-20261212-context-trend-analysis）も出す（入力欄の右下の内訳の「分析」から開く）。
-import { call } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { KV } from "../../shared/ui";
 import { fmtTokens } from "../../shared/format";
 import { tr } from "../../shared/i18n";

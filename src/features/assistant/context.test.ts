@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyLabel, contextLine, contextTargets, insertAsk, issueAsk, launchPlace, memoryAsk, newNotes, splitProposals, stripContextLine, validModel, workAsk, type CtxNames } from "./context";
 import * as L from "../workspace/layout";
-import { withPrefix } from "../sessions/attachments";
+import { withPrefix } from "../sessions/chat/composer/attachments";
 
 describe("contextLine", () => {
   it("画面と対象のIDを1行にする", () => {

@@ -1,8 +1,8 @@
 // サイドメニュー左上のペンギン（DEC-20261202-penguin-status-icon）と、アシスタントのペンギン（DEC-20261213-assistant-penguin）。稼働中のセッション全体の状態を、動きで見せる飾り。
 // 件数・状態の文字はステータスラインとセッションの一覧にあるので、これだけに頼らせない。
 import { useEffect, useMemo, useState } from "react";
-import { call } from "../shared/ipc";
-import { useQuery } from "../shared/useQuery";
+import { call } from "../shared/api/ipc";
+import { useQuery } from "../shared/api/useQuery";
 import { labels, tr } from "../shared/i18n";
 import { BUDDY_COLS, BUDDY_ROWS, type BuddyState, type Dot, MASCOT_COLS, MASCOT_ROWS, type MascotFrame, type MascotRun, type MascotState, buddyFrames, mascotFrames, mascotState } from "./mascot";
 

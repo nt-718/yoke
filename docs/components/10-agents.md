@@ -19,7 +19,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | `{ screen: "profiles" }` |
-| コード | `src/features/profiles/Profiles.tsx` › `Profiles`・`AgentDetail`・`ProfileEditor`・`InstructionsField`・`AgentHistory`・`UsageMark`。振る舞いの例は `profiles/behaviors.ts`。解決した内容の表は `profiles/resolved.tsx` › `ResolvedTable` |
+| コード | `src/features/agents/Agents.tsx` › `Agents`・`AgentDetail`・`ProfileEditor`・`InstructionsField`・`AgentHistory`・`UsageMark`。振る舞いの例は `agents/behaviors.ts`。解決した内容の表は `agents/resolved.tsx` › `ResolvedTable` |
 | 入口 | サイドメニューの「エージェント」・g f・クイックオープン・プロジェクトの「文脈」のリンク |
 | データ | `profile_list`・`profile_template`・`profile_get`・`profile_check`・`profile_save`・`profile_archive`・`profile_restore`・`agent_usage`・`knowledge_list`・`skill_list`・`tool_list`・`settings_get`・`session_list`（`profileId`） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
@@ -66,7 +66,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Profiles.tsx` › `ProfileEditor`・`InstructionsField` |
+| コード | `Agents.tsx` › `ProfileEditor`・`InstructionsField` |
 | 部品 | `ui.Card`・`ui.Field`・`ui.Toggle`・`ui.Hint`・`ui.Markdown`・`ui.Button` |
 | 状態 | 保存しても起動済みのセッションには影響しない |
 | 関連 | DEC-20261127-agent-role-instructions・DEC-20261205-auto-compact-threshold・DEC-20261205-reinject-first-request |
@@ -114,7 +114,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Profiles.tsx` › `AgentHistory` |
+| コード | `Agents.tsx` › `AgentHistory` |
 | データ | `profile_get`・`session_list`（`profileId`・300件） |
 | 状態 | 0件は「履歴なし」 |
 

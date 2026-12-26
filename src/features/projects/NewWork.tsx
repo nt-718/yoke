@@ -6,9 +6,9 @@
 // DEC-20261128-stress-free-usability・DEC-20261212-unify-new-work：依頼文からタスク名を自動で付ける（名前だけの登録も可）。ブランチは yoke/…、分岐元は既定を使い、
 // 1行の要約で見せる（「変更」で欄を開く）。書きかけは閉じても残し、作成したときだけ消す。
 import { useEffect, useMemo, useRef, useState } from "react";
-import { call, errorMessage, newRequestId } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
-import { useUi, type NewWorkInitial } from "../../shared/store";
+import { call, errorMessage, newRequestId } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi, type NewWorkInitial } from "../../app/navigation/store";
 import { Branch, Button, ErrorBox, Field, Hint, Icon, Modal, Pill } from "../../shared/ui";
 import { workAsk } from "../assistant/context";
 import { useAssistant } from "../assistant/store";
@@ -17,8 +17,8 @@ import { quickLaunchBlockers, quickLaunchRequest } from "./quickLaunch";
 import { EMPTY_NEW_WORK, useNewWorkDraft, type NewWorkDoc, type NewWorkFields } from "./newWorkStore";
 import { StartFromFolder } from "./ProjectRepos";
 import { LaunchSelects, launchText, useLaunchContext } from "./LaunchFields";
-import { EMPTY_LAUNCH, launchPatch } from "./taskLaunch";
-import { applyPlaybook } from "../playbooks/model";
+import { EMPTY_LAUNCH, launchPatch } from "../tasks/taskLaunch";
+import { applyPlaybook } from "../library/playbooks/model";
 import { plural, tr } from "../../shared/i18n";
 
 /** 作成に使う値 */

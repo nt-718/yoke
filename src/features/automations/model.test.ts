@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { actionSummary, actionsFor, emptyForm, formFromAutomation, needsTask, nextHourLocal, requestFromForm, triggerSummary } from "./model";
-import { EMPTY_LAUNCH } from "../projects/taskLaunch";
+import { EMPTY_LAUNCH } from "../tasks/taskLaunch";
 
 describe("自動化のフォーム", () => {
   it("既定は平日9時にタスクを起動", () => {

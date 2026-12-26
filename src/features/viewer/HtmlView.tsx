@@ -3,7 +3,7 @@
 // - 下ごしらえは htmlPrepare.ts（script 等を取り除き、作業フォルダの中の画像は data URL にして埋め込む）。
 // - allow-same-origin は、書き換えで読み直したときにスクロール位置を戻すため（スクリプトが動かないので文書側からは何もできない）。
 import { useEffect, useRef, useState } from "react";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { Loading } from "../../shared/ui";
 import { prepareHtml, type Prepared } from "./htmlPrepare";
 import { tr } from "../../shared/i18n";

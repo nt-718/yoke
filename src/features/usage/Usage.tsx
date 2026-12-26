@@ -1,9 +1,9 @@
 // S04 Usage：期間別の入力/出力/キャッシュ、CLI別・モデル別・プロジェクト別。アカウント履歴は別系列。
 import { useEffect, useRef, useState } from "react";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { toastError } from "../../shared/notify";
-import { useQuery } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
 import { Card, ErrorBox, Hint, Loading, Pill, StackedBars, Button } from "../../shared/ui";
 import { PageHead } from "../../app/window/PageHead";
 import { ADAPTER, addDays, fmtNum, fmtTokens, fmtUsd, sessionName, tokenTotal } from "../../shared/format";

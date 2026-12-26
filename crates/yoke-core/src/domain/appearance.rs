@@ -1,12 +1,12 @@
 //! デザイン（配色テーマ）と背景透過（DEC-20261128-color-themes-and-transparency）。純粋関数。
 //!
-//! 配色の元データは画面と同じ `src/shared/palettes.json`。Rust側では設定値の検証と、
+//! 配色の元データは画面と同じ `src/shared/theme/palettes.json`。Rust側では設定値の検証と、
 //! WebViewの描画前に当てるウィンドウの背景色にだけ使う。
 
 use serde_json::Value;
 use std::sync::OnceLock;
 
-const PALETTES_JSON: &str = include_str!("../../../../src/shared/palettes.json");
+const PALETTES_JSON: &str = include_str!("../../../../src/shared/theme/palettes.json");
 
 pub const DEFAULT_PALETTE: &str = "iceberg";
 /// 背景の不透明度の下限（これより薄いと文字が読めなくなる）

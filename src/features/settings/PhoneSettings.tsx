@@ -1,14 +1,14 @@
 // 設定の「スマホ」（DEC-20261224-phone-remote）：スマホの画面のオンオフ、スマホから開けるようにする手順（DEC-20261224-phone-over-tailscale）、端末の登録・解除。
 // 通知を受け取るかは、スマホの画面で決める（DEC-20261226-phone-alerts）。登録の許可・解除は、この画面の操作だけ（スマホ・yoke-cli からはできない）。
 import { useEffect } from "react";
-import { call, errorMessage } from "../../shared/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { askConfirm } from "../../shared/confirm";
 import { fmtRelative } from "../../shared/format";
 import { tr } from "../../shared/i18n";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { notifyOnFail } from "../../shared/notify";
 import { Button, Card, CopyButton, ErrorBox, Hint, Toggle } from "../../shared/ui";
-import { useQuery } from "../../shared/useQuery";
+import { useQuery } from "../../shared/api/useQuery";
 import { TextSetting } from "./TextSetting";
 
 interface RemoteStatus {
