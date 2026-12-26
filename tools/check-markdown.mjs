@@ -4,7 +4,7 @@ import GithubSlugger from "github-slugger";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { extractCommands } from "./lib/doc-model.mjs";
+import { readCommands } from "./lib/doc-model.mjs";
 import { validateDecisions } from "./lib/decisions.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -86,7 +86,7 @@ export function validateMarkdown(root) {
 }
 
 export function validateIpcDescriptions(root) {
-  const commands = new Map(extractCommands(readFileSync(join(root, "src-tauri/src/lib.rs"), "utf8")).map((c) => [c.name, c]));
+  const commands = new Map(readCommands(root).map((c) => [c.name, c]));
   const document = readFileSync(join(root, "docs/14-ipc-contract.md"), "utf8").split("## CLI（")[0];
   const failures = [];
   for (const [index, line] of document.split("\n").entries()) {

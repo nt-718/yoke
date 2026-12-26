@@ -24,6 +24,18 @@ tauri::generate_handler![example, native]`;
   assert.throws(() => extractCommands(source.replace("example, native]", "missing]")), /no parsed signature/);
 });
 
+test("Tauri registration resolves module paths, source lines and unique command names", () => {
+  const registry = "tauri::generate_handler![commands::tabs::open]";
+  const source = "\n#[tauri::command(async)]\npub(crate) fn open(tab_id: String) -> Cmd {}";
+  const modules = { "commands/tabs.rs": source };
+  const [cmd] = extractCommands(registry, modules);
+  assert.deepEqual([cmd.name, cmd.file, cmd.line, cmd.args[0].name], ["open", "commands/tabs.rs", 2, "tabId"]);
+  assert.throws(() => extractCommands(registry.replace("tabs", "other"), modules), /no parsed signature/);
+  assert.throws(() => extractCommands(registry.replace("]", ", open]"), modules), /Duplicate registered/);
+  assert.throws(() => extractCommands(registry, { ...modules, "commands/other.rs": source }), /Duplicate Tauri/);
+  assert.throws(() => extractCommands("tauri::generate_handler![]", modules), /Unregistered/);
+});
+
 test("heading slugs include Japanese, inline code, and duplicate suffixes", () => {
   assert.deepEqual([...anchors("# ER図\n## `run_id` と保存\n## 重複\n## 重複\n")], ["er図", "run_id-と保存", "重複", "重複-1"]);
 });

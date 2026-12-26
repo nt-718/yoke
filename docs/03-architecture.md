@@ -59,7 +59,7 @@ src/
   features/                   各画面・ワークスペース・チャット・端末
   mobile/                     スマホの画面・HTTP通信
   shared/                     api/・ui/・notifications/・theme/・i18n/。デスクトップ専用の app/ や features/ に依存しない
-src-tauri/src/                Tauriコマンド・Channel・通知・メニュー
+src-tauri/src/                lib.rs で起動と登録、commands/ でIPCを処理、window.rs で外観・メニュー・終了を管理
 crates/
   yoke-core/src/
     app/                      Coreとユースケース。sessions/・git/・maintenance/・control/ に機能別の処理

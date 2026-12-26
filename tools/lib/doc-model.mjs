@@ -15,31 +15,48 @@ export function splitParameters(text) {
   return out.map((part) => part.trim()).filter(Boolean);
 }
 
-export function extractCommands(source) {
+export function readCommands(root) {
+  const src = join(root, "src-tauri/src");
+  const modules = {};
+  for (const file of readdirSync(join(src, "commands")).filter((name) => name.endsWith(".rs"))) {
+    modules["commands/" + file] = readFileSync(join(src, "commands", file), "utf8");
+  }
+  return extractCommands(readFileSync(join(src, "lib.rs"), "utf8"), modules);
+}
+
+export function extractCommands(source, modules = {}) {
   const declared = new Map();
   const patterns = [
     /command!\(\s*([a-z]\w*)\s*\(([^)]*)\)/g,
-    /#\[tauri::command(?:\([^\]]*\))?\]\s*(?:pub\s+)?(?:async\s+)?fn\s+(\w+)\s*\(([^)]*)\)/g,
+    /#\[tauri::command(?:\([^\]]*\))?\]\s*(?:pub(?:\(crate\))?\s+)?(?:async\s+)?fn\s+(\w+)\s*\(([^)]*)\)/g,
   ];
-  for (const pattern of patterns) {
-    for (const match of source.matchAll(pattern)) {
-      const args = splitParameters(match[2]).map((part) => {
-        const m = part.match(/^(\w+)\s*:\s*([\s\S]+)$/);
-        if (!m) throw new Error(`Unsupported Rust parameter in ${match[1]}: ${part}`);
-        return { name: camelCase(m[1]), type: m[2].replace(/\s+/g, " ").trim(), optional: /^Option\s*</.test(m[2]) };
-      }).filter(({ type }) => !/^(?:State\s*<|AppHandle\b)/.test(type));
-      if (declared.has(match[1])) throw new Error(`Duplicate Tauri command: ${match[1]}`);
-      declared.set(match[1], { name: match[1], args, line: source.slice(0, match.index).split("\n").length });
+  for (const [file, code] of Object.entries({ "lib.rs": source, ...modules })) {
+    const prefix = file === "lib.rs" ? "" : file.replace(/(?:\/mod)?\.rs$/, "").replaceAll("/", "::") + "::";
+    for (const pattern of patterns) {
+      for (const match of code.matchAll(pattern)) {
+        const args = splitParameters(match[2]).map((part) => {
+          const m = part.match(/^(\w+)\s*:\s*([\s\S]+)$/);
+          if (!m) throw new Error(`Unsupported Rust parameter in ${match[1]}: ${part}`);
+          return { name: camelCase(m[1]), type: m[2].replace(/\s+/g, " ").trim(), optional: /^Option\s*</.test(m[2]) };
+        }).filter(({ type }) => !/^(?:State\s*<|AppHandle\b)/.test(type));
+        if (declared.has(match[1])) throw new Error(`Duplicate Tauri command: ${match[1]}`);
+        declared.set(match[1], { name: match[1], args, file, path: prefix + match[1], line: code.slice(0, match.index).split("\n").length });
+      }
     }
   }
   const registration = source.match(/tauri::generate_handler!\[([\s\S]*?)\]/);
   if (!registration) throw new Error("Tauri generate_handler list not found");
-  const names = registration[1].replace(/\/\/[^\n]*/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+  const paths = registration[1].replace(/\/\/[^\n]*/g, "").split(",").map((s) => s.trim()).filter(Boolean);
+  const names = paths.map((path) => path.split("::").at(-1));
   if (new Set(names).size !== names.length) throw new Error("Duplicate registered command");
-  return names.map((name) => {
-    if (!declared.has(name)) throw new Error(`Registered command has no parsed signature: ${name}`);
-    return declared.get(name);
-  }).sort((a, b) => a.name.localeCompare(b.name));
+  const commands = names.map((name, i) => {
+    const command = declared.get(name);
+    if (command?.path !== paths[i]) throw new Error("Registered command has no parsed signature: " + paths[i]);
+    declared.delete(name);
+    return command;
+  });
+  if (declared.size) throw new Error("Unregistered Tauri commands: " + [...declared.keys()].join(", "));
+  return commands.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function commandArguments(command) {
@@ -47,10 +64,10 @@ export function commandArguments(command) {
 }
 
 export function commandDocument(root) {
-  const commands = extractCommands(readFileSync(join(root, "src-tauri/src/lib.rs"), "utf8"));
-  const lines = ["# Tauri公開コマンドの引数", "", "`npm run docs:generate` で `src-tauri/src/lib.rs` の登録一覧・シグネチャから生成する。直接編集しない。", "", "画面から渡すキーはcamelCase。型はRustの宣言に従い、`?`（Option）は省略可能。AppHandle・Stateはホストが注入するため引数に含めない。Valueの中身・結果・権限は [IPC契約](../14-ipc-contract.md) を参照。", "", `公開コマンド：${commands.length}件。`, "", "| コマンド | JavaScriptから渡す引数（型はRust表記） | 実装 |", "| --- | --- | --- |"];
+  const commands = readCommands(root);
+  const lines = ["# Tauri公開コマンドの引数", "", "`npm run docs:generate` で `src-tauri/src/lib.rs` の登録一覧と `src-tauri/src/commands/` の宣言から生成する。直接編集しない。", "", "画面から渡すキーはcamelCase。型はRustの宣言に従い、`?`（Option）は省略可能。AppHandle・Stateはホストが注入するため引数に含めない。Valueの中身・結果・権限は [IPC契約](../14-ipc-contract.md) を参照。", "", `公開コマンド：${commands.length}件。`, "", "| コマンド | JavaScriptから渡す引数（型はRust表記） | 実装 |", "| --- | --- | --- |"];
   lines.splice(6, 0, "## 引数と意味を使い分ける", "", "![画面からコマンドを呼び、結果と変更通知を受け取る](../diagrams/ipc-request.svg)", "", "この一覧は名前・引数・実装位置をコードから照合するための資料です。操作の意味・結果・権限はIPC契約を読み、変更通知の後はsnapshotを再取得します。", "", "## コマンドの一覧", "");
-  for (const command of commands) lines.push(`| \`${command.name}\` | \`${commandArguments(command)}\` | [Rust](../../src-tauri/src/lib.rs#L${command.line}) |`);
+  for (const command of commands) lines.push(`| \`${command.name}\` | \`${commandArguments(command)}\` | [Rust](../../src-tauri/src/${command.file}#L${command.line}) |`);
   return lines.join("\n") + "\n";
 }
 
