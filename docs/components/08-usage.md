@@ -19,7 +19,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | `{ screen: "usage" }` |
-| コード | `src/features/usage/Usage.tsx` › `Usage`・`GroupTable`・`AccountHistory`。日別のグラフと利用枠は `features/dashboard/Dashboard.tsx` › `DailyChart`・`QuotaList`。Rust は `crates/yoke-core/src/app/usage.rs` › `usage_query` |
+| コード | `src/features/usage/Usage.tsx` › `Usage`・`GroupTable`・`AccountHistory`。日別のグラフと利用枠は `src/features/usage/UsageCharts.tsx` › `DailyChart`・`QuotaList`。Rust は `crates/yoke-core/src/app/usage.rs` › `usage_query` |
 | 入口 | サイドメニューの「使用量」・g u・クイックオープン |
 | データ | `project_list`・`usage_query`（期間・プロジェクト・CLI・モデル）・`quota_list`・`codex_account_refresh` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
@@ -61,9 +61,9 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Usage.tsx` › `Usage` の `.metrics`（共有の `MetricCard` は使わず、同じクラスで直に描く） |
+| コード | `Usage.tsx` › `Usage` の `.metrics`。`metrics.ts` › `usageMetrics` と共有の `MetricCard` |
 | データ | `usage_query` の `total` |
-| 状態 | 値がなければ「未取得」 |
+| 状態 | ホバーで取得元・範囲・計測件数・品質を示す。部分計測はバッジ、値がなければ「未取得」 |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Dashboard.tsx` › `DailyChart`、グラフは `ui.StackedBars` |
+| コード | `UsageCharts.tsx` › `DailyChart`、グラフは `ui.StackedBars` |
 | データ | `usage_query` の `daily`・`coverage` |
 | 状態 | 計測がなければ「計測なし」 |
 
@@ -98,7 +98,7 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `usage.group.cli` | 「CLI」の表（入力・出力・合計・推定費用） | 表示 | — | 推定費用の列は値があるときだけ |
+| `usage.group.cli` | 「CLI」の表（入力・キャッシュ読取・キャッシュ書込・出力・合計・推定費用） | 表示 | — | 推定費用の列は値があるときだけ |
 | `usage.group.model` | 「モデル」の表 | 表示 | — | 同上 |
 | `usage.group.project` | 「プロジェクト」の表 | 表示 | — | 同上 |
 
@@ -112,7 +112,7 @@
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `usage.sessions.title` | 「セッション」 | 表示 | ホバー → 観測した日に計上し、途中から計測したものはそれ以前を補わないこと | |
-| `usage.sessions.row` | セッションの行（「タスク」「CLI」「モデル」「入力」「キャッシュ読取」「出力」「合計」「推定費用」） | 行 | 押す → そのセッション | 合計が出せなければ「一部」。推定費用の列は値があるときだけ |
+| `usage.sessions.row` | セッションの行（「タスク」「CLI」「モデル」「入力」「キャッシュ読取」「キャッシュ書込」「出力」「合計」「推定費用」） | 行 | 押す → そのセッション | 合計が出せなければ「一部」。推定費用の列は値があるときだけ |
 
 ### アカウント履歴（Account history） `usage.account`
 
@@ -130,7 +130,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Dashboard.tsx` › `QuotaList` |
+| コード | `UsageCharts.tsx` › `QuotaList` |
 | データ | `quota_list`・`codex_account_refresh` |
 | 状態 | 取れていなければ「未取得」（ホバー → 取得元） |
 
@@ -146,6 +146,6 @@
 書いていて見つけたものです。直すかどうかは未決です。
 
 - [x] **1. 「取得」の失敗の文の作り方が違う**（DEC-20261212-toast-failed-actions で直した。`toastError` で `errorMessage(e)` の文を出す）。利用枠の「取得」は `e.message` をトーストに出す。ほかの画面は `errorMessage(e)` を使う。IPC のエラーに `message` がないと、空か「undefined」と出るおそれがある。
-- [ ] **2. 合計のカードが共有の部品を使っていない**。ダッシュボードは `MetricCard`（取得元・範囲・品質のホバー、部分計測・古い値のバッジ）を使う。使用量の合計は同じ見た目を直に描き、取得元・品質を出さない。
-- [ ] **3. 表ごとに出す列が違う**。合計はキャッシュ書込まで出す。セッションの表はキャッシュ読取だけ、CLI・モデル・プロジェクトの表はキャッシュの列がない。docs/02 S04 は「入力/出力/キャッシュ」を並べるとしている。
+- [x] **2. 合計のカードが共有の部品を使っていない**。6枚とも共通のカードで取得元・範囲・計測状況・品質を示す（DEC-20261226-screen-consistency）。
+- [x] **3. 表ごとに出す列が違う**。内訳とセッションの表で入力・キャッシュ読取・キャッシュ書込・出力・合計の列を共通化した（DEC-20261226-screen-consistency）。
 - [x] **4. 日付の基準**（DEC-20261212-today-by-timezone で直した。既定の日付も設定のタイムゾーンで決める）。開始日・終了日の既定は Mac の日付（`localDate`）で決め、集計は設定のタイムゾーンで数える（02-dashboard.md 点検メモ 10 と同じ）。

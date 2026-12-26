@@ -251,14 +251,11 @@ impl Core {
         )
     }
 
-    pub fn dashboard_query(&self, req: &Value) -> Result<Value> {
-        let r = parse_range(self, req)?;
-        let f = req.get("filters").cloned().unwrap_or(json!({}));
-        let project = f.get("projectId").and_then(Value::as_str);
-        let adapter = f.get("adapter").and_then(Value::as_str);
-        let model = f.get("model").and_then(Value::as_str);
-        let tz_name = r.tz.name();
-
+    fn work_overview(
+        &self,
+        project: Option<&str>,
+        adapter: Option<&str>,
+    ) -> Result<(Value, Vec<Value>)> {
         // 対応待ちは、件数と一覧を同じ対象（開いている承認・入力）・同じ絞り込み（プロジェクト・CLI）で出す（DEC-20261212-dashboard-waiting-consistency）
         let attention_items = self.attention_open_filtered(project, adapter)?;
         let (live, review): (i64, i64) = self.db.with(|c| {
@@ -278,9 +275,50 @@ impl Core {
             Ok((live, rev))
         })?;
 
-        let (parts, cost, days) = self.rollup_sum(&r, tz_name, project, adapter, model)?;
-        let (cats, d) = parts_sum(&parts);
-        let coverage = self.coverage(&r, project, adapter, model)?;
+        let kpis = json!({
+            "liveRuns": metric_card(Some(live as f64), "count", "reported", tr!("yokeのプロセス管理", "yoke process management"), tr!("このMac", "This Mac"), "complete", "available", vec![]),
+            "attention": metric_card(Some(attention_items.len() as f64), "count", "reported", tr!("CLI からの承認・入力の要求（hooks）", "Approval and input requests from the CLI (hooks)"), tr!("このMac", "This Mac"), tr!("計測の「承認待ち・応答終了」がオンのセッションのみ", "Only sessions with “Approval requests and finished responses” measurement on"), "available", vec![tr!("計測の「承認待ち・応答終了」がオフのセッションの承認待ちは検知できません", "Approval requests can't be detected in sessions with “Approval requests and finished responses” measurement off").into()]),
+            "reviewTasks": metric_card(Some(review as f64), "count", "reported", tr!("タスク（ユーザーが設定）", "Tasks (set by the user)"), tr!("プロジェクト・CLI", "Project and CLI"), "complete", "available", vec![]),
+        });
+        Ok((kpis, attention_items))
+    }
+
+    pub fn dashboard_query(&self, req: &Value) -> Result<Value> {
+        let r = parse_range(self, req)?;
+        let f = req.get("filters").cloned().unwrap_or(json!({}));
+        let project = f.get("projectId").and_then(Value::as_str);
+        let adapter = f.get("adapter").and_then(Value::as_str);
+        let model = f.get("model").and_then(Value::as_str);
+        let (kpis, attention) = self.work_overview(project, adapter)?;
+        // 作業一覧はアーカイブしたタスクのセッションを除く（DEC-20261127-archive-instead-of-status）
+        let mut sessions =
+            self.session_list(&json!({ "projectId": project, "hideArchived": true }))?;
+        sessions.retain(|s| {
+            let started = s["startedAt"].as_str().unwrap_or("");
+            let ended = s["endedAt"].as_str();
+            let live = matches!(
+                s["processState"].as_str(),
+                Some("starting" | "running" | "stopping")
+            );
+            let overlaps =
+                started < r.end_utc.as_str() && ended.is_none_or(|e| e >= r.start_utc.as_str());
+            (live || overlaps)
+                && adapter.is_none_or(|a| s["adapter"] == a)
+                && model.is_none_or(|m| s["modelLabel"] == m)
+        });
+        // 再開（同じセッションの新しいrun）を別の行にしない（DEC-20261130-resumed-runs-one-row）
+        let sessions = group_runs_by_session(sessions);
+        Ok(json!({ "kpis": kpis, "sessions": sessions, "attention": attention }))
+    }
+
+    /// 制御ソケットの usage_summary は従来の作業件数・使用量・利用枠を返す。セッション一覧は不要。
+    pub(super) fn usage_summary(&self, req: &Value) -> Result<Value> {
+        let r = parse_range(self, req)?;
+        let project = req.pointer("/filters/projectId").and_then(Value::as_str);
+        let (mut kpis, _) = self.work_overview(project, None)?;
+        let (parts, cost, _) = self.rollup_sum(&r, r.tz.name(), project, None, None)?;
+        let (_, d) = parts_sum(&parts);
+        let coverage = self.coverage(&r, project, None, None)?;
         let measured = coverage["measured"].as_i64().unwrap_or(0);
         let total_runs = coverage["runs"].as_i64().unwrap_or(0);
         let cov_label = trf!(
@@ -333,38 +371,12 @@ impl Core {
                 .into(),
             ],
         );
-        // 作業一覧はアーカイブしたタスクのセッションを除く（DEC-20261127-archive-instead-of-status）
-        let mut sessions =
-            self.session_list(&json!({ "projectId": project, "hideArchived": true }))?;
-        sessions.retain(|s| {
-            let started = s["startedAt"].as_str().unwrap_or("");
-            let ended = s["endedAt"].as_str();
-            let live = matches!(
-                s["processState"].as_str(),
-                Some("starting" | "running" | "stopping")
-            );
-            let overlaps =
-                started < r.end_utc.as_str() && ended.is_none_or(|e| e >= r.start_utc.as_str());
-            (live || overlaps)
-                && adapter.is_none_or(|a| s["adapter"] == a)
-                && model.is_none_or(|m| s["modelLabel"] == m)
-        });
-        // 再開（同じセッションの新しいrun）を別の行にしない（DEC-20261130-resumed-runs-one-row）
-        let sessions = group_runs_by_session(sessions);
+        kpis["tokens"] = tokens;
+        kpis["cost"] = cost_card;
         Ok(json!({
-            "range": { "from": r.from.to_string(), "to": r.to.to_string(), "timezone": tz_name, "startUtc": r.start_utc, "endUtc": r.end_utc },
-            "kpis": {
-                "liveRuns": metric_card(Some(live as f64), "count", "reported", tr!("yokeのプロセス管理", "yoke process management"), tr!("このMac", "This Mac"), "complete", "available", vec![]),
-                "attention": metric_card(Some(attention_items.len() as f64), "count", "reported", tr!("CLI からの承認・入力の要求（hooks）", "Approval and input requests from the CLI (hooks)"), tr!("このMac", "This Mac"), tr!("計測の「承認待ち・応答終了」がオンのセッションのみ", "Only sessions with “Approval requests and finished responses” measurement on"), "available", vec![tr!("計測の「承認待ち・応答終了」がオフのセッションの承認待ちは検知できません", "Approval requests can't be detected in sessions with “Approval requests and finished responses” measurement off").into()]),
-                "reviewTasks": metric_card(Some(review as f64), "count", "reported", tr!("タスク（ユーザーが設定）", "Tasks (set by the user)"), tr!("プロジェクト・CLI", "Project and CLI"), "complete", "available", vec![]),
-                "tokens": tokens,
-                "cost": cost_card,
-            },
-            "tokens": { "categories": cats, "derived": d },
-            "daily": days,
+            "range": { "from": r.from.to_string(), "to": r.to.to_string(), "timezone": r.tz.name(), "startUtc": r.start_utc, "endUtc": r.end_utc },
+            "kpis": kpis,
             "coverage": coverage,
-            "sessions": sessions,
-            "attention": attention_items,
             "quotas": self.quota_cards()?,
             "filtersNotApplied": { "quotas": tr!("アカウント全体の値（絞り込み対象外）", "For the whole account (not filtered)") },
         }))

@@ -1,6 +1,7 @@
 // S07 エージェント（内部名はプロファイル）：名前・振る舞い（役割の指示。AGENT.md相当）・CLI・モデル・追加引数・連携。
 // 「誰がやるか」（働き方・話し方）を決めて起動時に選ぶ。プロジェクトの決まり・スキルはリポジトリから読み、エージェントに持たせるのは例外（DEC-20261219-agents-behavior-knowledge-project）。役割の指示はそのセッションだけに渡し、リポジトリへ書き込まない（DEC-20261127-agent-role-instructions）。
 // 保存時に不明なフラグと対象CLI差分を表示。
+import { ModelInput } from "./ModelInput";
 import { PermissionNotes, splitIssues } from "../../shared/PermissionNotes";
 import { useEffect, useState } from "react";
 import { call, errorMessage } from "../../shared/api/ipc";
@@ -311,9 +312,7 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
             <option value="codex">Codex</option>
           </select>
         </Field>
-        <Field label={tr("モデル", "Model")}>
-          <input value={cfg.model ?? ""} onChange={(e) => set({ model: e.target.value })} placeholder={defaultModel || tr("CLIの既定", "CLI default")} />
-        </Field>
+        <ModelInput value={cfg.model ?? ""} onChange={(model) => set({ model })} defaultModel={defaultModel} codex={cfg.adapter === "codex"} />
       </div>
       <Field label={tr("追加の引数", "Additional arguments")} hint={tr("1行に1つ。秘密の値は保存できません", "One per line. Secret values can't be saved")}>
         <textarea rows={3} value={argvText} onChange={(e) => { setArgvText(e.target.value); setCheck(null); }} />

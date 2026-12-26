@@ -4,7 +4,7 @@
 // Shift+Tab を1回ずつ送り、着地を確かめながら目的のモードまで進める（session_mode_set / session_mode_get）。
 // 着地は、CLIが知らせるモードの変化（OpenTelemetry のイベント。DEC-20261202-confirm-mode-switch）か、会話ログのモードの行で確かめる。
 
-import { MODEL_ALIASES } from "../assistant/context";
+import { MODEL_ALIASES } from "../../shared/models";
 import { tr } from "../../shared/i18n";
 
 export interface ModeInfo {

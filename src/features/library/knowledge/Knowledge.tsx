@@ -7,6 +7,7 @@ import { useUi } from "../../../app/navigation/store";
 import { askDiscard } from "../../../shared/confirm";
 import { sameFields, useDrafts, useViewState } from "../../../shared/drafts";
 import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs, Toggle } from "../../../shared/ui";
+import { LibraryActions } from "../LibraryActions";
 import { PageHead } from "../../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, KNOWLEDGE_KIND, SCOPE, VERIFICATION, fmtRelative, fmtTime, shortHash } from "../../../shared/format";
 import { tr } from "../../../shared/i18n";
@@ -59,12 +60,7 @@ export function Knowledge({ group, head }: { group: KnowledgeGroup; head: ReactN
         <Button variant="ghost" title={tr("選んだルール・メモリをまとめて、端末へ貼り付けます", "Pastes the selected rules and memory into a terminal together")} onClick={() => setPackOpen(true)}>
           {tr("パック", "Pack")}
         </Button>
-        <Button title={tr("既存のファイルを参照します（コピーしません）", "References an existing file (doesn't copy it)")} onClick={() => setNativeOpen(true)}>
-          {tr("登録", "Register")}
-        </Button>
-        <Button variant="primary" icon="plus" onClick={() => setSel("new")}>
-          {drafts[`knowledge:new:${group}`] ? tr("作成中", "Draft") : tr("作成", "Create")}
-        </Button>
+        <LibraryActions registerTitle={tr("既存のファイルを参照します（コピーしません）", "References an existing file (doesn't copy it)")} onRegister={() => setNativeOpen(true)} onCreate={() => setSel("new")} drafting={!!drafts[`knowledge:new:${group}`]} />
       </PageHead>
       <div className="three">
         <div>

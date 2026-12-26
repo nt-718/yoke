@@ -1,3 +1,8 @@
+/* 列が増えても、狭いペインで分類名やタスク名が消えないようにする。 */
+.usage-tokens td.fill {
+  min-width: 8em;
+}
+
 /* ---- charts（ブロック文字の積み上げ棒） ---- */
 .chart {
   overflow-x: auto;

@@ -8,6 +8,7 @@ import { askDiscard } from "../../../shared/confirm";
 import { useDrafts, useViewState } from "../../../shared/drafts";
 import { AVAIL_TONE, availSummary } from "./availability";
 import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs } from "../../../shared/ui";
+import { LibraryActions } from "../LibraryActions";
 import { PageHead } from "../../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, fmtRelative, fmtTime, shortHash } from "../../../shared/format";
 import { fileKindOf } from "../../viewer/model";
@@ -39,25 +40,22 @@ export function Skills({ head }: { head: ReactNode }) {
     <div className="content content-three">
       <PageHead>
         {head}
-            <Button icon="refresh" title={tr("再読み込み", "Reload")} onClick={() => call("skill_scan").then(() => toast("success", tr("再読み込みしました", "Reloaded"))).catch((e) => toast("error", errorMessage(e)))} />
-            <Button
-              variant="ghost"
-              title={tr("yoke-cli の使い方（コマンド・JSONの形・承認を代行しないこと）を書いたスキル。追加後に配置先を選んで CLI へ配置します", "A skill describing how to use yoke-cli (commands, JSON format, and not approving on your behalf). After adding it, choose where to deploy it")}
-              onClick={() =>
-                call<{ id: string; created: boolean }>("skill_install_bundled")
-                  .then((r) => {
-                    setSel(r.id);
-                    toast("success", r.created ? tr("yoke-cli のスキルを追加しました。配置先を選んでください", "Added the yoke-cli skill. Choose where to deploy it") : tr("yoke-cli のスキルは追加済みです", "The yoke-cli skill is already added"));
-                  })
-                  .catch((e) => toast("error", errorMessage(e)))
-              }
-            >
-              yoke-cli
-            </Button>
-            <Button title={tr("SKILL.md のあるフォルダを参照します（移動・変更しません）", "References a folder containing SKILL.md (doesn't move or change it)")} onClick={() => setSrcOpen(true)}>{tr("登録", "Register")}</Button>
-            <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-              {tr("作成", "Create")}
-            </Button>
+        <Button variant="ghost" icon="refresh" title={tr("再読み込み", "Reload")} onClick={() => call("skill_scan").then(() => toast("success", tr("再読み込みしました", "Reloaded"))).catch((e) => toast("error", errorMessage(e)))} />
+        <Button
+          variant="ghost"
+          title={tr("yoke-cli の使い方（コマンド・JSONの形・承認を代行しないこと）を書いたスキル。追加後に配置先を選んで CLI へ配置します", "A skill describing how to use yoke-cli (commands, JSON format, and not approving on your behalf). After adding it, choose where to deploy it")}
+          onClick={() =>
+            call<{ id: string; created: boolean }>("skill_install_bundled")
+              .then((r) => {
+                setSel(r.id);
+                toast("success", r.created ? tr("yoke-cli のスキルを追加しました。配置先を選んでください", "Added the yoke-cli skill. Choose where to deploy it") : tr("yoke-cli のスキルは追加済みです", "The yoke-cli skill is already added"));
+              })
+              .catch((e) => toast("error", errorMessage(e)))
+          }
+        >
+          yoke-cli
+        </Button>
+        <LibraryActions registerTitle={tr("SKILL.md のあるフォルダを参照します（移動・変更しません）", "References a folder containing SKILL.md (doesn't move or change it)")} onRegister={() => setSrcOpen(true)} onCreate={() => setCreating(true)} />
       </PageHead>
       <div className="three">
         <div>

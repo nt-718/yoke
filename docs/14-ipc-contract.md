@@ -92,7 +92,8 @@ type CommandResult<T> =
 | unit_list / unit_import | projectId / projectId, slug | テーマ（リポジトリ・ブランチ・今やる1件・稼働数）と、作成先にある未登録のテーマ。importはtheme.jsonのクローンがこのプロジェクトのリポジトリで、フォルダがそのworktreeの場合だけ登録 |
 | unit_move_targets / unit_move | id / id, projectId | 作業フォルダの正本のクローンをすべて含むほかのプロジェクト / 登録先だけを移す（ファイルは変えない。稼働中は拒否。元の既定を外し、先に既定がなければ既定にする） |
 | unit_check_remove / unit_remove | id / id | 稼働中のセッション・シェル、未コミット、未pushがあれば片付けない。worktreeを--forceなしで外し、残りを `.archive` へ移す。ブランチは残す |
-| dashboard_query / usage_query | request / request | 出典/coverage付き集計 |
+| dashboard_query | request | kpis（liveRuns・attention・reviewTasks）・attention（承認と入力）・sessions（セッションごとの使用量を含む）。期間指定はセッションの絞り込みに使う |
+| usage_query | request | 期間・合計・日別・CLI別・モデル別・プロジェクト別・セッション別の使用量、計測範囲、別系列のアカウント履歴 |
 | knowledge_list / knowledge_get | filter? / id | metadata+本文+hash |
 | knowledge_save | request | revision。CONFLICTで保存しない。request に `title`・`body`・`kind`・`scopeKind` 等と `autoApply`（常に渡す）・`delivery`（always / on_demand）・`useWhen`（必要なときだけの説明、200文字まで）。更新でキーがなければ今の値（DEC-20261205-layered-knowledge） |
 | knowledge_archive | id, expectedRevision, archived | 原本削除ではない |

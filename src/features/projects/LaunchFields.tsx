@@ -1,12 +1,13 @@
 // タスクの起動の設定（DEC-20261205-task-agent-model-mode）の欄：エージェント・モデル・権限モード・effort（DEC-20261218-reasoning-effort）。新しい作業とタスク詳細で使う。
 // 空は「既定」。エージェントが Codex ならモデル・モードは出さない（この見直しでは Codex を対象にしない）。
+import { ModelInput } from "../agents/ModelInput";
 import { call } from "../../shared/api/ipc";
 import { useQuery } from "../../shared/api/useQuery";
 import { Field } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 import { modeLabel } from "../sessions/switchModes";
 import { skipsProjectContext, skipsProjectNote } from "../context/cliContext";
-import { EFFORT_LEVELS, LAUNCH_MODELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "../tasks/taskLaunch";
+import { EFFORT_LEVELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "../tasks/taskLaunch";
 
 export interface LaunchContext {
   /** 使われるエージェントの名前（選んだもの、なければプロジェクトの既定）。なしなら null */
@@ -53,16 +54,7 @@ export function LaunchSelects({ value, onChange, ctx }: { value: LaunchFields; o
       </Field>
       {!ctx.codex && (
         <>
-          <Field label={tr("モデル", "Model")}>
-            <select value={value.model} onChange={(e) => onChange({ ...value, model: e.target.value })}>
-              <option value="">{ctx.defaultModel ? tr(`既定（${ctx.defaultModel}）`, `Default (${ctx.defaultModel})`) : tr("既定（CLIの設定）", "Default (CLI setting)")}</option>
-              {LAUNCH_MODELS.map((m) => (
-                <option key={m} value={m}>
-                  {m}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <ModelInput value={value.model} onChange={(model) => onChange({ ...value, model })} defaultModel={ctx.defaultModel} />
           <Field label={tr("権限モード", "Permission mode")} hint={value.permissionMode === "auto" ? tr("CLIが許可するかを判断します（人の確認を待たずに進みます）。ここで選んだら「開始」はそのまま起動します", "The CLI decides on permissions (it goes ahead without waiting for you). Chosen here, Start launches right away") : undefined}>
             <select value={value.permissionMode} onChange={(e) => onChange({ ...value, permissionMode: e.target.value })}>
               <option value="">{tr("既定（CLIの設定）", "Default (CLI setting)")}</option>
