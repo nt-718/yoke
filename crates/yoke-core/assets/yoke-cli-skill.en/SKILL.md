@@ -75,6 +75,7 @@ Available only while yoke is running (requests go to the control socket yoke ope
 | `yoke-cli propose launch --task <id> [--agent <name or ID>] [--workspace …] [--prompt] [--reason <reason>] [--wait]` | Propose launching an existing task |
 | `yoke-cli propose memory --project <id> --title <title> --body …\|--body-file f [--run <runId>] [--reason <reason>] [--wait]` | Propose something worth remembering from the work (up to 4000 characters). A person edits it, chooses which agents get it, and saves it. Sessions can't save memories directly with `knowledge import` |
 | `yoke-cli proposal list [--status pending\|…] [--mine]` / `proposal get <id>` / `proposal wait <id> [--timeout seconds]` | Status of proposals (pending, applied, rejected, handed_off = edited on screen, failed, expired) |
+| `yoke-cli execution …` | Only for parent and worker sessions of a managed task, which get instructions at launch. People approve, pause, and resume on the yoke screen |
 
 ## Agent file format
 

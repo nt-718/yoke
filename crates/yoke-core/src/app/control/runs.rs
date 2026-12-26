@@ -53,6 +53,24 @@ impl Core {
         })
     }
 
+    /// run から起動するときの上限（同時稼働数と段数）。管理実行の委任でも同じものを使う
+    pub(crate) fn check_run_limits(&self, parent: &str) -> Result<()> {
+        if self.live_cli_runs() >= MAX_LIVE_RUNS {
+            return Err(AppError::denied(trf!(
+                "同時に稼働できるセッションの上限（{MAX_LIVE_RUNS}）に達しています",
+                "Reached the limit of simultaneously running sessions ({MAX_LIVE_RUNS})"
+            )));
+        }
+        let depth = self.launch_depth(parent)? + 1;
+        if depth > MAX_LAUNCH_DEPTH {
+            return Err(AppError::denied(trf!(
+                "セッションから起動できるのは{MAX_LAUNCH_DEPTH}段までです",
+                "Sessions can launch up to {MAX_LAUNCH_DEPTH} levels deep"
+            )));
+        }
+        Ok(())
+    }
+
     /// 起動（runからは同時稼働数と段数の上限を確かめ、親のrunを記録する）。
     pub(crate) fn control_launch(
         &self,
@@ -61,19 +79,7 @@ impl Core {
         plan_id: &str,
     ) -> Result<Value> {
         if let Caller::Run(parent) = caller {
-            if self.live_cli_runs() >= MAX_LIVE_RUNS {
-                return Err(AppError::denied(trf!(
-                    "同時に稼働できるセッションの上限（{MAX_LIVE_RUNS}）に達しています",
-                    "Reached the limit of simultaneously running sessions ({MAX_LIVE_RUNS})"
-                )));
-            }
-            let depth = self.launch_depth(parent)? + 1;
-            if depth > MAX_LAUNCH_DEPTH {
-                return Err(AppError::denied(trf!(
-                    "セッションから起動できるのは{MAX_LAUNCH_DEPTH}段までです",
-                    "Sessions can launch up to {MAX_LAUNCH_DEPTH} levels deep"
-                )));
-            }
+            self.check_run_limits(parent)?;
         }
         let r = self.session_launch(request_id, plan_id)?;
         if let (Caller::Run(parent), Some(run_id)) = (caller, r["runId"].as_str()) {

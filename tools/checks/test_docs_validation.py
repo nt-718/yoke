@@ -1,6 +1,7 @@
 """Regression checks for documentation/schema drift, without modifying the repository."""
 from __future__ import annotations
 
+import re
 import unittest
 from unittest.mock import patch
 
@@ -39,7 +40,7 @@ class DocumentationValidationTests(unittest.TestCase):
 
     def test_wrong_table_count_is_rejected(self):
         with self.assertRaisesRegex(AssertionError, "table count"):
-            validation.check_er_diagrams(self.db, self.document.replace("全49テーブル", "全1テーブル"), self.sources)
+            validation.check_er_diagrams(self.db, re.sub(r"全\d+テーブル", "全1テーブル", self.document), self.sources)
 
     def test_schema_dependency_is_required(self):
         real_import = __import__

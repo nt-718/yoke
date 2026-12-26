@@ -146,11 +146,14 @@ impl Core {
         self.db.restore_from(&db_file)?;
         self.remote_carry_over(remote)?;
         // 復元したDBで稼働中だったrunは、このプロセスでは管理していない
+        // 管理実行の親が読んだ位置は、復元した履歴の番号とは合わない
+        self.exec_seen.lock().clear();
         self.recover_after_restart()?;
         let _ = self.scan_external_changes();
         for e in [
             "projects",
             "tasks",
+            "executions",
             "runs",
             "knowledge",
             "skills",

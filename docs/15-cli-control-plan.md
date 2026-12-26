@@ -76,6 +76,7 @@ memo の「yoke を操作する専用エージェント」もこの上に作る�
 | `session` | `stop` `resume` | act | |
 | `session` | `wait <run> --until response_finished\|exited --timeout` | read | AI が「応答終了まで待つ」ために使う |
 | `session` | `tail <run>` | read | 会話ログ（DEC-20261126-chat-view/DEC-20261126-activity-history-per-request）の直近の発言。端末の生出力は返さない |
+| `execution` | `get` `wait` `read` / `propose` `skip` `complete` `submit` / `delegate` | read / write / act | 管理実行（DEC-20261226-task-orchestration）。親と担当のセッションだけが使う。結果は JSON |
 | `attention` | `list` | read | 承認待ちの一覧。承認そのものは CLI 本来の画面で人が行う |
 | `usage` | `summary` | read | 実測・推定・利用枠を混ぜない（既存の区別のまま） |
 | `workspace` | `open <run>` `arrange <tab\|auto\|row\|col>` | write | 画面の表示だけを変える（DEC-20261125-workspace-layout/DEC-20261127-workspace-overview-layouts） |

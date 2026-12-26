@@ -1,4 +1,5 @@
 // 画面ルーティングとクライアント表示状態（サーバーの状態はIPCで取得する）。
+import type { ManagedPolicy } from "../../features/executions/model";
 import { useNotifications, type Toast } from "../../shared/notifications/store";
 import type { Route } from "../../shared/routes";
 export type { Screen, Route } from "../../shared/routes";
@@ -38,7 +39,10 @@ export interface LaunchInitial {
   profileId: string | null;
   /** 起動ダイアログの作業場所の値（project／repo:名前／unit:ID／worktreeのID） */
   workspace: string | null;
+  /** 値を入れたもの（空なら知らせを出さない） */
   by: string;
+  /** 管理実行で始める（DEC-20261226-task-orchestration） */
+  managed?: ManagedPolicy | null;
 }
 
 const SIDEBAR_KEY = "yoke.ui.sidebarOpen";

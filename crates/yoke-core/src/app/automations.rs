@@ -78,6 +78,14 @@ fn kind_of(t: &Trigger) -> &'static str {
     }
 }
 
+fn managed_note() -> String {
+    tr!(
+        "管理実行中のタスクです",
+        "The task has an unfinished managed run"
+    )
+    .into()
+}
+
 impl Core {
     // ---- 保存 ----
 
@@ -1157,6 +1165,9 @@ impl Core {
                 None,
             ));
         }
+        if self.managed_task(task_id)?.is_some() {
+            return Ok(("skipped", managed_note(), None));
+        }
         if let Some(live) = self.live_run_of_task(task_id)? {
             match if_running {
                 IfRunning::Skip => {
@@ -1252,6 +1263,10 @@ impl Core {
                 tr!("セッションは終了しています", "The session has ended").into(),
                 None,
             ));
+        }
+        // 管理実行の親・担当は yoke が進める。ほかからの自動の依頼を混ぜない（DEC-20261226-task-orchestration）
+        if self.managed_session(&ctx.session_id)?.is_some() {
+            return Ok(("skipped", managed_note(), None));
         }
         // CLI の名前ではなく、応答の終わりを観測できるか（能力）で決める（DEC-20261212-feature-based-ui）
         if !self.run_features_of(run_id)?.send_prompt {

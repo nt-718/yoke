@@ -82,6 +82,8 @@ impl Core {
                  JOIN tasks t ON t.id=s.task_id JOIN projects p ON p.id=t.project_id
                  WHERE g.kind=?1 AND r.process_state IN ('lost','exited') AND t.archived_at IS NULL
                    AND p.kind='normal' AND p.unregistered_at IS NULL
+                   AND NOT EXISTS (SELECT 1 FROM task_executions e WHERE e.task_id=t.id AND e.state NOT IN ('completed','cancelled','failed')
+                         AND (e.parent_session_id=r.session_id OR EXISTS(SELECT 1 FROM step_attempts a WHERE a.execution_id=e.id AND a.run_id=r.id)))
                    AND NOT EXISTS (SELECT 1 FROM runs n WHERE n.session_id=r.session_id AND n.rowid > r.rowid)
                  ORDER BY r.started_at DESC LIMIT 64",
                 [KIND],
@@ -201,7 +203,7 @@ impl Core {
 }
 
 /// 確認が要る点（画面の quickLaunchBlockers と同じ条件）
-fn needs_review(plan: &Value) -> Option<String> {
+pub(crate) fn needs_review(plan: &Value) -> Option<String> {
     if let Some(w) = plan["integration"]["warnings"]
         .as_array()
         .and_then(|w| w.first())

@@ -17,6 +17,7 @@ use tauri::menu::{
 use tauri::{AppHandle, Emitter, Manager, RunEvent, State, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 use yoke_core::adapters::pty::StopMode;
+use yoke_core::app::executions::Caller as ExecutionCaller;
 use yoke_core::app::{Core, InitOptions, Mode, UiSink};
 use yoke_core::domain::profile::ProfileConfig;
 use yoke_core::domain::types::Adapter;
@@ -501,6 +502,17 @@ pub fn run() {
             commands::library::playbook_create,
             commands::library::playbook_save,
             commands::library::playbook_archive,
+            commands::executions::execution_list,
+            commands::executions::executions_waiting,
+            commands::executions::execution_get,
+            commands::executions::execution_for_run,
+            commands::executions::execution_events,
+            commands::executions::execution_artifact,
+            commands::executions::execution_start,
+            commands::executions::execution_pause,
+            commands::executions::execution_resume,
+            commands::executions::execution_cancel,
+            commands::executions::execution_decide,
             commands::library::tool_list,
             commands::library::tool_get,
             commands::library::tool_read,

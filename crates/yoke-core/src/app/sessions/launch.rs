@@ -7,12 +7,25 @@ impl Core {
             request_id,
             "session_launch",
             &json!({ "planId": plan_id }),
-            || self.launch_from_plan(request_id, plan_id),
+            || self.launch_from_plan(request_id, plan_id, None),
         )
     }
 
-    fn launch_from_plan(&self, request_id: &str, plan_id: &str) -> Result<Value> {
+    /// attach：管理実行の親・担当として記録する（DEC-20261226-task-orchestration）。
+    /// 管理実行の計画は、その口（execution_start・delegate・resume）からだけ起動できる
+    pub(crate) fn launch_from_plan(
+        &self,
+        request_id: &str,
+        plan_id: &str,
+        attach: Option<&Attach>,
+    ) -> Result<Value> {
         let plan = take_plan(self, plan_id, "launch")?;
+        if plan["managed"]["role"].as_str() != attach.map(Attach::role) {
+            return Err(AppError::conflict(tr!(
+                "この計画は管理実行のものです。タスクの画面から始めてください",
+                "This plan belongs to a managed task. Start it from the task screen"
+            )));
+        }
         let task_id = plan["taskId"].as_str().unwrap_or("").to_string();
         let adapter = Adapter::parse(plan["adapter"].as_str().unwrap_or(""))
             .ok_or_else(|| AppError::internal("adapter"))?;
@@ -239,8 +252,13 @@ impl Core {
             (None, Some(g)) => Some(g.clone()),
             (a, None) => a,
         };
+        // 管理実行の進め方。計画は DB で管理するので、作業フォルダの計画ファイルは作らない
+        let assets: Vec<Asset> =
+            serde_json::from_value(plan["managed"]["assets"].clone()).unwrap_or_default();
+        let managed_guide = attach.map(|a| a.guide(&assets));
         // 作業の計画（DEC-20261212-dashboard-waiting-consistency）：作業フォルダで起動したら、タスクの計画の雛形を置き（なければ）、従い方を渡す
         let plan_guide = match plan["unitId"].as_str() {
+            _ if managed_guide.is_some() => managed_guide.clone(),
             Some(_) if !task_id.is_empty() => {
                 self.ensure_work_plan(&cwd, &task_id);
                 Some(work_plan::instructions(&work_plan::file_rel(&task_id)))
@@ -422,11 +440,12 @@ impl Core {
             context_isolated,
             session_skills.len(),
             prompt_text.as_ref().map_or(0, |t| t.chars().count()),
-            guide.is_some(),
+            guide.is_some() || managed_guide.is_some(),
             &launch_args,
         );
         let base_ref = plan["baseRef"].as_str().map(str::to_string);
         let base_commit = plan["baseCommit"].as_str().map(str::to_string);
+        let mut managed_id: Option<String> = None;
         self.db.tx(|tx| {
             let name = plan["sessionName"].as_str();
             if resume_sid.is_none() {
@@ -464,6 +483,18 @@ impl Core {
                     plan.get("contextEstimate").filter(|v| v.is_object()).map(|v| v.to_string())
                 ],
             )?;
+            // 管理実行との対応は、子が最初の要求を送る前（プロセスの起動の前）に保存する
+            if let Some(a) = attach {
+                managed_id = Some(self.execution_bind(
+                    tx,
+                    a,
+                    &task_id,
+                    prompt_text.as_deref().unwrap_or(""),
+                    &session_id,
+                    &run_id,
+                    &assets,
+                )?);
+            }
             // アーカイブしたタスクで起動したら、アーカイブを戻す（作業を再開したため。DEC-20261127-archive-instead-of-status）
             tx.execute(
                 "UPDATE tasks SET archived_at=NULL, revision=revision+1, updated_at=?2 WHERE id=?1 AND archived_at IS NOT NULL",
@@ -533,12 +564,24 @@ impl Core {
                 })?;
                 let _ = std::fs::remove_dir_all(self.paths.runtime.join(&run_id));
                 self.emit("runs", Some(&run_id));
+                if attach.is_some()
+                    && let Err(e) = self.execution_run_failed(&run_id)
+                {
+                    log::warn!("managed run failure not recorded: {e:?}");
+                }
                 return Err(AppError::process(msg));
             }
         }
         self.emit("sessions", Some(&session_id));
         self.emit("runs", Some(&run_id));
         self.emit("tasks", Some(&task_id));
-        Ok(json!({ "sessionId": session_id, "runId": run_id }))
+        if let Some(id) = &managed_id {
+            self.exec_changed(id, &task_id);
+        }
+        let mut out = json!({ "sessionId": session_id, "runId": run_id });
+        if let Some(id) = managed_id {
+            out["executionId"] = json!(id);
+        }
+        Ok(out)
     }
 }

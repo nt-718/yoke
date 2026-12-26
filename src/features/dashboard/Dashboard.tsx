@@ -12,6 +12,7 @@ import { StartFromFolder } from "../projects/ProjectRepos";
 import { plural, tr } from "../../shared/i18n";
 import { useNowAll } from "../sessions/activity/now";
 import { NowLine } from "../sessions/activity/NowLine";
+import { WaitingList } from "../executions/WaitingList";
 import { RecentContext } from "../context/RunContext";
 import { groupSessions, type SessionGroup } from "./groups";
 import { useToday } from "../../shared/today";
@@ -128,6 +129,7 @@ export function Dashboard() {
                   </Card>
                 </div>
               )}
+              <WaitingList projectId={projectId} />
               {(review.data ?? []).length > 0 && (
                 <div ref={reviewRef} className={reviewFlash ? "flash" : ""}>
                   <ReviewList tasks={review.data ?? []} />

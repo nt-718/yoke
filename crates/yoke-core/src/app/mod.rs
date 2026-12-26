@@ -14,6 +14,7 @@ pub mod control;
 pub mod conversation;
 pub mod demo;
 pub mod editors;
+pub mod executions;
 pub mod external_apps;
 pub mod file_view;
 pub mod git;
@@ -156,6 +157,8 @@ pub struct Core {
     /// チャットで答えられる承認・質問（メモリのみ。DEC-20261130-chat-approvals-questions）
     pub(crate) approvals: approvals::Approvals,
     pub(crate) ingest_stats: Mutex<HashMap<String, Value>>,
+    /// 管理実行の親が、どこまでの履歴を見たか（実行 → seq。メモリのみ。DEC-20261226-task-orchestration）
+    pub(crate) exec_seen: Mutex<HashMap<String, i64>>,
     /// ワークスペースのシェルペイン（DBには保存しない）
     pub(crate) shells: Mutex<HashMap<String, shells::ShellInfo>>,
     /// 起動の計画に渡した最初のメッセージ（本文はDB・計画に残さない。キーは本文のhash。起動時に取り出す。DEC-20261129-prepare-diff-review）
@@ -253,6 +256,7 @@ impl Core {
             activity: Mutex::new(HashMap::new()),
             approvals: approvals::Approvals::default(),
             ingest_stats: Mutex::new(HashMap::new()),
+            exec_seen: Mutex::new(HashMap::new()),
             shells: Mutex::new(HashMap::new()),
             pending_prompts: Mutex::new(HashMap::new()),
             picks: Mutex::new(HashMap::new()),

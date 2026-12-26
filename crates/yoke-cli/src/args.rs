@@ -106,6 +106,129 @@ pub(super) enum Cmd {
     #[command(about = tr!("変更案の一覧・取得・決まるまで待つ", "List, get, and wait for proposals"))]
     #[command(subcommand)]
     Proposal(ProposalCmd),
+    #[command(about = tr!("管理実行（yoke が起動した親・担当のセッションからだけ使う。結果は JSON）", "Managed tasks (only from parent and worker sessions started by yoke; prints JSON)"))]
+    #[command(subcommand)]
+    Execution(ExecutionCmd),
+}
+
+// 更新に付けるもの
+#[derive(Args)]
+pub(super) struct ExecutionWrite {
+    #[arg(help = tr!("get で読んだ revision", "The revision read with get"))]
+    #[arg(long)]
+    pub(super) revision: i64,
+    #[arg(help = tr!("管理実行の ID（省略時はこのセッションのもの）", "Managed task ID (defaults to this session's)"))]
+    #[arg(long)]
+    pub(super) id: Option<String>,
+    #[arg(help = tr!("要求の ID（省略時は操作と版から作る。同じコマンドの再実行は二重に実行されない）", "Request ID (derived from the operation and revision by default, so rerunning the same command isn't applied twice)"))]
+    #[arg(long)]
+    pub(super) request: Option<String>,
+}
+
+// JSON の渡し方
+#[derive(Args)]
+#[group(required = true, multiple = false)]
+pub(super) struct ExecutionBody {
+    #[arg(help = tr!("内容の JSON", "The content as JSON"))]
+    #[arg(long)]
+    pub(super) body: Option<String>,
+    #[arg(help = tr!("内容の JSON のファイル（- で標準入力）", "A JSON file with the content (- for stdin)"))]
+    #[arg(long)]
+    pub(super) file: Option<PathBuf>,
+}
+
+#[derive(Subcommand)]
+pub(super) enum ExecutionCmd {
+    #[command(about = tr!("今の状態と、次にできること（担当には自分の工程だけ）", "The current state and what can be done next (workers see only their step)"))]
+    Get {
+        #[arg(help = tr!("管理実行の ID（省略時はこのセッションのもの）", "Managed task ID (defaults to this session's)"))]
+        id: Option<String>,
+    },
+    #[command(about = tr!("状態が変わるまで待つ", "Wait until the state changes"))]
+    Wait {
+        #[arg(help = tr!("この lastSeq より後の変化を待つ", "Wait for changes after this lastSeq"))]
+        #[arg(long)]
+        after: i64,
+        #[arg(help = tr!("秒（600 まで）", "Seconds (up to 600)"))]
+        #[arg(long, default_value_t = 90)]
+        timeout: u64,
+        #[arg(long)]
+        id: Option<String>,
+    },
+    #[command(about = tr!("資料か成果物を読む", "Read a reference or deliverable"))]
+    Read {
+        #[arg(help = tr!("資料の ID（目次にあるもの）", "Reference ID (from the index)"))]
+        #[arg(
+            long,
+            conflicts_with = "artifact",
+            required_unless_present = "artifact"
+        )]
+        asset: Option<String>,
+        #[arg(help = tr!("成果物の ID（工程の ID）", "Deliverable ID (the step ID)"))]
+        #[arg(long, requires = "version")]
+        artifact: Option<String>,
+        #[arg(help = tr!("成果物の版", "Deliverable version"))]
+        #[arg(long)]
+        version: Option<i64>,
+        #[arg(long)]
+        id: Option<String>,
+    },
+    #[command(about = tr!("仕様と計画を出す（親）", "Submit the spec and plan (parent)"))]
+    Propose {
+        #[command(flatten)]
+        w: ExecutionWrite,
+        #[command(flatten)]
+        body: ExecutionBody,
+    },
+    #[command(about = tr!("工程を担当に任せる（親。yoke の画面で確認が出ることがある）", "Delegate a step to a worker (parent; may ask for confirmation on the yoke screen)"))]
+    Delegate {
+        #[command(flatten)]
+        w: ExecutionWrite,
+        #[arg(help = tr!("計画の版", "Plan version"))]
+        #[arg(long)]
+        plan: i64,
+        #[arg(help = tr!("工程の ID", "Step ID"))]
+        #[arg(long)]
+        step: String,
+    },
+    #[command(about = tr!("任意の工程を省く（親）", "Skip an optional step (parent)"))]
+    Skip {
+        #[command(flatten)]
+        w: ExecutionWrite,
+        #[arg(long)]
+        plan: i64,
+        #[arg(long)]
+        step: String,
+        #[arg(long)]
+        reason: String,
+    },
+    #[command(about = tr!("完了を申告する（親。完了にするかは yoke が判定する）", "Claim completion (parent; yoke decides whether it is complete)"))]
+    Complete {
+        #[command(flatten)]
+        w: ExecutionWrite,
+        #[arg(long)]
+        plan: i64,
+        #[arg(help = tr!("依頼に対する結果", "The result for the request"))]
+        #[arg(long)]
+        summary: String,
+        #[arg(help = tr!("残る制約（繰り返し指定できる）", "A remaining limitation (repeatable)"))]
+        #[arg(long = "limitation")]
+        limitations: Vec<String>,
+    },
+    #[command(about = tr!("工程の結果を出す（担当）", "Submit a step's result (worker)"))]
+    Submit {
+        #[command(flatten)]
+        w: ExecutionWrite,
+        #[arg(long)]
+        plan: i64,
+        #[arg(long)]
+        step: String,
+        #[arg(help = tr!("試行の ID（get の attempt.id）", "Attempt ID (attempt.id from get)"))]
+        #[arg(long)]
+        attempt: String,
+        #[command(flatten)]
+        body: ExecutionBody,
+    },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -1270,4 +1393,43 @@ pub(super) enum ScreenCmd {
     },
     #[command(about = tr!("ペインを閉じる（セッションは停止しない。シェル・エディタ・未保存のペインは閉じない）", "Close a pane (doesn't stop the session; shell, editor, and unsaved panes aren't closed)"))]
     Close { pane_id: String },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    /// 親と担当に渡す指示に書いたコマンドとオプションが、実際にある
+    #[test]
+    fn managed_guides_name_existing_commands() {
+        for guide in [
+            include_str!("../../yoke-core/assets/execution-parent.md"),
+            include_str!("../../yoke-core/assets/execution-parent.en.md"),
+            include_str!("../../yoke-core/assets/execution-worker.md"),
+            include_str!("../../yoke-core/assets/execution-worker.en.md"),
+        ] {
+            let lines: Vec<&str> = guide
+                .split('`')
+                .filter_map(|c| c.strip_prefix("yoke-cli "))
+                .filter(|c| !c.contains('…'))
+                .collect();
+            assert!(lines.len() >= 3);
+            for line in lines {
+                let mut cmd = Cli::command();
+                let mut words = line.split_whitespace().peekable();
+                while let Some(sub) = words.peek().and_then(|w| cmd.find_subcommand(w).cloned()) {
+                    cmd = sub;
+                    words.next();
+                }
+                assert!(!cmd.has_subcommands(), "ないコマンド: {line}");
+                for flag in words.filter_map(|w| w.strip_prefix("--")) {
+                    assert!(
+                        cmd.get_arguments().any(|a| a.get_long() == Some(flag)),
+                        "ないオプション: {line}"
+                    );
+                }
+            }
+        }
+    }
 }

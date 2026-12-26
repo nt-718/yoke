@@ -26,10 +26,13 @@ fn preset(
             use_when: use_when.into(),
             steps: steps
                 .iter()
-                .map(|(text, done)| Step {
+                .enumerate()
+                .map(|(i, (text, done))| Step {
+                    id: format!("s{}", i + 1),
                     text: (*text).into(),
                     skill_id: None,
                     done_when: (*done).into(),
+                    ..Default::default()
                 })
                 .collect(),
             done_when: done_when.into(),

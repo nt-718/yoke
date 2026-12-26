@@ -2,7 +2,7 @@
 // CLIが未検出なら、その場で検出・指定できるようにし、設定画面へ寄り道しても元の作業へ戻れるようにする。
 // 連携（hooks・status line・OpenTelemetry）は既定のままで使えるため「詳細設定」にまとめる。
 import { useEffect, useRef, useState } from "react";
-import { call, errorMessage, newRequestId } from "../../shared/api/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { useQuery } from "../../shared/api/useQuery";
 import { useUi, type LaunchInitial } from "../../app/navigation/store";
 import { Button, ErrorBox, Field, Hint, Icon, KV, Modal, Pill, Toggle } from "../../shared/ui";
@@ -21,6 +21,9 @@ import { INTEGRATION_HINT, INTEGRATION_LABEL, INTEGRATION_SCOPE } from "../../sh
 import { modeLabel } from "../sessions/switchModes";
 import { sessionNavTarget } from "../workspace/store";
 import { useDialogDrafts } from "./dialogDrafts";
+import { ManagedFields } from "../executions/ManagedFields";
+import { startPlan } from "../executions/start";
+import type { ManagedPolicy } from "../executions/model";
 
 const INSTALL_URL: Record<string, string> = { claude_code: "https://code.claude.com/docs", codex: "https://developers.openai.com/codex" };
 
@@ -54,6 +57,10 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
   const [allowOtel, setAllowOtel] = useState(false);
   // 依頼文を最初のメッセージとして起動時の引数で渡す（DEC-20261126-request-as-first-message）。再開は同じ会話の続きなので送らない
   const [sendPrompt, setSendPrompt] = useState(!resumeSessionId);
+  // 管理実行で始める（DEC-20261226-task-orchestration）。会話の再開では選べない
+  const [managed, setManaged] = useState<ManagedPolicy | null>(initial?.managed ?? null);
+  // 管理実行では、頼むことがそのまま依頼の原文になる（送らない選択はない）
+  const sends = !resumeSessionId && (sendPrompt || !!managed);
   const savedObjective: string = task.objective ?? "";
   const hasObjective = savedObjective.trim() !== "";
   // 依頼文が空なら、その場で書いてタスクの目的として保存できる
@@ -136,6 +143,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
     // ""は名前なし（エージェントの名前も付けない）
     sessionName: resumeSessionId ? undefined : sessionName.trim(),
     initialPrompt: !resumeSessionId && sendPrompt,
+    ...(managed && !resumeSessionId ? { managed } : {}),
     rows: 40,
     cols: 140,
   });
@@ -143,7 +151,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
   const plan = async () => {
     setErr(null);
     try {
-      if (!resumeSessionId && sendPrompt && !hasObjective && draftObjective.trim()) await saveObjective();
+      if (sends && !hasObjective && draftObjective.trim()) await saveObjective();
       setPreview(await call("session_plan_launch", { request: request() }));
     } catch (e) {
       setErr(e);
@@ -156,22 +164,22 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
   const startNow = async () => {
     setErr(null);
     try {
-      if (!resumeSessionId && sendPrompt && !hasObjective && draftObjective.trim()) await saveObjective();
+      if (sends && !hasObjective && draftObjective.trim()) await saveObjective();
       const p = await call<any>("session_plan_launch", { request: request() });
-      const why = quickLaunchBlockers(p, !resumeSessionId && sendPrompt && (hasObjective || draftObjective.trim() !== ""));
+      const why = quickLaunchBlockers(p, sends && (hasObjective || draftObjective.trim() !== ""));
       if (why.length > 0) {
         setPreview(p);
         toast("info", tr(`起動内容を確認してください：${why[0]}`, `Review the launch details: ${why[0]}`));
         return;
       }
-      await launch(p.planId);
+      await launch(p);
     } catch (e) {
       setErr(e);
     }
   };
-  const launch = async (planId: string = preview?.planId) => {
+  const launch = async (p: any = preview) => {
     try {
-      const r = await call<any>("session_launch", { requestId: newRequestId(), planId });
+      const r = await startPlan(p);
       if (!resumeSessionId) useDialogDrafts.getState().clearLaunch(task.id);
       onClose();
       // 再開元が会話のペインなら呼び出し側、ページなら開始元のペインに開く。
@@ -211,7 +219,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
         </>
       }
     >
-      {initial && <div className="notice notice-amber small">{tr(<>入力：{initial.by}</>, <>Filled in by: {initial.by}</>)}</div>}
+      {initial?.by && <div className="notice notice-amber small">{tr(<>入力：{initial.by}</>, <>Filled in by: {initial.by}</>)}</div>}
       <ErrorBox error={err} />
       {!preview && cliMissing && !detecting && (
         <CliSetup
@@ -343,10 +351,11 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
                 </Button>
               </div>
             )}
+            {!resumeSessionId && <ManagedFields value={managed} onChange={(v) => { setManaged(v); reset(); }} />}
             {!resumeSessionId && (
               <div className="launch-prompt">
-                <Toggle checked={sendPrompt} onChange={(v) => { setSendPrompt(v); reset(); }} label={tr("頼むことを送る", "Send the request")} hint={tr("最初のメッセージとして送ります", "Sent as the first message")} />
-                {sendPrompt &&
+                <Toggle checked={sends} disabled={!!managed} onChange={(v) => { setSendPrompt(v); reset(); }} label={tr("頼むことを送る", "Send the request")} hint={tr("最初のメッセージとして送ります", "Sent as the first message")} />
+                {sends &&
                   (hasObjective ? (
                     <div className="prompt-text small" title={tr("タスク詳細で編集できます", "You can edit it in the task details")}>
                       {savedObjective.trim()}
@@ -492,6 +501,8 @@ function LaunchPreview({ p }: { p: any }) {
       {p.knowledge?.length > 0 && (
         <KV items={[[tr("知識", "Knowledge"), knowledgeSummary(p.knowledge)]]} />
       )}
+      {/* 管理実行：本文を渡さず、手順で必要になったときに読む資料（DEC-20261226-task-orchestration） */}
+      {p.managed?.assets?.length > 0 && <KV items={[[tr("必要なとき読む資料", "Read when needed"), p.managed.assets.map((a: any) => a.title).join(tr("、", ", "))]]} />}
       {p.tools?.length > 0 && <KV items={[[tr("ツール", "Tools"), p.tools.map((t: any) => t.name).join(tr("、", ", "))]]} />}
       {warnings.map((n: string, i: number) => (
         <div key={i} className="notice notice-amber small">

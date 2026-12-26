@@ -1,19 +1,21 @@
 // サイドメニューのセッションを状態でまとめる（DEC-20261223-group-sidebar-sessions）。状態の分け方はダッシュボードの表と同じ（dashboard/groups.ts）。
 import { sessionGroup } from "../../features/dashboard/groups";
 
-type Row = Parameters<typeof sessionGroup>[0] & { taskId: string };
+type Row = Parameters<typeof sessionGroup>[0] & { taskId: string; managedWorker?: number | boolean };
 
 const waiting = (s: Row) => sessionGroup(s) === "attention";
 
 /**
  * 1タスクにつき1行にする。同じタスクに対応待ちのセッションがあればそれを、なければ先に来たもの（最新）を出す。
  * 後から始めたセッションの陰に、答えを待っているセッションが隠れないようにする。
+ * 管理実行の担当（DEC-20261226-task-orchestration）が動いている間も、動いている親があれば親を出す。担当は、対応待ちのときだけ前に出る。
  */
 export function onePerTask<T extends Row>(rows: T[]): T[] {
   const by = new Map<string, T>();
   for (const r of rows) {
     const cur = by.get(r.taskId);
-    if (!cur || (!waiting(cur) && waiting(r))) by.set(r.taskId, r);
+    const parent = !!cur?.managedWorker && !r.managedWorker && sessionGroup(r) === "live";
+    if (!cur || (!waiting(cur) && (waiting(r) || parent))) by.set(r.taskId, r);
   }
   return [...by.values()];
 }

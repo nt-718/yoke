@@ -27,6 +27,7 @@
 | MEM-01〜04 | [知識の保存・配置](../crates/yoke-core/src/app/knowledge.rs)・[原子的保存](../crates/yoke-core/src/adapters/filesystem.rs) | Rust結合テスト、AC-27〜31 |
 | SKL-01〜05 | [スキル管理](../crates/yoke-core/src/app/skills.rs)・[検証](../crates/yoke-core/src/domain/skill_check.rs) | Rust・Webのテスト、AC-32〜35・37 |
 | PRO-01〜02 | [エージェント](../crates/yoke-core/src/app/profiles.rs)・[設定解決](../crates/yoke-core/src/domain/profile.rs) | Rust・Webのテスト、AC-36 |
+| ORC-01〜08 | [判定](../crates/yoke-core/src/domain/execution.rs)・[ゲート](../crates/yoke-core/src/domain/gate.rs)・[管理実行](../crates/yoke-core/src/app/executions.rs)・[制御口](../crates/yoke-core/src/app/control/executions.rs)・[画面](../src/features/executions/ExecutionPanel.tsx) | 純粋関数・DB・架空の CLI の結合テスト、Web のテスト、EX-01〜11。Claude Code の実モデル1件と、模擬 CLI を使った WKWebView・Tauri IPC の操作を別々に確認 |
 | SYS-01・SYS-03 | [DB](../crates/yoke-core/src/persistence/db.rs)・[保守](../crates/yoke-core/src/app/maintenance.rs) | DB移行・保存・復旧テスト、AC-28〜29・40・42 |
 | SYS-02・SYS-04 | [IPC](../src-tauri/src/lib.rs)・[受信口](../crates/yoke-core/src/adapters/ingest.rs)・[制御口](../crates/yoke-core/src/adapters/control.rs) | 権限・入力検証のRustテスト、AC-38〜39。秘密値の保存は提供しない |
 | SYS-05〜06 | [明示デモ](../crates/yoke-core/src/app/demo.rs)・[終了](../src/app/quit.ts) | Web・Rustテスト、AC-02・10〜12・43 |

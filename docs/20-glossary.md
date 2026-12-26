@@ -43,6 +43,10 @@
 | 変更案 | Proposal | アシスタント・エージェントが出し、人が確かめて適用する変更 | |
 | ライブラリ | Library | ルール・スキル・ツール・メモリ・プレイブック（ユーザーが選んだ名前。DEC-20261202-tools-and-library・DEC-20261216-playbooks） | 種類は中身で分ける：ルール＝守ること、メモリ＝作業から分かったこと、スキル＝1つの作業のやり方、ツール＝AI が使うスクリプト・API、プレイブック＝作業全体の進め方 |
 | プレイブック | Playbook | 作業の進め方の型：段・終わりの条件・エージェント・頼むことのひな形（DEC-20261216-playbooks） | 「手順」「レシピ」「ワークフロー」は出さない。手順の本文はスキルに書く |
+| 管理実行 | Managed task | 親のAIが計画し、工程ごとに担当のAIへ任せ、合格と完了を yoke が判定する始め方（DEC-20261226-task-orchestration） | 「オーケストレーション」「execution」は出さない。通常の起動と分けて書く |
+| 親・担当 | Parent, worker | 管理実行で計画と委任をする会話と、工程を1つ受け持つ会話 | 「オーケストレーター」「サブエージェント」は出さない（サブエージェントは CLI 内蔵のもの） |
+| 工程・成果物・判定 | Step, result, gate | 管理実行の作業の単位・その結果・通してよいかの確かめ方（検査・レビュー・承認） | プレイブックでは「段」。「ゲート」「アーティファクト」は出さない |
+| 差し戻す | Send back | 理由を付けて、親か工程へ戻す | CLI の権限の「拒否」とは別 |
 | 作業中・承認待ち・入力待ち・応答終了・途切れた | Working, Needs approval, Needs input, Response finished, Interrupted | セッションの状態 | 「途切れた」は yoke の再起動などで yoke の管理から外れたもの。「管理外」「lost」は出さない |
 | 〜済み（アーカイブ済み） | Archived | 状態のバッジと、それを出す絞り込みの切替 | ボタン（操作）は「アーカイブ」、戻すのは「戻す」。状態に操作の言葉を使わない（DEC-20261213-consistent-terms）。プロジェクトの「登録解除」は「アーカイブ」に改名した（DEC-20261213-archive-projects） |
 | 計測：承認待ち・応答終了／コンテキスト・利用枠／トークン・推定費用 | Approval requests and finished responses / Context and usage limits / Tokens and estimated cost | CLI から受け取る3つの計測の切替の名前 | どの画面でも `shared/integration.ts` の名前を使う。仕組み（hooks・status line・OpenTelemetry）は補足だけ（DEC-20261213-consistent-terms） |

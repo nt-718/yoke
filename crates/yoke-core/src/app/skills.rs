@@ -462,7 +462,7 @@ impl Core {
     }
 
     /// 現在の版のbundleフォルダ。
-    fn skill_bundle_dir(&self, skill: &Value) -> Result<PathBuf> {
+    pub(crate) fn skill_bundle_dir(&self, skill: &Value) -> Result<PathBuf> {
         if skill["sourceKind"] == "managed" {
             let id = skill["id"].as_str().unwrap_or("");
             let rev = skill["revision"].as_i64().unwrap_or(1);

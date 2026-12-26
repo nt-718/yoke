@@ -20,6 +20,8 @@ import { tr } from "../../shared/i18n";
 import { LaunchSelects, useLaunchContext } from "../projects/LaunchFields";
 import { FavoriteToggle } from "./FavoriteToggle";
 import { EMPTY_LAUNCH, launchPatch } from "./taskLaunch";
+import { ExecutionPanel } from "../executions/ExecutionPanel";
+import { managedSessions } from "../executions/model";
 import { TaskPlan } from "../sessions/activity/RunGuidance";
 import { bookmarkLabel, useBookmarkJump, useBookmarks } from "../sessions/chat/bookmarks";
 
@@ -35,6 +37,8 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   const project = useQuery(["projects"], () => (q.data?.projectId ? call<any>("project_get", { id: q.data.projectId }) : Promise.resolve(null)), [q.data?.projectId]);
   // 以前の書きかけ（launch がない）は既定として扱う
   const lctx = useLaunchContext(edit?.launch ?? EMPTY_LAUNCH, project.data);
+  const executions = useQuery(["executions"], () => call<any[]>("execution_list", { taskId: id }), [id]);
+  const managed = managedSessions(executions.data);
   const [launch, setLaunch] = useState<null | { resumeSessionId?: string; unitId?: string; initial?: LaunchInitial }>(null);
   const takePendingLaunch = useUi((s) => s.takePendingLaunch);
   // 同じタスクを表示したまま頼まれたときも開く（画面の操作。DEC-20261129-assistant-screen-control）
@@ -99,6 +103,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
       {edit.dirty && <div className="notice small"><Pill tone="amber">{tr("未保存", "Unsaved")}</Pill>{edit.baseRevision !== t.revision && <> <Pill tone="red">{tr("別の画面で更新", "Updated elsewhere")}</Pill> <button className="btn btn-sm" title={tr("編集中の内容は消えます", "Your edits will be lost")} onClick={async () => { if (await askDiscard(t.title)) putDraft(draftKey, taskDraft(t)); }}>{tr("読み直す", "Reload")}</button></>}</div>}
       <div className="grid grid-main-side">
         <div>
+          <ExecutionPanel taskId={id} />
           {latestRun?.unitId && <TaskPlan runId={latestRun.runId} />}
           <Card title={tr("セッション", "Sessions")} actions={<span className="dim small">{Object.keys(sessions).length}</span>}>
             {Object.keys(sessions).length === 0 ? (
@@ -106,7 +111,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
             ) : (
               Object.entries(sessions).map(([sid, runs]) => {
                 const latest = runs[0];
-                const canResume = !!latest.features?.resume && !runs.some((r) => ["running", "starting", "stopping"].includes(r.processState));
+                const canResume = !managed.has(sid) && !!latest.features?.resume && !runs.some((r) => ["running", "starting", "stopping"].includes(r.processState));
                 return (
                   <div key={sid} className="attn" style={{ background: "var(--panel-2)" }}>
                     <div className="row">

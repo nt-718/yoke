@@ -12,7 +12,7 @@
 
 ## コマンドの一覧
 
-公開コマンド：230件。
+公開コマンド：241件。
 
 | コマンド | JavaScriptから渡す引数（型はRust表記） | 実装 |
 | --- | --- | --- |
@@ -73,6 +73,17 @@
 | `editor_open` | `target: String, rows?: Option<u16>, cols?: Option<u16>, path?: Option<String>, line?: Option<u32>` | [Rust](../../src-tauri/src/commands/projects.rs#L49) |
 | `editor_open_file` | `target: String, path: String, line?: Option<u32>` | [Rust](../../src-tauri/src/commands/projects.rs#L50) |
 | `editor_status` | `—` | [Rust](../../src-tauri/src/commands/projects.rs#L51) |
+| `execution_artifact` | `id: String, artifactId: String, version: i64` | [Rust](../../src-tauri/src/commands/executions.rs#L10) |
+| `execution_cancel` | `request: Value` | [Rust](../../src-tauri/src/commands/executions.rs#L14) |
+| `execution_decide` | `request: Value` | [Rust](../../src-tauri/src/commands/executions.rs#L15) |
+| `execution_events` | `id: String, after: i64` | [Rust](../../src-tauri/src/commands/executions.rs#L9) |
+| `execution_for_run` | `runId: String` | [Rust](../../src-tauri/src/commands/executions.rs#L8) |
+| `execution_get` | `id: String` | [Rust](../../src-tauri/src/commands/executions.rs#L7) |
+| `execution_list` | `taskId: String` | [Rust](../../src-tauri/src/commands/executions.rs#L5) |
+| `execution_pause` | `request: Value` | [Rust](../../src-tauri/src/commands/executions.rs#L12) |
+| `execution_resume` | `request: Value` | [Rust](../../src-tauri/src/commands/executions.rs#L13) |
+| `execution_start` | `requestId: String, planId: String` | [Rust](../../src-tauri/src/commands/executions.rs#L11) |
+| `executions_waiting` | `—` | [Rust](../../src-tauri/src/commands/executions.rs#L6) |
 | `external_apps` | `—` | [Rust](../../src-tauri/src/commands/projects.rs#L40) |
 | `file_ref_exists` | `target: String, references: Vec<String>` | [Rust](../../src-tauri/src/commands/projects.rs#L60) |
 | `file_ref_resolve` | `target: String, reference: String` | [Rust](../../src-tauri/src/commands/projects.rs#L53) |

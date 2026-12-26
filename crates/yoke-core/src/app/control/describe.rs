@@ -30,6 +30,11 @@ impl Core {
                 },
                 Err(_) => tr!("エージェントを登録", "Add an agent").into(),
             },
+            "execution_delegate" => trf!(
+                "管理実行の工程 {} を担当のセッションで始める",
+                "Start step {} of the managed task in a worker session",
+                truncate(opt_str(p, "stepId").unwrap_or(""), 40)
+            ),
             "agent_archive" => {
                 let name = self
                     .resolve_agent(p)

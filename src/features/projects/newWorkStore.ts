@@ -3,6 +3,7 @@
 // 未作成のまま終了しようとしたら、他の下書きと同じく終了前に確認する。
 import { create } from "zustand";
 import { EMPTY_LAUNCH, type LaunchFields } from "../tasks/taskLaunch";
+import type { ManagedPolicy } from "../executions/model";
 
 export interface NewWorkDoc {
   pickId: string;
@@ -35,6 +36,8 @@ export interface NewWorkFields {
   launch: LaunchFields;
   /** プレイブック（空なら使わない。DEC-20261216-playbooks）。作成時にタスクへ写す */
   playbookId: string;
+  /** 管理実行で始めるときの確認（null は通常の起動。DEC-20261226-task-orchestration） */
+  managed: ManagedPolicy | null;
 }
 
 export const EMPTY_NEW_WORK: NewWorkFields = {
@@ -53,6 +56,7 @@ export const EMPTY_NEW_WORK: NewWorkFields = {
   deferWorkspace: false,
   launch: EMPTY_LAUNCH,
   playbookId: "",
+  managed: null,
 };
 
 /** 捨てると困る内容があるか（終了前の確認に使う） */

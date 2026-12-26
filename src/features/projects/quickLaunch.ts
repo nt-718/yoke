@@ -2,18 +2,20 @@
 // CLI・エージェント（プロファイル）はプロジェクトの既定（未設定ならClaude Code・エージェントなし）、連携は設定の既定を使う。
 // 確認が要る点があるときだけ起動ダイアログを開く。
 import { tr } from "../../shared/i18n";
+import type { ManagedPolicy } from "../executions/model";
 
 /** 起動計画の要求。adapterを省くとRust側がプロジェクトの既定のCLIを使う。
  * profileId はタスクの起動の設定で選んだエージェント（空ならプロジェクトの既定）。モデル・モードはRust側がタスクから読む（DEC-20261205-task-agent-model-mode） */
-export function quickLaunchRequest(taskId: string, unitId: string, project: { defaultProfileId?: string | null } | null | undefined, profileId = "") {
+export function quickLaunchRequest(taskId: string, unitId: string | undefined, project: { defaultProfileId?: string | null } | null | undefined, profileId = "", managed: ManagedPolicy | null = null) {
   return {
     taskId,
     profileId: profileId || project?.defaultProfileId || null,
-    workspace: { kind: "unit", id: unitId },
+    workspace: unitId ? { kind: "unit", id: unitId } : { kind: "project" },
     setTaskInProgress: true,
     initialPrompt: true,
     rows: 40,
     cols: 140,
+    ...(managed ? { managed } : {}),
   };
 }
 

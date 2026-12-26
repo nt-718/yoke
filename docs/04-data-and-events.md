@@ -46,7 +46,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ## ER図
 
-2026-12-26時点の **schema v24**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。
+2026-12-26時点の **schema v25**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。
 
 見やすさのため領域ごとに分け、列は主要なものだけを載せる。テーブル名・列名は実DBと同じ。`PK` は主キー（複数列なら複合主キー）、`FK` はSQLの外部キー、`UK` は単独列の一意制約。線は実際のFKだけを表し、実線はFK列が子の主キーに含まれる関係、破線は含まれない関係。`||` は1、`o|` は0または1、`o{` は0以上。図をまたいで同じテーブルを再掲する。
 
@@ -94,9 +94,24 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 トリガー・実行対象はJSONに保存し、保存時と実行時に検証する。`automation_firings` のrun/task参照にはSQLのFKがない。`automation_items` はGitHubの確認で見つけた対象ごとの再登場・実行済みの回を記録する。
 
+### 管理実行
+
+![er-executions](diagrams/er-executions.svg)
+
+[SVGを拡大](diagrams/er-executions.svg) / [Mermaidソース](diagrams/er-executions.mmd)
+
+`task_executions` が1件の遂行（DEC-20261226-task-orchestration）。`sessions` は会話、`runs` はプロセスの1回の起動なので、親を再開して run が変わっても同じ行のまま。終わっていないものはタスクに1件まで。
+
+- 仕様（`execution_specs`）と計画（`execution_plans`）は版を足し、前の版を残す。期限付きの起動プレビュー `plans` とは別。
+- やり直しは新しい `step_attempts` の行。作業中（`reserved`・`running`）は実行ごとに1件まで。
+- 外部キーは `execution_id` を含む複合キーなので、別の実行の成果物・証拠は入らない。図の線は列ごとに1本で、複数のFKに入る `execution_id` は、そのうち1つだけを描いている。
+- `execution_artifacts` は、文章なら本文、ファイルなら場所とハッシュを持つ。ファイルは判定のたびに読み直す。
+- `gate_evidence` は証拠、`gate_decisions` はその時の判定。`execution_events` は履歴で、本文・秘密は入れず、ID・版・理由コードだけを持つ。`request_id` と `request_hash` で、同じ要求の再送を見分ける。
+- 状態更新・判定・履歴は同じトランザクションで書く。CLI の起動はその外で行い、予約 → 起動済み → 提出の順に進める。
+
 ### 図を補うテーブルと論理参照
 
-以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v24の全49テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
+以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v25の全58テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
 
 | テーブル | 主キー | 役割・参照の持ち方 |
 | --- | --- | --- |
@@ -128,6 +143,22 @@ ActivityState：unknown / working / awaiting_approval / awaiting_input / respons
 タスクは `archived_at` の有無で管理する（[DEC-20261127-archive-instead-of-status](adr/DEC-20261127-archive-instead-of-status.md)）。旧仕様のTaskStatus（open / ready / in_progress / resolved / pending / closed）は互換用の `status` 列・CHECK制約として残り、新規作成時はopenだが、画面の状態判定には使わない。応答終了・プロセス終了だけでタスクをアーカイブしない。
 
 Attention：request ID、種別、発生時刻、scope、状態(open/resolved/dismissed/stale)。dismissedは受信箱の表示だけでnative承認の解決を意味しない。対応するrequest/turnの終了を確認してresolvedにする。
+
+管理実行（DEC-20261226-task-orchestration）。遷移の正本は `crates/yoke-core/src/domain/execution.rs`。
+
+```text
+実行    drafting → ready → running → final_review → completed
+質問    drafting → awaiting_input → drafting
+中断    未完了 → paused → 止める前の状態
+終了    未完了 → cancelled / failed
+工程    pending → assigned → running → submitted → checking → passed
+承認    checking → awaiting_approval → checking / rework
+検査    checking → rework → 新しい試行
+```
+
+提出の前に担当が止まった工程と、検査できない工程は `held`、省いた任意の工程は `skipped`。ほかの工程が判定対象か差し戻し先にしている間は省けない。順序だけの依存は省略を妨げない。
+
+最終確認では各 `passed` 工程の成果物を今の試行と照合し、内容のハッシュを再確認する。成果物がない場合は `NO_ARTIFACT`、内容が変わったか読めない場合は `ARTIFACT_CHANGED` で作成工程に戻し、依存する工程も再判定する。
 
 ## 共通イベント
 

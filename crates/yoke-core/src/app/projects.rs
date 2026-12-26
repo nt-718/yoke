@@ -300,6 +300,13 @@ impl Core {
                         "archived must be a boolean"
                     ))
                 })?;
+                // 進行中のまま見えなくしない（DEC-20261226-task-orchestration）
+                if a && super::executions::open_execution(tx, id)?.is_some() {
+                    return Err(AppError::conflict(tr!(
+                        "管理実行が終わっていません。取り消してからアーカイブしてください",
+                        "The managed task hasn't finished. Cancel it before archiving"
+                    )));
+                }
                 // すでに同じ状態なら日時を変えない
                 tx.execute(
                     if a {
@@ -466,12 +473,14 @@ fn with_launch(t: &mut Value) {
 
 /// 確認待ちのタスク（SQLの条件。表の別名 t）：セッションがあり、AIの作業が止まっている（最新のrunが終了しているか、応答を終えている）。
 /// ステータスの「レビュー待ち」の代わり（DEC-20261127-archive-instead-of-status）。変更の有無までは見ない（Gitの確認は重いため）
+/// 終わっていない管理実行は「管理実行の確認待ち」に出すので除く（DEC-20261226-task-orchestration）
 /// その CLI で起動したことのあるタスク（SQLの条件。表の別名 t、CLI は ?4）。ダッシュボードの CLI の絞り込みを、レビュー待ちにも効かせる（DEC-20261213-dashboard-filters）
 pub(crate) const USED_ADAPTER: &str = "EXISTS (SELECT 1 FROM runs r JOIN sessions s ON s.id=r.session_id WHERE s.task_id=t.id AND r.adapter=?4)";
 
 pub(crate) const AWAITING: &str = "EXISTS (SELECT 1 FROM runs r JOIN sessions s ON s.id=r.session_id WHERE s.task_id=t.id)
      AND NOT EXISTS (SELECT 1 FROM runs r JOIN sessions s ON s.id=r.session_id WHERE s.task_id=t.id
-                     AND r.process_state IN ('starting','running','stopping') AND COALESCE(r.activity_state,'') <> 'response_finished')";
+                     AND r.process_state IN ('starting','running','stopping') AND COALESCE(r.activity_state,'') <> 'response_finished')
+     AND NOT EXISTS (SELECT 1 FROM task_executions e WHERE e.task_id=t.id AND e.state NOT IN ('completed','cancelled','failed'))";
 
 pub fn normalize_tags(v: &Value) -> Result<Vec<String>> {
     let arr = v.as_array().ok_or_else(|| {

@@ -123,6 +123,17 @@
   align-items: center;
   margin-top: 4px;
 }
+/* 狭い欄では、判定の種類・検査・列を折り返す（DEC-20261226-task-orchestration） */
+.playbook-gate {
+  flex-wrap: wrap;
+}
+.playbook-gate > select,
+.playbook-gate > input {
+  flex: 1 1 110px;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+}
 .playbook-step-ops {
   display: flex;
   gap: 2px;

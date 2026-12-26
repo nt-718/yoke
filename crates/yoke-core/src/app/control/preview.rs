@@ -312,6 +312,7 @@ impl Core {
                 }
                 return Ok(out);
             }
+            "execution_delegate" => return self.delegate_preview(caller, p),
             _ => return Ok(out),
         };
         let diff = line_diff(&before, &after, CONFIRM_DIFF_LINES);

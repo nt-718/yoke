@@ -18,6 +18,12 @@ pub(super) fn session_plan(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     if let Some(agent) = opt_str(p, "agent") {
         req["profileId"] = json!(c.resolve_agent(&json!({ "name": agent }))?);
     }
+    if !req["managed"].is_null() {
+        return Err(AppError::denied(tr!(
+            "管理実行は yoke の画面から始めてください",
+            "Start a managed task from the yoke window"
+        )));
+    }
     Ok(with_quota_note(c.session_plan_launch(&req)?))
 }
 

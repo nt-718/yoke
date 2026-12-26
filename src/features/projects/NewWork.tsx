@@ -6,7 +6,7 @@
 // DEC-20261128-stress-free-usability・DEC-20261212-unify-new-work：依頼文からタスク名を自動で付ける（名前だけの登録も可）。ブランチは yoke/…、分岐元は既定を使い、
 // 1行の要約で見せる（「変更」で欄を開く）。書きかけは閉じても残し、作成したときだけ消す。
 import { useEffect, useMemo, useRef, useState } from "react";
-import { call, errorMessage, newRequestId } from "../../shared/api/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { useQuery } from "../../shared/api/useQuery";
 import { useUi, type NewWorkInitial } from "../../app/navigation/store";
 import { Branch, Button, ErrorBox, Field, Hint, Icon, Modal, Pill } from "../../shared/ui";
@@ -19,6 +19,8 @@ import { StartFromFolder } from "./ProjectRepos";
 import { LaunchSelects, launchText, useLaunchContext } from "./LaunchFields";
 import { EMPTY_LAUNCH, launchPatch } from "../tasks/taskLaunch";
 import { applyPlaybook } from "../library/playbooks/model";
+import { ManagedFields } from "../executions/ManagedFields";
+import { startPlan } from "../executions/start";
 import { plural, tr } from "../../shared/i18n";
 
 /** 作成に使う値 */
@@ -51,6 +53,7 @@ function initialFields(saved: NewWorkFields | null, projectId: string | null, in
   if (f.deferWorkspace === undefined) f = { ...f, deferWorkspace: false };
   if (!f.launch) f = { ...f, launch: EMPTY_LAUNCH };
   if (f.playbookId === undefined) f = { ...f, playbookId: "" };
+  if (f.managed === undefined) f = { ...f, managed: null };
   if (projectId && projectId !== f.projectId) f = { ...f, projectId, chosen: initial ? f.chosen : [] };
   return f;
 }
@@ -138,16 +141,16 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
   const current = (): Vals => ({ projectId, chosen, title, objective: f.objective, branch, base: f.base, slug: theSlug, issues: initial?.issues ?? [], autoSlug: !f.slug.trim() });
 
   /** 作った作業フォルダでそのまま起動する。確認が要る点があればfalse（起動ダイアログを開く） */
-  const startNow = async (taskId: string, unitId: string, v: Vals): Promise<boolean> => {
+  const startNow = async (taskId: string, unitId: string | undefined, v: Vals): Promise<boolean> => {
     try {
       const proj = v.projectId === project.data?.id ? project.data : await call<any>("project_get", { id: v.projectId });
-      const p = await call<any>("session_plan_launch", { request: quickLaunchRequest(taskId, unitId, proj, f.launch.profileId) });
+      const p = await call<any>("session_plan_launch", { request: quickLaunchRequest(taskId, unitId, proj, f.launch.profileId, f.managed) });
       const why = quickLaunchBlockers(p, v.objective.trim() !== "");
       if (why.length > 0) {
         toast("info", tr(`起動内容を確認してください：${why[0]}`, `Review the launch details: ${why[0]}`));
         return false;
       }
-      const r = await call<any>("session_launch", { requestId: newRequestId(), planId: p.planId });
+      const r = await startPlan(p);
       navigate({ screen: "session", id: r.runId });
       return true;
     } catch (e) {
@@ -214,12 +217,14 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
       created.current = true;
       if (keepsDraft) useNewWorkDraft.getState().clear();
       warnings.forEach((w) => toast("info", w));
-      const started = launch && !!unitId && !f.reviewLaunch && (await startNow(task.id, unitId, v));
+      // リポジトリのないプロジェクトの管理実行は、登録したフォルダでそのまま始める（作業フォルダは要らない）
+      const inProject = !!f.managed && repos.length === 0;
+      const started = launch && (!!unitId || inProject) && !f.reviewLaunch && (await startNow(task.id, unitId, v));
       const where = shared ? tr(`（既存の作業フォルダ「${shared.slug}」）`, ` (existing working folder “${shared.slug}”)`) : "";
       toast("success", started ? tr(`「${v.title.trim()}」を作成して開始しました${where}`, `Created and started “${v.title.trim()}”${where}`) : tr(`「${v.title.trim()}」を作成しました${where}`, `Created “${v.title.trim()}”${where}`));
       onClose();
       if (started) return;
-      if (launch) requestLaunch(task.id, unitId);
+      if (launch) requestLaunch(task.id, unitId, f.managed ? { profileId: f.launch.profileId || null, workspace: null, by: "", managed: f.managed } : undefined);
       navigate({ screen: "task", id: task.id });
     } catch (e) {
       setErr(e);
@@ -306,6 +311,7 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
           placeholder={tr("ログインの不具合を直して、テストを追加して", "Fix the login bug and add tests")}
         />
       </Field>
+      <ManagedFields value={f.managed} onChange={(managed) => set({ managed })} />
       <button className="newwork-summary small" onClick={() => set({ showDetails: !f.showDetails })} aria-expanded={showDetails} title={showDetails ? tr("たたむ", "Collapse") : tr("変更", "Change")}>
         <span className="mono">{projectName}</span>
         {useHome && (
