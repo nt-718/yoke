@@ -4,11 +4,12 @@ import { call } from "../../shared/api/ipc";
 import { toastError } from "../../shared/notify";
 import { useQuery } from "../../shared/api/useQuery";
 import { useUi } from "../../app/navigation/store";
-import { Card, ErrorBox, Hint, Loading, Pill, StackedBars, Button } from "../../shared/ui";
+import { Card, MetricCard, ErrorBox, Hint, Loading, Pill, StackedBars, Button } from "../../shared/ui";
 import { PageHead } from "../../app/window/PageHead";
-import { ADAPTER, addDays, fmtNum, fmtTokens, fmtUsd, sessionName, tokenTotal } from "../../shared/format";
-import { DailyChart, QuotaList } from "../dashboard/Dashboard";
+import { ADAPTER, addDays, fmtTokens, fmtUsd, sessionName, tokenTotal } from "../../shared/format";
+import { DailyChart, QuotaList } from "./UsageCharts";
 import { tr } from "../../shared/i18n";
+import { tokenColumns, usageMetrics, type UsageTokens } from "./metrics";
 import { useToday } from "../../shared/today";
 
 export function Usage() {
@@ -76,22 +77,9 @@ export function Usage() {
       {d && (
         <>
           <div className="metrics">
-            {[
-              [tr("入力", "Input"), d.total.tokens.categories.inputUncached, tr("キャッシュを除く入力。yokeで起動したセッションの実測", "Input excluding cache, measured for sessions started from yoke")],
-              [tr("キャッシュ読取", "Cache read"), d.total.tokens.categories.cacheRead],
-              [tr("キャッシュ書込", "Cache write"), d.total.tokens.categories.cacheWrite],
-              [tr("出力", "Output"), d.total.tokens.categories.outputTotal],
-              [tr("合計", "Total"), d.total.tokens.derived.total, tr("キャッシュを含む入力＋出力。一部のセッションで内訳が欠けると未取得になります", "Input including cache, plus output. Not available if the breakdown is missing for some sessions")],
-            ].map(([label, v, hint]) => (
-              <div key={label as string} className="metric" title={`${hint ?? ""}\n${v === null || v === undefined ? "" : fmtNum(v as number)}`.trim()}>
-                <div className="metric-label">{label}</div>
-                <div className="metric-value">{v === null || v === undefined ? <span className="unknown">{tr("未取得", "Not available")}</span> : fmtTokens(v as number)}</div>
-              </div>
+            {usageMetrics(d.total, d.coverage).map(({ key, label, format, ...metric }) => (
+              <MetricCard key={key} label={label} metric={metric} format={format} />
             ))}
-            <div className="metric" title={tr("CLIが報告した推定。確定請求ではありません", "Estimate reported by the CLI. Not a final bill")}>
-              <div className="metric-label">{tr("推定費用", "Estimated cost")}</div>
-              <div className="metric-value">{d.total.costUsd === null ? <span className="unknown">{tr("未取得", "Not available")}</span> : fmtUsd(d.total.costUsd)}</div>
-            </div>
           </div>
           <Card
             title={<Hint text={d.range.timezone}>{tr("日別", "Daily")}</Hint>}
@@ -112,22 +100,18 @@ export function Usage() {
           </div>
           <Card title={<Hint text={tr("観測した日に計上します。途中から計測したセッションの、それ以前は補いません", "Counted on the day observed. For sessions measured partway through, earlier usage isn't filled in")}>{tr("セッション", "Sessions")}</Hint>}>
             <div className="tbl-scroll">
-              <table className="tbl">
+              <table className="tbl usage-tokens">
                 <thead>
                   <tr>
                     <th>{tr("タスク", "Task")}</th>
                     <th>CLI</th>
                     <th>{tr("モデル", "Model")}</th>
-                    <th className="num">{tr("入力", "Input")}</th>
-                    <th className="num">{tr("キャッシュ読取", "Cache read")}</th>
-                    <th className="num">{tr("出力", "Output")}</th>
-                    <th className="num">{tr("合計", "Total")}</th>
+                    <TokenHeaders />
                     {sessionCost && <th className="num">{tr("推定費用", "Estimated cost")}</th>}
                   </tr>
                 </thead>
                 <tbody>
                   {(d.runs ?? []).map((r: any) => {
-                    const c = r.usage?.tokens?.categories ?? {};
                     return (
                       <tr key={r.runId} className="click" onClick={() => navigate({ screen: "session", id: r.runId })}>
                         <td className="fill" title={`${sessionName(r)}${r.projectName ? ` — ${r.projectName}` : ""}`}>
@@ -135,10 +119,7 @@ export function Usage() {
                         </td>
                         <td className="nowrap">{ADAPTER[r.adapter]}</td>
                         <td className="dim nowrap">{r.modelLabel ?? "—"}</td>
-                        <td className="num">{fmtTokens(c.inputUncached)}</td>
-                        <td className="num">{fmtTokens(c.cacheRead)}</td>
-                        <td className="num">{fmtTokens(c.outputTotal)}</td>
-                        <td className="num" title={r.usage?.reason ?? ""}>{r.usage?.status === "partial" && tokenTotal(r.usage?.tokens) === null ? <Pill tone="amber">{tr("一部", "Partial")}</Pill> : fmtTokens(tokenTotal(r.usage?.tokens))}</td>
+                        <TokenCells tokens={r.usage?.tokens} partial={r.usage?.status === "partial"} reason={r.usage?.reason} />
                         {sessionCost && <td className="num">{fmtUsd(r.usage?.costUsd)}</td>}
                       </tr>
                     );
@@ -168,6 +149,25 @@ export function Usage() {
   );
 }
 
+function TokenHeaders() {
+  return (
+    <>
+      {tokenColumns().map(({ key, label }) => <th className="num" key={key}>{label}</th>)}
+      <th className="num">{tr("合計", "Total")}</th>
+    </>
+  );
+}
+
+function TokenCells({ tokens, partial, reason }: { tokens?: UsageTokens; partial?: boolean; reason?: string }) {
+  const total = tokenTotal(tokens);
+  return (
+    <>
+      {tokenColumns().map(({ key }) => <td className="num" key={key}>{fmtTokens(tokens?.categories[key])}</td>)}
+      <td className="num" title={reason}>{partial && total === null ? <Pill tone="amber">{tr("一部", "Partial")}</Pill> : fmtTokens(total)}</td>
+    </>
+  );
+}
+
 function GroupTable({ title, rows, label }: { title: string; rows: any[]; label: (k: string) => string }) {
   const cost = (rows ?? []).some((r) => r.costUsd !== null && r.costUsd !== undefined);
   return (
@@ -176,13 +176,11 @@ function GroupTable({ title, rows, label }: { title: string; rows: any[]; label:
         <div className="dim">{tr("なし", "None")}</div>
       ) : (
         <div className="tbl-scroll">
-          <table className="tbl">
+          <table className="tbl usage-tokens">
             <thead>
               <tr>
                 <th />
-                <th className="num">{tr("入力", "Input")}</th>
-                <th className="num">{tr("出力", "Output")}</th>
-                <th className="num">{tr("合計", "Total")}</th>
+                <TokenHeaders />
                 {cost && <th className="num">{tr("推定費用", "Estimated cost")}</th>}
               </tr>
             </thead>
@@ -192,9 +190,7 @@ function GroupTable({ title, rows, label }: { title: string; rows: any[]; label:
                   <td className="fill" title={label(r.key)}>
                     {label(r.key)}
                   </td>
-                  <td className="num">{fmtTokens(r.tokens.categories.inputUncached)}</td>
-                  <td className="num">{fmtTokens(r.tokens.categories.outputTotal)}</td>
-                  <td className="num">{r.tokens.derived.total === null ? <Pill tone="amber">{tr("一部", "Partial")}</Pill> : fmtTokens(r.tokens.derived.total)}</td>
+                  <TokenCells tokens={r.tokens} partial={r.tokens.derived.partial} />
                   {cost && <td className="num">{fmtUsd(r.costUsd)}</td>}
                 </tr>
               ))}

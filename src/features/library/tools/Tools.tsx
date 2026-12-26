@@ -8,6 +8,7 @@ import { useUi } from "../../../app/navigation/store";
 import { askDiscard } from "../../../shared/confirm";
 import { sameFields, useDrafts, useViewState } from "../../../shared/drafts";
 import { Button, Card, Empty, ErrorBox, Field, KV, Loading, Pill, Tabs } from "../../../shared/ui";
+import { LibraryActions } from "../LibraryActions";
 import { PageHead } from "../../../app/window/PageHead";
 import { fmtRelative } from "../../../shared/format";
 import { fmtBytes } from "../../viewer/model";
@@ -38,9 +39,7 @@ export function Tools({ head }: { head: ReactNode }) {
     <div className="content content-three">
       <PageHead>
         {head}
-        <Button variant="primary" icon="plus" title={tr("ファイルを参照します（コピー・実行しません）", "References a file (doesn't copy or run it)")} onClick={register}>
-          {tr("登録", "Register")}
-        </Button>
+        <LibraryActions registerTitle={tr("ファイルを参照します（コピー・実行しません）", "References a file (doesn't copy or run it)")} onRegister={register} />
       </PageHead>
       <div className="three">
         <div>

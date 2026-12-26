@@ -234,15 +234,8 @@ pub(super) fn attention_list(c: &Core, _: &Caller, _: &Value) -> Result<Value> {
 
 /// 使用量の要約。実測トークン・CLI報告の推定費用・アカウントの利用枠は別々の値のまま返す。
 pub(super) fn usage_summary(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
-    let d = c.dashboard_query(&json!({
+    c.usage_summary(&json!({
         "range": { "from": opt_str(p, "from"), "to": opt_str(p, "to") },
         "filters": { "projectId": opt_str(p, "projectId") },
-    }))?;
-    Ok(json!({
-        "range": d["range"],
-        "kpis": d["kpis"],
-        "coverage": d["coverage"],
-        "quotas": d["quotas"],
-        "filtersNotApplied": d["filtersNotApplied"],
     }))
 }

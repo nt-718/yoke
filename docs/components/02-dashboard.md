@@ -136,7 +136,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Dashboard.tsx` › `Dashboard` の `#dashboard-attention`、1件は `AttentionItem`（目印：`.attn`） |
+| コード | `Dashboard.tsx` › `Dashboard` の `#dashboard-attention`、1件は `AttentionItem`（`dashboard.css` の `.attn`。承認と入力だけを表示。DEC-20261226-dashboard-attention） |
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button` |
 | データ | `dashboard_query` の `attention`（Rust の `attention_open_filtered`。開いている承認・入力の要求を、プロジェクト・CLI で絞る。件数カードはこの件数）・`attention_dismiss` |
 | 出る条件 | 1件以上のとき。0件ならカードごと出さない（件数は件数カードにある） |
@@ -236,7 +236,7 @@
 - [x] **4. 絞り込みはページを離れると戻る**（DEC-20261213-dashboard-filters で直した。「画面内で保持」を、アプリを閉じるまで覚えることと決めた）。docs/02 S01 の「フィルタは画面内で保持する」は、この動きのことか確かめる。
 - [x] **5. 「セッションなし」に次の操作がない**（DEC-20261213-dashboard-filters で直した。0件の理由に合わせて「絞り込みを戻す」「30日に広げる」「新しい作業」を出す）。絞り込みで0件になったときも同じ文で、絞り込みを戻す導線がない（docs/02「空・失敗状態」は専用メッセージと次の操作を求める）。
 - [ ] **6. 表の行に Tab で移れない**。セッション表と重い会話の行は `tr.click` で `tabIndex` がない。ヒント（f）では押せる。対応待ちの1件も、カード全体は Tab で選べない（中のボタンには届く）。
-- [ ] **7. ダッシュボードが使わない集計も受け取っている**。`dashboard_query` は使用量の集計（日別・利用枠・計測の範囲）も毎回作って返す。ダッシュボードが使うのは `kpis`・`attention`・`sessions` だけ（DEC-20261128-prune-weak-features で使用量のページへ移した名残）。
-- [ ] **8. ページと合わない場所にあるコード**。`DailyChart`・`QuotaList` は `Dashboard.tsx` にあるが、使うのは使用量のページ（`Usage.tsx`）だけ。
+- [x] **7. ダッシュボードが使わない集計も受け取っている**。画面は作業件数・対応待ち・セッションだけを取得し、CLI用の使用量要約を分離した（DEC-20261226-screen-consistency）。
+- [x] **8. ページと合わない場所にあるコード**。日別のグラフと利用枠は使用量の画面に移した（DEC-20261226-screen-consistency）。
 - [x] **9. 件数カード「対応待ち」のホバーに「hooks」と出る**（DEC-20261213-consistent-terms で直した。取得元を「CLI からの承認・入力の要求（hooks）」、範囲・注記を計測の欄の名前で言う）。取得元が「hooks（承認/入力要求）」。docs/20 §2 は hooks を目的で言い換え、ホバーでも括弧書きの補足としてだけ使ってよいとしている。
 - [x] **10. 「今日」の日付と境目の基準が違う**（DEC-20261212-today-by-timezone で直した。画面の日付も設定のタイムゾーンで決める）。画面は Mac の日付（`localDate`）を `range` に入れ、Rust は設定のタイムゾーン（既定 Asia/Tokyo）でその日の 0:00〜翌 0:00 を数える。Mac と設定のタイムゾーンが違うと、日付の変わり目の前後で「今日」が1日ずれる。

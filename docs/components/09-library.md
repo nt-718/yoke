@@ -19,7 +19,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | ルール `{ screen: "knowledge", id: "rule" }`・メモリ `{ screen: "knowledge", id: "memory" }`・スキル `{ screen: "skills" }`・ツール `{ screen: "tools" }`・プレイブック `{ screen: "playbooks" }` |
-| コード | `src/features/library/Library.tsx` › `Library`・`libraryTab`。`library/knowledge/Knowledge.tsx` › `Knowledge`・`Editor`・`History`・`ConflictModal`・`DeployModal`・`NativeRegister`・`PackModal`。`library/skills/Skills.tsx` › `Skills`・`SkillDetail`・`SkillFile`・`SkillDeployModal`・`ToggleModal`・`SourceModal`・`CreateSkill`。`library/tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`。`library/playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`（形は `library/playbooks/model.ts`） |
+| コード | `src/features/library/Library.tsx` › `Library`・`libraryTab`。見出し行の登録・作成は `LibraryActions.tsx`。`library/knowledge/Knowledge.tsx` › `Knowledge`・`Editor`・`History`・`ConflictModal`・`DeployModal`・`NativeRegister`・`PackModal`。`library/skills/Skills.tsx` › `Skills`・`SkillDetail`・`SkillFile`・`SkillDeployModal`・`ToggleModal`・`SourceModal`・`CreateSkill`。`library/tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`。`library/playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`（形は `library/playbooks/model.ts`） |
 | 入口 | サイドメニューの「ライブラリ」・g r（ルール）・g s（スキル）・g t（ツール）・g m（メモリ）・g b（プレイブック）・エージェントの画面のリンク・チャットのスキル名 |
 | データ | `knowledge_*`・`deployment_plan`・`deployment_apply`・`context_pack`・`context_pack_send`・`skill_*`・`tool_*`・`playbook_*`・`project_list`・`session_list` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
@@ -214,7 +214,7 @@ AI が使うスクリプト・OpenAPI です。元の場所のファイルを参
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `lib.t.head.register` | 「登録」 | ボタン（主） | 押す → ファイルを選んで参照する（コピー・実行しない） | 登録済みなら「登録済みです」 |
+| `lib.t.head.register` | 「登録」 | ボタン | 押す → ファイルを選んで参照する（コピー・実行しない） | 登録済みなら「登録済みです」 |
 | `lib.t.filter.kind` | 「種類」（すべて・スクリプト・OpenAPI・ファイル） | 切替（一覧） | 選ぶ → 絞る | |
 | `lib.t.filter.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたものも出す | |
 | `lib.t.list.search` | 「検索」 | 入力欄 | 書く → 絞る | |
@@ -263,5 +263,5 @@ AI が使うスクリプト・OpenAPI です。元の場所のファイルを参
 
 - [ ] **1. スキルのタブの名前が docs/02 と違う**。docs/02 S06 は「概要・編集・プレビュー・補助ファイル・履歴・互換性・利用履歴」。画面は「ファイル」「呼出」。
 - [x] **2. パックの「作成」の失敗が分からない**（DEC-20261212-toast-failed-actions で直した。失敗はトースト）。`PackModal` の「作成」は `context_pack` の失敗を受けない（トーストが出ない）。
-- [ ] **3. ルール・メモリとスキル・ツールで、見出し行のボタンの並びが違う**。ルール・メモリは「パック・登録・作成（主）」。スキルは「再読み込み・yoke-cli・登録・作成（主）」。ツールは「登録（主）」だけ。登録の主ボタンの色も、ツールだけ主の色。
+- [x] **3. ルール・メモリとスキル・ツールで、見出し行のボタンの並びが違う**。タブ固有の操作の右に「登録」、作成できるタブはその右に主ボタン「作成」を置く（DEC-20261226-screen-consistency）。
 - [x] **4. 同じ「アーカイブ」に2つの文言**（DEC-20261213-consistent-terms で直した。状態のバッジは「アーカイブ済み」、ボタンは「アーカイブ」）。一覧の行のバッジは「アーカイブ」、絞り込みは「アーカイブ済み」。タスクのバッジは「アーカイブ済み」。

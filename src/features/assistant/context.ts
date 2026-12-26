@@ -165,9 +165,6 @@ export function insertAsk(current: string, ask: string): string {
   return current.trim() === "" ? ask : `${current.replace(/\s+$/, "")}\n\n${ask}`;
 }
 
-/** Claude Code の --model の別名（2.1.332 の --help に載っているもの）。空はCLIの既定 */
-export const MODEL_ALIASES = ["fable", "opus", "sonnet"];
-
 /** モデル名の形（Rust側の valid_model と同じ） */
 export function validModel(m: string): boolean {
   return m === "" || (m.length <= 80 && /^[A-Za-z0-9\-_.[\]]+$/.test(m));

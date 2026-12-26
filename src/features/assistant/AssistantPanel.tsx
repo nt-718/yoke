@@ -3,6 +3,7 @@
 // - パネルを開いただけでは起動しない（利用枠を使うため）
 // - AIの変更案（proposal）はカードで出し、反映・却下は人がここで押す
 // - 送信時に今見ている画面の文脈を1行添える（入力欄の上に表示し、外せる）
+import { MODEL_ALIASES } from "../../shared/models";
 import { labels, tr } from "../../shared/i18n";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { call, errorMessage } from "../../shared/api/ipc";
@@ -24,7 +25,7 @@ import * as WL from "../workspace/layout";
 import { ASSISTANT_DEFAULT, useAssistant } from "./store";
 import { AssistantPenguin } from "../../app/Penguin";
 import { mascotState } from "../../app/mascot";
-import { MODEL_ALIASES, PROPOSAL_STATUS, applyLabel, contextLine, contextTargets, insertAsk, launchPlace, newNotes, splitProposals, validModel, type CtxNames, type CtxTarget } from "./context";
+import { PROPOSAL_STATUS, applyLabel, contextLine, contextTargets, insertAsk, launchPlace, newNotes, splitProposals, validModel, type CtxNames, type CtxTarget } from "./context";
 
 const LIVE = ["starting", "running", "stopping"];
 

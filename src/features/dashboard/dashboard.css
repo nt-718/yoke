@@ -84,3 +84,28 @@ a.link-quiet:focus-visible {
 .work-item.shown:not(.on) {
   border-left-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
+
+/* 対応待ちの1件。枠で囲まず、色の地で示す（ステータスラインの対応待ちと同じ色。DEC-20261210-dashboard-visual-hierarchy） */
+.attn {
+  border: 0;
+  border-left: 2px solid var(--amber);
+  padding: 7px 10px;
+  background: var(--amber-dim);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.attn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.attn-summary {
+  font-weight: 700;
+  color: var(--text);
+}
+.attn-actions {
+  flex-shrink: 0;
+  gap: 6px;
+}

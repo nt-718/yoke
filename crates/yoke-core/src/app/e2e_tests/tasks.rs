@@ -515,12 +515,13 @@ fn dashboard_attention_count_matches_list() {
                 rusqlite::params![format!("r{i}"), format!("s{i}"), adapter],
             )?;
         }
-        // r0（p1・Claude Code）：承認・エラー・消した承認。r1（p2・Codex）：入力
+        // r0（p1・Claude Code）：承認・エラー・消した承認。r1（p2・Codex）：入力・レビュー
         for (id, run, kind, state) in [
             ("a1", "r0", "approval", "open"),
             ("a2", "r0", "error", "open"),
             ("a3", "r0", "approval", "dismissed"),
             ("a4", "r1", "input", "open"),
+            ("a5", "r1", "review", "open"),
         ] {
             x.execute(
                 "INSERT INTO attention_requests(id, run_id, native_request_id, kind, state, summary, created_at) VALUES(?1,?2,?1,?3,?4,'',?5)",
@@ -551,12 +552,10 @@ fn dashboard_attention_count_matches_list() {
     check(json!({ "projectId": tasks[1].0 }), &["a4"]);
     check(json!({ "adapter": "codex" }), &["a4"]);
     check(json!({ "projectId": tasks[0].0, "adapter": "codex" }), &[]);
-    // エラーはダッシュボードの対応待ちに入れないが、セッションの対応一覧（attention_list）には残る
-    assert!(
-        c.attention_list(false)
-            .unwrap()
-            .iter()
-            .any(|a| a["id"] == "a2")
-    );
+    // ダッシュボードが除外するエラー・レビューも、セッションの対応一覧には残る。
+    let all = c.attention_list(false).unwrap();
+    for id in ["a2", "a5"] {
+        assert!(all.iter().any(|a| a["id"] == id));
+    }
     c.shutdown();
 }

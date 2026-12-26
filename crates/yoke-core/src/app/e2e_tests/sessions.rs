@@ -213,8 +213,24 @@ fn fixture_claude_session_end_to_end() {
     assert_eq!(post_otlp(&base, &token, &bad), 400);
     assert_eq!(post_otlp(&base, "wrong-token", &body), 401);
     let dash = c.dashboard_query(&json!({})).unwrap();
-    assert_eq!(dash["kpis"]["tokens"]["value"], 1060.0);
-    assert_eq!(dash["coverage"]["measured"], 1);
+    assert_eq!(dash.as_object().unwrap().len(), 3);
+    assert!(dash["attention"].is_array() && dash["sessions"].is_array());
+    assert_eq!(dash["kpis"].as_object().unwrap().len(), 3);
+    let usage = c.usage_query(&json!({})).unwrap();
+    assert_eq!(usage["total"]["tokens"]["derived"]["total"], 1060.0);
+    assert_eq!(usage["coverage"]["measured"], 1);
+    let (code, response) = cli(&c, None, &["usage", "summary"]);
+    assert_eq!(code, 0, "{response}");
+    let summary = &response["data"];
+    assert_eq!(summary["kpis"]["tokens"]["value"], 1060.0);
+    assert_eq!(summary["coverage"], usage["coverage"]);
+    assert!(summary["range"]["startUtc"].is_string());
+    assert!(summary["quotas"].is_array());
+    assert!(summary["filtersNotApplied"]["quotas"].is_string());
+    assert!(summary["kpis"]["cost"].is_object());
+    for key in ["attention", "reviewTasks", "liveRuns"] {
+        assert_eq!(summary["kpis"][key]["value"], dash["kpis"][key]["value"]);
+    }
 
     // 差分：既存フォルダ起動なので比較基準は起動時のHEADで既存の変更を含む
     std::fs::write(repo.join("新しい ファイル.txt"), "x\n").unwrap();

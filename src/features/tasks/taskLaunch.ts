@@ -2,7 +2,6 @@
 // 空の項目は「既定」（エージェントはプロジェクトの既定、モデルはエージェント→設定の既定、モードは CLI の既定）。
 // Codex は対象外（エージェントが Codex ならモデル・モードは出さない・送らない）。
 import { tr } from "../../shared/i18n";
-import { MODEL_ALIASES } from "../assistant/context";
 import { modeLabel } from "../sessions/switchModes";
 
 export interface LaunchFields {
@@ -19,8 +18,6 @@ export { EFFORT_LEVELS } from "../sessions/switchModes";
 
 /** 選べる権限モード（確認をすべて省く bypassPermissions は出さない） */
 export const LAUNCH_MODES = ["default", "acceptEdits", "plan", "auto"] as const;
-
-export const LAUNCH_MODELS = MODEL_ALIASES;
 
 /** task.launch（null・欠けた項目あり）を欄の値にする */
 export function launchFields(l: any): LaunchFields {

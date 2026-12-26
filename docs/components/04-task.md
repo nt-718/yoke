@@ -136,7 +136,7 @@
 | `task.form.request` | 「頼むこと」 | 入力欄 | 書く | 開始時に最初のメッセージとして送る |
 | `task.form.links` | 「成果物リンク」 | 入力欄 | 書く（1行に1つ、http / https） | |
 | `task.form.agent` | 「エージェント」 | 選択 | 選ぶ → 開始で使う | 「プロジェクトの既定（なし）」も選べる。プロジェクトの CLAUDE.md とスキルを読まないエージェントなら、その旨を下に出す（DEC-20261219-agents-behavior-knowledge-project） |
-| `task.form.model` | 「モデル」 | 選択 | 選ぶ | 「既定（CLIの設定）」も選べる |
+| `task.form.model` | 「モデル」 | 入力欄 | 候補から選ぶかモデル名を入力。空に戻せば既定 | 既定はエージェント、設定、CLIの順。Codexなら非表示 |
 | `task.form.mode` | 「権限モード」 | 選択 | 選ぶ | auto を選ぶと注意書き「CLIが許可するかを判断します…」を出す。ここで選んだ auto だけでは「開始」に起動内容の確認を挟まない（DEC-20261218-auto-mode-without-confirm。エージェントの引数の auto は挟む） |
 | `task.form.effort` | 「effort」 | 選択 | 選ぶ（既定・low・medium・high・xhigh・max）→ 起動で `--effort` を渡す | Claude Code のエージェントのとき（Codex では出さない。DEC-20261218-reasoning-effort） |
 | `task.form.save` | 「保存」 | ボタン（主） | 押す → `task_update`。結果はトースト | 書きかけがないと押せない。保存中は「保存中…」 |

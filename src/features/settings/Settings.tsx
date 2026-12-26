@@ -1,4 +1,5 @@
 // S07 設定：一般（作業フォルダ・モデル・文脈・通知など）・表示・CLI（検出・計測・PATH）・データ・診断。検索で全部のタブから探せる（DEC-20261206-settings-search）。
+import { MODEL_ALIASES } from "../../shared/models";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { call, errorMessage } from "../../shared/api/ipc";
 import { useQuery } from "../../shared/api/useQuery";
@@ -14,7 +15,7 @@ import { PageHead } from "../../app/window/PageHead";
 import { ADAPTER, fmtRelative, fmtTime } from "../../shared/format";
 import { THEME_LABEL, parseThemePref, resolveTheme, systemPrefersLight, type ThemePref } from "../../shared/theme/theme";
 import { OPACITY_MIN, PALETTES, PALETTE_IDS, parseOpacity, parsePalette, resolveColors } from "../../shared/theme/palette";
-import { MODEL_ALIASES, validModel } from "../assistant/context";
+import { validModel } from "../assistant/context";
 import { autocompactChoices, autocompactLabel } from "../context/autocompact";
 import { cliContexts, parseCliContext } from "../context/cliContext";
 import { matchesQuery, searchTextOf } from "./search";
