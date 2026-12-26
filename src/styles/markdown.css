@@ -1,3 +1,21 @@
+.md {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.md pre {
+  background: var(--term-bg);
+  border: 1px solid var(--border-soft);
+  padding: 8px;
+  overflow: auto;
+}
+.md code {
+  background: var(--panel-2);
+  padding: 0 4px;
+}
+.md pre code {
+  background: none;
+  padding: 0;
+}
 /* コードのコピー（DEC-20261205-copy-chat-code）。枠のホバー・キーボードのフォーカスで右上に出す。記号は ::before（本文の文字に入れない） */
 .code-wrap {
   position: relative;
@@ -101,12 +119,4 @@
   padding-left: 10px;
   border-left: 2px solid var(--border);
   color: var(--text-2);
-}
-.three-way {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.three-way textarea {
-  min-height: 300px;
 }

@@ -75,21 +75,11 @@
 .editor {
   min-height: 320px;
 }
-.md {
-  line-height: 1.7;
-  overflow-wrap: anywhere;
+.three-way {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
-.md pre {
-  background: var(--term-bg);
-  border: 1px solid var(--border-soft);
-  padding: 8px;
-  overflow: auto;
-}
-.md code {
-  background: var(--panel-2);
-  padding: 0 4px;
-}
-.md pre code {
-  background: none;
-  padding: 0;
+.three-way textarea {
+  min-height: 300px;
 }
