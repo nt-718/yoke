@@ -721,97 +721,195 @@ fn instruction_files_are_checked_and_fixed_with_history() {
     c.shutdown();
 }
 
-/// 最初から入っているスキル（DEC-20261226-default-doc-skill）：エージェントに渡せる。直した・アーカイブしたものは開き直しても戻らない
+/// 最初から入っているルール（DEC-20261226-default-doc-rules）：エージェントで選ぶと、必要なときだけのスキルとして渡る。
+/// 直した・アーカイブしたものは開き直しても戻らず、ほかのルールは yoke の更新に追従する
 #[test]
-fn default_skill_is_present_and_keeps_user_changes() {
-    const ID: &str = "skl_default_doc_writing";
+fn default_doc_rules_are_present_and_keep_user_changes() {
+    use crate::domain::knowledge_presets::presets;
+    const PR: &str = "kn_default_doc_openpr";
+    const README: &str = "kn_default_doc_readme";
+    const DESIGN: &str = "kn_default_doc_design";
+    const STATUS: &str = "kn_default_doc_status";
+    const COMMIT: &str = "kn_default_doc_commit";
+    const REVIEW: &str = "kn_default_doc_review";
     let tmp = tempfile::tempdir().unwrap();
     let root = tmp.path().join("data");
-    let bundle = root.join("skills").join(ID);
+    let file = |id: &str| root.join("knowledge").join(format!("{id}.md"));
     let reopen = |c: Arc<Core>| {
         c.shutdown();
         drop(c);
         core(&root).0
     };
-    let en = |c: &Core| yoke_i18n::with_lang(yoke_i18n::Lang::En, || c.sync_default_skills());
-    let skill_md = |c: &Core| -> String {
-        c.skill_get(ID).unwrap()["skillMd"]
-            .as_str()
-            .unwrap()
-            .to_string()
+    let get = |c: &Core, id: &str| c.knowledge_get(id).unwrap();
+    let shipped = |id: &str| presets().into_iter().find(|p| p.id == id).unwrap();
+    // 画面の保存と同じ形（全項目を送る）
+    let save = |c: &Core, id: &str, change: Value| {
+        let k = get(c, id);
+        let mut v = json!({ "id": id, "title": k["title"], "body": k["body"], "tags": k["tags"], "verificationStatus": k["verificationStatus"],
+            "scopeKind": "personal", "autoApply": k["autoApply"], "delivery": k["delivery"], "useWhen": k["useWhen"],
+            "expectedHash": k["fileHash"], "expectedRevision": k["revision"] });
+        for (key, x) in change.as_object().unwrap() {
+            v[key] = x.clone();
+        }
+        c.knowledge_save(&v).unwrap()
     };
 
     let (c, _) = core(&root);
-    let s = c.skill_get(ID).unwrap();
-    assert_eq!(s["name"], "doc-writing");
-    assert_eq!(s["sourceKind"], "managed");
-    assert_eq!(s["revision"], 1);
-    assert_eq!(s["inSync"], true);
-    assert_eq!(s["files"].as_array().unwrap().len(), 27);
-    let ja = skill_md(&c);
-
-    // エージェントに紐づけたときのプラグインに、補助ファイルごと入る
-    let plugin = tmp.path().join("plugin");
-    assert_eq!(
-        c.build_session_skill_plugin(&plugin, &[ID.into()], &[], None)
-            .unwrap(),
-        ["doc-writing"]
-    );
-    for f in ["templates/pull-request.md", "scripts/check_draft.py"] {
-        assert!(plugin.join("skills/doc-writing").join(f).is_file(), "{f}");
+    let rules = c.knowledge_list(&json!({ "kind": "rule" })).unwrap();
+    assert_eq!(rules.len(), 10);
+    for k in &rules {
+        assert_eq!(k["scopeKind"], "personal");
+        assert_eq!(k["autoApply"], false, "選ぶまで渡さない");
+        assert_eq!(k["delivery"], "on_demand");
+        assert_eq!(k["readOnly"], false);
+        assert_eq!(k["revision"], 1);
+        assert_eq!(get(&c, k["id"].as_str().unwrap())["inSync"], true);
     }
+    assert_eq!(get(&c, PR)["title"], "PR の書き方");
+    assert_eq!(get(&c, PR)["body"], shipped(PR).body);
 
-    // 言語：直していなければ追従する。中身が同じなら書かない
-    en(&c).unwrap();
-    assert_ne!(skill_md(&c), ja);
-    let after = c.skill_get(ID).unwrap();
-    assert_eq!(after["revision"], 1);
-    assert_eq!(after["inSync"], true);
-    en(&c).unwrap();
-    assert_eq!(c.skill_get(ID).unwrap()["updatedAt"], after["updatedAt"]);
-
-    // 置き換えの途中で止まってフォルダがなくても、次の起動で戻る
-    std::fs::remove_dir_all(bundle.join("rev-1")).unwrap();
-    let c = reopen(c);
-    assert_eq!(skill_md(&c), ja);
-    assert_eq!(
-        std::fs::read_dir(&bundle).unwrap().count(),
-        1,
-        "書き出しの途中のフォルダを残さない"
-    );
-
-    // アーカイブしたものは戻らず、中身も変わらない
-    c.skill_archive(ID, true).unwrap();
-    let c = reopen(c);
-    en(&c).unwrap();
-    assert!(!c.skill_get(ID).unwrap()["archivedAt"].is_null());
-    assert_eq!(skill_md(&c), ja);
-    c.skill_archive(ID, false).unwrap();
-
-    // yoke の外で直したファイルは上書きしない
-    let file = bundle.join("rev-1/templates/pull-request.md");
-    let original = std::fs::read(&file).unwrap();
-    std::fs::write(&file, "自分の型\n").unwrap();
-    en(&c).unwrap();
-    assert_eq!(std::fs::read_to_string(&file).unwrap(), "自分の型\n");
-    std::fs::write(&file, original).unwrap();
-
-    // 画面で直したもの（版が2）は、開き直しても言語を変えても残る
-    let hash = c.skill_get(ID).unwrap()["skillMdHash"].clone();
-    let mine = ja.replace("# 開発文書を書く", "# 自分の書き方");
-    c.skill_save_file(ID, "SKILL.md", &mine, hash.as_str())
+    // エージェントで選ぶと、名前と使う場面だけを渡すスキルになる。ほかの9件は渡らない
+    let repo = repo(tmp.path());
+    let pid = c.project_register(&repo).unwrap()["id"].clone();
+    let tid = c.task_create(pid.as_str().unwrap(), "t", "").unwrap()["id"].clone();
+    c.agent_register_manual(Adapter::ClaudeCode, &fixture_cli(tmp.path()))
         .unwrap();
+    let prof = c.profile_save(None, "w", &serde_json::from_value(json!({
+        "adapter": "claude_code", "model": null, "extraArgv": [], "knowledgeIds": [REVIEW], "skillIds": [],
+        "workingDirectoryPolicy": "existing_cwd", "integrationSettings": { "activityEvents": true, "statusline": false, "telemetry": false, "statuslineMode": "wrap" }
+    })).unwrap(), None).unwrap();
+    let pv = c
+        .session_plan_launch(
+            &json!({ "taskId": tid, "profileId": prof["id"], "workspace": { "kind": "project" } }),
+        )
+        .unwrap();
+    assert_eq!(pv["knowledge"].as_array().unwrap().len(), 1);
+    assert_eq!(pv["knowledge"][0]["delivery"], "on_demand");
+    assert_eq!(pv["knowledge"][0]["skill"], "knowledge-review");
+
+    // 前の yoke が入れた中身にしておく（題名・本文・使う場面が今と違う）
+    let old = |c: &Core, id: &str| {
+        let h = crate::util::sha256_hex("古い型\n".as_bytes());
+        std::fs::write(file(id), "古い型\n").unwrap();
+        c.db.with(|d| {
+            d.execute("UPDATE knowledge_items SET title='古い題名', content_hash=?2, use_when='古い場面' WHERE id=?1", [id, h.as_str()])?;
+            d.execute("UPDATE knowledge_revisions SET title='古い題名', body='古い型' || char(10), content_hash=?2 WHERE item_id=?1", [id, h.as_str()])?;
+            Ok(())
+        })
+        .unwrap();
+    };
+    for id in [PR, README, DESIGN, STATUS, COMMIT, REVIEW] {
+        old(&c, id);
+    }
+    // 設定だけ・本文・題名を変えたもの、アーカイブしたもの、yoke の外で直したもの
+    save(&c, PR, json!({ "autoApply": true }));
+    save(&c, README, json!({ "body": "自分の型\n" }));
+    save(&c, DESIGN, json!({ "title": "自分の題名" }));
+    c.knowledge_archive(STATUS, 1, true).unwrap();
+    std::fs::write(file(COMMIT), "外で直した\n").unwrap();
+    let untouched_at = get(&c, "kn_default_doc_adr")["updatedAt"].clone();
+    // ファイルがなくなったものは、次の起動で戻る
+    std::fs::remove_file(file("kn_default_doc_issues")).unwrap();
+
     let c = reopen(c);
-    en(&c).unwrap();
-    let s = c.skill_get(ID).unwrap();
-    assert_eq!(s["revision"], 2);
-    assert_eq!(s["skillMd"], mine);
+    // 触っていないものは、版を増やさずに今の中身になる
+    let review = get(&c, REVIEW);
+    assert_eq!(review["title"], shipped(REVIEW).title);
+    assert_eq!(review["body"], shipped(REVIEW).body);
+    assert_eq!(review["useWhen"], shipped(REVIEW).use_when);
+    assert_eq!(review["revision"], 1);
+    assert_eq!(review["inSync"], true);
     assert_eq!(
-        c.skill_list(&json!({ "includeArchived": true, "q": "doc-writing" }))
+        c.knowledge_revision(REVIEW, 1).unwrap()["body"],
+        review["body"]
+    );
+    // 設定だけを変えたものは、設定を残して題名と本文が新しくなる
+    let pr = get(&c, PR);
+    assert_eq!(pr["autoApply"], true);
+    assert_eq!(pr["useWhen"], "古い場面");
+    assert_eq!(pr["title"], shipped(PR).title);
+    assert_eq!(pr["body"], shipped(PR).body);
+    assert_eq!(get(&c, README)["body"], "自分の型\n");
+    assert_eq!(get(&c, DESIGN)["title"], "自分の題名");
+    assert_eq!(get(&c, DESIGN)["body"], "古い型\n");
+    assert!(get(&c, STATUS)["archivedAt"].is_string());
+    assert_eq!(get(&c, STATUS)["body"], "古い型\n");
+    assert_eq!(get(&c, COMMIT)["body"], "外で直した\n");
+    let issues = "kn_default_doc_issues";
+    assert_eq!(get(&c, issues)["body"], shipped(issues).body);
+    assert!(get(&c, issues)["externalChange"].is_null());
+    // 中身が同じなら書かない。増えもしない
+    let c = reopen(c);
+    assert_eq!(get(&c, REVIEW)["title"], review["title"]);
+    assert_eq!(get(&c, "kn_default_doc_adr")["updatedAt"], untouched_at);
+    assert_eq!(
+        c.knowledge_list(&json!({ "kind": "rule", "includeArchived": true }))
             .unwrap()
             .len(),
-        1,
-        "増えない"
+        10
     );
+    c.shutdown();
+}
+
+/// 前の版が入れたスキル `doc-writing`（DEC-20261226-default-doc-skill）：使っていなければ、ルールを初めて入れるときに一度だけ片付ける
+#[test]
+fn untouched_default_doc_skill_is_archived_once() {
+    const ID: &str = "skl_default_doc_writing";
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("data");
+    let reopen = |c: Arc<Core>| {
+        c.shutdown();
+        drop(c);
+        core(&root).0
+    };
+    // 前の版で起動した状態にする
+    let before = |c: &Core| {
+        c.db.with(|d| {
+            d.execute_batch(
+                "DELETE FROM knowledge_revisions WHERE item_id LIKE 'kn_default_doc_%'; DELETE FROM knowledge_items WHERE id LIKE 'kn_default_doc_%';",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    };
+    let archived = |c: &Core| c.skill_get(ID).unwrap()["archivedAt"].is_string();
+
+    let (c, _) = core(&root);
+    let made = c.skill_create("doc-writing", "d", "b").unwrap();
+    c.db.with(|d| {
+        d.execute_batch(&format!(
+            "PRAGMA foreign_keys=OFF; UPDATE skills SET id='{ID}' WHERE id='{0}'; UPDATE skill_revisions SET skill_id='{ID}' WHERE skill_id='{0}'; PRAGMA foreign_keys=ON;",
+            made["id"].as_str().unwrap()
+        ))?;
+        Ok(())
+    })
+    .unwrap();
+
+    // エージェントで使っていれば残す
+    let p = c
+        .profile_save(None, "w", &serde_json::from_value(json!({
+            "adapter": "claude_code", "model": null, "extraArgv": [], "knowledgeIds": [], "skillIds": [ID],
+            "workingDirectoryPolicy": "existing_cwd", "integrationSettings": { "activityEvents": true, "statusline": false, "telemetry": false, "statuslineMode": "wrap" }
+        })).unwrap(), None)
+        .unwrap();
+    before(&c);
+    let c = reopen(c);
+    assert!(!archived(&c));
+
+    // 使っていなければ外す。戻したものを、次の起動でまた外さない
+    c.db.with(|d| {
+        d.execute(
+            "UPDATE profiles SET config_json=replace(config_json, ?1, 'x') WHERE id=?2",
+            rusqlite::params![ID, p["id"].as_str().unwrap()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    before(&c);
+    let c = reopen(c);
+    assert!(archived(&c));
+    c.skill_archive(ID, false).unwrap();
+    let c = reopen(c);
+    assert!(!archived(&c));
     c.shutdown();
 }

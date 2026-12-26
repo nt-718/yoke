@@ -1,4 +1,7 @@
-# Issue
+---
+title: Issue の書き方
+use_when: 不具合や作業を Issue にするとき、Issue を直すとき
+---
 
 読む人は、後で着手する人。書いた本人に聞かなくても始められるようにする。
 
@@ -8,11 +11,67 @@
 
 ## 不具合
 
-テンプレート：[templates/issue-bug.md](../templates/issue-bug.md)
+テンプレート：
+
+````markdown
+<何が起き、誰がどう困るか。回避できるなら、その方法。1〜3文>
+
+## Steps to Reproduce
+
+1. <操作>
+
+- Expected: <本来の動き>
+- Actual: <起きたこと。エラーは原文のまま>
+- Frequency: <毎回 / 何回中何回 / 再現できていない>
+
+## Environment
+
+<版、OS。分かれば、正常に動いていた最後の版。分からないものは「不明」>
+
+## Evidence <!-- 任意 -->
+
+<ログの該当部分、画像。秘密の値は消す>
+
+## Findings <!-- 任意 -->
+
+<調べた範囲と、原因の候補。推測は推測と書く>
+
+## Acceptance Criteria <!-- 任意：上の Expected だけでは足りないとき -->
+
+- [ ] <直ったことを、他の人が確かめられる形で>
+
+## Related <!-- 任意 -->
+
+- <関連する Issue、PR>
+````
 
 ## 改善・作業
 
-テンプレート：[templates/issue-task.md](../templates/issue-task.md)
+テンプレート：
+
+````markdown
+## Background
+
+<今の状態と、なぜ変えたいか。場所や数値など、確かめられる事実>
+
+## Proposal <!-- 任意：方法の案があるとき -->
+
+<進め方の案。決まっていないことは、そう書く>
+
+## Acceptance Criteria
+
+- [ ] <終わったことを、他の人が確かめられる形で>
+
+## Out of Scope <!-- 任意：含まれると誤解されやすいとき -->
+
+- <この Issue では行わないこと>
+
+## Related <!-- 任意 -->
+
+- Parent: #<番号>
+- Blocked by: #<番号>
+- Related to: #<番号>
+````
 
 ## 書き方
 
