@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { asksLabel, codeReady, deviceNameGuess, formatCode, needsAnswer, nextWaiting, pairCode, parseRoute, routeHash, runName, showsState, splitRuns, type PhoneRun } from "./model";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { asksLabel, codeReady, deviceNameGuess, formatCode, needsAnswer, nextWaiting, pairCode, parseRoute, routeHash, runName, showsState, splitRuns, timeLabel, type PhoneRun } from "./model";
 import { backoff } from "./http";
 import { isFromList, openedFromList } from "./nav";
 import { isIos, keyBytes, pushSupport } from "./push";
@@ -7,6 +7,7 @@ import { isIos, keyBytes, pushSupport } from "./push";
 const run = (o: Partial<PhoneRun>): PhoneRun => ({ runId: "r", processState: "running", activityState: "working", attached: true, openApprovals: 0, openAttention: 0, features: { sendPrompt: true }, ...o }) as PhoneRun;
 
 describe("スマホの画面", () => {
+  afterEach(() => vi.useRealTimers());
   it("対応待ち・次の指示待ち・作業中・終わったものに分ける", () => {
     const rows = [
       run({ runId: "a" }),
@@ -26,6 +27,16 @@ describe("スマホの画面", () => {
     expect(showsState("idle", run({ activityState: "response_finished" }))).toBe(false);
     expect([showsState("live", run({})), showsState("live", run({ activityState: "unknown" })), showsState("live", run({ processState: "starting" }))]).toEqual([false, true, true]);
     expect([showsState("ended", run({ processState: "exited" })), showsState("ended", run({ processState: "failed" })), showsState("ended", run({ processState: "lost" }))]).toEqual([false, true, true]);
+  });
+  it("時刻は、何の時刻かを添える。取れていないものを「終了」と書かない", () => {
+    vi.useFakeTimers({ now: new Date("2026-12-26T09:00:00Z") });
+    const at = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+    const t = (section: "waiting" | "idle" | "live" | "ended", o: Partial<PhoneRun>) => timeLabel(section, run({ activityUpdatedAt: null, startedAt: null, endedAt: null, ...o }));
+    expect(t("idle", { activityUpdatedAt: at(25) })).toBe("25分前に応答終了");
+    expect(t("idle", { activityUpdatedAt: at(0) })).toBe("たった今、応答終了");
+    expect(t("ended", { startedAt: at(240), endedAt: at(180) })).toBe("3時間前に終了");
+    expect(t("ended", { startedAt: at(240) })).toBe("4時間前に開始");
+    expect([t("idle", {}), t("ended", {}), t("idle", { activityUpdatedAt: "x" }), t("live", { activityUpdatedAt: at(3) })]).toEqual([null, null, null, null]);
   });
   it("次の対応待ちは、今の会話と答えを待っていないものを除いた先頭", () => {
     const rows = [run({ runId: "a", openApprovals: 1 }), run({ runId: "b" }), run({ runId: "c", openApprovals: 1 }), run({ runId: "d", activityState: "awaiting_input" })];

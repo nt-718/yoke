@@ -2,10 +2,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { tr } from "../shared/i18n";
 import { call } from "../shared/ipc";
-import { ADAPTER, effectiveActivity, fmtRelative } from "../shared/format";
+import { effectiveActivity, fmtRelative } from "../shared/format";
 import { Button, Empty, ErrorBox, Loading, Pill } from "../shared/ui";
 import { useQuery, useTick } from "../shared/useQuery";
-import { asksLabel, routeHash, runName, showsState, splitRuns, type PhoneAttention, type PhoneRun, type PhoneSections } from "./model";
+import { asksLabel, routeHash, runName, showsState, splitRuns, timeLabel, type PhoneAttention, type PhoneRun, type PhoneSections } from "./model";
 import { NowBrief, usePhoneNow } from "./now";
 import { usePush } from "./push";
 import { PushMenu, pushLabel } from "./PushMenu";
@@ -43,7 +43,7 @@ export function RunList() {
         {list.map(row)}
       </section>
     );
-  const plain = (key: keyof PhoneSections, ended = false) => (r: PhoneRun) => <RunRow key={r.runId} section={key} r={r} time={ended ? (r.endedAt ?? r.startedAt) : r.activityUpdatedAt} now={<NowBrief now={now[r.runId]} />} />;
+  const plain = (key: keyof PhoneSections) => (r: PhoneRun) => <RunRow key={r.runId} section={key} r={r} now={<NowBrief now={now[r.runId]} />} />;
   const recent = all ? s.ended : s.ended.slice(0, RECENT);
   return (
     <>
@@ -71,7 +71,7 @@ export function RunList() {
         ))}
         {section("idle", tr("次の指示待ち", "Ready for the next instruction"), s.idle, plain("idle"))}
         {section("live", tr("作業中", "Working"), s.live, plain("live"))}
-        {section("ended", tr("最近", "Recent"), recent, plain("ended", true))}
+        {section("ended", tr("最近", "Recent"), recent, plain("ended"))}
         {recent.length < s.ended.length && (
           <Button
             variant="ghost"
@@ -93,34 +93,32 @@ export function RunList() {
   );
 }
 
-const placeOf = (r: PhoneRun) => [r.projectName, r.agentName ?? ADAPTER[r.adapter]].filter(Boolean).join(" · ");
-
 function WaitingRow({ r, ask }: { r: PhoneRun; ask?: PhoneAttention }) {
   const act = effectiveActivity(r.processState, r.activityState);
   return (
     <a className="mb-row mb-row-wait" href={routeHash({ screen: "run", runId: r.runId })}>
       <span className="mb-row-top">
         <Pill tone={act.tone}>{asksLabel(ask) ?? act.label}</Pill>
-        <span className="grow" />
-        <span className="small">{fmtRelative(r.activityUpdatedAt ?? r.startedAt)}</span>
+        <span className="small ellipsis mb-row-place">{r.projectName}</span>
+        <span className="small mb-row-time">· {fmtRelative(r.activityUpdatedAt ?? r.startedAt)}</span>
       </span>
       <b className="mb-row-name">{runName(r)}</b>
       {ask?.summary && <span className="mb-row-ask">{ask.summary}</span>}
-      <span className="small ellipsis">{placeOf(r)}</span>
     </a>
   );
 }
 
-function RunRow({ r, section, time, now }: { r: PhoneRun; section: keyof PhoneSections; time: string | null; now: ReactNode }) {
+function RunRow({ r, section, now }: { r: PhoneRun; section: keyof PhoneSections; now: ReactNode }) {
   const act = effectiveActivity(r.processState, r.activityState);
+  const time = timeLabel(section, r);
   return (
     <a className="mb-row" href={routeHash({ screen: "run", runId: r.runId })}>
       <b className="mb-row-name">{runName(r)}</b>
       {section === "live" && now}
       <span className="mb-row-top">
         {showsState(section, r) && <Pill tone={act.tone}>{act.label}</Pill>}
-        <span className="dim small ellipsis">{placeOf(r)}</span>
-        {time && <span className="dim small mb-row-time">· {fmtRelative(time)}</span>}
+        <span className="dim small ellipsis">{r.projectName}</span>
+        {time && <span className="dim small mb-row-time">· {time}</span>}
       </span>
     </a>
   );
