@@ -37,7 +37,7 @@
 - Tauri側に限定的なドメインコマンドを実装する。WebViewに汎用的なファイル/シェル実行APIを公開しない。
 - 差分・Markdown・端末出力は信頼しない表示データ。HTMLとして実行しない。
 - 利用者が押した操作の IPC の失敗は捨てない。`src/shared/notify.ts` の `notifyOnFail(call(...))`・`.catch(toastError)` でトーストに出す（`.catch(() => {})`・catch なし・`e.message` は使わない。DEC-20261212-toast-failed-actions）。
-- 画面を変えたら、コンポーネント設計書（`docs/components/`）の当たるページも同じ変更で直す。`node tools/check-components.mjs --changed` で見直す設計書を出し、`npm run check:components` を通す（DEC-20261212-keep-component-docs-current）。
+- 画面を変えたら、コンポーネント設計書（`docs/components/`）の当たるページも同じ変更で直す。`node tools/checks/check-components.mjs --changed` で見直す設計書を出し、`npm run check:components` を通す（DEC-20261212-keep-component-docs-current）。
 - 利用者に見える文言（AIやファイルに渡す文も）は日英を並べて書く：TypeScript は `tr("設定", "Settings")`、Rust は `tr!`・`trf!`。文言を判定に使わない。`npm run check:i18n` を通す（書き方は `docs/19-english-plan.md`）。
 
 ## 進め方

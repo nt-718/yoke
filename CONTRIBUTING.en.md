@@ -49,7 +49,7 @@ Read the HTML documentation with `npm run docs:dev` (`http://127.0.0.1:4174/`). 
 
 The [documentation index](docs/INDEX.md) leads to the current design. ADRs record reasons and history; search them with `npm run decisions -- <words>`. Update the current specification when changing behavior. Generate the exact [Tauri argument list](docs/generated/tauri-commands.md) with `npm run docs:generate`; describe payloads and results in the [IPC contract](docs/14-ipc-contract.md).
 
-For UI changes, run `node tools/check-components.mjs --changed`, update the affected component documents, and regenerate the open findings list with `npm run docs:generate`. User-visible strings use Japanese and English side by side; see the [translation rules](docs/19-english-plan.md).
+For UI changes, run `node tools/checks/check-components.mjs --changed`, update the affected component documents, and regenerate the open findings list with `npm run docs:generate`. User-visible strings use Japanese and English side by side; see the [translation rules](docs/19-english-plan.md).
 
 Edit diagram sources in `docs/diagrams/*.mmd` and run `npm run docs:diagrams` to regenerate SVGs. Chrome or Chromium is required (`CHROME_BIN` overrides its location). Documentation checks validate diagram syntax and source hashes. Database changes also require matching ER sources and supporting-table documentation; checks compare them against all applied migrations.
 

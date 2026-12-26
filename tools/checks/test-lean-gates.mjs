@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
-import { leanRoot } from "./lib/lean-verification.mjs";
+import { leanRoot } from "../lib/lean-verification.mjs";
 
 // Each probe must fail for the intended reason, not just with any nonzero exit.
 const directory = mkdtempSync(join(tmpdir(), "yoke-lean-gates-"));

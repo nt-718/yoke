@@ -4,15 +4,15 @@
 //  3. 要素の表の呼び名（「…」で囲んだ画面の文字）が、コードに今もある。
 //  4. 要素の ID が重複せず、ページの頭文字で始まる。ほかの所から参照した ID が実在する。
 // 使い方：
-//   node tools/check-components.mjs            … 検査（ずれがあれば終了コード 1）
-//   node tools/check-components.mjs --changed [<基準>]
+//   node tools/checks/check-components.mjs            … 検査（ずれがあれば終了コード 1）
+//   node tools/checks/check-components.mjs --changed [<基準>]
 //       … 基準（既定 HEAD）から変えたソースのファイルと、直すべき設計書のファイルを出す（終了コードは常に 0）
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const DOCS = join(ROOT, "docs/components");
 const PREFIXES = ["ui", "app", "dash", "proj", "task", "ws", "pane", "view", "usage", "lib", "agent", "auto", "set", "asst", "dlg", "mb"];
 const ID_REF = new RegExp(`^(?:${PREFIXES.join("|")})\\.[A-Za-z0-9.\\-*]+$`);

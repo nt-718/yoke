@@ -2,9 +2,9 @@ import { JSDOM } from "jsdom";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { diagramConfig, diagramHash, diagramSources } from "./lib/diagrams.mjs";
+import { diagramConfig, diagramHash, diagramSources } from "../lib/diagrams.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const dom = new JSDOM("<!doctype html><html><body></body></html>");
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;

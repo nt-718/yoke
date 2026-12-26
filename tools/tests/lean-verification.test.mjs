@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseExactJson, parseInputJson, validateLeanImports } from "./lib/lean-verification.mjs";
+import { parseExactJson, parseInputJson, validateLeanImports } from "../lib/lean-verification.mjs";
 
 test("Lean import check rejects missing, orphaned, and disconnected audit modules", () => {
   const dir = mkdtempSync(join(tmpdir(), "yoke-lean-imports-"));

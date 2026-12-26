@@ -354,7 +354,7 @@ CLAUDE.md の決まりどおり、要件・受け入れ条件・契約・画面�
 - [docs/01-functional-requirements.md](01-functional-requirements.md)・[docs/11-acceptance-and-testing.md](11-acceptance-and-testing.md)：プレイブックと計画の要件・受け入れ条件。
 - [docs/14-ipc-contract.md](14-ipc-contract.md)（`playbook_presets`、`playbook_*` の `keywords`・`stopAfter`・`presetId`、`run_guidance.plan`）と、`docs/generated/tauri-commands.md`（生成）。
 - [docs/04-data-and-events.md](04-data-and-events.md)（スキーマ v22）。
-- コンポーネント設計書：[09-library](components/09-library.md)（`lib.p.*`）、[14-dialogs](components/14-dialogs.md)（`dlg.new-work.playbook-suggest`）、[06-session](components/06-session.md)（`pane.guide.plan`・`pane.guide-list.plan`）、[04-task](components/04-task.md)（`task.plan`・`task.playbook`）。`node tools/check-components.mjs --changed` で見直す対象を出す。
+- コンポーネント設計書：[09-library](components/09-library.md)（`lib.p.*`）、[14-dialogs](components/14-dialogs.md)（`dlg.new-work.playbook-suggest`）、[06-session](components/06-session.md)（`pane.guide.plan`・`pane.guide-list.plan`）、[04-task](components/04-task.md)（`task.plan`・`task.playbook`）。`node tools/checks/check-components.mjs --changed` で見直す対象を出す。
 - [docs/20-glossary.md](20-glossary.md)（「終えたら止まる」「止まっている」「ひな形」）、[docs/22-usage.md](22-usage.md)・[英語版](22-usage.en.md)。
 - この文書の「状態」を「実装済み（DEC の ID）」にする。
 

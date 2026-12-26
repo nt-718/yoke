@@ -4,10 +4,10 @@ import GithubSlugger from "github-slugger";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readCommands } from "./lib/doc-model.mjs";
-import { validateDecisions } from "./lib/decisions.mjs";
+import { readCommands } from "../lib/doc-model.mjs";
+import { validateDecisions } from "../lib/decisions.mjs";
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SKIP = new Set([".git", ".private", ".public", ".dev-data", ".venv", ".lake", "node_modules", "target", "dist", "gen", "__pycache__"]);
 const parser = unified().use(remarkParse);
 

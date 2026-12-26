@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { isDeepStrictEqual } from "node:util";
 import { readFileSync, readdirSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { root, leanRoot, runChecked, parseExactJson, parseInputJson } from "./lib/lean-verification.mjs";
-import { addApprovalCases, requiredApprovalCoverage } from "./lib/approval-cases.mjs";
+import { root, leanRoot, runChecked, parseExactJson, parseInputJson } from "../lib/lean-verification.mjs";
+import { addApprovalCases, requiredApprovalCoverage } from "../lib/approval-cases.mjs";
 
 const processes = ["starting", "running", "stopping", "exited", "failed", "lost"];
 const activities = ["unknown", "working", "awaiting_approval", "awaiting_input", "response_finished"];

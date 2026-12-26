@@ -6,12 +6,12 @@ import { chmodSync, copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { anchors, validateMarkdown } from "./check-markdown.mjs";
-import { extractCommands } from "./lib/doc-model.mjs";
-import { validateDecisions } from "./lib/decisions.mjs";
-import { listDecisions } from "./list-decisions.mjs";
-import { developmentEnv } from "../scripts/dev.mjs";
-import { inspectPublicSource, isExcluded, isForbidden, sourceFiles } from "./lib/public-source.mjs";
+import { anchors, validateMarkdown } from "../checks/check-markdown.mjs";
+import { extractCommands } from "../lib/doc-model.mjs";
+import { validateDecisions } from "../lib/decisions.mjs";
+import { listDecisions } from "../docs/list-decisions.mjs";
+import { developmentEnv } from "../../scripts/dev.mjs";
+import { inspectPublicSource, isExcluded, isForbidden, sourceFiles } from "../lib/public-source.mjs";
 
 test("Tauri arguments exclude injected state and preserve nested Option/Vec", () => {
   const source = `command!(example(state_id: String, files: Option<Vec<String>>) |core| core.call());
@@ -115,10 +115,11 @@ test("public snapshots reject private exports and credentials without copying pr
 
 test("public export archives contain exactly the manifest files and preserve executables", () => {
   const root = mkdtempSync(join(tmpdir(), "yoke-export-test-"));
-  const tools = dirname(fileURLToPath(import.meta.url));
+  const tools = join(dirname(fileURLToPath(import.meta.url)), "..");
   try {
     mkdirSync(join(root, "tools/lib"), { recursive: true });
-    copyFileSync(join(tools, "export-public.mjs"), join(root, "tools/export-public.mjs"));
+    mkdirSync(join(root, "tools/release"), { recursive: true });
+    copyFileSync(join(tools, "release/export-public.mjs"), join(root, "tools/release/export-public.mjs"));
     copyFileSync(join(tools, "lib/public-source.mjs"), join(root, "tools/lib/public-source.mjs"));
     for (const file of ["LICENSE", "README.md", "README.en.md", "CONTRIBUTING.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md"]) writeFileSync(join(root, file), "# Example\n");
     const script = join(root, "example.sh");
@@ -127,7 +128,7 @@ test("public export archives contain exactly the manifest files and preserve exe
     if (process.platform === "darwin") execFileSync("xattr", ["-w", "com.yoke.export-test", "private metadata", script]);
     mkdirSync(join(root, ".private"));
     writeFileSync(join(root, ".private/private.txt"), "private\n");
-    execFileSync(process.execPath, [join(root, "tools/export-public.mjs")], { cwd: root });
+    execFileSync(process.execPath, [join(root, "tools/release/export-public.mjs")], { cwd: root });
     const destination = join(root, ".public/yoke");
     const archive = destination + ".tar.gz";
     const manifest = JSON.parse(readFileSync(destination + ".source-manifest.json", "utf8"));

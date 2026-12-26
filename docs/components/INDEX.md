@@ -124,12 +124,12 @@
 
 画面を変えたら、当たるページのファイルも同じ変更で直します（DEC-20261212-keep-component-docs-current。CLAUDE.md と yoke-dec の手順にも書いてある）。
 
-1. **見直す設計書を出す**：`node tools/check-components.mjs --changed` を動かす。変えたソースのファイルと、それに触れている設計書のファイルが出る。コミットしたあとなら `--changed <作業前のコミット>` と基準を渡す。
+1. **見直す設計書を出す**：`node tools/checks/check-components.mjs --changed` を動かす。変えたソースのファイルと、それに触れている設計書のファイルが出る。コミットしたあとなら `--changed <作業前のコミット>` と基準を渡す。
 2. **当たる行を直す**：足した・変えた・消した要素の行（ID・呼び名・操作 → 結果・出る条件・状態）と、領域の表（コード・データ・関連 DEC）を直す。新しい要素には ID を付け、消した要素の行は消す。ID を変えたときは、点検メモに旧 ID を残す。見え方・操作・文言を変えていない内部の変更なら直さなくてよい。
 3. **検査を通す**：`npm run check:components`（`npm run check` にも入っている）。ずれがあれば失敗する。
 4. **点検メモを閉じる**：直した項目はチェックを入れて DEC 番号を付け、対応する GitHub Issue があればそこにも書く。
 
-`npm run check:components` が見るもの（`tools/check-components.mjs`）：
+`npm run check:components` が見るもの（`tools/checks/check-components.mjs`）：
 
 | 見るもの | 失敗する例 |
 | --- | --- |

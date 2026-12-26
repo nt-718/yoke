@@ -3,15 +3,15 @@
 //  2. tr / tr! / trf! / tr_raw! の英語側に日本語が混ざっていたら失敗する。
 //  3. TypeScript のモジュールの最上位で tr を呼んでいたら失敗する（言語を切り替えても変わらないため）。
 // 対象外：コメント、テスト、ログ（log::）、行か直前の行に i18n-ignore と書いた文言。
-// 使い方：node tools/check-i18n.mjs [--update] [--list <パスの一部>]
+// 使い方：node tools/checks/check-i18n.mjs [--update] [--list <パスの一部>]
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseSync } from "vite";
-import { sourceFiles } from "./lib/public-source.mjs";
+import { sourceFiles } from "../lib/public-source.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const BASELINE = join(ROOT, "tools/i18n-baseline.json");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
+const BASELINE = join(ROOT, "tools/checks/i18n-baseline.json");
 const JA = /[　-ヿ一-鿿！-｠]/;
 
 const lineOf = (src, pos) => src.slice(0, pos).split("\n").length;

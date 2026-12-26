@@ -53,7 +53,7 @@ npm run build:web     # Webの製品ビルド
 
 - 現在の振る舞いは [docs/INDEX.md](docs/INDEX.md) の各資料に書く。判断の理由は [ADR](docs/13-decisions-and-open-questions.md) に残し、`npm run decisions -- <語>` で探す。矛盾を見つけたらコードと採用済みの最新ADRを照合し、元の仕様ページも同じ変更で直す。
 - IPCを変えたら `npm run docs:generate` で [Tauriの引数一覧](docs/generated/tauri-commands.md) を更新し、[IPC契約](docs/14-ipc-contract.md) の意味・戻り値も直す。
-- 画面を変えたら `node tools/check-components.mjs --changed` で対象を調べ、[コンポーネント設計書](docs/components/INDEX.md) を更新する。点検メモを閉じたら `npm run docs:generate` で未解決一覧を更新する。
+- 画面を変えたら `node tools/checks/check-components.mjs --changed` で対象を調べ、[コンポーネント設計書](docs/components/INDEX.md) を更新する。点検メモを閉じたら `npm run docs:generate` で未解決一覧を更新する。
 - 図は `docs/diagrams/*.mmd` を編集し、`npm run docs:diagrams` でSVGへ反映する。Chrome / Chromiumが必要（`CHROME_BIN` で指定可）。構文とソース/SVGの対応は `npm run check:docs` が検査する。
 - DBを変えたらマイグレーションとERのMermaidソース、補助テーブル一覧を同じ変更で更新する。検査器は適用後の列・PK・FK・一意制約・多重度を照合する。
 - 利用者に見える文は日英を並べる（TypeScriptの `tr`、Rustの `tr!` / `trf!`）。[文言の規約](docs/19-english-plan.md) を参照。

@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { JSDOM } from 'jsdom';
-import { describePage, renderMarkdown, resolveDocumentationUrl, validateDocumentation } from './lib/docs-site.mjs';
+import { describePage, renderMarkdown, resolveDocumentationUrl, validateDocumentation } from '../lib/docs-site.mjs';
 
 test('documentation routes preserve Japanese anchors across nested pages and languages', () => {
   const ja = describePage('docs/22-usage.md', '# 使い方\n## 会話\n## 会話\n');

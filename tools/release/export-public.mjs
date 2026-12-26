@@ -3,9 +3,9 @@ import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { inspectPublicSource, inspectTrackedPaths, isExcluded, sourceFiles } from "./lib/public-source.mjs";
+import { inspectPublicSource, inspectTrackedPaths, isExcluded, sourceFiles } from "../lib/public-source.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const args = process.argv.slice(2);
 if (args.length > 1 || args[0]?.startsWith("-")) throw new Error("Usage: npm run export:public -- [new-output-directory]");
 const destination = resolve(args[0] || join(root, ".public/yoke"));

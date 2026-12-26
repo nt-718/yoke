@@ -54,7 +54,7 @@ amended-by: [DEC-20261206-glossary-and-mainline]
 ### Confirmation
 
 - Rust：結合テスト `project_created_with_its_working_folder_from_source_roots`（置き場の検証・読めない置き場、計画だけではプロジェクトを作らない、作成でプロジェクト・リポジトリ・基準フォルダ・既定・.claude/ のコピー、正本のブランチは変えない、指定なしの起動と前回のないタスクは既定の作業フォルダ、正本でも起動できる、移せる先はリポジトリをすべて含むものだけ・移した先の既定・元の既定を外す、既定の付け外し、片付けで既定が外れる）。移行テスト `v12_projects_with_one_working_folder_get_it_as_home`。Rust全テスト・`cargo fmt --check`・`clippy -D warnings` PASS。
-- フロント：`draftFromSources`・`autoBasePick`・`slugFromName` の vitest。型検査、check:i18n、vitest 全件、`npm run build:web`、`tools/validate_package.py` PASS。
+- フロント：`draftFromSources`・`autoBasePick`・`slugFromName` の vitest。型検査、check:i18n、vitest 全件、`npm run build:web`、`tools/checks/validate_package.py` PASS。
 
 ## Pros and Cons of the Options
 

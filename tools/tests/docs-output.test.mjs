@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { publishDocumentationOutput } from './lib/docs-output.mjs';
-import { documentationSources } from './lib/docs-site.mjs';
+import { publishDocumentationOutput } from '../lib/docs-output.mjs';
+import { documentationSources } from '../lib/docs-site.mjs';
 
 test('publishing copies pages and binary assets, overwrites edits, and removes obsolete pages', () => {
   const root = mkdtempSync(join(tmpdir(), 'yoke-docs-output-'));

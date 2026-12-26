@@ -1,7 +1,7 @@
 // 判断記録の一覧と検索。使い方：npm run decisions -- [--unverified] [語...]
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { readDecisions } from "./lib/decisions.mjs";
+import { readDecisions } from "../lib/decisions.mjs";
 
 const UNVERIFIED = /^### Unverified Points and Constraints\n([\s\S]*?)(?=^##|(?![\s\S]))/m;
 
@@ -21,7 +21,7 @@ export function listDecisions(root, words = [], { unverified = false } = {}) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
   const args = process.argv.slice(2);
   const found = listDecisions(root, args.filter((a) => a !== "--unverified"), { unverified: args.includes("--unverified") });
   console.log(found.length ? found.join("\n") : "該当する判断記録はありません");

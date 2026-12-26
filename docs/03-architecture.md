@@ -69,6 +69,10 @@ crates/
   yoke-bridge/src/             hooks / status lineの転送ヘルパー
   yoke-cli/src/                起動中のアプリを操作するCLI。args.rs で引数を定義し、commands/ で実行、display/ で表示
   yoke-i18n/src/               表示言語・文言のマクロ
+scripts/                      開発・ビルドの補助
+tools/
+  docs/・checks/・release/      文書生成・検査・公開用ソースの検査と出力
+  lib/・tests/                 共通処理とNodeテスト。Pythonテストは検査対象と同じ checks/ に置く
 docs/                         仕様・設計・ADR
 contracts/                    正規化イベントのJSON Schema
 ```

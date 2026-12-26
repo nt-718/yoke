@@ -44,7 +44,7 @@ amended-by: [DEC-20261130-wording-and-visuals, DEC-20261202-automations-always-i
 ### Confirmation
 
 - Rust 全テスト PASS（追加：`codex_in_use_only_after_launching_codex`。Claude Code を起動しただけでは false、Codex を起動すると true）。`cargo fmt --check`・`clippy -D warnings` PASS。
-- `tsc --noEmit`・vitest 151件 PASS。`tools/validate_package.py` PASS。
+- `tsc --noEmit`・vitest 151件 PASS。`tools/checks/validate_package.py` PASS。
 - 実機（検証用ビルド）：ダッシュボードが「作業と対応待ち」だけになったこと、自動化が0件のときにサイドメニューに「自動化」が出ないことを確認した。
 
 ## More Information

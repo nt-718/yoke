@@ -1,4 +1,4 @@
-import { leanRoot, runChecked, validateLeanImports } from "./lib/lean-verification.mjs";
+import { leanRoot, runChecked, validateLeanImports } from "../lib/lean-verification.mjs";
 
 try {
   const errors = validateLeanImports(leanRoot);

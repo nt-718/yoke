@@ -4,14 +4,14 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, watch } from '
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildDocumentation, validateDocumentation } from './lib/docs-site.mjs';
-import { validateScreenshotManifest } from './lib/docs-media.mjs';
-import { publishDocumentationOutput } from './lib/docs-output.mjs';
+import { buildDocumentation, validateDocumentation } from '../lib/docs-site.mjs';
+import { validateScreenshotManifest } from '../lib/docs-media.mjs';
+import { publishDocumentationOutput } from '../lib/docs-output.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const output = join(root, 'docs/html');
 const args = process.argv.slice(2);
-if (args.some((arg) => !['--check', '--serve'].includes(arg)) || args.length > 1) throw new Error('Usage: node tools/build-docs.mjs [--check | --serve]');
+if (args.some((arg) => !['--check', '--serve'].includes(arg)) || args.length > 1) throw new Error('Usage: node tools/docs/build-docs.mjs [--check | --serve]');
 const snapshot = mkdtempSync(join(tmpdir(), 'yoke-docs-build-'));
 try {
   const result = buildDocumentation(root, snapshot);

@@ -6,9 +6,9 @@ import { JSDOM } from 'jsdom';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { describePage } from './lib/docs-site.mjs';
-import { DecisionGuide, RegionMap, libraryHtml } from './lib/docs-reading.mjs';
-import { validateScreenshotManifest } from './lib/docs-media.mjs';
+import { describePage } from '../lib/docs-site.mjs';
+import { DecisionGuide, RegionMap, libraryHtml } from '../lib/docs-reading.mjs';
+import { validateScreenshotManifest } from '../lib/docs-media.mjs';
 
 test('decision reading maps preserve dated status and distinguish amendments from related decisions', () => {
   const source = '---\nstatus: accepted\ndate: 2026-12-20\namends: [DEC-20261220-before]\namended-by: [DEC-20261220-after]\nrelated: [DEC-20261220-related]\n---\n\n# DEC-20261220-this：例\n\n## Context and Problem Statement\n\n当時の背景。\n\n## Decision Outcome\n\n採用した判断。\n\n### Consequences\n\n影響の説明。\n';
@@ -55,7 +55,7 @@ test('catalog filters combine category, status, and normalized text, with progre
   const shell = '<!doctype html><body data-docs=\'' + config + '\'><dialog class="search-dialog"><input id="docs-search"><p class="search-status"></p><ol class="search-results"></ol></dialog><dialog class="image-dialog"><button data-image-zoom></button><img><p class="image-description"></p></dialog>';
   const table = '<div class="prose"><div class="table-scroll"><table><tbody>' + Array.from({ length: 14 }, (_, i) => '<tr><td>CMD-' + i + '</td></tr>').join('') + '</tbody></table></div></div>';
   const dom = new JSDOM(shell + libraryHtml(catalog, pages, (path) => path) + table, { runScripts: 'outside-only', url: 'http://localhost/documents.html' });
-  dom.window.eval(readFileSync(new URL('../docs/site/client.js', import.meta.url), 'utf8'));
+  dom.window.eval(readFileSync(new URL('../../docs/site/client.js', import.meta.url), 'utf8'));
   const document = dom.window.document;
   assert.equal(document.querySelectorAll('.document-card:not([hidden])').length, 24);
   document.querySelector('[data-catalog-more]').click();

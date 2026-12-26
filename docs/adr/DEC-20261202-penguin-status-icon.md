@@ -41,7 +41,7 @@ docs/17 §6（エージェントのキャラクター化）は保留のまま。
 
 ### Confirmation
 
-- 型検査・check:i18n・vitest（271件。状態の優先順・シェルの除外・荷物の数・枠からのはみ出し・先頭のコマの印・配色の比）・`tools/validate_package.py` PASS。
+- 型検査・check:i18n・vitest（271件。状態の優先順・シェルの除外・荷物の数・枠からのはみ出し・先頭のコマの印・配色の比）・`tools/checks/validate_package.py` PASS。
 - IPC をモックしたヘッドレス Chrome（ビルドした画面）：5つの状態とシェルだけの場合の表示、変更通知での切り替わり（作業中→承認待ち→稼働なし）、取得失敗で「状態不明」、取得前は非表示、英語の表示、「視差効果を減らす」で止まること、ドラッグ領域が残ること、サイドメニューの開閉。Iceberg・Solarized・Gruvbox のダーク／ライトを撮影して確認。
 
 ## Pros and Cons of the Options

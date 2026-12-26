@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { commandDocument, findingsDocument } from "./lib/doc-model.mjs";
+import { commandDocument, findingsDocument } from "../lib/doc-model.mjs";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 let failures = 0;
 for (const [file, text] of [
   ["docs/generated/tauri-commands.md", commandDocument(root)],

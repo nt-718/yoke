@@ -22,7 +22,7 @@ DEC-20261128-prune-weak-features では、自動化が0件のときサイドメ�
 
 ### Confirmation
 
-- 型検査・check:i18n・vitest（262件）・`tools/validate_package.py` PASS。
+- 型検査・check:i18n・vitest（262件）・`tools/checks/validate_package.py` PASS。
 - IPC をモックしたヘッドレス Chrome（自動化0件）：開いたサイドメニューと細い列の両方に「自動化」（⌃⌘7 ／ g a）が出る。開いたサイドメニューからクリックすると画面が開く。サイドメニューの表示では `automation_list` を呼ばない。
 
 ## More Information
