@@ -6191,21 +6191,6 @@ button.seg-item:focus-visible {
   flex: 1;
 }
 
-/* 右クリックメニュー */
-.context-menu {
-  position: fixed;
-  right: auto;
-  z-index: 1100;
-  min-width: 240px;
-}
-.context-menu .menu-item {
-  justify-content: flex-start;
-  align-items: center;
-}
-.context-menu .menu-item > .grow {
-  flex: 1;
-}
-
 /* ---- ⌘F の検索（DEC-20261201-chat-terminal-search）。端末の行数を変えないよう、上に重ねる ---- */
 .findbar {
   position: absolute;

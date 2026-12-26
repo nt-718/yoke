@@ -45,11 +45,6 @@ export function useViewState<T>(key: string, initial: T): [T, (v: T) => void] {
   return [stored === undefined ? initial : stored, set];
 }
 
-/** 画面ごとの未保存の下書き数（ナビの表示用）。 */
-export function useDraftCount(screen: Screen): number {
-  return useDrafts((s) => Object.values(s.drafts).filter((d) => d.screen === screen).length);
-}
-
 /** 2つのフォームが同じ内容か（キーの順序に依存しない浅い比較）。 */
 export function sameFields(a: Record<string, unknown> | null | undefined, b: Record<string, unknown> | null | undefined): boolean {
   if (!a || !b) return a === b;

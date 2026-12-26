@@ -4,8 +4,6 @@
 use serde::Serialize;
 use yoke_i18n::{tr, trf};
 
-/// 1回に渡せる課題の数
-pub const MAX_REFS: usize = 5;
 /// 資料に載せる本文・コメントの上限（文字数）
 pub const DOC_BODY_CHARS: usize = 30_000;
 pub const DOC_COMMENT_CHARS: usize = 4_000;

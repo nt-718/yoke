@@ -312,10 +312,6 @@ impl Core {
         self.weak.get().and_then(Weak::upgrade)
     }
 
-    pub fn arc(&self) -> Arc<Core> {
-        self.weak.get().and_then(Weak::upgrade).expect("core alive")
-    }
-
     /// バックグラウンド処理（外部変更の検知、保持期間、アカウント情報の更新）。
     pub fn start_background(self: &Arc<Self>) {
         self.start_automation_worker();
@@ -759,7 +755,7 @@ pub fn default_model_key(adapter: crate::domain::types::Adapter) -> &'static str
 
 pub fn default_settings() -> Value {
     let mut v = json!({
-        "timezone": "Asia/Tokyo",
+        "timezone": crate::domain::period::DEFAULT_TIMEZONE,
         "notificationsEnabled": false,
         "notifyApproval": true,
         "notifyInput": true,

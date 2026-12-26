@@ -180,22 +180,6 @@ impl Capability {
     }
 }
 
-/// capability名の一覧（docs/05-cli-adapters.md）。
-pub const CAPABILITY_KEYS: &[&str] = &[
-    "pty",
-    "initialPrompt",
-    "resume",
-    "activityEvents",
-    "sessionTokenUsage",
-    "contextUsage",
-    "estimatedCost",
-    "accountQuota",
-    "accountHistory",
-    "nativeMemoryRead",
-    "nativeSkillRead",
-    "nativeSkillDeploy",
-];
-
 /// モデル名の指定に使える文字（エイリアス・ID）
 pub fn valid_model(m: &str) -> bool {
     !m.is_empty()
