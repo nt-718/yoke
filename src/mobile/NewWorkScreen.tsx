@@ -2,10 +2,10 @@
 // 選べるのはプロジェクト・リポジトリ・エージェントまで。名前とブランチは Mac の「新しい作業」と同じ規則で付ける。
 import { useState } from "react";
 import { tr } from "../shared/i18n";
-import { call, errorMessage } from "../shared/ipc";
-import { useUi } from "../shared/store";
+import { call, errorMessage } from "../shared/api/ipc";
+import { useNotifications } from "../shared/notifications/store";
 import { Button, ErrorBox, Field, Loading } from "../shared/ui";
-import { useQuery } from "../shared/useQuery";
+import { useQuery } from "../shared/api/useQuery";
 import { autoBranchName, defaultProjectId, titleFromObjective } from "../features/projects/newWorkDraft";
 import { useArmed } from "./armed";
 import { goBack, replaceRoute } from "./nav";
@@ -35,7 +35,7 @@ interface Shown {
 let draft = { objective: "", projectId: "", agent: "" };
 
 export function NewWorkScreen() {
-  const toast = useUi((s) => s.toast);
+  const toast = useNotifications((s) => s.toast);
   const projects = useQuery(["projects", "units"], () => call<PhoneProject[]>("project_list"), []);
   const agents = useQuery(["profiles"], () => call<{ id: string; name: string; icon: string | null }[]>("profile_list"), []);
   const [f, setF] = useState(draft);

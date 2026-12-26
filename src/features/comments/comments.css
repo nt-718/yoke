@@ -1,0 +1,156 @@
+/* ---- Markdownへのコメント（DEC-20261204-markdown-comments）。検索（橙）と見分けるため青 ---- */
+::highlight(yoke-comment) {
+  background-color: var(--accent-dim);
+}
+::highlight(yoke-comment-current) {
+  background-color: var(--accent);
+  color: var(--ib-bg);
+}
+/* 色付けのAPIがないWebKit（macOS 14.0〜14.1）：引用のある段落に印 */
+.cmt-marked {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.cmt-offer {
+  position: fixed;
+  z-index: 1050;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--text-3);
+  border-radius: 6px;
+  background: var(--float-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cmt-offer:hover {
+  background: var(--text);
+  color: var(--ib-bg);
+}
+.cmt-pop {
+  position: fixed;
+  z-index: 1060;
+  width: 320px;
+  max-width: calc(100vw - 8px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--text-3);
+  border-radius: 8px;
+  background: var(--float-bg);
+}
+.cmt-pop-quote {
+  font-size: 11px;
+  color: var(--text-3);
+  border-left: 2px solid var(--accent);
+  padding-left: 6px;
+}
+.cmt-pop textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.cmt-pop-actions {
+  gap: 6px;
+}
+.cmt-pop-lines {
+  margin-right: 6px;
+}
+/* 複数の行にまたがるコメントでも、行番号には色を付けない */
+.ln::highlight(yoke-comment),
+.ln::highlight(yoke-comment-current) {
+  background-color: transparent;
+  color: var(--text-3);
+}
+/* 差分の行へのコメント（DEC-20261223-diff-line-comments）：乗せた行の行番号の左に1つだけ出す */
+.diff-cmt {
+  position: relative;
+}
+.diff-cmt-btn {
+  position: absolute;
+  left: 1px;
+  width: 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent);
+  background: var(--panel-2);
+  color: var(--accent);
+  cursor: pointer;
+}
+.diff-cmt-btn:hover,
+.diff-cmt-btn:focus-visible {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.cmt-chip {
+  padding-left: 8px;
+}
+.cmt-chip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.cmt-chip-main .icon {
+  color: var(--accent);
+}
+.file-bar .cmt-dest {
+  max-width: 180px;
+}
+
+/* 途切れたセッションの帯（DEC-20261201-resume-interrupted-sessions） */
+.interrupted-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-width: 0;
+  padding: 4px 12px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 12px;
+}
+
+/* 項目が多いとき、低いウィンドウでも最後まで届くように */
+.context-menu {
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
+}
+
+/* ヒント（DEC-20261206-keyboard-only-operation）：押せる物の左上に記号。打った分は薄くする */
+.hints {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  pointer-events: none;
+}
+.hint {
+  position: fixed;
+  padding: 0 3px;
+  /* どの配色・明暗でも読めるよう、配色によらない黄色に黒の文字（約14:1） */
+  border: 1px solid #9a7d1e;
+  border-radius: 3px;
+  background: #ffd866;
+  color: #1b1b1b;
+  font: 700 11px/14px "SF Mono", Menlo, monospace;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+.hint-typed {
+  opacity: 0.45;
+}

@@ -19,7 +19,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | `{ screen: "task", id }`。ワークスペースのペイン `{ view: { type: "task" } }` でも同じ部品を出す（DEC-20261126-non-terminal-panes） |
-| コード | `src/features/projects/TaskDetail.tsx` › `TaskDetail`。`TaskArchive.tsx` › `TaskArchiveActions`・`ArchiveDialog`。`LaunchFields.tsx` › `LaunchSelects`。`FavoriteToggle.tsx` › `FavoriteToggle` |
+| コード | `src/features/tasks/TaskDetail.tsx` › `TaskDetail`。`TaskArchive.tsx` › `TaskArchiveActions`・`ArchiveDialog`。`LaunchFields.tsx` › `LaunchSelects`。`FavoriteToggle.tsx` › `FavoriteToggle` |
 | 入口 | プロジェクトのタスクのタブ・サイドメニューの未着手のタスク・ダッシュボードのレビュー待ち・セッションの見出し・クイックオープン |
 | データ | `task_get`・`task_update`（読んだときの版を条件にする）・`project_get`・`open_external`。書きかけは `useWorkspace.taskDrafts`（ペインごと） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
@@ -111,7 +111,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `TaskDetail.tsx` › `TaskBookmarks`（目印：`.task-bookmark`）。`sessions/bookmarks.ts` › `useBookmarks`・`useBookmarkJump` |
+| コード | `TaskDetail.tsx` › `TaskBookmarks`（目印：`.task-bookmark`）。`sessions/chat/bookmarks.ts` › `useBookmarks`・`useBookmarkJump` |
 | 部品 | `ui.Card` |
 | データ | `bookmark_list`（`taskId`）。`bookmark` の変更で読み直す |
 | 出る条件 | 印が1件以上あるとき（0件ならカードごと出さない） |

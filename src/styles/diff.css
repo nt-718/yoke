@@ -1,0 +1,44 @@
+/* ---- diff ---- */
+.diff {
+  font-family: var(--mono);
+  font-size: 12px;
+  background: var(--term-bg);
+  border: 1px solid var(--border-soft);
+  overflow: auto;
+  max-height: 60vh;
+}
+.dl {
+  display: grid;
+  grid-template-columns: 42px 42px 1fr;
+  white-space: pre;
+}
+.ln {
+  color: var(--text-3);
+  text-align: right;
+  padding-right: 8px;
+  user-select: none;
+}
+.dt {
+  padding-left: 6px;
+}
+.dl-add {
+  background: var(--diff-add-bg);
+  color: var(--diff-add-fg);
+}
+.dl-del {
+  background: var(--diff-del-bg);
+  color: var(--diff-del-fg);
+}
+.dl-hunk {
+  color: var(--diff-hunk-fg);
+  background: var(--diff-hunk-bg);
+}
+.dl-meta {
+  color: var(--text-3);
+}
+.diff-note,
+.diff-summary {
+  padding: 6px 8px;
+  color: var(--text-2);
+  font-family: var(--font);
+}

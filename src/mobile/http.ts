@@ -2,7 +2,7 @@
 // 端末の鍵は2つ1組：HttpOnly の Cookie（画面のコードからは読めない）と、ここで持つ片方（別のポートのサーバーには届かない）。
 import { create } from "zustand";
 import { tr } from "../shared/i18n";
-import { IpcError, type CommandResult, type Transport } from "../shared/ipc";
+import { IpcError, type CommandResult, type Transport } from "../shared/api/ipc";
 
 /** checking：確かめている、ok：使える、offline：つながらない、signedOut：登録されていない */
 export type LinkState = "checking" | "ok" | "offline" | "signedOut";

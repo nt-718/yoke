@@ -97,15 +97,6 @@ pub const CLAUDE_KEYS: &[&str] = &[
 ];
 /// Codexが文書化しているfrontmatterキー（name/descriptionのみ）。
 pub const CODEX_KEYS: &[&str] = &["name", "description"];
-/// Agent Skills共通仕様で定義されるキー。
-pub const SHARED_KEYS: &[&str] = &[
-    "name",
-    "description",
-    "license",
-    "compatibility",
-    "metadata",
-    "allowed-tools",
-];
 
 pub struct ParsedSkill {
     pub frontmatter: Option<BTreeMap<String, Yaml>>,

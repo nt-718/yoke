@@ -19,7 +19,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ルート | ルール `{ screen: "knowledge", id: "rule" }`・メモリ `{ screen: "knowledge", id: "memory" }`・スキル `{ screen: "skills" }`・ツール `{ screen: "tools" }`・プレイブック `{ screen: "playbooks" }` |
-| コード | `src/features/library/Library.tsx` › `Library`・`libraryTab`。`knowledge/Knowledge.tsx` › `Knowledge`・`Editor`・`History`・`ConflictModal`・`DeployModal`・`NativeRegister`・`PackModal`。`skills/Skills.tsx` › `Skills`・`SkillDetail`・`SkillFile`・`SkillDeployModal`・`ToggleModal`・`SourceModal`・`CreateSkill`。`tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`。`playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`（形は `playbooks/model.ts`） |
+| コード | `src/features/library/Library.tsx` › `Library`・`libraryTab`。`library/knowledge/Knowledge.tsx` › `Knowledge`・`Editor`・`History`・`ConflictModal`・`DeployModal`・`NativeRegister`・`PackModal`。`library/skills/Skills.tsx` › `Skills`・`SkillDetail`・`SkillFile`・`SkillDeployModal`・`ToggleModal`・`SourceModal`・`CreateSkill`。`library/tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`。`library/playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`（形は `library/playbooks/model.ts`） |
 | 入口 | サイドメニューの「ライブラリ」・g r（ルール）・g s（スキル）・g t（ツール）・g m（メモリ）・g b（プレイブック）・エージェントの画面のリンク・チャットのスキル名 |
 | データ | `knowledge_*`・`deployment_plan`・`deployment_apply`・`context_pack`・`context_pack_send`・`skill_*`・`tool_*`・`playbook_*`・`project_list`・`session_list` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
@@ -209,7 +209,7 @@ AI が使うスクリプト・OpenAPI です。元の場所のファイルを参
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`・`FileState` |
+| コード | `library/tools/Tools.tsx` › `Tools`・`ToolDetail`・`ToolSettings`・`Endpoints`・`Content`・`FileState` |
 | データ | `tool_list`・`tool_register_dialog`・`tool_get`・`tool_save`・`tool_relink_dialog`・`tool_archive`・`tool_read` |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
@@ -237,7 +237,7 @@ AI が使うスクリプト・OpenAPI です。元の場所のファイルを参
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`。編集の形・比較・「新しい作業」へ入れる値は `playbooks/model.ts` |
+| コード | `library/playbooks/Playbooks.tsx` › `Playbooks`・`PlaybookDetail`・`PlaybookEditor`。編集の形・比較・「新しい作業」へ入れる値は `library/playbooks/model.ts` |
 | データ | `playbook_list`・`playbook_get`・`playbook_create`・`playbook_save`・`playbook_archive`・`skill_list`・`profile_list` |
 | 状態 | 編集中の内容は画面を移っても残す（キー `playbook:<ID>`、新規は `playbook:new`） |
 

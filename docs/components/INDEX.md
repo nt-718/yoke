@@ -101,7 +101,7 @@
 
 | ファイル | ページ | 頭文字 | 主なコード | docs/02 |
 | --- | --- | --- | --- | --- |
-| [00-shared.md](00-shared.md) | 共有部品・確認ダイアログ・権限の注意 | `ui` | `src/shared/ui.tsx`・`confirm.tsx`・`PermissionNotes.tsx` | — |
+| [00-shared.md](00-shared.md) | 共有部品・確認ダイアログ・権限の注意 | `ui` | `src/shared/ui/index.ts`・`confirm.tsx`・`PermissionNotes.tsx` | — |
 | [01-app-shell.md](01-app-shell.md) | アプリの枠（サイドメニュー・細い列・途切れたセッションの帯・ステータスライン・パレット・キー一覧・ヒント・右クリックメニュー・終了の確認・トースト） | `app` | `src/app/*`・`features/hints`・`workspace/InterruptedBar.tsx` | 共通レイアウト |
 | [02-dashboard.md](02-dashboard.md) | ダッシュボード | `dash` | `features/dashboard` | S01 |
 | [03-projects.md](03-projects.md) | プロジェクト（一覧・詳細の各タブ・新しいプロジェクト・作業フォルダ） | `proj` | `features/projects`（Projects・ProjectRepos・UnitPanel・WorktreePanel・IssuesPanel・ProjectFiles・ProjectEditor）・`context/ContextPanel.tsx` | S02 |
@@ -111,7 +111,7 @@
 | [07-viewers.md](07-viewers.md) | ファイル・変更レビュー・ページ・シェルのペイン、検索バー、コメント | `view` | `features/viewer`・`find`・`comments`・`workspace/ShellPane.tsx`・`ViewPane.tsx` | S03 |
 | [08-usage.md](08-usage.md) | 使用量 | `usage` | `features/usage`・`dashboard/Dashboard.tsx` › `DailyChart`・`QuotaList` | S04 |
 | [09-library.md](09-library.md) | ライブラリ（ルール・スキル・ツール・メモリ・プレイブック） | `lib` | `features/library`・`knowledge`・`skills`・`tools`・`playbooks` | S05・S06・S06b |
-| [10-agents.md](10-agents.md) | エージェント | `agent` | `features/profiles` | S07 |
+| [10-agents.md](10-agents.md) | エージェント | `agent` | `features/agents` | S07 |
 | [11-automations.md](11-automations.md) | 自動化 | `auto` | `features/automations` | — |
 | [12-settings.md](12-settings.md) | 設定 | `set` | `features/settings` | S07 |
 | [13-assistant.md](13-assistant.md) | アシスタント・操作の許可 | `asst` | `features/assistant`・`features/control` | — |
@@ -124,12 +124,12 @@
 
 画面を変えたら、当たるページのファイルも同じ変更で直します（DEC-20261212-keep-component-docs-current。CLAUDE.md と yoke-dec の手順にも書いてある）。
 
-1. **見直す設計書を出す**：`node tools/check-components.mjs --changed` を動かす。変えたソースのファイルと、それに触れている設計書のファイルが出る。コミットしたあとなら `--changed <作業前のコミット>` と基準を渡す。
+1. **見直す設計書を出す**：`node tools/checks/check-components.mjs --changed` を動かす。変えたソースのファイルと、それに触れている設計書のファイルが出る。コミットしたあとなら `--changed <作業前のコミット>` と基準を渡す。
 2. **当たる行を直す**：足した・変えた・消した要素の行（ID・呼び名・操作 → 結果・出る条件・状態）と、領域の表（コード・データ・関連 DEC）を直す。新しい要素には ID を付け、消した要素の行は消す。ID を変えたときは、点検メモに旧 ID を残す。見え方・操作・文言を変えていない内部の変更なら直さなくてよい。
 3. **検査を通す**：`npm run check:components`（`npm run check` にも入っている）。ずれがあれば失敗する。
 4. **点検メモを閉じる**：直した項目はチェックを入れて DEC 番号を付け、対応する GitHub Issue があればそこにも書く。
 
-`npm run check:components` が見るもの（`tools/check-components.mjs`）：
+`npm run check:components` が見るもの（`tools/checks/check-components.mjs`）：
 
 | 見るもの | 失敗する例 |
 | --- | --- |

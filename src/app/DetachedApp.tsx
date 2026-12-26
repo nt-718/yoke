@@ -1,14 +1,15 @@
+import { useNotifications } from "../shared/notifications/store";
 // タブの別ウィンドウ（DEC-20261218-tab-windows）の画面。サイドメニュー・ステータス行は出さず、タブとペインだけを出す。
 // 中身はメインから受け取り、変わるたびにメインへ送る（保存はメイン。windows.ts）。
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { useUi } from "../shared/store";
-import { call } from "../shared/ipc";
-import { useQuery } from "../shared/useQuery";
+import { useUi } from "./navigation/store";
+import { call } from "../shared/api/ipc";
+import { useQuery } from "../shared/api/useQuery";
 import { parseLangPref, setLang } from "../shared/i18n";
-import { appearanceFromSettings, applyAppearanceToDocument, systemPrefersLight } from "../shared/theme";
-import { terminalTheme } from "../shared/palette";
+import { appearanceFromSettings, applyAppearanceToDocument, systemPrefersLight } from "../shared/theme/theme";
+import { terminalTheme } from "../shared/theme/palette";
 import { markDetached, setTerminalFont, setTerminalOptionAsMeta, setTerminalTheme } from "../features/terminal/registry";
 import { Workspace } from "../features/workspace/Workspace";
 import { useWorkspace, wsApply } from "../features/workspace/store";
@@ -22,7 +23,8 @@ import { ContextMenuHost } from "./ContextMenu";
 import { CommentHost } from "../features/comments/Comments";
 
 export function DetachedApp({ windowId }: { windowId: string }) {
-  const { setMode, toasts, dismissToast } = useUi();
+  const { setMode } = useUi();
+  const { toasts, dismissToast } = useNotifications();
   const [ready, setReady] = useState(false);
   const info = useQuery(["settings"], () => call("app_info"), []);
   const settings = useQuery(["settings"], () => call("settings_get"), []);

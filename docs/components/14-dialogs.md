@@ -18,7 +18,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `src/features/projects/NewWork.tsx` › `NewWork`。`LaunchDialog.tsx` › `LaunchDialog`・`CliSetup`・`LaunchPreview`・`InitialPromptNotice`。`sessions/RenameSession.tsx` › `RenameSessionHost`・`openRenameSession`。`viewer/FilePicker.tsx` › `FilePickerHost`・`openFilePicker` |
+| コード | `src/features/projects/NewWork.tsx` › `NewWork`。`LaunchDialog.tsx` › `LaunchDialog`・`CliSetup`・`LaunchPreview`・`InitialPromptNotice`。`sessions/RenameSession.tsx` › `RenameSessionHost`・`openRenameSession`。`viewer/FilePicker.tsx` › `FilePickerHost`・`viewer/filePickerStore.ts` › `openFilePicker` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 S02・主な操作フロー。DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance・DEC-20261126-request-text-handoff・DEC-20261126-new-work・DEC-20261126-request-as-first-message・DEC-20261127-start-from-issue・DEC-20261128-stress-free-usability・DEC-20261129-ai-entry-and-library・DEC-20261129-file-viewers・DEC-20261129-assistant-screen-control・DEC-20261205-task-agent-model-mode |
 
@@ -39,7 +39,7 @@
 
 タスクと、その作業場所を1画面で用意します。タスク名は頼むことの1行目から自動で付け、名前だけの登録もできます。「作業場所」で開始時に選ぶ・既定のフォルダ・新しく作るを選べます。タスクだけを先に作る場合は、フォルダやブランチを作りません。書きかけはどの入口から開いても復元し、作ったときだけ消えます（DEC-20261126-new-work・DEC-20261128-stress-free-usability・DEC-20261212-unify-new-work）。
 
-**最初のプロジェクト**（DEC-20261212-new-work-dialog）：ボタン・⌘N・細い列・右クリック・空のペイン・タブがないときの入口は、どれも `shared/store.ts` › `openNewWorkForSelected` で開き、サイドメニューで選んでいるプロジェクトだけを渡します。渡さなかったとき（選んでいない・「すべて」）は、書きかけのプロジェクト→稼働中のセッションが多いもの（`newWorkDraft.ts` › `defaultProjectId`。サイドメニューの既定と同じ）→一覧の先頭の順で決めます。プロジェクト・課題の画面と、アシスタント・CLI からの依頼は、その対象のプロジェクトを渡します。
+**最初のプロジェクト**（DEC-20261212-new-work-dialog）：ボタン・⌘N・細い列・右クリック・空のペイン・タブがないときの入口は、どれも `app/navigation/store.ts` › `openNewWorkForSelected` で開き、サイドメニューで選んでいるプロジェクトだけを渡します。渡さなかったとき（選んでいない・「すべて」）は、書きかけのプロジェクト→稼働中のセッションが多いもの（`newWorkDraft.ts` › `defaultProjectId`。サイドメニューの既定と同じ）→一覧の先頭の順で決めます。プロジェクト・課題の画面と、アシスタント・CLI からの依頼は、その対象のプロジェクトを渡します。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -144,7 +144,7 @@ yoke の中での表示名です。CLI には送りません。空にすると�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `viewer/FilePicker.tsx` › `FilePickerHost`・`openFilePicker` |
+| コード | `viewer/FilePicker.tsx` › `FilePickerHost`・`viewer/filePickerStore.ts` › `openFilePicker` |
 | データ | `file_view_list`（新しい20,000件まで） |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |

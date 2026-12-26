@@ -229,7 +229,7 @@ crates/yoke-core/     Domain (pure), SQLite, adapters (PTY, Git, Claude, Codex, 
 crates/yoke-bridge/   Small binary called by Claude Code hooks and status line; forwards to the local receiver
 crates/yoke-cli/      Command-line client for a running yoke
 crates/yoke-i18n/     Display language and the text macros
-docs/ contracts/ database/ examples/ design/ tools/   Documentation, contracts, fixtures, assets, checks
+docs/ contracts/ examples/ design/ tools/   Documentation, contracts, fixtures, assets, checks
 ```
 
 ## Related documentation

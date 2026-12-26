@@ -1,7 +1,7 @@
 flowchart TB
     subgraph webview["WebViewプロセス"]
         UI["React / TypeScript<br/>画面・チャット・Zustand"]
-        IPC["src/shared/ipc.ts<br/>限定コマンドの呼び出し・変更通知の購読"]
+        IPC["src/shared/api/ipc.ts<br/>限定コマンドの呼び出し・変更通知の購読"]
         TERM["xterm.js<br/>端末表示・入力"]
         UI --> IPC
     end

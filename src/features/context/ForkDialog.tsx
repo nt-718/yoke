@@ -1,8 +1,8 @@
 // 会話の途中から分岐（DEC-20261212-branch-from-message）。選んだ発言までのテキストを編集し、同じ作業フォルダで新しく起動する。
 import { useEffect, useRef, useState } from "react";
-import { call, errorMessage, newRequestId } from "../../shared/ipc";
+import { call, errorMessage, newRequestId } from "../../shared/api/ipc";
 import { plural, tr } from "../../shared/i18n";
-import { useUi } from "../../shared/store";
+import { useUi } from "../../app/navigation/store";
 import { Button, ErrorBox, Field, Loading, Modal } from "../../shared/ui";
 import type { ContinuationAdapter } from "./continuation";
 import { FIRST_MESSAGE_MAX, forkRequest, messageChars, type ForkDraft } from "./fork";

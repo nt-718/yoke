@@ -1,0 +1,234 @@
+/* ---- UX改善（DEC-20261126-keep-drafts-and-selection・DEC-20261126-skill-usage-state・DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance） ---- */
+.menu-sep {
+  height: 1px;
+  background: var(--border-soft);
+  margin: 2px 0;
+}
+.pane-menu {
+  width: 240px;
+}
+.pane-menu .menu-item .grow {
+  flex: 1;
+}
+details.advanced {
+  border: 1px solid var(--border-soft);
+  padding: 4px 10px;
+  margin-top: 4px;
+  background: none;
+}
+details.advanced > summary {
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+  padding: 2px 0;
+  list-style: none;
+}
+details.advanced > summary::-webkit-details-marker {
+  display: none;
+}
+details.advanced > summary::before {
+  content: "[+] ";
+  color: var(--text-3);
+}
+details.advanced[open] > summary::before {
+  content: "[-] ";
+}
+details.advanced[open] > summary {
+  margin-bottom: 6px;
+}
+.cli-setup {
+  margin-bottom: 12px;
+}
+/* 文脈の見積もり（DEC-20261205-context-estimate-and-measure） */
+.ctx-tbl td {
+  padding: 3px 6px;
+}
+.ctx-tbl .ctx-warn {
+  color: var(--amber);
+}
+.ctx-finding {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.ctx-h {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.cli-setup-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.cli-setup a,
+.return-banner a {
+  color: inherit;
+  text-decoration: underline;
+}
+.return-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.return-ready {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-dim);
+}
+.task-status-bar .task-status-title {
+  min-width: 0;
+  flex: 1 1 120px;
+}
+.task-status-bar .pill,
+.task-status-bar .btn {
+  flex-shrink: 0;
+}
+.task-status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 10px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border-soft);
+  background: none;
+}
+.review-item .task-status-bar {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.review-list {
+  border-top: 1px solid var(--border-soft);
+}
+.review-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.flash .card-body {
+  animation: flash 1.2s steps(6, end);
+}
+@keyframes flash {
+  0% {
+    background: var(--accent-dim);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.skill-avail td {
+  vertical-align: top;
+}
+.avail-enabled {
+  display: inline-block;
+}
+/* 配置先（DEC-20261206-remove-skill-placement-tab）：利用状態の下に1行ずつ */
+.avail-deploy {
+  gap: 6px;
+  margin-top: 4px;
+  min-width: 0;
+}
+.avail-deploy .mono {
+  max-width: 260px;
+}
+.avail-next {
+  text-align: right;
+  white-space: nowrap;
+}
+.field-actions {
+  margin: -4px 0 10px;
+}
+
+/* テーマ（複数リポジトリの作業単位） */
+.unit-repos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.unit-repo {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) minmax(120px, 1fr) minmax(160px, 1.2fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border: 0;
+  border-left: 2px solid transparent;
+  border-bottom: 1px solid var(--border-soft);
+}
+.unit-repo.on {
+  border-left-color: var(--accent);
+  background: var(--panel-2);
+}
+.unit-repo-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+.unit-repo-branch {
+  min-width: 0;
+}
+.unit-repo-detached {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.repo-changes {
+  margin-bottom: 10px;
+}
+.repo-changes-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 4px;
+}
+.repo-changes-quiet {
+  margin: 4px 0 10px;
+}
+
+/* プロジェクトのリポジトリ（DEC-20261126-project-repository-list） */
+.pick-group {
+  border: 1px solid var(--border-soft);
+  border-radius: 0;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+.pick-repos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2px 12px;
+  margin-top: 6px;
+}
+.pick-repo {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  cursor: pointer;
+}
+
+/* ---- 動きを減らす設定 ---- */
+@media (prefers-reduced-motion: reduce) {
+  .flash .card-body {
+    animation: none;
+  }
+}

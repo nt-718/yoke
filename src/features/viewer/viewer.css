@@ -1,0 +1,394 @@
+/* ---- ファイル表示（DEC-20261129-file-viewers） ---- */
+.file-view,
+.csv,
+.pdf,
+.file-keep {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.file-keep[hidden] {
+  display: none;
+}
+.file-bar,
+.csv-bar {
+  flex: none;
+  gap: 8px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.file-bar .grow {
+  min-width: 60px;
+}
+@container (max-width: 560px) {
+  .file-meta {
+    display: none;
+  }
+}
+.file-note {
+  padding: 10px 14px;
+  color: var(--text-2);
+}
+.file-source {
+  flex: 1;
+  margin: 0;
+  padding: 12px 16px 32px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+/* 文字のファイル（DEC-20261129-view-text-files）：行番号は横に動かしても残す。行の高さは TextDoc の CODE_LINE_H */
+.file-code {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  tab-size: 4;
+}
+.file-code pre {
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  white-space: pre;
+}
+.file-code-num {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  text-align: right;
+  color: var(--text-3);
+  background: var(--panel-2);
+  border-right: 1px solid var(--border-soft);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.file-code-body {
+  position: relative;
+  flex: 1 0 auto;
+}
+.file-code-hit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  pointer-events: none;
+}
+/* Markdown：1行が長くなりすぎない幅にして、見出しの大きさに差を付ける（チャットの詰めた表示とは別） */
+.file-doc {
+  flex: 1;
+  overflow: auto;
+  padding: 18px 24px 64px;
+  outline: none;
+}
+.file-doc article {
+  max-width: 78ch;
+  margin: 0 auto;
+}
+.file-doc .md {
+  font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+.file-doc .md code,
+.file-doc .md pre {
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.file-doc .md pre {
+  line-height: 1.6;
+  padding: 10px 12px;
+}
+.file-doc .md :is(h1, h2, h3)::before {
+  content: none;
+}
+.file-doc .md :is(h1, h2, h3, h4) {
+  line-height: 1.45;
+  margin: 1.8em 0 0.6em;
+  scroll-margin-top: 12px;
+}
+.file-doc .md > :first-child {
+  margin-top: 0;
+}
+.file-doc .md h1 {
+  font-size: 24px;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+.file-doc .md h2 {
+  font-size: 19px;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border-soft);
+}
+.file-doc .md h3 {
+  font-size: 16px;
+}
+.file-doc .md h4 {
+  font-size: 14.5px;
+}
+.file-doc .md p {
+  margin: 0.8em 0;
+}
+.file-doc .md li {
+  margin: 0.25em 0;
+}
+.file-doc .md table {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.file-doc .md th,
+.file-doc .md td {
+  padding: 5px 12px;
+}
+.file-doc .md hr {
+  margin: 2em 0;
+}
+.doc-img {
+  max-width: 100%;
+  height: auto;
+}
+/* CSV */
+.csv-search {
+  width: 180px;
+  min-width: 80px;
+}
+.csv-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  overflow-anchor: none;
+}
+.csv-scroll table {
+  table-layout: fixed;
+  /* 列の幅は文字数から決める。等幅なら全角がちょうど2文字分に近い */
+  font-family: var(--mono);
+  font-size: 12px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.csv-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border-soft);
+  text-align: left;
+}
+.csv-scroll th button {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: inherit;
+  cursor: pointer;
+}
+.csv-scroll th.num button {
+  justify-content: flex-end;
+}
+.csv-scroll td {
+  padding: 0 8px;
+  height: 26px;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-right: 1px solid var(--border-soft);
+  cursor: default;
+}
+.csv-scroll td.csv-space {
+  padding: 0;
+  border: 0;
+}
+.csv-scroll td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.csv-scroll tr.odd td {
+  background: color-mix(in srgb, var(--panel-2) 45%, var(--bg));
+}
+.csv-scroll td.on {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+/* 選んだセルの行。行番号も含めて行全体を色付けする */
+.csv-scroll tr.sel td {
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+}
+.csv-scroll tr.sel td.csv-num {
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 28%, var(--panel-2));
+}
+.csv-scroll .csv-num {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: right;
+  color: var(--text-3);
+  background: var(--panel-2);
+}
+.csv-scroll th.csv-num {
+  z-index: 3;
+}
+.csv-cell {
+  flex: none;
+  max-height: 32%;
+  overflow: auto;
+  padding: 4px 10px 8px;
+  border-top: 1px solid var(--border);
+}
+.csv-cell pre {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* PDF */
+.pdf-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  background: var(--bg-deep);
+  padding: 12px 16px 32px;
+}
+.pdf-zoom {
+  min-width: 4ch;
+  text-align: center;
+}
+.pdf-page {
+  position: relative;
+  margin: 0 auto 12px;
+  background: #fff;
+  color: #333;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  scroll-margin-top: 8px;
+}
+.pdf-page canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 文字の選択（pdf.js の TextLayer）。見た目はcanvasなので文字は透明 */
+.textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  text-align: initial;
+  letter-spacing: normal;
+  word-spacing: normal;
+  transform-origin: 0 0;
+  color-scheme: only light;
+  -webkit-text-size-adjust: none;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.textLayer > :not(.markedContent),
+.textLayer .markedContent span:not(.markedContent) {
+  --font-height: 0;
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.textLayer .markedContent {
+  display: contents;
+}
+.textLayer ::selection {
+  background: rgba(0, 90, 255, 0.28);
+}
+.textLayer[data-main-rotation="90"] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.textLayer[data-main-rotation="180"] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.textLayer[data-main-rotation="270"] {
+  transform: rotate(270deg) translateX(-100%);
+}
+/* 画像：透過が分かる市松模様 */
+.file-image {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px;
+  overflow: auto;
+}
+.file-image button {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.file-image button.actual {
+  flex: none;
+  max-width: none;
+  align-self: flex-start;
+  cursor: zoom-out;
+}
+.file-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: repeating-conic-gradient(#d9d9d9 0% 25%, #fff 0% 50%) 0 0 / 16px 16px;
+}
+.file-image button.actual img {
+  max-width: none;
+  max-height: none;
+}
+/* HTML（DEC-20261129-safe-html-view）：文書は自分の配色を持つ前提なので、指定がなければブラウザと同じ白地で描く */
+.html-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.html-notes {
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.html-frame {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: 0;
+  background: #fff;
+  color-scheme: light;
+}
+/* ファイルを見る（選択） */
+.file-picker-list {
+  height: min(50vh, 420px);
+  overflow: auto;
+}

@@ -4,8 +4,8 @@ import { memo, useMemo } from "react";
 import { tr } from "../shared/i18n";
 import { fmtTime } from "../shared/format";
 import { Markdown } from "../shared/ui";
-import { foldLongText } from "../features/sessions/longText";
-import { groupHeadline, groupItems, summarize, toolHeadline, type GroupableItem } from "../features/sessions/toolGroups";
+import { foldLongText } from "../features/sessions/chat/longText";
+import { groupHeadline, groupItems, summarize, toolHeadline, type GroupableItem } from "../features/sessions/chat/toolGroups";
 
 export type PhoneItem = GroupableItem & { ts: string | null; images?: unknown[]; cmd?: string | null };
 

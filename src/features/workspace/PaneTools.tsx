@@ -3,15 +3,15 @@
 import { labels, tr } from "../../shared/i18n";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
 import { Icon } from "../../shared/ui";
 import * as L from "./layout";
 import { wsApply } from "./store";
 import { openEditorFor, openShellBeside, requestClosePanes } from "./actions";
 import { useEditorLabel } from "./editorName";
-import { openFilePicker } from "../viewer/FilePicker";
+import { openFilePicker } from "../viewer/filePickerStore";
 import { usePaneMenu, type PaneMenuEntry, type PaneMenuItem } from "./paneMenu";
 
 export type { PaneMenuItem } from "./paneMenu";

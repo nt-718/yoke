@@ -1,7 +1,7 @@
 // ファイルのツリー（DEC-20261129-project-files-tab）。プロジェクトの「ファイル」タブと、ワークスペースの右パネルの「ファイル」（DEC-20261221-workspace-files-tab）で使う。
 // フォルダの中身は開いたときに読む（file_tree）。名前だけを受け取り、中身は読まない。
-import { call } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { Icon } from "../../shared/ui";
 import { nodeKey, type TreeEntry } from "./fileTree";
 import { tr } from "../../shared/i18n";

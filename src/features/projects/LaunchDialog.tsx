@@ -2,13 +2,13 @@
 // CLIが未検出なら、その場で検出・指定できるようにし、設定画面へ寄り道しても元の作業へ戻れるようにする。
 // 連携（hooks・status line・OpenTelemetry）は既定のままで使えるため「詳細設定」にまとめる。
 import { useEffect, useRef, useState } from "react";
-import { call, errorMessage, newRequestId } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
-import { useUi, type LaunchInitial } from "../../shared/store";
+import { call, errorMessage, newRequestId } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi, type LaunchInitial } from "../../app/navigation/store";
 import { Button, ErrorBox, Field, Hint, Icon, KV, Modal, Pill, Toggle } from "../../shared/ui";
 import { PermissionNotes, splitIssues } from "../../shared/PermissionNotes";
 import { ADAPTER } from "../../shared/format";
-import { ResolvedTable } from "../profiles/resolved";
+import { ResolvedTable } from "../agents/resolved";
 import { skipsProjectContext, skipsProjectNote } from "../context/cliContext";
 import { ContextEstimate } from "../context/ContextEstimate";
 import { autocompactLabel } from "../context/autocompact";

@@ -1,6 +1,6 @@
 // ワークスペースで開くエディタ（nvim/vim、DEC-20261127-editor-pane）の表示名。設定「エディタ」と実際に見つかった実行ファイルから決める。
-import { call } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { tr } from "../../shared/i18n";
 
 /** 実行ファイルのパスや設定値から表示名を作る（例: "/opt/homebrew/bin/nvim" → "nvim"）。決められないときは「エディタ」 */

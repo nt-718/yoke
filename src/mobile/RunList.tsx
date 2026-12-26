@@ -1,10 +1,10 @@
 // スマホの一覧（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps・DEC-20261226-phone-alerts）：対応待ち・次の指示待ち・作業中・最近終わったもの。
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { tr } from "../shared/i18n";
-import { call } from "../shared/ipc";
+import { call } from "../shared/api/ipc";
 import { effectiveActivity, fmtRelative } from "../shared/format";
 import { Button, Empty, ErrorBox, Loading, Pill } from "../shared/ui";
-import { useQuery, useTick } from "../shared/useQuery";
+import { useQuery, useTick } from "../shared/api/useQuery";
 import { asksLabel, routeHash, runName, showsState, splitRuns, timeLabel, type PhoneAttention, type PhoneRun, type PhoneSections } from "./model";
 import { NowBrief, usePhoneNow } from "./now";
 import { usePush } from "./push";

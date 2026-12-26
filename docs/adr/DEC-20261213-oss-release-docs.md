@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-13
 amends: [DEC-20261212-keep-component-docs-current, DEC-20261212-dashboard-waiting-consistency]
-amended-by: [DEC-20261213-public-repo-as-source]
+amended-by: [DEC-20261213-public-repo-as-source, DEC-20261226-runtime-contracts]
 ---
 
 # DEC-20261213-oss-release-docs：OSS公開向けの文書・検証と公開ソースを整える

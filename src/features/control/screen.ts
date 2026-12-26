@@ -2,9 +2,10 @@
 // - 人の操作を邪魔しない：入力中は待ち、ダイアログが開いていれば断る。キー入力の受け先を奪わない
 // - 移動・表示・ダイアログへの入力まで。作成・起動・保存・確認への回答は人が押す
 // - シェル・エディタのペインは開くだけ（DEC-20261129-assistant-open-and-read。セッションからは確認の後に届く）
-import { call, errorMessage } from "../../shared/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { useDrafts } from "../../shared/drafts";
-import { useUi } from "../../shared/store";
+import { useNotifications } from "../../shared/notifications/store";
+import { useUi } from "../../app/navigation/store";
 import { openEditorPane, openFileInEditorPane, openFileView, openShellPane, openViewInWorkspace } from "../workspace/actions";
 import * as L from "../workspace/layout";
 import { closePanes, openRunInWorkspace, useWorkspace, wsApply } from "../workspace/store";
@@ -165,7 +166,7 @@ export function applyScreen(a: Exclude<ScreenAction, OpenAction>, by: string): s
  */
 let lastNotice: string | null = null;
 function notify(text: string | null) {
-  const ui = useUi.getState();
+  const ui = useNotifications.getState();
   ui.toasts.filter((t) => t.text === lastNotice).forEach((t) => ui.dismissToast(t.id));
   lastNotice = text;
   if (text) ui.toast("info", text);

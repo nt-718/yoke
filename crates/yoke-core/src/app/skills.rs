@@ -2,7 +2,7 @@
 //! 配置（コピー＋hash manifest）、無効化（CLIの仕組み／配置コピーを探索対象から外す。原本は削除しない）、呼出履歴。
 
 use super::{Core, query_json, query_one_json, save_plan, take_plan};
-use crate::adapters::fsx::{self, BundleEntry, Expected, WriteError};
+use crate::adapters::filesystem::{self, BundleEntry, Expected, WriteError};
 use crate::adapters::{claude, codex};
 use crate::domain::skill_availability::{self, AvailabilityInput};
 use crate::domain::skill_check::{self, BundleFile};
@@ -53,12 +53,12 @@ fn to_bundle_files(entries: &[BundleEntry]) -> Vec<BundleFile> {
 fn manifest(entries: &[BundleEntry]) -> Value {
     json!({
         "files": entries.iter().map(|e| json!({ "path": e.rel_path, "size": e.size, "hash": e.hash, "symlink": e.is_symlink })).collect::<Vec<_>>(),
-        "bundleHash": fsx::bundle_hash(entries),
+        "bundleHash": filesystem::bundle_hash(entries),
     })
 }
 
 fn check_dir(dir: &Path) -> Result<(Vec<BundleEntry>, skill_check::SkillCheck, String)> {
-    let entries = fsx::walk_bundle(dir, MAX_BUNDLE_FILES)?;
+    let entries = filesystem::walk_bundle(dir, MAX_BUNDLE_FILES)?;
     let md = std::fs::read_to_string(dir.join("SKILL.md")).unwrap_or_default();
     let mut dir_name = dir
         .file_name()
@@ -78,7 +78,7 @@ fn check_dir(dir: &Path) -> Result<(Vec<BundleEntry>, skill_check::SkillCheck, S
         dir_name = n;
     }
     let check = skill_check::check_skill(&dir_name, &md, &to_bundle_files(&entries));
-    let hash = fsx::bundle_hash(&entries);
+    let hash = filesystem::bundle_hash(&entries);
     Ok((entries, check, hash))
 }
 
@@ -496,7 +496,9 @@ impl Core {
         s["check"] = serde_json::to_value(&check)?;
         s["currentHash"] = json!(hash);
         s["inSync"] = json!(Some(hash.as_str()) == s["contentHash"].as_str());
-        let md = fsx::read_snapshot(&dir.join("SKILL.md")).ok().flatten();
+        let md = filesystem::read_snapshot(&dir.join("SKILL.md"))
+            .ok()
+            .flatten();
         s["skillMd"] = json!(
             md.as_ref()
                 .map(|m| String::from_utf8_lossy(&m.bytes).to_string())
@@ -575,20 +577,20 @@ impl Core {
     pub fn skill_file_read(&self, id: &str, rel: &str) -> Result<Value> {
         let s = self.skill_row(id)?;
         let dir = self.skill_bundle_dir(&s)?;
-        let relp = fsx::safe_relative(rel)
+        let relp = filesystem::safe_relative(rel)
             .ok_or_else(|| AppError::validation(tr!("パスが不正です", "Invalid path")))?;
         let full = dir.join(&relp);
         if std::fs::symlink_metadata(&full)
             .map(|m| m.file_type().is_symlink())
             .unwrap_or(false)
-            || !fsx::is_within(&dir, &full)
+            || !filesystem::is_within(&dir, &full)
         {
             return Err(AppError::validation(tr!(
                 "ルート外またはsymlinkのファイルは表示しません",
                 "Files outside the root and symlinks aren't shown"
             )));
         }
-        let snap = fsx::read_snapshot(&full)
+        let snap = filesystem::read_snapshot(&full)
             .map_err(|_| {
                 AppError::validation(tr!(
                     "ファイルを読めません（大きすぎる可能性があります）",
@@ -637,11 +639,11 @@ impl Core {
             Some((src, entries)) => {
                 let safe: Vec<BundleEntry> =
                     entries.into_iter().filter(|e| !e.is_symlink).collect();
-                fsx::copy_bundle(src, &rev_dir, &safe)?;
+                filesystem::copy_bundle(src, &rev_dir, &safe)?;
             }
             None => {
                 std::fs::create_dir_all(&rev_dir)?;
-                fsx::atomic_write(
+                filesystem::atomic_write(
                     &rev_dir.join("SKILL.md"),
                     skill_md_template(name, description, body).as_bytes(),
                     &Expected::Absent,
@@ -693,7 +695,7 @@ impl Core {
     pub fn skill_duplicate(&self, id: &str) -> Result<Value> {
         let s = self.skill_row(id)?;
         let dir = self.skill_bundle_dir(&s)?;
-        let entries = fsx::walk_bundle(&dir, MAX_BUNDLE_FILES)?;
+        let entries = filesystem::walk_bundle(&dir, MAX_BUNDLE_FILES)?;
         let name = s["name"].as_str().unwrap_or("skill").to_string();
         self.new_managed(
             &name,
@@ -719,7 +721,7 @@ impl Core {
                 "This skill is read-only. Duplicate it to edit"
             )));
         }
-        let relp = fsx::safe_relative(rel)
+        let relp = filesystem::safe_relative(rel)
             .ok_or_else(|| AppError::validation(tr!("パスが不正です", "Invalid path")))?;
         if content.len() > 1024 * 1024 {
             return Err(AppError::validation(tr!(
@@ -730,7 +732,7 @@ impl Core {
         let dir = self.skill_bundle_dir(&s)?;
         let now = now_str();
         if s["sourceKind"] == "managed" {
-            let cur = fsx::current_hash(&dir.join(&relp))?;
+            let cur = filesystem::current_hash(&dir.join(&relp))?;
             if cur.as_deref() != expected_hash {
                 return Err(AppError::conflict(tr!(
                     "他の操作でファイルが更新されています。再読み込みしてください",
@@ -740,20 +742,20 @@ impl Core {
             let base = PathBuf::from(s["canonicalDirectory"].as_str().unwrap_or(""));
             let new_rev = s["revision"].as_i64().unwrap_or(1) + 1;
             let new_dir = base.join(format!("rev-{new_rev}"));
-            let entries: Vec<BundleEntry> = fsx::walk_bundle(&dir, MAX_BUNDLE_FILES)?
+            let entries: Vec<BundleEntry> = filesystem::walk_bundle(&dir, MAX_BUNDLE_FILES)?
                 .into_iter()
                 .filter(|e| !e.is_symlink)
                 .collect();
-            fsx::copy_bundle(&dir, &new_dir, &entries)?;
+            filesystem::copy_bundle(&dir, &new_dir, &entries)?;
             let target = new_dir.join(&relp);
             if let Some(p) = target.parent() {
                 std::fs::create_dir_all(p)?;
             }
-            let exp = match fsx::current_hash(&target)? {
+            let exp = match filesystem::current_hash(&target)? {
                 Some(h) => Expected::Hash(h),
                 None => Expected::Absent,
             };
-            fsx::atomic_write(&target, content.as_bytes(), &exp)
+            filesystem::atomic_write(&target, content.as_bytes(), &exp)
                 .map_err(|_| AppError::io(tr!("保存できませんでした", "Couldn't save")))?;
             let (entries, check, hash) = check_dir(&new_dir)?;
             self.db.tx(|tx| {
@@ -768,7 +770,7 @@ impl Core {
             })?;
         } else {
             let target = dir.join(&relp);
-            if !fsx::is_within(&dir, target.parent().unwrap_or(&dir)) {
+            if !filesystem::is_within(&dir, target.parent().unwrap_or(&dir)) {
                 return Err(AppError::validation(tr!(
                     "ルート外には書き込めません",
                     "Can't write outside the root"
@@ -778,7 +780,7 @@ impl Core {
                 Some(h) => Expected::Hash(h.into()),
                 None => Expected::Absent,
             };
-            match fsx::atomic_write(&target, content.as_bytes(), &exp) {
+            match filesystem::atomic_write(&target, content.as_bytes(), &exp) {
                 Ok(_) => {}
                 Err(WriteError::Conflict { .. }) => {
                     return Err(AppError::conflict(tr!(
@@ -816,9 +818,9 @@ impl Core {
                     .as_str()
                     .unwrap_or("")
                     .to_string();
-                let cur = fsx::walk_bundle(&p, MAX_BUNDLE_FILES)
+                let cur = filesystem::walk_bundle(&p, MAX_BUNDLE_FILES)
                     .ok()
-                    .map(|e| fsx::bundle_hash(&e));
+                    .map(|e| filesystem::bundle_hash(&e));
                 d["effectiveState"] = json!(match cur {
                     None => "missing",
                     Some(h) if h == expected => "deployed",
@@ -913,7 +915,7 @@ impl Core {
             .to_string();
         let dest = self.skill_target_dir(adapter, target, project_id, &name)?;
         let src = PathBuf::from(s["bundleDir"].as_str().unwrap_or(""));
-        if dest == src || fsx::is_within(&src, &dest) || fsx::is_within(&dest, &src) {
+        if dest == src || filesystem::is_within(&src, &dest) || filesystem::is_within(&dest, &src) {
             return Err(AppError::validation(tr!(
                 "配置元と配置先が同じです",
                 "The source and target are the same"
@@ -940,8 +942,8 @@ impl Core {
         // 既存の配置先：yokeが配置したもの（manifest一致）なら更新、それ以外は衝突
         let mut replace_hash: Option<String> = None;
         if dest.exists() {
-            let cur = fsx::walk_bundle(&dest, MAX_BUNDLE_FILES)
-                .map(|e| fsx::bundle_hash(&e))
+            let cur = filesystem::walk_bundle(&dest, MAX_BUNDLE_FILES)
+                .map(|e| filesystem::bundle_hash(&e))
                 .ok();
             let ours: Option<String> = self.db.with(|c| {
                 Ok(c.query_row(
@@ -994,11 +996,11 @@ impl Core {
         let plan = take_plan(self, plan_id, "skill_deploy")?;
         let src = PathBuf::from(plan["src"].as_str().unwrap_or(""));
         let dest = PathBuf::from(plan["dest"].as_str().unwrap_or(""));
-        let entries: Vec<BundleEntry> = fsx::walk_bundle(&src, MAX_BUNDLE_FILES)?
+        let entries: Vec<BundleEntry> = filesystem::walk_bundle(&src, MAX_BUNDLE_FILES)?
             .into_iter()
             .filter(|e| !e.is_symlink)
             .collect();
-        if Some(fsx::bundle_hash(&fsx::walk_bundle(&src, MAX_BUNDLE_FILES)?).as_str())
+        if Some(filesystem::bundle_hash(&filesystem::walk_bundle(&src, MAX_BUNDLE_FILES)?).as_str())
             != plan["sourceHash"].as_str()
         {
             return Err(AppError::conflict(tr!(
@@ -1011,11 +1013,11 @@ impl Core {
         })?;
         std::fs::create_dir_all(parent)?;
         let staged = parent.join(format!(".yoke-stage-{}", uuid::Uuid::new_v4().simple()));
-        fsx::copy_bundle(&src, &staged, &entries)?;
+        filesystem::copy_bundle(&src, &staged, &entries)?;
         // 置換は：現在のコピーがmanifest一致であることを再確認→退避→rename
         if dest.exists() {
-            let cur = fsx::walk_bundle(&dest, MAX_BUNDLE_FILES)
-                .map(|e| fsx::bundle_hash(&e))
+            let cur = filesystem::walk_bundle(&dest, MAX_BUNDLE_FILES)
+                .map(|e| filesystem::bundle_hash(&e))
                 .ok();
             if cur.as_deref() != plan["replaceHash"].as_str() {
                 let _ = std::fs::remove_dir_all(&staged);
@@ -1038,7 +1040,7 @@ impl Core {
                 trf!("配置できませんでした: {e}", "Couldn't deploy: {e}"),
             ));
         }
-        let deployed = fsx::walk_bundle(&dest, MAX_BUNDLE_FILES)?;
+        let deployed = filesystem::walk_bundle(&dest, MAX_BUNDLE_FILES)?;
         let now = now_str();
         let dep_id = new_id("dep");
         self.db.tx(|tx| {
@@ -1047,7 +1049,7 @@ impl Core {
                 "INSERT INTO deployments(id, artifact_kind, artifact_id, artifact_revision, adapter, method, target_path, target_scope_json, state, result_hash, manifest_json, created_at, updated_at)
                  VALUES(?1,'skill',?2,?3,?4,'copy',?5,?6,'deployed',?7,?8,?9,?9)",
                 params![dep_id, plan["skillId"].as_str(), plan["revision"].as_i64(), plan["adapter"].as_str(), dest.to_string_lossy(),
-                    json!({ "kind": plan["target"], "projectId": plan["projectId"] }).to_string(), fsx::bundle_hash(&deployed), manifest(&deployed).to_string(), now],
+                    json!({ "kind": plan["target"], "projectId": plan["projectId"] }).to_string(), filesystem::bundle_hash(&deployed), manifest(&deployed).to_string(), now],
             )?;
             Ok(())
         })?;
@@ -1070,8 +1072,8 @@ impl Core {
             .and_then(|m| m["bundleHash"].as_str().map(str::to_string));
         let dest = PathBuf::from(&target);
         if dest.exists() {
-            let cur = fsx::walk_bundle(&dest, MAX_BUNDLE_FILES)
-                .map(|e| fsx::bundle_hash(&e))
+            let cur = filesystem::walk_bundle(&dest, MAX_BUNDLE_FILES)
+                .map(|e| filesystem::bundle_hash(&e))
                 .ok();
             if cur != expected {
                 self.db.with(|c| {
@@ -1107,13 +1109,13 @@ impl Core {
         let name = s["name"].as_str().unwrap_or("").to_string();
         let (target, original, new, notes): (
             PathBuf,
-            Option<fsx::FileSnapshot>,
+            Option<filesystem::FileSnapshot>,
             String,
             Vec<&str>,
         ) = match adapter {
             Adapter::Codex => {
                 let target = codex::codex_home().join("config.toml");
-                let snap = fsx::read_snapshot(&target).map_err(|e| {
+                let snap = filesystem::read_snapshot(&target).map_err(|e| {
                     AppError::io(trf!(
                         "config.tomlを読めません: {e}",
                         "Can't read config.toml: {e}"
@@ -1152,7 +1154,7 @@ impl Core {
                         .join(".claude/settings.local.json"),
                     None => claude::config_dir().join("settings.json"),
                 };
-                let snap = fsx::read_snapshot(&target).map_err(|e| {
+                let snap = filesystem::read_snapshot(&target).map_err(|e| {
                     AppError::io(trf!(
                         "設定を読めません: {e}",
                         "Can't read the settings: {e}"
@@ -1228,7 +1230,7 @@ impl Core {
         if let Some(p) = target.parent() {
             std::fs::create_dir_all(p)?;
         }
-        match fsx::atomic_write(
+        match filesystem::atomic_write(
             &target,
             plan["content"].as_str().unwrap_or("").as_bytes(),
             &exp,
@@ -1267,7 +1269,7 @@ impl Core {
             if names.contains(name) {
                 continue;
             }
-            fsx::write_private(
+            filesystem::write_private(
                 &dir.join("skills").join(name).join("SKILL.md"),
                 md.as_bytes(),
             )?;
@@ -1300,7 +1302,7 @@ impl Core {
                 .into_iter()
                 .filter(|e| !e.is_symlink && !e.escapes_root)
                 .collect();
-            fsx::copy_bundle(&src, &dir.join("skills").join(&name), &safe)?;
+            filesystem::copy_bundle(&src, &dir.join("skills").join(&name), &safe)?;
             names.push(name);
         }
         if !names.is_empty() {
@@ -1312,7 +1314,7 @@ impl Core {
                     None => tr!("yoke のエージェントに紐づけたスキル（このセッションだけ）", "Skills linked to a yoke agent (this session only)").to_string(),
                 },
             });
-            fsx::write_private(
+            filesystem::write_private(
                 &dir.join(".claude-plugin/plugin.json"),
                 serde_json::to_string_pretty(&manifest)?.as_bytes(),
             )?;
@@ -1350,9 +1352,9 @@ impl Core {
         let mut skill_id = None;
         let mut revision = None;
         if let Some((sid, rev, path, hash)) = deployed {
-            let cur = fsx::walk_bundle(Path::new(&path), MAX_BUNDLE_FILES)
+            let cur = filesystem::walk_bundle(Path::new(&path), MAX_BUNDLE_FILES)
                 .ok()
-                .map(|e| fsx::bundle_hash(&e));
+                .map(|e| filesystem::bundle_hash(&e));
             skill_id = Some(sid);
             if cur.as_deref() == Some(hash.as_str()) {
                 revision = Some(rev);
@@ -1360,9 +1362,9 @@ impl Core {
         } else if candidates.len() == 1 {
             let (sid, dir, rev, hash) = &candidates[0];
             skill_id = Some(sid.clone());
-            let cur = fsx::walk_bundle(Path::new(dir), MAX_BUNDLE_FILES)
+            let cur = filesystem::walk_bundle(Path::new(dir), MAX_BUNDLE_FILES)
                 .ok()
-                .map(|e| fsx::bundle_hash(&e));
+                .map(|e| filesystem::bundle_hash(&e));
             if cur.as_deref() == Some(hash.as_str()) {
                 revision = Some(*rev);
             }

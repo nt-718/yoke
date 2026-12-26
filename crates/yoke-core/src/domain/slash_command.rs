@@ -59,7 +59,7 @@ struct B {
     args_skip_ui: bool,
 }
 
-/// 説明は日英を並べて書く（tools/check-i18n.mjs が tr_b の2つめ・3つめの引数として読む）
+/// 説明は日英を並べて書く（tools/checks/check-i18n.mjs が tr_b の2つめ・3つめの引数として読む）
 const fn tr_b(name: &'static str, desc: &'static str, desc_en: &'static str, kind: SlashKind) -> B {
     B {
         name,

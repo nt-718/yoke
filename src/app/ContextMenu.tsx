@@ -2,12 +2,12 @@
 // 入力欄の上では標準のメニュー（コピー・貼り付け）を残す。メニューの項目は限定的なドメイン操作だけ。
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { call, errorMessage } from "../shared/ipc";
-import { openNewWorkForSelected, useUi } from "../shared/store";
+import { call, errorMessage } from "../shared/api/ipc";
+import { openNewWorkForSelected, useUi } from "./navigation/store";
 import { Icon } from "../shared/ui";
 import { tr } from "../shared/i18n";
 import { jumpToNextAttention, openShellFor, runWsCommand } from "../features/workspace/actions";
-import { openFilePicker } from "../features/viewer/FilePicker";
+import { openFilePicker } from "../features/viewer/filePickerStore";
 import { selectionIn } from "../features/terminal/registry";
 import { paneMenuAt, type PaneMenuItem } from "../features/workspace/paneMenu";
 import { commentMenuAction } from "../features/comments/Comments";

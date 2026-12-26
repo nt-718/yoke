@@ -1,0 +1,15 @@
+@media (max-width: 1240px) {
+  .metrics {
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+  }
+  .grid-main-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .session {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .three {
+    grid-template-columns: 150px minmax(180px, min(300px, 28%)) minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,137 @@
+/* ---- 課題（DEC-20261127-issues-in-app） ---- */
+button.seg-item {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+}
+button.seg-item:focus-visible {
+  outline: 1px dotted var(--accent);
+  outline-offset: -2px;
+}
+.issues-filters {
+  gap: 8px;
+  align-items: center;
+}
+.issues-body {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  margin-top: 10px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .issues-body {
+    grid-template-columns: 1fr;
+  }
+}
+.issues-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: 70vh;
+  overflow: auto;
+}
+.issue-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: var(--text);
+  padding: 4px 8px;
+  cursor: pointer;
+  min-width: 0;
+  font: inherit;
+}
+.issue-row:hover,
+.issue-row:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+.issue-row.on {
+  border-left-color: var(--accent);
+  background: var(--selection);
+}
+.issues-detail {
+  min-width: 0;
+}
+.issue-doc {
+  max-height: 60vh;
+  overflow: auto;
+}
+.issue-comment {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+.linklike {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 0 4px;
+  font: inherit;
+  text-decoration: underline;
+}
+
+.pane-kind {
+  flex-shrink: 0;
+  display: inline-flex;
+}
+/* エージェントの役割の指示のプレビュー */
+.instructions-preview {
+  max-height: 320px;
+  overflow: auto;
+}
+/* エージェント：アイコン・名前・概要の行と経歴（DEC-20261127-agent-icon-and-bio） */
+.agent-identity {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 2fr);
+  gap: 10px;
+}
+.agent-icon-input {
+  text-align: center;
+  font-size: 18px;
+}
+.agent-icon-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: -4px 0 12px;
+}
+.agent-icon-choices .iconbtn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-family: "Apple Color Emoji", system-ui, sans-serif;
+  font-size: 20px;
+  line-height: 1;
+}
+.agent-icon-choices .iconbtn.on {
+  background: var(--panel-2);
+  outline: 1px solid var(--accent);
+}
+.agent-icon {
+  display: inline-block;
+  min-width: 1.4em;
+  text-align: center;
+}
+.agent-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+.agent-stats b {
+  font-size: 18px;
+  margin-right: 4px;
+}
+@media (max-width: 720px) {
+  .agent-identity {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+}

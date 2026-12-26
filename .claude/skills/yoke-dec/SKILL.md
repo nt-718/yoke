@@ -32,7 +32,7 @@ yoke の変更は、判断を1件1ファイルの ADR（`docs/adr/DEC-YYYYMMDD-�
 - 判断の一覧は手で持たない。検証と未確認は ADR に書き、受け入れ条件の結果が変わったら `docs/11-acceptance-results.md` の行を直す。
 - IPC コマンド・yoke-cli・ファイル形式を変えたら `docs/14-ipc-contract.md`、用語を足したら `docs/20-glossary.md`。
 - 画面を変えたら、コンポーネント設計書（`docs/components/`）の当たるページも同じ変更で直す（DEC-20261212-keep-component-docs-current）。
-  - `node tools/check-components.mjs --changed`（コミット前は既定の HEAD と比べる。コミット後は `--changed <作業前のコミット>`）で、変えたソースのファイルと、見直す設計書のファイルが出る。
+  - `node tools/checks/check-components.mjs --changed`（コミット前は既定の HEAD と比べる。コミット後は `--changed <作業前のコミット>`）で、変えたソースのファイルと、見直す設計書のファイルが出る。
   - 足した・変えた・消した要素の行（ID・呼び名・操作 → 結果・出る条件・状態）と、領域の表（コード・データ・関連 DEC）を直す。新しい要素には ID を付ける（`docs/components/INDEX.md` §3・§4）。
   - 点検メモの項目を直したら、チェックを入れて DEC 番号を付け、対応する GitHub Issue があればそこにも書く。
   - 見え方・操作・文言を変えていない内部の変更なら、設計書はそのままでよい。

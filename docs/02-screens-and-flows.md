@@ -20,7 +20,7 @@
 
 左ナビにダッシュボード、プロジェクト、Usage、ライブラリ（ルール・スキル・ツール・メモリ・プレイブック。1つの画面のタブ。この順。DEC-20261129-ai-entry-and-library・DEC-20261202-tools-and-library・DEC-20261216-playbooks）、エージェント、自動化、設定。選択プロジェクトのタスク/セッションを補助リストで表示する。狭い幅では右ペインを折り畳む。
 
-配色はIcebergを既定とし、設定で明暗・配色テーマを切り替える。トークンの実装は `src/shared/palettes.json`・`src/shared/theme.ts`・`src/styles.css`。色だけで意味を伝えずラベルとアイコンを併用する。
+配色はIcebergを既定とし、設定で明暗・配色テーマを切り替える。トークンの実装は `src/shared/theme/palettes.json`・`src/shared/theme/theme.ts`・`src/styles.css`。色だけで意味を伝えずラベルとアイコンを併用する。
 
 画面の領域・操作・状態の現在の定義は [コンポーネント設計書](components/INDEX.md)。[参考画像](screenshots/README.md) は撮影時点を明記したデモで、現行仕様の定義には使わない。
 

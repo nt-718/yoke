@@ -1,6 +1,6 @@
 // S02 プロジェクトとタスク。
 import { useState } from "react";
-import { call, errorMessage } from "../../shared/ipc";
+import { call, errorMessage } from "../../shared/api/ipc";
 import { useViewState } from "../../shared/drafts";
 import { ProjectFiles } from "./ProjectFiles";
 import { ProjectEditor } from "./ProjectEditor";
@@ -8,9 +8,10 @@ import { isProjectEditor, type EditorInfo } from "./editorPlaces";
 import { discardShell } from "../workspace/actions";
 import { useWorkspace } from "../workspace/store";
 import { locateShell } from "../workspace/layout";
-import { useQuery } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
-import { Branch, Button, Card, Empty, ErrorBox, Field, Loading, Modal, Pill, Tabs, PageHead } from "../../shared/ui";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
+import { Branch, Button, Card, Empty, ErrorBox, Field, Loading, Modal, Pill, Tabs } from "../../shared/ui";
+import { PageHead } from "../../app/window/PageHead";
 import { fmtRelative } from "../../shared/format";
 import { WorktreePanel } from "./WorktreePanel";
 import { IssuesPanel } from "./IssuesPanel";

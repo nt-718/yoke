@@ -293,7 +293,7 @@
 | ⌘W | ペインを閉じる（最後の1つならタブ）。タブがなければ、別ウィンドウは閉じ、メインは隠す | `close`（ネイティブメニューは前にあるウィンドウへ送る。DEC-20261218-tab-windows） |
 | ⌘1〜8・⌘9 | そのタブへ（⌘9 は最後） | `TabBar` |
 | ⌃Tab・⌃⇧Tab・⇧⌘]・⇧⌘[ | 次・前のタブ | `next-tab`・`prev-tab`（タブの並べ替えは `move-tab-left`・`move-tab-right`。DEC-20261206-keyboard-only-operation） |
-| ⌥⌘←→↑↓ | 隣のペインへ | `workspace/layout.ts` › `focusDirection`（キーは `App.tsx`） |
+| ⌥⌘←→↑↓ | 隣のペインへ | `workspace/layout.ts` › `focusDirection`（キーは `app/shortcuts/useShortcuts.ts`） |
 | ⌘J | 次の対応待ち | `next-attention` |
 | ⌥⌘[・⌥⌘] | ページの中のタブ（ライブラリ・設定など）を移る | `next-page-tab`・`prev-page-tab`（DEC-20261206-keyboard-only-operation） |
 | ⌥⌘T・⌥⌘E | シェル・エディタを開く | `shell`・`editor` |

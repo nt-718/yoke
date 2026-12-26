@@ -1,0 +1,348 @@
+/* ---- 会話表示（DEC-20261126-chat-view）：CLIの会話ログをチャット形式で表示する ---- */
+.view-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  line-height: 16px;
+}
+.view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  padding: 0 6px;
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.view-toggle button:hover:not(.on) {
+  color: var(--text);
+}
+.view-toggle button.on {
+  background: var(--text);
+  color: var(--ib-bg);
+  font-weight: 700;
+}
+.chat {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--term-bg);
+}
+.chat-fallback > .term-wrap {
+  flex: 1;
+}
+.chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+/* 読みやすい幅の列に揃える（Cursor・Codexデスクトップと同じく中央の列） */
+.chat-log > * {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.chat-note {
+  color: var(--text-3);
+  font-size: 12px;
+  padding: 4px 12px;
+}
+.chat-err {
+  color: var(--red);
+}
+.chat-sys {
+  color: var(--text-faint);
+  font-size: 12px;
+  text-align: center;
+}
+.chat-empty {
+  color: var(--text-3);
+  text-align: center;
+  padding: 32px 0;
+}
+/* 送った依頼に添付したファイル（DEC-20261205-chat-file-attachments）。パスの代わりに名前を出す */
+.msg-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.msg-file {
+  border: 1px solid var(--border-soft);
+  background: var(--panel-2);
+  padding: 0 6px;
+  font-size: 11.5px;
+  font-family: var(--mono);
+}
+.msg-file::before {
+  /* 飾りなので読み上げない（/ "" は代替テキストを空にする） */
+  content: "⧉ " / "";
+  color: var(--text-3);
+}
+.msg-user {
+  display: flex;
+  gap: 8px;
+  background: var(--panel-2);
+  border-left: 2px solid var(--accent);
+  padding: 6px 10px;
+}
+.msg {
+  position: relative;
+}
+/* 発言の操作（DEC-20261223-message-action-bar）。右上のすき間に、本文の幅を取らずに横に並べて浮かせる。ふだんは印の付いた栞だけ見せる。
+   隠れているボタンも押せる物のまま残す（ヒント表示と Tab で届くように） */
+.msg-actions {
+  position: absolute;
+  right: 8px;
+  top: -18px;
+  z-index: 3;
+  display: flex;
+  border: 1px solid transparent;
+}
+.msg-act {
+  width: 26px;
+  height: 20px;
+  padding: 0;
+  opacity: 0;
+}
+.msg-act.on {
+  opacity: 1;
+}
+.msg:hover > .msg-actions,
+.msg:has(:focus-visible) > .msg-actions,
+.msg-actions:has(.done) {
+  background: var(--float-bg);
+  border-color: var(--border);
+}
+.msg:hover > .msg-actions > .msg-act,
+.msg:has(:focus-visible) > .msg-actions > .msg-act,
+.msg-actions:has(.done) > .msg-act {
+  opacity: 1;
+}
+.msg-act.done {
+  color: var(--done);
+}
+@media (hover: none) {
+  .msg-actions {
+    background: var(--float-bg);
+    border-color: var(--border);
+  }
+  .msg-act { opacity: 1; }
+}
+/* チャットのブックマーク（DEC-20261218-chat-bookmarks）。付いている発言は左にも色の線を引く。返答は文字に触れないよう、余白の側に引く（DEC-20261223-message-action-bar） */
+.msg-bookmark.on svg {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.msg-user.msg-marked {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.msg-assistant.msg-marked::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+}
+/* 一覧のボタンの下に先頭の発言の操作が隠れないよう、上に帯を空ける（DEC-20261218-chat-bookmarks） */
+.chat-log.with-bookmarks {
+  padding-top: 48px;
+}
+.chat-bookmarks {
+  position: absolute;
+  top: 6px;
+  right: 14px;
+  z-index: 4;
+}
+.chat-bookmarks-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11.5px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+}
+.chat-bookmarks-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 260px;
+  max-width: 420px;
+  max-height: 50vh;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--float-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+.chat-bookmarks-item {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 6px;
+  text-align: left;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.chat-bookmarks-item:hover,
+.chat-bookmarks-item:focus-visible {
+  background: var(--panel-2);
+  outline: none;
+}
+.task-bookmark {
+  padding: 4px 0;
+  cursor: pointer;
+}
+.task-bookmark:hover,
+.task-bookmark:focus-visible {
+  color: var(--accent);
+  outline: none;
+}
+.chat-bookmarks-item .ellipsis {
+  flex: 1;
+  min-width: 0;
+}
+.msg-mark {
+  color: var(--accent);
+  font-weight: 700;
+}
+.msg-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+/* 長い依頼（DEC-20261223-collapse-long-requests）。閉じているときは先頭だけを出し、続きがあることを「…」で示す（CSS で描き、本文の文字に混ぜない） */
+.msg-text-folded::after {
+  content: " …";
+  color: var(--text-3);
+}
+/* 開いている間は、長い文の途中でもたためるよう、見えている範囲の下端に帯で留める（-18px は .chat-log の下の余白の分） */
+.msg-body:has(> .msg-fold-btn) {
+  flex: 1;
+}
+.msg-fold-btn {
+  position: sticky;
+  bottom: -18px;
+  padding: 3px 0;
+  text-align: left;
+  border: 0;
+  background: var(--panel-2);
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.msg-fold-btn:hover,
+.msg-fold-btn:focus-visible {
+  color: var(--accent);
+}
+.msg-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 添付した画像（DEC-20261128-chat-image-input） */
+.msg-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.msg-image {
+  width: 96px;
+  height: 72px;
+  padding: 0;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.msg-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.msg-image-none {
+  cursor: default;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.msg-image-big {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+.chat-dragover {
+  outline: 2px dashed var(--accent);
+  outline-offset: -4px;
+}
+.chat-dropzone {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--backdrop-soft);
+  color: var(--text);
+  font-weight: 700;
+  z-index: 30;
+  pointer-events: none;
+}
+.msg-assistant {
+  line-height: 1.7;
+}
+.msg-assistant .md > :first-child,
+.msg-assistant .md > .md-fold:first-child > summary > :is(h1, h2, h3, h4, h5, h6) {
+  margin-top: 0;
+}
+.msg-assistant .md > :last-child {
+  margin-bottom: 0;
+}
+.msg-thinking {
+  color: var(--text-3);
+  font-size: 12px;
+}
+.msg-thinking > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.msg-thinking > summary::-webkit-details-marker {
+  display: none;
+}
+.msg-thinking > summary::before {
+  content: "[+] ";
+  color: var(--text-faint);
+}
+.msg-thinking[open] > summary::before {
+  content: "[-] ";
+}
+.msg-thinking > .msg-text {
+  margin: 4px 0 0 2px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}

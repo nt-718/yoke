@@ -1,8 +1,8 @@
 // 途切れたセッション（yoke の終了・クラッシュで止まったもの）をまとめて再開する帯（DEC-20261201-resume-interrupted-sessions）。
 // 再開できるものがあるときだけ、どの画面でも上に出す。依頼は送らず、会話の続きを開くだけ。
-import { call, errorMessage } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
-import { useUi } from "../../shared/store";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
+import { useUi } from "../../app/navigation/store";
 import { Button, Icon } from "../../shared/ui";
 import { plural, tr } from "../../shared/i18n";
 import { barText, resumeToast, type Interrupted, type ResumeResult } from "./interrupted";

@@ -1,0 +1,86 @@
+/* ---- ダッシュボードとワークスペースの見渡し（DEC-20261210-dashboard-visual-hierarchy） ---- */
+/* 横に広い画面で本文が間延びしないように、ダッシュボードは最大幅を決める */
+.dash {
+  max-width: 1480px;
+}
+.dash-cols {
+  gap: 0 18px;
+}
+.dash-side {
+  min-width: 0;
+}
+/* 列幅は中身に合わせ、余りはタスク名の列へ */
+.dash-tbl td,
+.dash-tbl th {
+  white-space: nowrap;
+}
+.dash-tbl td.fill {
+  white-space: normal;
+}
+.dash-task {
+  color: var(--text);
+}
+/* 状態ごとの見出し行 */
+.tbl-group-head th {
+  padding: 10px 8px 3px;
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: 11.5px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.tbl-group:first-of-type .tbl-group-head th {
+  padding-top: 6px;
+}
+.tbl-group-attention .tbl-group-head th {
+  color: var(--amber);
+}
+.tbl-group-ended td {
+  color: var(--text-2);
+}
+/* 絞り込みは控えめに：枠を消し、ホバー・フォーカスで枠を出す */
+select.select-quiet {
+  width: auto;
+  max-width: 220px;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--text-2);
+  padding-block: 2px;
+}
+select.select-quiet:hover,
+select.select-quiet:focus-visible {
+  border-color: var(--border);
+  color: var(--text);
+}
+.seg-sm .seg-item {
+  padding: 1px 10px;
+  font-size: 12px;
+}
+.seg-sm .seg-item.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* カード見出しの補足は点線の下線（リンクに見える）でなく、小さな「?」で示す */
+.card-head .has-hint {
+  border-bottom: 0;
+}
+.card-head .has-hint::after {
+  content: "?";
+  margin-left: 5px;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-faint);
+}
+/* 下線のない見出しリンク（ホバーで下線） */
+a.link-quiet {
+  color: var(--text);
+  text-decoration: none;
+}
+a.link-quiet:hover,
+a.link-quiet:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}
+/* 左の一覧：ワークスペースに表示中は左の線（選択中はアクセント、表示中は薄いアクセント） */
+.work-item.shown:not(.on) {
+  border-left-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}

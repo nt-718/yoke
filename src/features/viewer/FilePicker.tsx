@@ -1,20 +1,14 @@
 // 表示できるファイルを、作業フォルダから探して開く（DEC-20261129-file-viewers）。新しいものから並べ、あいまい一致で絞り込む。
 import { useMemo, useState } from "react";
-import { create } from "zustand";
-import { call } from "../../shared/ipc";
+import { usePicker } from "./filePickerStore";
+import { call } from "../../shared/api/ipc";
 import { fuzzyMatch } from "../../shared/keymap";
 import { isImeComposing } from "../../shared/ime";
-import { useQuery } from "../../shared/useQuery";
+import { useQuery } from "../../shared/api/useQuery";
 import { ErrorBox, Loading, Modal } from "../../shared/ui";
 import { openFileView } from "../workspace/actions";
 import { KIND_LABEL, type FileKind } from "./model";
 import { tr } from "../../shared/i18n";
-
-const usePicker = create<{ target: string | null; set: (t: string | null) => void }>((set) => ({ target: null, set: (target) => set({ target }) }));
-
-export function openFilePicker(target: string) {
-  usePicker.getState().set(target);
-}
 
 /** App に1つだけ置く。 */
 export function FilePickerHost() {

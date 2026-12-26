@@ -1,7 +1,7 @@
 // 端末の登録（DEC-20261224-phone-remote）：Mac の設定に出た合言葉を入れ、Mac の画面で許可されるのを待つ。
 import { useEffect, useRef, useState } from "react";
 import { tr } from "../shared/i18n";
-import { errorMessage } from "../shared/ipc";
+import { errorMessage } from "../shared/api/ipc";
 import { Button, Field, Spinner } from "../shared/ui";
 import { keepPageKey, post } from "./http";
 import { supportHere } from "./push";

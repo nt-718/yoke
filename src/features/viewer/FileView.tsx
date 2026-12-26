@@ -2,11 +2,11 @@
 // Markdown・CSV・PDF・画像・HTML（DEC-20261129-safe-html-view）は整えて、ほかの文字のファイルは行番号を付けてそのまま（DEC-20261129-view-text-files）。
 // エージェントやエディタが書き換えたら、表示中のものを自動で読み直す。
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { call, errorMessage, IpcError } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
+import { call, errorMessage, IpcError } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
 import { fmtRelative } from "../../shared/format";
 import { Button, Icon, Loading, MarkdownFile } from "../../shared/ui";
-import { useFileLink } from "../sessions/fileLink";
+import { useFileLink } from "../sessions/chat/fileLink";
 import { openFileInEditor } from "../workspace/actions";
 import { useEditorLabel } from "../workspace/editorName";
 import { CsvView } from "./CsvView";

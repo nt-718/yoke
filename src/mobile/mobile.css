@@ -1,3 +1,22 @@
+@import "../styles/tokens.css";
+@import "../styles/base.css";
+@import "../styles/controls.css";
+@import "../styles/cards.css";
+@import "../styles/tables.css";
+@import "../styles/feedback.css";
+@import "../styles/modal.css";
+@import "../styles/diff.css";
+@import "../styles/markdown.css";
+@import "../shared/notifications/toasts.css";
+@import "../styles/accessibility.css";
+@import "../styles/forms.css";
+@import "../features/sessions/chat/messages.css";
+@import "../features/sessions/chat/content.css";
+@import "../features/sessions/approvals/approval.css";
+@import "../features/comments/comments.css";
+@import "../features/sessions/activity/agents.css";
+@import "../features/context/context.css";
+
 /* スマホの画面（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps）。配色・部品は styles.css を使い、ここでは並べ方と指で押せる大きさだけを決める */
 body.mb {
   font-size: 15px;

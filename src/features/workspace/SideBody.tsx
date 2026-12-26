@@ -1,7 +1,7 @@
 // 右パネルの中身（DEC-20261221-workspace-files-tab）：「変更」（一覧と Git の操作。DEC-20261205-right-panel-and-changes-pane）と「ファイル」（作業フォルダのツリー）を切り替える。
 // ファイルを押すと会話の右（ファイルのペイン）に開き、フォーカスは元のセッション・シェルのまま（右パネルを消さない）。
 import { useState, type ReactNode } from "react";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { toastError } from "../../shared/notify";
 import { useViewState } from "../../shared/drafts";
 import { Icon, Tabs } from "../../shared/ui";

@@ -1,12 +1,12 @@
 // タスクの起動の設定（DEC-20261205-task-agent-model-mode）の欄：エージェント・モデル・権限モード・effort（DEC-20261218-reasoning-effort）。新しい作業とタスク詳細で使う。
 // 空は「既定」。エージェントが Codex ならモデル・モードは出さない（この見直しでは Codex を対象にしない）。
-import { call } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { Field } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 import { modeLabel } from "../sessions/switchModes";
 import { skipsProjectContext, skipsProjectNote } from "../context/cliContext";
-import { EFFORT_LEVELS, LAUNCH_MODELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "./taskLaunch";
+import { EFFORT_LEVELS, LAUNCH_MODELS, LAUNCH_MODES, launchSummary, type LaunchFields } from "../tasks/taskLaunch";
 
 export interface LaunchContext {
   /** 使われるエージェントの名前（選んだもの、なければプロジェクトの既定）。なしなら null */

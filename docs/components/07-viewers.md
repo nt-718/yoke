@@ -142,7 +142,7 @@ pdf.js を要るときに読み込み、画面の近くのページだけを描�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ViewPane.tsx` › `ViewPane`（`type: "changes"`）、中身は `sessions/ChangesPanel.tsx` › `ChangesPanel`（`onPick` なし）。差分は `ui.UnifiedDiff`、行へのコメントは `comments/DiffComments.tsx` › `DiffComments` |
+| コード | `ViewPane.tsx` › `ViewPane`（`type: "changes"`）、中身は `sessions/changes/ChangesPanel.tsx` › `ChangesPanel`（`onPick` なし）。差分は `ui.UnifiedDiff`、行へのコメントは `comments/DiffComments.tsx` › `DiffComments` |
 | データ | `git_changes`・`git_diff`・`git_op`（stage_hunk・unstage_hunk・discard_hunk） |
 | 状態 | 選んだファイルと差分の種類はペインごとに覚える。同じ対象の自動更新中は表示済みの差分を保ち、結果が届いてから更新する。別の作業場所・リポジトリ・ファイル・差分の種類に切り替えたら、前の差分とハンクの操作は隠す。差分を読めなければ失敗の枠 |
 | 関連 | DEC-20261126-non-terminal-panes・DEC-20261126-review-to-done・DEC-20261205-right-panel-and-changes-pane・DEC-20261212-changes-list-and-diff・DEC-20261223-diff-line-comments |

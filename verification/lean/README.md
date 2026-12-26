@@ -77,7 +77,7 @@ inputDigest は正規化済みの文字列として等値比較する。通知�
 
 ## Rust との比較
 
-[Rust runner](../../crates/yoke-core/examples/activity_conformance.rs) は本番の `activity::reduce` / `effective_activity` / `is_waiting_for_answer` を直接呼ぶ。Lean runner は証明と同じ定義を [Codec.lean](Yoke/Activity/Codec.lean) 経由で呼ぶ。[比較スクリプト](../../tools/test-conformance.mjs) は JSONL の同じ入力を渡し、初期表示と各段の全状態・表示判定・Effects を比較する。
+[Rust runner](../../crates/yoke-core/examples/activity_conformance.rs) は本番の `activity::reduce` / `effective_activity` / `is_waiting_for_answer` を直接呼ぶ。Lean runner は証明と同じ定義を [Codec.lean](Yoke/Activity/Codec.lean) 経由で呼ぶ。[比較スクリプト](../../tools/checks/test-conformance.mjs) は JSONL の同じ入力を渡し、初期表示と各段の全状態・表示判定・Effects を比較する。
 
 入力は `id`、`lang`、`initial`、`signals`。hook の追加情報は `data` に toolUseId / toolName / inputDigest / summary / message / source / reason / notificationType を渡す。省略した文字列は空文字、Option は null とする。fixture ファイルだけは initial の省略値を既定の状態で補い、両 runner に渡す時点では全フィールドを揃える。[初回8ケース](../fixtures/activity/cases.json) と [承認処理16ケース](../fixtures/activity/approvals.json) の手で決めた期待値も両方に適用する。期待値を Rust の実行結果から生成しない。
 

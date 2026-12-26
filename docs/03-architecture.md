@@ -47,7 +47,7 @@ Claude Codeのhooks・status line・OTLPは、yokeから起動したrunに紐づ
 | Search | SQLite FTS5（利用可能な場合） | 知識の全文検索索引 |
 | Metadata | serde / UUID / SHA-256 | 契約・識別・競合判定 |
 | CLI連携 | yoke-bridge / yoke-cli | 観測用HTTPへの転送 / 制御ソケット経由の操作 |
-| 表示言語 | yoke-i18n / src/shared/i18n.ts | Rust・CLIと画面の日本語・英語 |
+| 表示言語 | yoke-i18n / src/shared/i18n/index.ts | Rust・CLIと画面の日本語・英語 |
 
 依存ライブラリの版は [package.json](../package.json)・[Cargo.lock](../Cargo.lock) を参照。認証はユーザーが導入したCLIに任せ、アプリ独自のOAuthやモデルループは持たない。
 
@@ -57,20 +57,24 @@ Claude Codeのhooks・status line・OTLPは、yokeから起動したrunに紐づ
 src/
   app/                        画面の骨組み・メニュー・終了制御
   features/                   各画面・ワークスペース・チャット・端末
-  shared/                     IPCクライアント・共通部品・表示状態
-src-tauri/src/                Tauriコマンド・Channel・通知・メニュー
+  mobile/                     スマホの画面・HTTP通信
+  shared/                     api/・ui/・notifications/・theme/・i18n/。デスクトップ専用の app/ や features/ に依存しない
+src-tauri/src/                lib.rs で起動と登録、commands/ でIPCを処理、window.rs で外観・メニュー・終了を管理
 crates/
   yoke-core/src/
-    app/                      Coreとユースケース
+    app/                      Coreとユースケース。sessions/・git/・maintenance/・control/ に機能別の処理
     domain/                   純粋な状態判定・集計・設定のモデル
     adapters/                 PTY・CLI・Git・ファイル・受信口
     persistence/              SQLite接続・migrations/（実DBの定義）
   yoke-bridge/src/             hooks / status lineの転送ヘルパー
-  yoke-cli/src/                起動中のアプリを操作するCLI
+  yoke-cli/src/                起動中のアプリを操作するCLI。args.rs で引数を定義し、commands/ で実行、display/ で表示
   yoke-i18n/src/               表示言語・文言のマクロ
+scripts/                      開発・ビルドの補助
+tools/
+  docs/・checks/・release/      文書生成・検査・公開用ソースの検査と出力
+  lib/・tests/                 共通処理とNodeテスト。Pythonテストは検査対象と同じ checks/ に置く
 docs/                         仕様・設計・ADR
 contracts/                    正規化イベントのJSON Schema
-database/                     当初設計の参照SQL（実DBの最新定義とは別）
 ```
 
 ## 依存方向
@@ -87,7 +91,7 @@ CLIごとの差は `adapters/claude.rs`・`adapters/codex.rs` 等に置き、セ
 
 図は起動成功時の経路。起動に失敗したrunは `failed` と理由を保存する。`requestId` は `operation_requests` で重複実行を防ぐ。ペインを閉じる・出力購読を解除する操作ではCLIを停止せず、停止は別コマンドで行う。
 
-実装： [起動計画・起動・入出力](../crates/yoke-core/src/app/sessions.rs)、[Supervisor](../crates/yoke-core/src/adapters/pty.rs)、[画面側の端末保持](../src/features/terminal/registry.ts)。
+実装： [起動計画](../crates/yoke-core/src/app/sessions/plan.rs)・[起動](../crates/yoke-core/src/app/sessions/launch.rs)・[入出力](../crates/yoke-core/src/app/sessions/io.rs)、[Supervisor](../crates/yoke-core/src/adapters/pty.rs)、[画面側の端末保持](../src/features/terminal/registry.ts)。
 
 ## 表示と保存のデータフロー図
 
@@ -99,7 +103,7 @@ CLIごとの差は `adapters/claude.rs`・`adapters/codex.rs` 等に置き、セ
 
 チャット入力もPTYへ送る。Claude Codeで対応している承認・質問は例外で、画面の `approval_answer` → Coreのメモリ上の回答 → bridgeの `/v1/decision` 取得 → hook応答の経路でCLIへ返す。CLIの画面出力から承認結果を推測しない。
 
-実装： [会話ログの読取・送信](../crates/yoke-core/src/app/conversation.rs)、[ChatView](../src/features/sessions/ChatView.tsx)、[承認処理](../crates/yoke-core/src/app/approvals.rs)、[bridge](../crates/yoke-bridge/src/main.rs)。
+実装： [会話ログの読取・送信](../crates/yoke-core/src/app/conversation.rs)、[ChatView](../src/features/sessions/chat/ChatView.tsx)、[承認処理](../crates/yoke-core/src/app/approvals.rs)、[bridge](../crates/yoke-bridge/src/main.rs)。
 
 ## 実行プロセスとPTY
 
@@ -113,7 +117,7 @@ PTY出力はバイト列としてチャネルで渡し、xterm側でUTF-8分割�
 
 PTY output経路と、状態/usageの構造化経路を分離する。出力を全量SQLiteへ保存しない。構造化イベントはschema検証→出典/対応runを検証→冪等保存→投影更新→UI通知。
 
-UIは `domain:changed`（cursor・entity・id）を受け取ったら、該当するsnapshotをIPCで再取得する。通知自体にレコードの差分は載せない。初回表示でもsnapshotを取得する。rendererの再描画だけで起動/停止が発火しないよう、起動requestにidempotency keyを持つ。実装は [IPCクライアント](../src/shared/ipc.ts)・[useQuery](../src/shared/useQuery.ts)。
+UIは `domain:changed`（cursor・entity・id）を受け取ったら、該当するsnapshotをIPCで再取得する。通知自体にレコードの差分は載せない。初回表示でもsnapshotを取得する。rendererの再描画だけで起動/停止が発火しないよう、起動requestにidempotency keyを持つ。実装は [IPCクライアント](../src/shared/api/ipc.ts)・[useQuery](../src/shared/api/useQuery.ts)。
 
 ## 収集器
 

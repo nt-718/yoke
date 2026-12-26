@@ -1,6 +1,6 @@
 // 自動化（DEC-20261127-automations）の画面用の型・変換・要約。判定と実行はRust側（domain::automation / app::automations）。
 import { labels, plural, tr } from "../../shared/i18n";
-import { EMPTY_LAUNCH, launchFields, launchPatch, type LaunchFields } from "../projects/taskLaunch";
+import { EMPTY_LAUNCH, launchFields, launchPatch, type LaunchFields } from "../tasks/taskLaunch";
 
 // タスクのステータス（とそれを使うトリガー・アクション）は廃止した（DEC-20261127-archive-instead-of-status）
 export type EventKind = "response_finished" | "approval_waiting" | "process_exited";

@@ -1,0 +1,9 @@
+pub(crate) mod agents;
+pub(crate) mod automation;
+pub(crate) mod control;
+pub(crate) mod knowledge;
+pub(crate) mod library;
+pub(crate) mod projects;
+pub(crate) mod sessions;
+pub(crate) mod settings;
+pub(crate) mod windows;

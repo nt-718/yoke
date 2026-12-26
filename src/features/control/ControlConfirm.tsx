@@ -3,9 +3,9 @@
 import { labels, tr } from "../../shared/i18n";
 import { useState, type ReactNode } from "react";
 import { PermissionNotes } from "../../shared/PermissionNotes";
-import { call, errorMessage } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
-import { useQuery } from "../../shared/useQuery";
+import { call, errorMessage } from "../../shared/api/ipc";
+import { useUi } from "../../app/navigation/store";
+import { useQuery } from "../../shared/api/useQuery";
 import { Button, KV, LineDiffView, Modal, Pill } from "../../shared/ui";
 
 interface Pending {

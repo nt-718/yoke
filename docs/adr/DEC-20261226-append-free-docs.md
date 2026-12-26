@@ -43,7 +43,7 @@ related: [DEC-20261220-html-docs]
 
 ### Confirmation
 
-- unit：`tools/tooling.test.mjs`（ID の形、日付の一致、前後の判断の往復、検索と未確認の抽出）、`tools/docs-output.test.mjs`、`tools/docs-reading.test.mjs`。
+- unit：`tools/tests/tooling.test.mjs`（ID の形、日付の一致、前後の判断の往復、検索と未確認の抽出）、`tools/tests/docs-output.test.mjs`、`tools/tests/docs-reading.test.mjs`。
 - `npm run check`・`npm run lint:rust`。
 
 ## More Information

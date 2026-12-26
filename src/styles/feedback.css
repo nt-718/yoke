@@ -1,0 +1,140 @@
+/* ---- misc ---- */
+.empty {
+  text-align: center;
+  padding: 22px 12px;
+  color: var(--text-2);
+}
+.empty-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.empty-title::before {
+  content: "-- ";
+  color: var(--text-faint);
+}
+.empty-title::after {
+  content: " --";
+  color: var(--text-faint);
+}
+.empty-action {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.errorbox {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 0;
+  border-left: 2px solid var(--red);
+  background: var(--red-dim);
+  color: var(--text);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+.errorbox .icon {
+  color: var(--red);
+  margin-top: 2px;
+}
+.errorbox > div {
+  flex: 1;
+}
+.errorbox-hint {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.notice {
+  border: 0;
+  border-left: 2px solid var(--border);
+  padding: 6px 10px;
+  color: var(--text-2);
+  font-size: 12px;
+  margin-bottom: 10px;
+  background: var(--bg-deep);
+}
+.notice-amber {
+  border-left-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-dim);
+}
+.notice-red {
+  border-left-color: var(--red);
+  color: var(--red);
+  background: var(--red-dim);
+}
+/* スマホから開けるようにする手順（DEC-20261224-phone-over-tailscale）。済んだものは番号を ✓ にする */
+.phone-steps {
+  margin: 4px 0 10px;
+  padding-left: 22px;
+}
+.phone-steps > li {
+  margin-bottom: 8px;
+}
+/* アプリの画面（WebKit）は ::marker の content に対応しないので、印は list-style-type で替える */
+.phone-steps > li.done {
+  list-style-type: "✓ ";
+}
+.phone-steps > li.done::marker {
+  color: var(--done);
+}
+/* コピーは、載せなくても見えるようにする */
+.phone-copy .msg-act {
+  opacity: 1;
+}
+.phone-steps code {
+  padding: 4px 6px;
+  background: var(--bg-deep);
+  overflow-wrap: anywhere;
+}
+/* 確認の一覧（KV）のすぐ下に置かれたときの間隔 */
+.kv + .notice {
+  margin-top: 10px;
+}
+.notice ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
+/* 確認の差分は折り返す（横へ長い行の続きを見落とさないように） */
+.confirm-diff .diff {
+  max-height: 40vh;
+}
+.confirm-diff .dl {
+  white-space: pre-wrap;
+}
+.confirm-diff .dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.loading {
+  color: var(--text-2);
+  padding: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.spinner {
+  display: inline-block;
+  width: 1ch;
+  color: var(--accent);
+}
+.kv {
+  margin: 0;
+  display: grid;
+  gap: 3px;
+}
+.kv-row {
+  display: grid;
+  grid-template-columns: min(150px, 32%) minmax(0, 1fr);
+  gap: 8px;
+}
+.kv dt {
+  color: var(--text-3);
+}
+.kv dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

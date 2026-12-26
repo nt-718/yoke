@@ -1,0 +1,100 @@
+/* ---- 新しい作業（DEC-20261126-new-work） ---- */
+.newwork-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.newwork {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+  gap: 0 22px;
+}
+.newwork-docs {
+  list-style: none;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+}
+.newwork-docs li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 1px 2px 1px 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.newwork-docs li:last-child {
+  border-bottom: 0;
+}
+.newwork-repos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  padding: 4px 8px;
+}
+.newwork-mode {
+  margin: -6px 0 10px;
+}
+/* 自動で決めた値の要約（DEC-20261128-stress-free-usability）：プロジェクト・ブランチ・タスク名を1行で見せ、「変更」で欄を開く */
+.newwork-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: -4px 0 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  background: none;
+  color: var(--text-3);
+  text-align: left;
+  cursor: pointer;
+}
+.newwork-summary:hover {
+  background: var(--panel-2);
+}
+.icon-closed {
+  transform: rotate(-90deg);
+}
+.newwork-summary .mono {
+  color: var(--text);
+}
+/* 文字だけのボタン（リンクの見た目） */
+.linklike {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.linklike:hover {
+  text-decoration-style: solid;
+}
+.newwork-plan {
+  margin-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.newwork-plan-row {
+  display: flex;
+  gap: 12px;
+}
+.newwork-plan-row .mono {
+  color: var(--accent);
+}
+.newwork-plan-row.is-problem {
+  color: var(--amber);
+}
+@media (max-width: 900px) {
+  .newwork {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

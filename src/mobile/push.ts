@@ -1,6 +1,6 @@
 // スマホへの通知（DEC-20261226-phone-alerts）：この端末で受け取る・やめる。受ける部品は public/phone-sw.js。
 import { useEffect, useState } from "react";
-import { call } from "../shared/ipc";
+import { call } from "../shared/api/ipc";
 
 /** needsHome：iPhone は、ホーム画面に追加した画面でしか受け取れない */
 export type PushSupport = "ok" | "needsHome" | "unsupported";

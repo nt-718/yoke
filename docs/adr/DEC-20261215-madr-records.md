@@ -41,8 +41,8 @@ amended-by: [DEC-20261226-append-free-docs]
 
 ### Confirmation
 
-- `node tools/check-markdown.mjs`：200件（と本 DEC）が検査を通る。
-- `tools/tooling.test.mjs` に追加（不正な status、見出しの順、MADR にない見出し、片側だけの amends、存在しない superseded by の先、一覧の日付のずれ・行の抜け）。
+- `node tools/checks/check-markdown.mjs`：200件（と本 DEC）が検査を通る。
+- `tools/tests/tooling.test.mjs` に追加（不正な status、見出しの順、MADR にない見出し、片側だけの amends、存在しない superseded by の先、一覧の日付のずれ・行の抜け）。
 - check:docs・test:tooling・check:public。
 
 ## Pros and Cons of the Options

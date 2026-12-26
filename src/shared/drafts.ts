@@ -3,7 +3,7 @@
 // 本文はlocalStorageへ保存しない（DEC-20261126-non-terminal-panesと同じ方針）。終了時は未保存の下書きを確認する（DEC-20261126-keep-drafts-and-selection）。
 import { useCallback } from "react";
 import { create } from "zustand";
-import type { Screen } from "./store";
+import type { Screen } from "./routes";
 
 export interface Draft<T = any> {
   value: T;
@@ -43,11 +43,6 @@ export function useViewState<T>(key: string, initial: T): [T, (v: T) => void] {
   const setView = useDrafts((s) => s.setView);
   const set = useCallback((v: T) => setView(key, v), [key, setView]);
   return [stored === undefined ? initial : stored, set];
-}
-
-/** 画面ごとの未保存の下書き数（ナビの表示用）。 */
-export function useDraftCount(screen: Screen): number {
-  return useDrafts((s) => Object.values(s.drafts).filter((d) => d.screen === screen).length);
 }
 
 /** 2つのフォームが同じ内容か（キーの順序に依存しない浅い比較）。 */

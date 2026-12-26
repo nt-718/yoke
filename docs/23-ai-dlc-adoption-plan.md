@@ -83,10 +83,10 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 | 計画の雛形・読み取り・起動時の指示 | [domain/work_plan.rs](../crates/yoke-core/src/domain/work_plan.rs) | `skeleton_with`、`parse`（Now・Next・Done だけを読む。`[ ]` `[x]` `[-]` `[~]` `[>]` を外す）、`instructions` |
 | 起動時に計画の雛形を置く | `app/sessions.rs`（`plan_seed`・`skeleton_with` を呼ぶ所） | 作業フォルダで起動し、計画がないときだけ置く |
 | 計画を画面へ渡す | `app/context.rs`（`run_guidance` の `plan`） | `{file, exists, now[], next[], done[]}` |
-| 画面（計画） | `src/features/sessions/RunGuidance.tsx`（`RunGuidance`・`TaskPlan`・`PlanList`）、`guidance.ts`（`planLine`） | ペインの見出し `pane.guide.plan`、タスク画面のカード `task.plan` |
-| 画面（プレイブック） | `src/features/playbooks/Playbooks.tsx`・`model.ts` | 一覧・編集（`lib.p.*`）。「新しい作業」へ入れる値は `applyPlaybook` |
+| 画面（計画） | `src/features/sessions/activity/RunGuidance.tsx`（`RunGuidance`・`TaskPlan`・`PlanList`）、`guidance.ts`（`planLine`） | ペインの見出し `pane.guide.plan`、タスク画面のカード `task.plan` |
+| 画面（プレイブック） | `src/features/library/playbooks/Playbooks.tsx`・`model.ts` | 一覧・編集（`lib.p.*`）。「新しい作業」へ入れる値は `applyPlaybook` |
 | 画面（新しい作業） | `src/features/projects/NewWork.tsx` | `dlg.new-work.playbook` の選択 |
-| yoke-cli | `crates/yoke-cli/src/main.rs`（`playbook_cmd`） | `playbook list / get`（読むだけ） |
+| yoke-cli | `crates/yoke-cli/src/commands/library.rs`（`playbook_cmd`） | `playbook list / get`（読むだけ） |
 
 ## 4. 仕様
 
@@ -225,7 +225,7 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 - 大文字・小文字を区別せずに重複を除く。
 - 秘密の検査の対象にも入れる。
 
-**照合**：純粋関数 `suggestPlaybooks(request, playbooks)` を `src/features/playbooks/model.ts` に置く（vitest で確かめる）。
+**照合**：純粋関数 `suggestPlaybooks(request, playbooks)` を `src/features/library/playbooks/model.ts` に置く（vitest で確かめる）。
 
 - 頼むことと各キーワードを NFKC で正規化し、小文字にしてから比べる。
 - 英数字だけのキーワードは、単語の境目で一致させる。例えば `bug` は `debug` に当たらない（AI-DLC と同じ）。
@@ -341,10 +341,10 @@ ALTER TABLE playbooks ADD COLUMN preset_id TEXT;
 | Rust（副作用） | `app/context.rs` | `run_guidance.plan` に `paused`・`skipped`・`decisions` |
 | Tauri | `src-tauri/src/lib.rs` | `playbook_presets` の登録 |
 | yoke-cli | `crates/yoke-cli/src/main.rs`、`assets/yoke-cli-skill*/SKILL.md` | `playbook get` にキーワードと「止まる」を出す（作成・変更は今までどおり画面だけ） |
-| Web | `playbooks/Playbooks.tsx`・`model.ts`（＋test） | ひな形から作る、キーワード、止まる、`suggestPlaybooks` |
+| Web | `library/playbooks/Playbooks.tsx`・`model.ts`（＋test） | ひな形から作る、キーワード、止まる、`suggestPlaybooks` |
 | Web | `projects/NewWork.tsx` | 候補の行 |
-| Web | `sessions/RunGuidance.tsx`・`guidance.ts`（＋test） | 止まっている・飛ばした・決めたこと |
-| Web | `projects/TaskDetail.tsx` | `task.playbook.steps` の止まる印 |
+| Web | `sessions/activity/RunGuidance.tsx`・`guidance.ts`（＋test） | 止まっている・飛ばした・決めたこと |
+| Web | `tasks/TaskDetail.tsx` | `task.playbook.steps` の止まる印 |
 
 ## 7. 文書の更新（同じ変更で）
 
@@ -354,7 +354,7 @@ CLAUDE.md の決まりどおり、要件・受け入れ条件・契約・画面�
 - [docs/01-functional-requirements.md](01-functional-requirements.md)・[docs/11-acceptance-and-testing.md](11-acceptance-and-testing.md)：プレイブックと計画の要件・受け入れ条件。
 - [docs/14-ipc-contract.md](14-ipc-contract.md)（`playbook_presets`、`playbook_*` の `keywords`・`stopAfter`・`presetId`、`run_guidance.plan`）と、`docs/generated/tauri-commands.md`（生成）。
 - [docs/04-data-and-events.md](04-data-and-events.md)（スキーマ v22）。
-- コンポーネント設計書：[09-library](components/09-library.md)（`lib.p.*`）、[14-dialogs](components/14-dialogs.md)（`dlg.new-work.playbook-suggest`）、[06-session](components/06-session.md)（`pane.guide.plan`・`pane.guide-list.plan`）、[04-task](components/04-task.md)（`task.plan`・`task.playbook`）。`node tools/check-components.mjs --changed` で見直す対象を出す。
+- コンポーネント設計書：[09-library](components/09-library.md)（`lib.p.*`）、[14-dialogs](components/14-dialogs.md)（`dlg.new-work.playbook-suggest`）、[06-session](components/06-session.md)（`pane.guide.plan`・`pane.guide-list.plan`）、[04-task](components/04-task.md)（`task.plan`・`task.playbook`）。`node tools/checks/check-components.mjs --changed` で見直す対象を出す。
 - [docs/20-glossary.md](20-glossary.md)（「終えたら止まる」「止まっている」「ひな形」）、[docs/22-usage.md](22-usage.md)・[英語版](22-usage.en.md)。
 - この文書の「状態」を「実装済み（DEC の ID）」にする。
 

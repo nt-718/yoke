@@ -1,14 +1,15 @@
-import { Icon, PageHeadSlot } from "../../shared/ui";
+import { Icon } from "../../shared/ui";
+import { PageHeadSlot } from "../../app/window/PageHead";
 import { projectColor } from "../../shared/format";
-import { TaskDetail } from "../projects/TaskDetail";
-import { ChangesPanel } from "../sessions/ChangesPanel";
+import { TaskDetail } from "../tasks/TaskDetail";
+import { ChangesPanel } from "../sessions/changes/ChangesPanel";
 import { openFileView } from "./actions";
 import { PaneTools, type PaneCtx } from "./PaneTools";
 import { FileView } from "../viewer/FileView";
 import { pageTitle, replacePaneView, VIEW_ICON, VIEW_LABEL, type ViewRef } from "./layout";
 import { useEffect, useState, type ReactNode } from "react";
-import { call } from "../../shared/ipc";
-import { useQuery } from "../../shared/useQuery";
+import { call } from "../../shared/api/ipc";
+import { useQuery } from "../../shared/api/useQuery";
 import { renderPage } from "../../app/pages";
 import { markPaneNav, wsApply } from "./store";
 

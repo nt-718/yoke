@@ -68,7 +68,7 @@ amended-by: [DEC-20261130-wording-and-visuals, DEC-20261203-read-only-main-clone
 ### Confirmation
 
 - vitest 151件 PASS（追加：`isImeComposing`、`titleFromObjective`・`autoBranchName`、`quickProjectDraft`、`restorableRoute`）。`tsc --noEmit` PASS。
-- Rust 全テスト PASS（追加：`default_base_falls_back_to_current_branch_without_main_or_origin`）。`cargo fmt --check`・`clippy -D warnings` PASS。`tools/validate_package.py` PASS。
+- Rust 全テスト PASS（追加：`default_base_falls_back_to_current_branch_without_main_or_origin`）。`cargo fmt --check`・`clippy -D warnings` PASS。`tools/checks/validate_package.py` PASS。
 - 実機（検証用ビルド `target/uxaudit`、一時の HOME・データ、fixture CLI）：
   - 初回のダッシュボードが「フォルダを選んで始める」だけになった。
   - 「新しい作業」で「かな」を変換中に Esc を押しても閉じない。Esc で閉じて開き直すと書きかけが戻る。

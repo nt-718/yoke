@@ -30,7 +30,7 @@ date: 2026-12-12
 
 採用：「ビルドの環境変数をそろえ、sidecar を必要なときだけ写し、新しい worktree には main の target をクローンで写す」。理由：遅いのは、`MACOSX_DEPLOYMENT_TARGET` の違いで `cargo test` と `tauri build` を交互にするたびに起きる作り直しと、新しい worktree の空の target からの初回ビルドの2つだったため。
 
-**ビルドの環境をそろえる**：`.cargo/config.toml` の `[env]` に `MACOSX_DEPLOYMENT_TARGET = "14.0"` を置く。素の cargo・`tauri dev`・`tauri build` がすべて同じ値でビルドするため、成果物を共有できる。環境変数が既にある場合はそちらを優先する（`force` しない。tauri build は同じ値を渡す）。値の食い違いは `tools/validate_package.py`（`npm run check` の最後）で検出し、`tauri.conf.json` の `minimumSystemVersion` と違えば失敗させる。
+**ビルドの環境をそろえる**：`.cargo/config.toml` の `[env]` に `MACOSX_DEPLOYMENT_TARGET = "14.0"` を置く。素の cargo・`tauri dev`・`tauri build` がすべて同じ値でビルドするため、成果物を共有できる。環境変数が既にある場合はそちらを優先する（`force` しない。tauri build は同じ値を渡す）。値の食い違いは `tools/checks/validate_package.py`（`npm run check` の最後）で検出し、`tauri.conf.json` の `minimumSystemVersion` と違えば失敗させる。
 
 **sidecar を必要なときだけ写す**：`scripts/prepare-bridge.mjs` は、`src-tauri/binaries/` の yoke-bridge・yoke-cli が中身まで同じなら写さない。写すと更新時刻が変わり、tauri-build が yoke-app を作り直していた（2〜3秒）。
 
@@ -50,7 +50,7 @@ date: 2026-12-12
 - **tauri dev との共有**：`tauri dev --no-watch --runner <cargo build -v に置き換えるスクリプト>` を `cargo test` と `tauri build` の間に挟み、どの順でも作り直しがないこと（0.2〜0.5秒）を確認した。
 - **sidecar**：2回目以降の `prepare:bridge` は `(unchanged)` を出し、yoke-app を作り直さない。
 - **worktree スクリプト**：ビルド済みの target（7.3GB）を2.9秒で複製した。続く `prepare:bridge`・テストのビルド・clippy・`tauri build --debug` は合計51秒（新規は約6分）。写し元で `cargo test` のビルド中に実行すると、複製せずに理由を出すことも確認した。試した worktree と枝は削除済み。
-- **検査**：`python3 tools/validate_package.py` が `macosDeploymentTarget: "14.0"` を出して成功。値を変えると失敗することも確認した。
+- **検査**：`python3 tools/checks/validate_package.py` が `macosDeploymentTarget: "14.0"` を出して成功。値を変えると失敗することも確認した。
 
 ## Pros and Cons of the Options
 

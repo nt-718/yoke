@@ -4,14 +4,14 @@
 import { useEffect, useRef, useState } from "react";
 import { fmtPct, fmtTokens } from "../../shared/format";
 import { plural, tr } from "../../shared/i18n";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { Button } from "../../shared/ui";
-import { useQuery } from "../../shared/useQuery";
+import { useQuery } from "../../shared/api/useQuery";
 import { chartTop, type Analysis } from "./analysis";
 import { BreakdownBar, StepChart } from "./ContextAnalysis";
 import { approx } from "./ContextEstimate";
 import { ctxLevel, ctxRatio, ctxText, type CtxGauge } from "./gauge";
-import { autocompactFromArgv, sparkPath, type AgentRow, type CtxPoint } from "../sessions/agentsView";
+import { autocompactFromArgv, sparkPath, type AgentRow, type CtxPoint } from "../sessions/activity/agentsView";
 
 /** 内訳の下に足す、このセッションの合計（tok・推定費用。DEC-20261212-merge-status-into-input）。今の量とは別の値なので足し合わせない */
 type UsageRow = { label: string; value: string; title: string };

@@ -42,8 +42,3 @@ export function defaultView(adapter: string): RunView {
 export function viewOf(views: Record<string, RunView>, runId: string, adapter: string): RunView {
   return views[runId] ?? defaultView(adapter);
 }
-
-export function toggleRunView(runId: string, adapter: string) {
-  const s = useRunViews.getState();
-  s.setView(runId, viewOf(s.views, runId, adapter) === "chat" ? "term" : "chat");
-}

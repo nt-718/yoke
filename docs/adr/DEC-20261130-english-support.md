@@ -7,7 +7,7 @@ date: 2026-11-30
 
 ## Context and Problem Statement
 
-ユーザーの依頼「このアプリを英語対応して欲しい。範囲が広いので計画的に進めたい」。画面・本体・yoke-cli に日本語の文言が4,263件ある（計測は `tools/check-i18n.mjs`）。既定の言語・AI向けの文章・言語の数・文書の範囲はユーザーが決めた（[docs/19](../19-english-plan.md) の1）。
+ユーザーの依頼「このアプリを英語対応して欲しい。範囲が広いので計画的に進めたい」。画面・本体・yoke-cli に日本語の文言が4,263件ある（計測は `tools/checks/check-i18n.mjs`）。既定の言語・AI向けの文章・言語の数・文書の範囲はユーザーが決めた（[docs/19](../19-english-plan.md) の1）。
 
 ## Considered Options
 
@@ -28,7 +28,7 @@ date: 2026-11-30
 
 **操作**：設定の一般タブの先頭とコマンドパレット。選択肢の言語名はその言語で書き、読めない言語になっても戻せる。yoke-cli に設定全般の操作はないため（配色も同じ）、言語だけの操作は足さない。
 
-**検査**：`npm run check:i18n`（`check` に含む）。TypeScript はASTで、Rust は字句で数え、ファイルごとの記録（`tools/i18n-baseline.json`）より増えたら失敗する。英語側の日本語と、モジュールの最上位の `tr` も失敗にする。
+**検査**：`npm run check:i18n`（`check` に含む）。TypeScript はASTで、Rust は字句で数え、ファイルごとの記録（`tools/checks/i18n-baseline.json`）より増えたら失敗する。英語側の日本語と、モジュールの最上位の `tr` も失敗にする。
 
 **Info.plist**：`CFBundleLocalizations` に en・ja を宣言する。
 

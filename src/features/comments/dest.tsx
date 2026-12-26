@@ -1,10 +1,10 @@
 // コメント（DEC-20261204-markdown-comments）の送り先のセッション：ファイル表示と差分（DEC-20261223-diff-line-comments）で使う。
 import { useEffect, useMemo, useState } from "react";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { sessionLabel } from "../../shared/format";
 import { tr } from "../../shared/i18n";
 import { Button, Icon } from "../../shared/ui";
-import { useQuery } from "../../shared/useQuery";
+import { useQuery } from "../../shared/api/useQuery";
 import * as L from "../workspace/layout";
 import { openRunInWorkspace, useWorkspace } from "../workspace/store";
 import type { CommentKind, CommentSource } from "./model";

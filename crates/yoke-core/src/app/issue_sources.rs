@@ -266,10 +266,10 @@ impl Core {
                 continue;
             }
             let dest = super::workdocs::unique_name(&docs_dir, name);
-            match crate::adapters::fsx::atomic_write(
+            match crate::adapters::filesystem::atomic_write(
                 &dest,
                 body.as_bytes(),
-                &crate::adapters::fsx::Expected::Absent,
+                &crate::adapters::filesystem::Expected::Absent,
             ) {
                 Ok(_) => copied.push(format!(
                     "config/docs/{}",

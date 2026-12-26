@@ -1,11 +1,11 @@
 // ワークスペースの表示状態（タブ・分割・右パネル）。この端末の表示上の便宜なのでlocalStorageへ保存する
 // （モード別。読めない環境では空のワークスペースから始める）。CLIプロセスの状態はここに持たない。
 import { create } from "zustand";
-import { call } from "../../shared/ipc";
+import { call } from "../../shared/api/ipc";
 import { usePanels } from "../../shared/panels";
 import * as reg from "../terminal/registry";
 import * as L from "./layout";
-import type { TaskDraft } from "../projects/taskDraft";
+import type { TaskDraft } from "../tasks/taskDraft";
 
 /** 閉じる前の確認（未保存のタスク／実行中のプロセスがあるシェル）。 */
 export interface CloseConfirm {
