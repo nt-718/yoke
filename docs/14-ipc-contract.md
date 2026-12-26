@@ -265,6 +265,8 @@ planは期限・hash・revを持つ。plan→apply間に対象が変わってい
 | execution_delegate | act | 同上 ＋ planVersion, stepId | 親だけ。担当・場所・権限は計画から決める。「担当の起動を毎回確認」か、権限を緩めるエージェントのときは画面で確認 |
 | execution_submit | write | 同上 ＋ planVersion, stepId, attemptId, artifact, summary, reviews, ask | 担当だけ。`artifact` は `{content}` か `{path}`（作業場所の中の相対パス）。承認の判定がある工程は `ask{title, recommend, why, tradeoff, unverified[], questions[{text, note, options[], recommended}], open[{label, path}]}` が必須（`title` は120文字、文は600文字、質問・選択肢は5つ、`open` は8つまで。DEC-20261226-hand-off） |
 
+`execution_propose` の `plan.omitted` は対象外のプレイブック工程IDから理由（各1〜1000文字）への対応。初回に画面で合意し、以後は固定する。承認と残す工程の判定は外せない。確定後は `execution_get.omitted` で読める。担当の `inputs[].passed` は現在の合格済みの試行で、渡した版を読み取れる場合のみ true。親の `nextActions` は省略できる任意工程に `skip` を返す。検証の再利用時は `execution_skip` に `reuse`（前工程の成果物ID）と `version`（整数）を付ける。着手できないか、指定した版が今の合格済み成果物と違う場合は `STALE_TARGET`（DEC-20261226-adaptive-plan）。
+
 管理実行の開始・停止・再開・取り消し・承認の口は、ソケットにない。管理実行の中の run が使えるメソッドは役割ごとに限り、それ以外は DENIED。
 
 **画面の操作（DEC-20261129-assistant-screen-control）**：本体がイベント `control:screen`（id・by・expiresInMs・focusWindow・action）を送り、画面が Tauriコマンド `screen_reply`（id, ok, data, message。ソケットには出さない）で結果を返す。画面が断ったとき（人が操作中・ダイアログ表示中）と20秒以内に返事がないときは CONFLICT（retryable）。run からは1分20回まで（超えると DENIED）。

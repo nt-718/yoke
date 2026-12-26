@@ -44,6 +44,7 @@ fn example() -> (Spec, Plan) {
             ..Default::default()
         },
         Plan {
+            omitted: BTreeMap::new(),
             steps: vec![
                 step("S1", &[], vec![gate("cols", GateKind::Check, &["C1"])]),
                 step(
@@ -404,6 +405,7 @@ fn playbook_steps_conditions_and_gates_are_mandatory() {
     };
     let mut plan = Plan {
         steps: base.steps.clone(),
+        ..Default::default()
     };
     // 自由文の「終わり」は、確かめ方を決めるまで確定できない
     let p = validate(&spec, &plan, &base, None);
@@ -435,6 +437,37 @@ fn playbook_steps_conditions_and_gates_are_mandatory() {
     let mut q = plan.clone();
     q.steps[0].skill_ids.clear();
     assert_eq!(with_base_skills(q, &base).steps[0].skill_ids, ["skl_1"]);
+}
+
+#[test]
+fn scope_keeps_overall_criteria_approvals_and_reviews_of_retained_work() {
+    let (mut spec, mut plan) = example();
+    let mut base = Base {
+        steps: plan.steps.clone(),
+        criteria: vec![],
+    };
+    plan.steps.pop();
+    spec.criteria.pop();
+    plan.omitted.insert("S2".into(), "範囲外".into());
+    let errors = |base: &Base, plan: &Plan| codes(&validate(&spec, plan, base, None));
+    base.steps[1].gates.remove(0);
+    base.steps[1].gates[0].target = None;
+    assert_eq!(errors(&base, &plan), [Fault::InvalidOmission]);
+    base.steps[1].gates = vec![gate("review", GateKind::Review, &[])];
+    assert_eq!(errors(&base, &plan), [Fault::InvalidOmission]);
+    base.steps[1].gates.clear();
+    assert!(errors(&base, &plan).is_empty());
+    base.criteria.push(Criterion {
+        id: "PB-done".into(),
+        text: "全体条件".into(),
+    });
+    assert_eq!(errors(&base, &plan), [Fault::CriterionRemoved]);
+    base.criteria.clear();
+    for (id, reason) in [("S2", " "), ("unknown", "理由"), ("S1", "重複")] {
+        let mut bad = plan.clone();
+        bad.omitted.insert(id.into(), reason.into());
+        assert!(errors(&base, &bad).contains(&Fault::InvalidOmission));
+    }
 }
 
 #[test]

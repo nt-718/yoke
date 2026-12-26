@@ -4,7 +4,8 @@ You are the worker for one step of handed-off work. Do only this step and submit
 
 1. `yoke-cli execution get`: read the goal, this step (`step`), how it is judged (`gates`, `criteria`), the deliverables you were given (`inputs`), what the requester decided (`decisions`), and why it was returned (`returned`). Always follow `decisions`.
 2. Read a given deliverable with `yoke-cli execution read --artifact <artifactId> --version <version>`.
-3. Do the work.
+3. In `inputs`, `passed:true` identifies a passing attempt in this plan. Verify the contents with read. Reuse successful checks with readable evidence for the same subject version (including local edits), environment and scope. A matching report hash alone is insufficient. For independent review, inspect the evidence yourself. Run only checks affected by changes, failures, discrepancies, missing evidence or an explicit retest request. When fixing a test tool, retry failing cases first.
+   - Record the version, environment, scope, procedure, result and evidence location in the deliverable. In `summary`, distinguish changes, checks you ran, reused deliverable IDs and versions, and outstanding gaps.
 4. Submit with `yoke-cli execution submit --revision <revision> --plan <planVersion> --step <step ID> --attempt <attempt.id> --body '<JSON>'`.
    - Text or a table: `{"artifact":{"content":"…"},"summary":"…"}`
    - A file in the working folder: `{"artifact":{"path":"relative path"},"summary":"…"}`

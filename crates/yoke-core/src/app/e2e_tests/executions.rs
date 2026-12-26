@@ -245,6 +245,10 @@ fn execution_reworks_with_new_evidence_and_only_then_completes() {
         (json!(false), json!("S2"))
     );
     let b1 = f.delegate("S2", "r3");
+    let inputs =
+        f.c.execution_get(&Caller::Run("r3".into()), &f.exec)
+            .unwrap();
+    assert_eq!(inputs["inputs"][0]["passed"], true);
     // 古い版を見た判定は受け付けない
     assert_eq!(
         f.review("r3", &b1, 1, "pass").unwrap()["problems"][0]["code"],
@@ -267,6 +271,7 @@ fn execution_reworks_with_new_evidence_and_only_then_completes() {
             .unwrap();
     assert_eq!(w["returned"]["unmet"][0]["reason"], "REVIEW_FAILED");
     assert_eq!(w["inputs"][0]["version"], 2);
+    assert_eq!(w["inputs"][0]["passed"], false);
     assert!(
         w.get("steps").is_none() && w.get("request").is_none(),
         "担当には全体を見せない"
@@ -1044,6 +1049,10 @@ fn execution_skip_protects_return_steps_until_dependent_is_skipped() {
                "gates":[{"id":"g4","kind":"approval","onFail":"S3"}]}),
     ]);
     assert_eq!(f.propose(&spec, &plan)["confirmed"], true);
+    assert_eq!(
+        f.get()["nextActions"],
+        json!([{"action":"delegate","stepId":"S1"},{"action":"skip","stepId":"S4"}])
+    );
     let skip = |id: &str| {
         f.c.execution_skip(&parent(), &f.req(json!({"stepId":id,"reason":"不要"})))
             .unwrap()
@@ -1051,6 +1060,86 @@ fn execution_skip_protects_return_steps_until_dependent_is_skipped() {
     assert_eq!(skip("S3")["problems"][0]["code"], "STEP_IN_USE");
     assert_eq!(skip("S4")["accepted"], true);
     assert_eq!(skip("S3")["accepted"], true);
+}
+
+#[test]
+fn execution_scope_requires_consent_even_for_automatic_plans() {
+    let f = fix(Policy::default());
+    let (spec, mut plan) = plan_body();
+    let base = json!({
+        "criteria":[{"id":"PB-fix","text":"修正した"}],
+        "steps":[{"id":"fix","title":"修正する","gates":[{"id":"check","kind":"check","check":{"type":"exists"}}]},
+            {"id":"verify","title":"修正版を確認","needs":["fix"],"gates":[{"id":"review","kind":"review","target":"fix"}]}]
+    });
+    f.c.db
+        .with(|c| {
+            c.execute(
+                "UPDATE task_executions SET base_json=?1 WHERE id=?2",
+                rusqlite::params![base.to_string(), f.exec],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(f.propose(&spec, &plan)["accepted"], false);
+    plan["omitted"] = json!({"fix":"レビューのみ","verify":"修正版なし"});
+    let v = f.propose(&spec, &plan);
+    assert_eq!(v["state"], "awaiting_input", "{v}");
+    assert_eq!(f.get()["proposal"]["plan"]["omitted"], plan["omitted"]);
+    assert!(f.get()["steps"].as_array().unwrap().is_empty());
+    f.c.execution_decide(&f.req(json!({"target":"plan","decision":"approve","specVersion":v["specVersion"],"planVersion":v["planVersion"]}))).unwrap();
+    assert_eq!(f.get()["omitted"], plan["omitted"]);
+    let mut changed = plan.clone();
+    changed["omitted"]["verify"] = json!("理由を変更");
+    assert_eq!(f.propose(&spec, &changed)["accepted"], false);
+    let a = f.delegate("S1", "r1");
+    f.table("r1", &a, GOOD);
+    let b = f.delegate("S2", "r2");
+    f.review("r2", &b, 1, "pass").unwrap();
+    assert_eq!(f.complete()["completed"], true);
+    assert_eq!(f.get()["report"]["omitted"], plan["omitted"]);
+}
+
+#[test]
+fn execution_reuse_tracks_passed_versions_and_resets_on_return() {
+    let f = fix(Policy::default());
+    let (spec, mut plan) = plan_body();
+    plan["steps"][1]["needs"] = json!(["extra"]);
+    plan["steps"].as_array_mut().unwrap().insert(
+        1,
+        json!({"id":"extra","title":"追加検証","needs":["S1"],"required":false}),
+    );
+    assert_eq!(f.propose(&spec, &plan)["confirmed"], true);
+    let skip = |v| {
+        f.c.execution_skip(
+            &parent(),
+            &f.req(json!({"stepId":"extra","reason":"確認済み","reuse":"S1","version":v})),
+        )
+        .unwrap()
+    };
+    assert_eq!(skip(1)["accepted"], false);
+    let a = f.delegate("S1", "r1");
+    let file = f.root.join("table.md");
+    std::fs::write(&file, GOOD).unwrap();
+    f.submit("r1", "S1", &a, json!({"artifact":{"path":"table.md"}}))
+        .unwrap();
+    std::fs::write(&file, BAD).unwrap();
+    assert_eq!(skip(1)["problems"][0]["code"], "STALE_TARGET");
+    std::fs::write(&file, GOOD).unwrap();
+    assert_eq!(skip(1)["accepted"], true);
+    let b = f.delegate("S2", "r2");
+    f.review("r2", &b, 1, "fail").unwrap();
+    assert_eq!(f.step("extra")["state"], "pending");
+    let a = f.delegate("S1", "r3");
+    f.table("r3", &a, GOOD);
+    assert_eq!(skip(1)["accepted"], false);
+    assert_eq!(skip(2)["accepted"], true);
+    let b = f.delegate("S2", "r4");
+    f.review("r4", &b, 2, "pass").unwrap();
+    assert_eq!(f.complete()["completed"], true);
+    assert_eq!(
+        f.get()["report"]["skipped"][0]["reused"],
+        json!({"artifactId":"S1","version":2,"hash":f.step("S1")["artifact"]["hash"]})
+    );
 }
 
 #[test]

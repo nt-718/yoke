@@ -61,6 +61,18 @@ afterEach(() => {
 });
 
 describe("進み具合を会話のペインに重ねる", () => {
+  it("検証を省いた理由を示し、再利用した版の結果を開く", async () => {
+    const reused = { artifactId: "S1", version: 2, hash: "hash" };
+    const skipped = { ...step, id: "S2", state: "skipped", attempts: [], reason: { skipped: "同じ版で確認済み", reused } };
+    vi.mocked(call).mockImplementation(((cmd: string) => Promise.resolve(cmd === "execution_get" ? { ...exec, steps: [step, skipped] } : answers[cmd] ?? null)) as any);
+    wsApply((ws) => L.openRun(ws, "lead"));
+    showSheet("lead", { taskId: "t1", execId: "e1" });
+    await show();
+    expect(host.textContent).toContain("同じ版で確認済み");
+    await press(button("再利用した結果"));
+    expect(call).toHaveBeenCalledWith("execution_artifact", { id: "e1", artifactId: "S1", version: 2 });
+  });
+
   it("担当の会話を中で見て、Esc で進み具合へ、もう一度で会話へ戻る", async () => {
     wsApply((ws) => L.openRun(ws, "lead"));
     showSheet("lead", { taskId: "t1", execId: "e1" });

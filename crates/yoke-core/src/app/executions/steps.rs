@@ -9,7 +9,7 @@ use crate::app::Core;
 use crate::domain::ask::Ask;
 use crate::domain::execution::{
     Actor, ExecEvent, ExecState, Facts, Plan, Refusal, StepEvent, StepState, Unmet, can_delegate,
-    completion, evaluate_step,
+    completion, evaluate_step, skip_blocker,
 };
 use crate::domain::gate::{GateKind, Outcome, Reason, Target, Verdict};
 use crate::domain::tool::has_secret;
@@ -481,6 +481,15 @@ impl Core {
                 "Write why you are skipping it"
             )));
         }
+        let reuse = if p["reuse"].is_null() && p["version"].is_null() {
+            None
+        } else {
+            Some((
+                str_of(p, "reuse")?,
+                p["version"].as_i64().ok_or_else(stale)?,
+                self.exec_contents(&req.id)?,
+            ))
+        };
         self.exec_request(&req, who, "skip", |c, e, role| {
             only(role, Actor::Orchestrator)?;
             if !matches!(e.state, ExecState::Ready | ExecState::Running)
@@ -498,15 +507,7 @@ impl Core {
             }
             // 順序だけの依存は省略できる。対象や戻り先として使う工程は残す。
             let steps = steps_now(c, e)?;
-            if let Some(dependent) = plan.steps.iter().find(|s| {
-                s.id != step_id
-                    && !steps
-                        .get(&s.id)
-                        .is_some_and(|x| x.state == StepState::Skipped)
-                    && s.gates
-                        .iter()
-                        .any(|g| g.target_or(&s.id) == step_id || g.return_to(&s.id) == step_id)
-            }) {
+            if let Some(dependent) = skip_blocker(&plan, &step_id, &steps) {
                 return Ok(refused(vec![problem(
                     "STEP_IN_USE",
                     &step_id,
@@ -517,14 +518,32 @@ impl Core {
                     ),
                 )]));
             }
-            e.as_yoke(|e| {
-                e.step_go(
-                    c,
-                    &step_id,
-                    StepEvent::Skip,
-                    Some(json!({ "skipped": reason })),
-                )
-            })?;
+            let mut detail = json!({ "skipped": reason });
+            if let Some((source, version, contents)) = &reuse {
+                // 省略は検証の合格ではない。依存する工程の現在の版にだけ結び付ける。
+                let (f, _) = facts(c, e, contents)?;
+                let Some(a) = f.artifacts.get(source).filter(|a| {
+                    plan.ancestors(&step_id).contains(source)
+                        && can_delegate(&plan, &step_id, &steps, 0, 1).is_ok()
+                        && a.readable
+                        && a.target.version == *version
+                        && steps.get(source).is_some_and(|s| {
+                            s.state == StepState::Passed
+                                && s.attempt_id.as_deref() == Some(&a.producer.attempt_id)
+                        })
+                }) else {
+                    return Ok(refused(vec![problem(
+                        "STALE_TARGET",
+                        source,
+                        tr!(
+                            "着手できる工程で、合格済みの前工程の現在の成果物を指定してください",
+                            "Use a ready step and the current deliverable of a passed prerequisite"
+                        ),
+                    )]));
+                };
+                detail["reused"] = json!(a.target);
+            }
+            e.as_yoke(|e| e.step_go(c, &step_id, StepEvent::Skip, Some(detail)))?;
             Ok(Reply::Done(
                 json!({ "accepted": true, "stepId": step_id, "state": "skipped" }),
             ))
@@ -853,7 +872,7 @@ impl Core {
                 let why: Value = why
                     .and_then(|s| serde_json::from_str(&s).ok())
                     .unwrap_or(Value::Null);
-                Ok(json!({ "stepId": id, "reason": why["skipped"] }))
+                Ok(json!({ "stepId": id, "reason": why["skipped"], "reused": why["reused"] }))
             })
             .collect::<Result<_>>()?
         };
@@ -863,7 +882,7 @@ impl Core {
                 e.id,
                 json!({
                     "claim": claim, "specVersion": e.spec_version, "planVersion": e.plan_version,
-                    "criteria": criteria, "artifacts": made, "skipped": skipped,
+                    "criteria": criteria, "artifacts": made, "skipped": skipped, "omitted": plan.omitted,
                     "finalApproval": e.policy.final_approval, "at": now_str()
                 })
                 .to_string()

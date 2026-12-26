@@ -36,7 +36,7 @@ pub(crate) struct Artifact {
 /// 読み直した内容。`None` は、今は同じ内容を確かめられない
 pub(crate) type Contents = HashMap<(String, i64), Option<String>>;
 
-fn key(t: &Target) -> (String, i64) {
+pub(super) fn key(t: &Target) -> (String, i64) {
     (t.artifact_id.clone(), t.version)
 }
 
@@ -340,7 +340,12 @@ pub(crate) fn send_back(
     }
     for id in plan.descendants(to) {
         let s = now.get(&id).map_or(StepState::Pending, |s| s.state);
-        if !matches!(s, StepState::Pending | StepState::Skipped) {
+        // 対象外とした工程は残す。前工程の検証に頼った省略だけは、版が変わるので判断し直す。
+        let reused = s == StepState::Skipped && c.query_row(
+            "SELECT json_extract(reason_json,'$.reused') IS NOT NULL FROM execution_steps WHERE execution_id=?1 AND plan_version=?2 AND step_id=?3",
+            params![e.id, e.plan_version, id], |r| r.get::<_, bool>(0),
+        )?;
+        if reused || !matches!(s, StepState::Pending | StepState::Skipped) {
             e.step_go(c, &id, StepEvent::Reset, None)?;
         }
     }

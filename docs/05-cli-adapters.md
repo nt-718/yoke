@@ -84,6 +84,8 @@ OTLP receiverはHTTP/protobufを正しくdecodeし、scope/attributes/aggregatio
 
 ### 管理実行での扱い（DEC-20261226-task-orchestration）
 
+まとめ役は依頼の規模に合わせて工程を選び、担当は検証済みの範囲と残る差分を区別する。重複検証による省略は `yoke-cli execution skip` に `--reuse <成果物ID> --version <読んだ版>` を付ける。検証対象や環境が同じかは担当が確認する（DEC-20261226-adaptive-plan）。
+
 - **Claude Code**：起動時の引数で最初のメッセージと追加の指示を渡し、`--allowedTools "Bash(yoke-cli execution:*)"` で管理実行の操作だけを許す。必要なスキルはセッション用のプラグインで渡す。
 - **Codex**：既定では断る。既定のサンドボックス（read-only・workspace-write）の中から、yoke の制御ソケットへつながらない（codex-cli 0.172.0 の `codex sandbox` で確認）。利用者が起動引数で `sandbox_workspace_write.network_access=true` などを選んだときだけ使え、スキルは目次に入れる。
 - 使えない理由は起動の計画で返し、通常の起動はそのまま使える。

@@ -185,11 +185,16 @@ function PlanAsk({ id, w, ...p }: Props & { id: string; w: any }) {
   const v = p.e.proposal;
   const { note, setNote, decide } = useDecide(p, id, { target: "plan", specVersion: w.specVersion, planVersion: w.planVersion });
   const changes = planChanges(v.previousPlan, v.plan);
+  const omitted = (p.e.base?.steps ?? []).filter((s: any) => Object.hasOwn(v.plan.omitted ?? {}, s.id));
   const word = { added: tr("足した", "Added"), changed: tr("変えた", "Changed"), removed: tr("外した", "Removed") };
   const say = (l?: string[]) => (l ?? []).join("\n");
   const facts = (
     [
       [tr("目的", "Goal"), v.spec.goal],
+      [tr("今回外す工程と理由", "Steps left out and why"), omitted.map((s: any) => {
+        const criterion = p.e.base.criteria.find((c: any) => c.id === `PB-${s.id}` && c.id !== "PB-done");
+        return [s.title, v.plan.omitted[s.id], criterion && !v.spec.criteria.some((c: any) => c.id === criterion.id) && tr(`外す条件：${criterion.text}`, `Excluded criterion: ${criterion.text}`)].filter(Boolean).join("\n");
+      }).join("\n\n")],
       [tr("変えた理由", "Why it changed"), v.reason],
       [tr("前からの違い", "Differences"), changes.map((c) => tr(`${word[c.change]}：${c.title}`, `${word[c.change]}: ${c.title}`)).join("\n")],
       [tr("やらないこと", "Not included"), say(v.spec.outOfScope)],
@@ -205,7 +210,7 @@ function PlanAsk({ id, w, ...p }: Props & { id: string; w: any }) {
           <Note value={note} onChange={setNote} />
           <div className="row row-wrap">
             <Button variant="primary" onClick={() => decide("approve")}>
-              {tr("この進め方で始めて", "Start this way")}
+              {omitted.length ? tr("この範囲で始めて", "Start with this scope") : tr("この進め方で始めて", "Start this way")}
             </Button>
             <Button disabled={!note.trim()} title={note.trim() ? undefined : tr("直す所を「伝えること」に書いてください", "Write what to change in “Anything to add”")} onClick={() => decide("reject")}>
               {tr("直してもらう", "Ask for changes")}

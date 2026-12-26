@@ -38,6 +38,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("初回の範囲確認で外す工程・条件・理由を見せ、表示中の版だけを承認する", async () => {
+  await show({
+    id: "exec", revision: 4, steps: [], waiting: [{ kind: "plan", planVersion: 2, specVersion: 1 }],
+    base: { steps: [{ id: "fix", title: "修正する" }], criteria: [{ id: "PB-fix", text: "全件修正した" }] },
+    proposal: { spec: { goal: "レビュー", criteria: [] }, plan: { steps: [{ id: "review", title: "差分を確認" }], omitted: { fix: "点検のみ" } } },
+  });
+  for (const text of ["修正する", "全件修正した", "点検のみ", "差分を確認"]) expect(host.textContent).toContain(text);
+  await act(async () => button("この範囲で始めて").click());
+  expect(sent("execution_decide")).toEqual([{ request: { executionId: "exec", expectedRevision: 4, requestId: "request", target: "plan", planVersion: 2, specVersion: 1, decision: "approve", reason: "" } }]);
+});
+
 describe("できあがりの確認", () => {
   const final = (digest: string) => ({
     id: "exec", revision: 8, waiting: [{ kind: "final", digest }],

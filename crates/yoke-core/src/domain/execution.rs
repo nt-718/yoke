@@ -228,7 +228,7 @@ pub fn next_step(s: StepState, e: StepEvent, by: Actor) -> Option<StepState> {
         (Assigned | Running, E::Hold, Actor::Yoke) => Held,
         (Checking | Passed, E::Return, Actor::Yoke) => Rework,
         (Pending, E::Skip, Actor::Yoke) => Skipped,
-        (s, E::Reset, Actor::Yoke) if s != Skipped => Pending,
+        (_, E::Reset, Actor::Yoke) => Pending,
         _ => return None,
     })
 }
@@ -297,6 +297,9 @@ fn yes() -> bool {
 #[serde(rename_all = "camelCase")]
 pub struct Plan {
     pub steps: Vec<PlanStep>,
+    /// 初回に人が合意した対象外のプレイブック工程と理由。実行中の skip とは区別する。
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub omitted: BTreeMap<String, String>,
 }
 
 impl Plan {
@@ -419,6 +422,7 @@ pub enum Fault {
     CriterionUncovered,
     CriterionRemoved,
     StepRemoved,
+    InvalidOmission,
     StepWeakened,
     StepOrderChanged,
     GateRemoved,
@@ -482,6 +486,10 @@ impl Fault {
                 "A mandatory criterion was removed or rewritten"
             ),
             Fault::StepRemoved => tr!("外せない工程を消しました", "A mandatory step was removed"),
+            Fault::InvalidOmission => tr!(
+                "対象外にできるのは初回の計画だけです。工程ごとに理由を書き、承認と残す工程の判定は維持してください",
+                "Only the initial plan can exclude steps. Give each a reason and keep approvals and gates for retained steps"
+            ),
             Fault::StepWeakened => tr!(
                 "必須の工程を任意にしました",
                 "A required step was made optional"
@@ -676,6 +684,40 @@ pub fn validate(
         }
     }
 
+    // 初回に人に示す範囲だけを絞る。残す工程を対象とする判定や承認は外せない。
+    if let Some((_, old)) = prev
+        && old.omitted != plan.omitted
+    {
+        push(Fault::InvalidOmission, "omitted");
+    }
+    for (id, reason) in &plan.omitted {
+        let allowed = base.steps.iter().any(|s| {
+            s.id == *id
+                && s.gates.iter().all(|g| {
+                    g.kind != GateKind::Approval && plan.omitted.contains_key(g.target_or(id))
+                })
+        });
+        if !allowed || plan.step(id).is_some() || reason.trim().is_empty() {
+            push(Fault::InvalidOmission, id);
+        }
+        if reason.chars().count() > 1000 {
+            push(Fault::TooLarge, id);
+        }
+        if has_secret(reason) {
+            push(Fault::Secret, id);
+        }
+    }
+    // PB-done は常に全体の条件。除外に同意しても、確定済みの条件やゲートは削れない。
+    let mut scoped = base.clone();
+    scoped.steps.retain(|s| !plan.omitted.contains_key(&s.id));
+    scoped.criteria.retain(|c| {
+        c.id == "PB-done"
+            || !c
+                .id
+                .strip_prefix("PB-")
+                .is_some_and(|id| plan.omitted.contains_key(id))
+    });
+    let base = &scoped;
     // 外せないもの：プレイブックと、前に確定した版
     let kept: Vec<(&[Criterion], &[PlanStep])> =
         std::iter::once((base.criteria.as_slice(), base.steps.as_slice()))
@@ -1074,6 +1116,23 @@ pub fn can_delegate(
     Ok(())
 }
 
+/// 判定対象や戻り先は、それを使う工程を先に省くまで必要。
+pub fn skip_blocker<'a>(
+    plan: &'a Plan,
+    id: &str,
+    steps: &BTreeMap<String, StepNow>,
+) -> Option<&'a PlanStep> {
+    plan.steps.iter().find(|s| {
+        s.id != id
+            && !steps
+                .get(&s.id)
+                .is_some_and(|x| x.state == StepState::Skipped)
+            && s.gates
+                .iter()
+                .any(|g| g.target_or(&s.id) == id || g.return_to(&s.id) == id)
+    })
+}
+
 /// 親が次にできること（画面と yoke-cli が同じものを出す）
 pub fn next_actions(
     state: ExecState,
@@ -1107,9 +1166,18 @@ pub fn next_actions(
             } else if plan
                 .steps
                 .iter()
-                .all(|s| !s.required || st(s) == StepState::Passed)
+                .all(|s| st(s) == StepState::Passed || (!s.required && st(s) == StepState::Skipped))
             {
                 v.push(act("request_completion"));
+            } else {
+                for s in plan.steps.iter().rev() {
+                    if !s.required
+                        && st(s) == StepState::Pending
+                        && skip_blocker(plan, &s.id, steps).is_none()
+                    {
+                        v.push(json!({ "action": "skip", "stepId": s.id }));
+                    }
+                }
             }
             v
         }
