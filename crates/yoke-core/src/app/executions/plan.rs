@@ -1,6 +1,6 @@
 //! 仕様と計画の提案・確定。
 
-use super::{Caller, Ev, Exec, Reply, Req, only, problem, refused, spec_at, stale, str_of};
+use super::{Caller, Ev, Exec, Reply, Req, only, problem, refused, spec_at, stale};
 use crate::app::Core;
 use crate::domain::execution::{
     ATTEMPTS_MAX, Actor, ExecEvent, ExecState, Fault, PLANS_MAX, Plan, Spec, StepState,
@@ -181,9 +181,14 @@ impl Core {
     }
 
     /// 人が案を認める・却下する。画面で見た版と違えば競合
-    pub(super) fn decide_plan(&self, req: &Req, p: &Value, approve: bool) -> Result<Value> {
+    pub(super) fn decide_plan(
+        &self,
+        req: &Req,
+        p: &Value,
+        approve: bool,
+        reason: &str,
+    ) -> Result<Value> {
         let (sv, pv) = (p["specVersion"].as_i64(), p["planVersion"].as_i64());
-        let reason = str_of(p, "reason").unwrap_or_default();
         self.exec_request(req, &Caller::Human, "decide_plan", |c, e, _| {
             let row: Option<(i64, i64, String)> = c
                 .query_row(
@@ -200,13 +205,12 @@ impl Core {
             }
             if approve {
                 confirm(c, e, s, v, &serde_json::from_str(&body)?)?;
+                // 承認に添えた一言は、まとめ役と担当へ言葉のまま渡す（view の decisions）
+                c.execute(
+                    "UPDATE execution_plans SET note=?3 WHERE execution_id=?1 AND version=?2",
+                    params![e.id, v, reason],
+                )?;
             } else {
-                if reason.is_empty() {
-                    return Err(AppError::validation(tr!(
-                        "却下の理由を書いてください",
-                        "Write why you are rejecting it"
-                    )));
-                }
                 c.execute(
                     "UPDATE execution_plans SET state='rejected', decided_by='human', decided_at=?3, reason=?4 WHERE execution_id=?1 AND version=?2",
                     params![e.id, v, now_str(), reason],

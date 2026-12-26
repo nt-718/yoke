@@ -3,8 +3,8 @@ import { create } from "zustand";
 import { call, errorMessage } from "../../shared/api/ipc";
 import { useUi } from "../../app/navigation/store";
 import { hotkeyAction } from "../../shared/hotkey";
-import * as L from "./layout";
-import { openRunInWorkspace, useWorkspace } from "./store";
+import { turns, type ActiveWork, type Turn } from "../executions/active";
+import { focusedTurn, openTurn } from "./actions";
 
 /** 設定でキーを登録している最中。今のキーを押しても、隠したり移ったりしない */
 export const useHotkeyCapture = create<{ capturing: boolean }>(() => ({ capturing: false }));
@@ -19,17 +19,13 @@ export async function onHotkey(front: boolean) {
     return;
   }
   try {
-    const list = await call<any[]>("attention_list", { includeClosed: false });
-    const waiting = list
-      .filter((a) => a.kind === "approval" || a.kind === "input")
-      .sort((a, b) => String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? "")))
-      .map((a) => String(a.runId));
-    const focused = L.focusedPane(useWorkspace.getState().ws)?.runId ?? null;
-    const act = hotkeyAction([...new Set(waiting)], focused, front);
+    const [list, work] = await Promise.all([call<any[]>("attention_list", { includeClosed: false }), call<ActiveWork[]>("executions_active")]);
+    const key = (t: Turn) => `${t.kind}:${t.id}`;
+    const waiting = new Map(turns(work, list.filter((a) => a.kind === "approval" || a.kind === "input"), []).map((t) => [key(t), t]));
+    const cur = focusedTurn();
+    const act = hotkeyAction([...waiting.keys()], cur && key(cur), front);
     if (act === "hide") await hide();
-    else if (act !== "stay") {
-      openRunInWorkspace(act.go);
-    }
+    else if (act !== "stay") openTurn(waiting.get(act.go)!);
   } catch (e) {
     ui.toast("error", errorMessage(e));
   }

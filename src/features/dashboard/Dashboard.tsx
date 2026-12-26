@@ -1,18 +1,21 @@
-// S01 ダッシュボード：対応待ち・レビュー待ち・稼働数、対応待ちの一覧、レビュー待ち、状態別のセッション、重い会話（並びは DEC-20261210-dashboard-visual-hierarchy）。
+// S01 ホーム（内部の名前は dashboard）：決めていただくこと・任せていること・レビュー待ち・状態別のセッション・重い会話（DEC-20261226-hand-off。並びは DEC-20261210-dashboard-visual-hierarchy）。
 import { useMemo, useRef, useState } from "react";
 import { call, errorMessage } from "../../shared/api/ipc";
 import { useQuery, useTick } from "../../shared/api/useQuery";
 import { openNewWorkForSelected, useUi } from "../../app/navigation/store";
-import { Branch, Card, Empty, ErrorBox, Hint, Icon, Loading, MetricCard, Pill, StatusDot, Button } from "../../shared/ui";
+import { Branch, Card, Empty, ErrorBox, Hint, Icon, Loading, Pill, StatusDot, Button } from "../../shared/ui";
 import { PageHead } from "../../app/window/PageHead";
-import { ADAPTER, addDays, effectiveActivity, fmtDuration, fmtNum, fmtRelative, fmtTime, fmtTokens, sessionLabel, sessionName, tokenTotal } from "../../shared/format";
+import { ADAPTER, addDays, effectiveActivity, fmtDuration, fmtRelative, fmtTime, fmtTokens, sessionLabel, sessionName, tokenTotal } from "../../shared/format";
 import { openViewInWorkspace } from "../workspace/actions";
 import { TaskArchiveActions } from "../tasks/TaskArchive";
 import { StartFromFolder } from "../projects/ProjectRepos";
 import { plural, tr } from "../../shared/i18n";
 import { useNowAll } from "../sessions/activity/now";
 import { NowLine } from "../sessions/activity/NowLine";
-import { WaitingList } from "../executions/WaitingList";
+import { WorkAsk, WorkLine } from "../executions/WorkList";
+import { shortText, type ActiveWork } from "../executions/active";
+import { useActiveWork } from "../executions/useActive";
+import { rowGroup } from "../../app/navigation/navSessions";
 import { RecentContext } from "../context/RunContext";
 import { groupSessions, type SessionGroup } from "./groups";
 import { useToday } from "../../shared/today";
@@ -20,7 +23,7 @@ import { sessionsEmptyKind, useDashboardFilters, type RangeKey } from "./filters
 
 const ATTENTION_ID = "dashboard-attention";
 
-/** ダッシュボードの注意事項（対応待ち）へスクロールする。画面の切替直後でも描画を待って移動する */
+/** ホームの「決めていただくこと」へスクロールする。画面の切替直後でも描画を待って移動する */
 export function scrollToAttention(tries = 20) {
   const el = document.getElementById(ATTENTION_ID);
   if (el) {
@@ -62,8 +65,13 @@ export function Dashboard() {
   const cliReady = (agents.data ?? []).some((a) => a.selected && a.exists);
   // 確認待ち（アーカイブしていない、AIの作業が止まっているタスク。DEC-20261127-archive-instead-of-status）。件数から対象へ移動し、差分の確認とアーカイブまで進める
   const review = useQuery(["tasks", "runs"], () => call<any[]>("task_list", { filter: { awaiting: true, projectId: projectId || null, adapter: adapter || null } }), [projectId, adapter]);
+  // 任せていること（DEC-20261226-hand-off）。進んでいる間は、まとめ役が応答を終えていてもレビュー待ちに入れない
+  const workQ = useActiveWork();
+  const work = (workQ.data ?? []).filter((w) => (!projectId || w.projectId === projectId) && (!adapter || w.adapter === adapter));
+  const asks = work.filter((w) => w.waitingFor);
+  const going = work.filter((w) => !w.waitingFor);
+  const reviews = (review.data ?? []).filter((t) => !work.some((w) => w.taskId === t.id));
   const showReview = () => {
-    if ((review.data ?? []).length === 0) return;
     reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     setReviewFlash(true);
     setTimeout(() => setReviewFlash(false), 1200);
@@ -72,7 +80,7 @@ export function Dashboard() {
   if (projects.data && !hasProjects) {
     return (
       <div className="content">
-        <h1 className="sr-only">{tr("ダッシュボード", "Dashboard")}</h1>
+        <h1 className="sr-only">{tr("ホーム", "Home")}</h1>
         {agents.data && !cliReady && <CliNotice />}
         <Card>
           <Empty title={tr("プロジェクトなし", "No projects")} action={<StartFromFolder />} />
@@ -80,15 +88,17 @@ export function Dashboard() {
       </div>
     );
   }
-  const groups = groupSessions(sessions);
+  const workOf = (s: any): ActiveWork | undefined => work.find((w) => w.parentSessionId === s.sessionId);
+  const groups = groupSessions(sessions, (s: any) => rowGroup(s, workOf(s)));
   const groupLabel: Record<SessionGroup, string> = { attention: tr("対応待ち", "Needs attention"), live: tr("稼働中", "Running"), ended: tr("終了", "Ended") };
   const attention: DashboardAttention[] = d?.attention ?? [];
-  // 上から「対応待ち → レビュー待ち → セッション」。急ぐものほど上・左に置き、急がない「重い会話」は横の列へ（DEC-20261210-dashboard-visual-hierarchy）
+  const need = asks.length + attention.length;
+  const live = Number(d?.kpis.liveRuns.value ?? 0);
+  // 上から「決めていただくこと → 任せていること → レビュー待ち → セッション」。急ぐものほど上・左に置き、急がない「重い会話」は横の列へ（DEC-20261210-dashboard-visual-hierarchy）
   return (
     <div className="content">
       {/* プロジェクト・CLI はページ全体に効く。期間はセッション表だけに効くので、セッションのカードに置く（DEC-20261213-dashboard-filters） */}
       <PageHead>
-        <h1 className="sr-only">{tr("ダッシュボード", "Dashboard")}</h1>
         <select className="select-quiet" value={projectId} onChange={(e) => setFilters({ projectId: e.target.value })} aria-label={tr("プロジェクト", "Project")}>
           <option value="">{tr("すべてのプロジェクト", "All projects")}</option>
           {(projects.data ?? []).map((p) => (
@@ -103,24 +113,38 @@ export function Dashboard() {
           <option value="codex">Codex</option>
         </select>
       </PageHead>
-      <ErrorBox error={q.error} onRetry={q.reload} />
+      <ErrorBox error={q.error ?? workQ.error} onRetry={() => { q.reload(); workQ.reload(); }} />
       {agents.data && !cliReady && <CliNotice />}
       {q.loading && !d && <Loading />}
       {d && (
         <div className="dash">
-          <div className="metrics">
-            <div className={d.kpis.attention.value > 0 ? "metric-attn" : ""} style={{ display: "contents" }}>
-              <MetricCard label={tr("対応待ち", "Needs attention")} metric={d.kpis.attention} format={(v) => fmtNum(v)} onClick={d.kpis.attention.value > 0 ? () => scrollToAttention() : undefined} actionLabel={tr("対応待ちへ", "Go to items needing attention")} />
+          {/* 数字の並びではなく、いま手が要るかを1文で言う。ほかの件数は、押すとその一覧へ */}
+          <header className="home-head">
+            <h1>{need > 0 ? tr(`決めていただくことが${need}件あります`, `${plural(need, "thing needs", "things need")} your decision`) : tr("いま決めていただくことはありません", "Nothing needs your decision right now")}</h1>
+            <div className="home-lead">
+              {going.length > 0 && <span>{tr(`任せていること ${going.length}`, `Handed off ${going.length}`)}</span>}
+              {reviews.length > 0 && (
+                <button className="link-quiet" onClick={showReview}>
+                  {tr(`レビュー待ち ${reviews.length}`, `Needs review ${reviews.length}`)}
+                </button>
+              )}
+              {live > 0 && (
+                <button className="link-quiet" onClick={() => navigate({ screen: "workspace" })}>
+                  {tr(`稼働中 ${live}`, `Running ${live}`)}
+                </button>
+              )}
             </div>
-            <MetricCard label={tr("レビュー待ち", "Needs review")} metric={d.kpis.reviewTasks} format={(v) => fmtNum(v)} onClick={d.kpis.reviewTasks.value > 0 ? showReview : undefined} actionLabel={tr("一覧へ", "Go to list")} />
-            <MetricCard label={tr("稼働中", "Running")} metric={d.kpis.liveRuns} format={(v) => fmtNum(v)} onClick={d.kpis.liveRuns.value > 0 ? () => navigate({ screen: "workspace" }) : undefined} actionLabel={tr("ワークスペースへ", "Go to workspace")} />
-          </div>
+          </header>
           <div className="grid-main-side dash-cols">
             <div>
-              {/* 対応待ち（受信箱はここへ統合した。DEC-20261127-less-screen-duplication）。ステータスラインの「対応待ち」からここへ移動する。なければ出さない（件数は上の行にある） */}
+              {/* 決めていただくこと：任せたことの問いと、CLI の確認・入力（受信箱はここへ統合した。DEC-20261127-less-screen-duplication）。ステータスラインの「対応待ち」からここへ移動する。なければ出さない */}
+              {need > 0 && <div id={ATTENTION_ID} />}
+              {asks.map((w) => (
+                <WorkAsk key={w.id} w={w} />
+              ))}
               {attention.length > 0 && (
-                <div id={ATTENTION_ID}>
-                  <Card title={<Hint text={tr("開いて、セッションの中で答えます。ここで消しても承認はされません", "Open the session and answer there. Dismissing it here doesn't approve it")}>{tr("対応待ち", "Needs attention")}</Hint>} actions={<span className="dim small">{attention.length}</span>}>
+                <div>
+                  <Card title={<Hint text={tr("開いて、セッションの中で答えます。ここで消しても承認はされません", "Open the session and answer there. Dismissing it here doesn't approve it")}>{tr("会話で答えること", "Answer in the conversation")}</Hint>} actions={<span className="dim small">{attention.length}</span>}>
                     <div className="attn-list">
                       {attention.map((a) => (
                         <AttentionItem key={a.id} a={a} onOpen={() => navigate({ screen: "session", id: a.runId })} onDismiss={() => call<void>("attention_dismiss", { id: a.id }).catch((err) => toast("error", errorMessage(err)))} />
@@ -129,10 +153,16 @@ export function Dashboard() {
                   </Card>
                 </div>
               )}
-              <WaitingList projectId={projectId} />
-              {(review.data ?? []).length > 0 && (
+              {going.length > 0 && (
+                <Card title={tr("任せていること", "Handed off")} actions={<span className="dim small">{going.length}</span>}>
+                  {going.map((w) => (
+                    <WorkLine key={w.id} w={w} />
+                  ))}
+                </Card>
+              )}
+              {reviews.length > 0 && (
                 <div ref={reviewRef} className={reviewFlash ? "flash" : ""}>
-                  <ReviewList tasks={review.data ?? []} />
+                  <ReviewList tasks={reviews} />
                 </div>
               )}
               <Card
@@ -183,7 +213,7 @@ export function Dashboard() {
                           </th>
                         </tr>
                         {rows.map((s) => (
-                          <SessionRow key={s.sessionId ?? s.runId} s={s} step={now[s.runId]?.step ?? null} onOpen={() => navigate({ screen: "session", id: s.runId })} />
+                          <SessionRow key={s.sessionId ?? s.runId} s={s} work={workOf(s)} step={now[s.runId]?.step ?? null} onOpen={() => navigate({ screen: "session", id: s.runId })} />
                         ))}
                       </tbody>
                     ))}
@@ -213,7 +243,7 @@ interface DashboardAttention {
   weak: boolean;
 }
 
-/** 対応待ちの1件。押してほしいのは「開いて答える」。消すは控えめに（DEC-20261210-dashboard-visual-hierarchy） */
+/** 会話で答えることの1件。押してほしいのは「開いて答える」。消すは控えめに（DEC-20261210-dashboard-visual-hierarchy） */
 function AttentionItem({ a, onOpen, onDismiss }: { a: DashboardAttention; onOpen: () => void; onDismiss: () => Promise<void> }) {
   const kindLabel = a.kind === "approval" ? tr("承認待ち", "Needs approval") : tr("入力待ち", "Needs input");
   return (
@@ -245,10 +275,10 @@ function AttentionItem({ a, onOpen, onDismiss }: { a: DashboardAttention; onOpen
 }
 
 /** セッション表の1行。同じセッションの再開は1行にまとめてある（DEC-20261130-resumed-runs-one-row）。開くのは最新のrun */
-function SessionRow({ s, step, onOpen }: { s: any; step: any; onOpen: () => void }) {
+function SessionRow({ s, work, step, onOpen }: { s: any; work?: ActiveWork; step: any; onOpen: () => void }) {
   const a = effectiveActivity(s.processState, s.activityState);
   const total = tokenTotal(s.usage?.tokens);
-  const tone = s.openApprovals > 0 ? "amber" : a.tone;
+  const tone = s.openApprovals > 0 || work?.waitingFor ? "amber" : work && work.state !== "paused" ? "teal" : a.tone;
   return (
     <tr className="click" onClick={onOpen}>
       <td className="fill">
@@ -260,7 +290,7 @@ function SessionRow({ s, step, onOpen }: { s: any; step: any; onOpen: () => void
       <td className="now-cell">
         <span className="row nowrap" title={tr(`${s.activityReason ?? ""}\n取得元: ${s.activitySource ?? "—"}\n更新: ${fmtTime(s.activityUpdatedAt)}`, `${s.activityReason ?? ""}\nSource: ${s.activitySource ?? "—"}\nUpdated: ${fmtTime(s.activityUpdatedAt)}`)}>
           <StatusDot tone={tone} live={!!step && s.openApprovals === 0} />
-          <span style={{ color: tone === "amber" ? "var(--amber)" : undefined }}>{s.openApprovals > 0 ? tr("承認待ち", "Needs approval") : a.label}</span>
+          <span style={{ color: tone === "amber" ? "var(--amber)" : undefined }}>{s.openApprovals > 0 ? tr("承認待ち", "Needs approval") : work ? shortText(work) : a.label}</span>
         </span>
         {/* いまの動き（DEC-20261202-live-activity-in-overview） */}
         {step && (

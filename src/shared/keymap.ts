@@ -182,7 +182,7 @@ export const keyHelp = (): KeyHelpGroup[] => [
       { keys: tr("Enter ／ o ／ l", "Enter / o / l"), label: tr("開く", "Open") },
       { keys: "/", label: tr("検索", "Search") },
       { keys: "Esc", label: tr("入力欄から抜ける", "Leave the input field") },
-      { keys: tr("g d ／ g w ／ g p ／ g u", "g d / g w / g p / g u"), label: tr("ダッシュボード／ワークスペース／プロジェクト／使用量", "Dashboard / Workspace / Projects / Usage") },
+      { keys: tr("g d ／ g w ／ g p ／ g u", "g d / g w / g p / g u"), label: tr("ホーム／ワークスペース／プロジェクト／使用量", "Home / Workspace / Projects / Usage") },
       { keys: tr("g r ／ g s ／ g t ／ g m ／ g f ／ g a ／ g ,", "g r / g s / g t / g m / g f / g a / g ,"), label: tr("ルール／スキル／ツール／メモリ／エージェント／自動化／設定", "Rules / Skills / Tools / Memory / Agents / Automations / Settings") },
     ],
   },

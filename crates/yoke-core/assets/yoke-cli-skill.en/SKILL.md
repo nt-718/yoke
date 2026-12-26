@@ -58,7 +58,7 @@ Available only while yoke is running (requests go to the control socket yoke ope
 | `yoke-cli agent usage <name>` | How often an agent's skills and “only when needed” knowledge were invoked in recent launches (find unused ones) |
 | `yoke-cli session interrupted` → `session resume --interrupted` | List and resume all sessions interrupted when yoke quit or crashed |
 | `yoke-cli session continue <runId> [--message <text>\|-] [--keep] [--yes]` | Break a long conversation: launch in the same working folder and agent with a handoff note as the first message (without --yes, only the note and the plan; stops the original by default) |
-| `yoke-cli attention list` | List sessions waiting for approval or input |
+| `yoke-cli attention list` | List sessions waiting for approval or input, and decisions needed in handed-off work (`kind` is `managed`; the question and recommendation are in `ask`) |
 | `yoke-cli usage summary [--from YYYY-MM-DD] [--to YYYY-MM-DD]` | Usage (measured tokens, estimated cost, and usage limits are separate values) |
 | `yoke-cli workspace open <runId>` / `workspace arrange tab\|auto\|row\|col` | Change what the screen shows |
 | `yoke-cli screen show` | The current screen (what is shown, tab and pane IDs, open dialog) |
@@ -75,7 +75,7 @@ Available only while yoke is running (requests go to the control socket yoke ope
 | `yoke-cli propose launch --task <id> [--agent <name or ID>] [--workspace …] [--prompt] [--reason <reason>] [--wait]` | Propose launching an existing task |
 | `yoke-cli propose memory --project <id> --title <title> --body …\|--body-file f [--run <runId>] [--reason <reason>] [--wait]` | Propose something worth remembering from the work (up to 4000 characters). A person edits it, chooses which agents get it, and saves it. Sessions can't save memories directly with `knowledge import` |
 | `yoke-cli proposal list [--status pending\|…] [--mine]` / `proposal get <id>` / `proposal wait <id> [--timeout seconds]` | Status of proposals (pending, applied, rejected, handed_off = edited on screen, failed, expired) |
-| `yoke-cli execution …` | Only for parent and worker sessions of a managed task, which get instructions at launch. People approve, pause, and resume on the yoke screen |
+| `yoke-cli execution …` | Only for lead and worker sessions of handed-off work, which get instructions at launch. People approve, pause, and resume on the yoke screen |
 
 ## Agent file format
 

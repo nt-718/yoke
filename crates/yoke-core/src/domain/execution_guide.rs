@@ -109,8 +109,8 @@ pub fn resume_prompt(completed: bool) -> String {
         )
     } else {
         tr!(
-            "管理実行を続けてください。まず `yoke-cli execution get` で今の状態を読み、`nextActions` から進めてください。",
-            "Continue the managed task. First read the current state with `yoke-cli execution get`, then proceed from `nextActions`."
+            "続きを進めてください。まず `yoke-cli execution get` で今の状態を読み、`nextActions` から進めてください。",
+            "Please continue. First read the current state with `yoke-cli execution get`, then proceed from `nextActions`."
         )
     }
     .into()

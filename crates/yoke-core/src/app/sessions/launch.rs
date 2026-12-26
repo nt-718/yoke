@@ -22,8 +22,8 @@ impl Core {
         let plan = take_plan(self, plan_id, "launch")?;
         if plan["managed"]["role"].as_str() != attach.map(Attach::role) {
             return Err(AppError::conflict(tr!(
-                "この計画は管理実行のものです。タスクの画面から始めてください",
-                "This plan belongs to a managed task. Start it from the task screen"
+                "この計画は「任せる」ためのものです。タスクの画面から始めてください",
+                "This plan is for handing off work. Start it from the task screen"
             )));
         }
         let task_id = plan["taskId"].as_str().unwrap_or("").to_string();
@@ -78,7 +78,7 @@ impl Core {
             Some(h) => {
                 let given = plan["initialPromptGiven"] == json!(true);
                 let objective: String = match plan["initialPromptAutomationId"].as_str() {
-                    _ if given => self.pending_prompts.lock().remove(h).ok_or_else(|| {
+                    _ if given => self.pending_prompts.lock().remove(plan_id).ok_or_else(|| {
                         AppError::conflict(tr!(
                             "最初のメッセージが見つかりません。もう一度送ってください",
                             "The first message was not found. Send it again"

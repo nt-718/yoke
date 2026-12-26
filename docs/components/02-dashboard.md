@@ -1,12 +1,12 @@
-# ダッシュボード（Dashboard） `dash`
+# ホーム（Home） `dash`
 
-ダッシュボードは、いま人が対応する必要のある作業を選ぶ入口です。上の件数、対応待ち、レビュー待ち、セッション一覧の順に、操作と移動先を対応させます。
+ホームは、いま人が決める必要のあることを選ぶ入口です。上から、決めていただくこと、任せていること、レビュー待ち、セッションの順に並べます。画面の名前は DEC-20261226-hand-off で「ダッシュボード」から変えました（ルートとコードの名前は dashboard のままです）。
 
 ## 画面から読む
 
-![ダッシュボードの参考画面：領域と操作を確認する](../screenshots/2026-12-20-dashboard.jpg)
+![ホームの参考画面：領域と操作を確認する（2026-12-20 の「ダッシュボード」。見出しの1文・決めていただくこと・任せていることは、写真の後に加わりました）](../screenshots/2026-12-20-dashboard.jpg)
 
-1. 対応待ちは承認や入力へ、レビュー待ちは変更の確認へ進みます。
+1. 決めていただくことは、任せた作業の問いか、会話の承認・入力へ進みます。レビュー待ちは変更の確認へ進みます。
 2. 初回・読み込み・失敗・未取得は、それぞれ別の状態です。
 3. 稼働や応答終了を、タスクの自動完了として扱いません。
 
@@ -20,30 +20,31 @@
 | --- | --- |
 | ルート | `{ screen: "dashboard" }` |
 | コード | `src/features/dashboard/Dashboard.tsx` › `Dashboard`。セッションの分け方は `groups.ts`、絞り込みは `filters.ts`。Rust は `crates/yoke-core/src/app/usage.rs` › `dashboard_query` |
-| 入口 | サイドメニューの「ダッシュボード」。状態行の「対応待ち」（`app/navigation/screens.ts` › `openAttention` → `scrollToAttention`）。ワークスペースのページペイン（`app/pages.tsx` › `renderPage`。DEC-20261203-pages-in-tabs） |
-| データ | `project_list`・`agent_list`・`dashboard_query`（期間・プロジェクト・CLI）・`task_list`（`awaiting: true`・プロジェクト・CLI）・`context_recent`（`limit: 8`・プロジェクト・CLI）・`settings_get`。`useNowAll`（いまの動き） |
+| 入口 | サイドメニューの「ホーム」。状態行の「対応待ち」（`app/navigation/screens.ts` › `openAttention` → `scrollToAttention`）。ワークスペースのページペイン（`app/pages.tsx` › `renderPage`。DEC-20261203-pages-in-tabs） |
+| データ | `project_list`・`agent_list`・`dashboard_query`（期間・プロジェクト・CLI）・`task_list`（`awaiting: true`・プロジェクト・CLI）・`context_recent`（`limit: 8`・プロジェクト・CLI）・`settings_get`・`executions_active`。`useNowAll`（いまの動き） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S01。DEC-20261126-cli-missing-guidance・DEC-20261127-less-screen-duplication・DEC-20261127-archive-instead-of-status・DEC-20261128-stress-free-usability・DEC-20261128-prune-weak-features・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261205-context-review・DEC-20261210-dashboard-visual-hierarchy・DEC-20261212-dashboard-waiting-consistency・DEC-20261212-today-by-timezone・DEC-20261213-dashboard-filters |
+| 要件 | docs/02 S01。DEC-20261126-cli-missing-guidance・DEC-20261127-less-screen-duplication・DEC-20261127-archive-instead-of-status・DEC-20261128-stress-free-usability・DEC-20261128-prune-weak-features・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261205-context-review・DEC-20261210-dashboard-visual-hierarchy・DEC-20261212-dashboard-waiting-consistency・DEC-20261212-today-by-timezone・DEC-20261213-dashboard-filters・DEC-20261226-hand-off |
 
 ## 領域の並び
 
 ```text
-ダッシュボード
+ホーム
 ├ 初回の案内 dash.first        … プロジェクトが0件のときは、これ（と CLI の案内）だけを出す
 ├ 絞り込み dash.filter          … プロジェクト・CLI（ページ全体に効く）
 ├ CLI の案内 dash.cli-notice
 ├ 読み込み・失敗 dash.load
-├ 件数カード dash.metrics       … 対応待ち・レビュー待ち・稼働中
+├ 見出し dash.head              … いま手が要るかの1文と、件数
 ├ 左の列
-│ ├ 対応待ち dash.attention
-│ ├ 管理実行の確認待ち dash.managed
+│ ├ 決めていただくこと dash.ask    … 任せた作業の問い
+│ ├ 会話で答えること dash.attention … 会話の中の承認・入力
+│ ├ 任せていること dash.work
 │ ├ レビュー待ち dash.review
 │ └ セッション dash.sessions     … 期間はここにある
 └ 右の列
   └ 重い会話 dash.heavy
 ```
 
-ページの見出し（h1）は読み上げ用だけで、画面には出しません。
+ページの見出し（h1）は `dash.head` の1文です。
 
 ## 領域
 
@@ -66,7 +67,7 @@
 
 ### 絞り込み（Filters） `dash.filter`
 
-ページの上の行です。ここにある2つは、ページ全体（件数カード・対応待ち・レビュー待ち・セッション・重い会話）に同じように効きます。期間はセッション表だけに効くので、セッションのカードに置きます（`dash.sessions.range`。DEC-20261213-dashboard-filters）。
+ページの上の行です。ここにある2つは、ページ全体（見出しの件数・決めていただくこと・任せていること・レビュー待ち・セッション・重い会話）に同じように効きます。期間はセッション表だけに効くので、セッションのカードに置きます（`dash.sessions.range`。DEC-20261213-dashboard-filters）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -78,8 +79,8 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `dash.filter.project` | 「すべてのプロジェクト」 | 選択 | 選ぶ → 件数カード・対応待ちの一覧・レビュー待ち・セッション表・重い会話を絞る | 選択肢は `project_list` |
-| `dash.filter.cli` | 「すべてのCLI」 | 選択 | 選ぶ → 件数カード・対応待ちの一覧・レビュー待ち（その CLI で起動したことのあるタスク）・セッション表・重い会話を絞る | 選択肢は Claude Code・Codex（コードに固定） |
+| `dash.filter.project` | 「すべてのプロジェクト」 | 選択 | 選ぶ → `dash.filter` の説明にあるものすべてを絞る | 選択肢は `project_list` |
+| `dash.filter.cli` | 「すべてのCLI」 | 選択 | 選ぶ → 同上。レビュー待ちは、その CLI で起動したことのあるタスク | 選択肢は Claude Code・Codex（コードに固定） |
 
 ### CLI の案内（CLI notice） `dash.cli-notice`
 
@@ -112,41 +113,59 @@
 | `dash.load.error` | 失敗の枠 | 表示 | 「再試行」を押す → `dashboard_query` を読み直す | `dashboard_query` が失敗したとき。前のデータがあれば、その上に出す |
 | `dash.load.loading` | 「読み込み中」 | 表示 | — | 最初の読み込みの間だけ（読み直しの間は前のデータを出したまま） |
 
-### 件数カード（Metric cards） `dash.metrics`
+### 見出し（Headline） `dash.head`
 
-急ぐものの件数です。押すと、その一覧へ移ります（docs/02 S01）。
+いま手が要るかを、数字の並びではなく1文で言います（DEC-20261226-hand-off）。件数カードはなくしました。
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Dashboard.tsx` › `Dashboard` の `.metrics`。Rust は `dashboard_query` の `kpis` |
-| 部品 | `ui.MetricCard` ×3 |
-| データ | `kpis.attention`（開いている承認・入力の要求。プロジェクト・CLI で絞る）・`kpis.reviewTasks`（確認待ちのタスク。プロジェクト・CLI で絞る。DEC-20261213-dashboard-filters）・`kpis.liveRuns`（プロセスが starting・running・stopping。プロジェクト・CLI で絞る） |
+| コード | `Dashboard.tsx` › `Dashboard` の `.home-head`。Rust は `dashboard_query` の `kpis` |
+| データ | 件数は、任せた作業の問い（`executions_active` の `waitingFor` があるもの）と、会話の承認・入力（`dashboard_query` の `attention`）の合計。`kpis.liveRuns`（プロセスが starting・running・stopping） |
 | 出る条件 | `dashboard_query` を読めたとき |
-| 状態 | 値が null は「未取得」。`status` が partial・stale なら「部分計測」「古い値」のバッジ。0件のカードは押せない（右の「›」を出さない） |
+| 状態 | プロジェクト・CLI の絞り込みに合わせる。0件の項目は出さない |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `dash.metrics.attention` | 「対応待ち」 | カード | 押す・Enter・Space → 対応待ちの一覧（`dash.attention`）へスクロール | 1件以上で強調（`.metric-attn`） |
-| `dash.metrics.review` | 「レビュー待ち」 | カード | 押す → レビュー待ちの一覧（`dash.review`）へスクロールし、1.2秒光らせる | |
-| `dash.metrics.live` | 「稼働中」 | カード | 押す → ワークスペース | |
-| `dash.metrics.*.tip` | カードのホバー | 表示 | ホバー → 押した先・取得元・範囲・計測・品質・注記 | |
+| `dash.head.title` | 「決めていただくことが n 件あります」／「いま決めていただくことはありません」 | 表示 | — | |
+| `dash.head.work` | 「任せていること」 n | 表示 | — | 返事を待っていないものが1件以上 |
+| `dash.head.review` | 「レビュー待ち」 n | リンク | 押す → レビュー待ちの一覧（`dash.review`）へスクロールし、1.2秒光らせる | 1件以上 |
+| `dash.head.live` | 「稼働中」 n | リンク | 押す → ワークスペース | 1件以上 |
 
-### 対応待ち（Needs attention） `dash.attention`
+### 決めていただくこと（Your decisions） `dash.ask`
 
-承認・入力を求めているセッションの一覧です。件数カード（`dash.metrics.attention`）と同じ対象を、同じ絞り込み（プロジェクト・CLI）で出します（DEC-20261212-dashboard-waiting-consistency）。エラーはここに出さず、セッションの中に出します。受信箱はここに統合しました（DEC-20261127-less-screen-duplication）。答えるのはセッションの中で行います。
+任せた作業（DEC-20261226-hand-off）のうち、人の返事を待っているものです。担当がそろえたおすすめ・理由・引き換えまで読めます。決めるのはタスク詳細の `task.ask` です。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `features/executions/WorkList.tsx` › `WorkAsk`。文は `features/executions/active.ts` |
+| 部品 | `ui.KV`・`ui.Button` |
+| データ | `executions_active`（`features/executions/useActive.ts` › `useActiveWork`。entity `executions`・`tasks`・`runs`・`profiles` の通知で再取得） |
+| 出る条件 | 1件以上のとき。古いものから並べる |
+| 関連 | DEC-20261226-hand-off・DEC-20261226-task-orchestration |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `dash.ask.source` | タスク名・プロジェクト・待ち始めてからの時間 | 表示 | — | |
+| `dash.ask.title` | 問い | 表示 | — | 担当が書いた問い。計画・質問・できあがり・停止は yoke の文 |
+| `dash.ask.facts` | 「おすすめ」「理由」「引き換え」 | 表示 | — | 担当が書いたものだけ |
+| `dash.ask.open` | 「見て決める」 | ボタン（主） | 押す → タスク詳細（`task.ask`） | |
+
+### 会話で答えること（Answer in the conversation） `dash.attention`
+
+承認・入力を求めているセッションの一覧です。見出し（`dash.head.title`）の件数に入るものを、同じ絞り込み（プロジェクト・CLI）で出します（DEC-20261212-dashboard-waiting-consistency）。エラーはここに出さず、セッションの中に出します。受信箱はここに統合しました（DEC-20261127-less-screen-duplication）。答えるのはセッションの中で行います。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `Dashboard.tsx` › `Dashboard` の `#dashboard-attention`、1件は `AttentionItem`（`dashboard.css` の `.attn`。承認と入力だけを表示。DEC-20261226-dashboard-attention） |
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button` |
-| データ | `dashboard_query` の `attention`（Rust の `attention_open_filtered`。開いている承認・入力の要求を、プロジェクト・CLI で絞る。件数カードはこの件数）・`attention_dismiss` |
-| 出る条件 | 1件以上のとき。0件ならカードごと出さない（件数は件数カードにある） |
+| データ | `dashboard_query` の `attention`（Rust の `attention_open_filtered`。開いている承認・入力の要求を、プロジェクト・CLI で絞る）・`attention_dismiss` |
+| 出る条件 | 1件以上のとき。0件ならカードごと出さない |
 | 関連 | DEC-20261127-less-screen-duplication・DEC-20261210-dashboard-visual-hierarchy・DEC-20261212-dashboard-waiting-consistency |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `dash.attention.title` | 「対応待ち」 | 表示 | ホバー → 「開いて、セッションの中で答えます。ここで消しても承認はされません」 | 右に件数（件数カードと同じ値） |
-| `dash.attention.item` | 対応待ちの1件 | カード | 押す → そのセッション | |
+| `dash.attention.title` | 「会話で答えること」 | 表示 | ホバー → 「開いて、セッションの中で答えます。ここで消しても承認はされません」 | 右に件数 |
+| `dash.attention.item` | 1件 | カード | 押す → そのセッション | |
 | `dash.attention.item.kind` | 「承認待ち」「入力待ち」 | バッジ | — | アンバー |
 | `dash.attention.item.name` | セッション名 | 表示 | — | 右に相対時刻 |
 | `dash.attention.item.summary` | 要約 | 表示 | ホバー → 全文 | 要約があるとき |
@@ -154,24 +173,23 @@
 | `dash.attention.item.dismiss` | × | ボタン（控えめ） | 押す → `attention_dismiss`。CLI 側の承認の状態は変わらない。失敗はトースト | ホバー → 「消す」（DEC-20261212-merge-status-into-input） |
 | `dash.attention.item.open` | 「開いて答える」 | ボタン（主） | 押す → そのセッション | |
 
-### 管理実行の確認待ち（Managed tasks needing you） `dash.managed`
+### 任せていること（Handed off） `dash.work`
 
-人の判断を待っている管理実行の一覧です。計画・成果物・完了の承認と、親への質問・一時停止を、CLI の権限の確認（`dash.attention`）と分けて出します（DEC-20261226-task-orchestration）。判断するのはタスク詳細の `task.managed` です。
+任せた作業のうち、手が要らないものです。だれが何をしていて、次にいつ声がかかるかを1行で言います（DEC-20261226-hand-off）。
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `features/executions/WaitingList.tsx` › `WaitingList`。言葉は `features/executions/model.ts` › `waitingLabel` |
-| 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button`・`ui.ErrorBox` |
-| データ | `executions_waiting`（entity `executions`・`tasks` の通知で再取得） |
-| 出る条件 | 1件以上のとき。プロジェクトの絞り込みだけが効く |
-| 状態 | 読めなければ失敗の枠と「再試行」 |
-| 関連 | DEC-20261226-task-orchestration |
+| コード | `features/executions/WorkList.tsx` › `WorkLine`。文は `features/executions/active.ts` › `nowText`・`nextText`・`doneText` |
+| 部品 | `ui.Card`・`ui.Button` |
+| データ | `executions_active`（`dash.ask` と同じ1回の読み取り） |
+| 出る条件 | 1件以上のとき |
+| 関連 | DEC-20261226-hand-off |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `dash.managed.title` | 「管理実行の確認待ち」 | 表示 | ホバー → CLI の権限の確認とは別であること | 右に件数 |
-| `dash.managed.item` | 確認待ちの1件（待っているもの・タスク名・プロジェクト・止まった理由） | カード | 押す → タスク詳細 | |
-| `dash.managed.item.open` | 「開く」 | ボタン（主） | 押す → タスク詳細 | |
+| `dash.work.item` | タスク名・今していること・次に声をかけるとき | 表示 | — | 自分で一時停止したものは「一時停止しています」 |
+| `dash.work.item.done` | 「n / m 済み」 | 表示 | — | 計画が決まった後 |
+| `dash.work.item.open` | 「様子を見る」 | ボタン（控えめ） | 押す → タスク詳細（`task.managed`） | |
 
 ### レビュー待ち（Needs review） `dash.review`
 
@@ -181,9 +199,9 @@
 | --- | --- |
 | コード | `Dashboard.tsx` › `ReviewList`（目印：`.review-item`）。アーカイブは `features/tasks/TaskArchive.tsx` › `TaskArchiveActions` |
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Button`・`ui.Pill`・`ui.Branch` |
-| データ | `task_list`（`awaiting: true`、プロジェクト・CLI で絞る。CLI は、その CLI で起動したことのあるタスク。DEC-20261213-dashboard-filters）。確認待ち＝セッションがあり、作業中の起動がないタスク（docs/14） |
+| データ | `task_list`（`awaiting: true`、プロジェクト・CLI で絞る。CLI は、その CLI で起動したことのあるタスク。DEC-20261213-dashboard-filters）。確認待ち＝セッションがあり、作業中の起動がないタスク（docs/14）。任せた作業が終わるまでは除く（まとめ役が応答を終えていても、まだ途中のため。DEC-20261226-hand-off） |
 | 出る条件 | 1件以上のとき |
-| 状態 | 件数カードから来たときは1.2秒光る（`.flash`） |
+| 状態 | 見出しの「レビュー待ち」から来たときは1.2秒光る（`.flash`） |
 | 関連 | DEC-20261126-review-to-done・DEC-20261127-archive-instead-of-status |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
@@ -207,7 +225,7 @@
 | データ | `dashboard_query` の `sessions`（期間・プロジェクト・CLI で絞る。アーカイブしたタスクを除く）・`useNowAll` |
 | 出る条件 | `dashboard_query` を読めたとき |
 | 状態 | 0件は、理由に合わせた文と次の操作を1つ出す（`dash.sessions.empty`。DEC-20261213-dashboard-filters）。経過は、動いているセッションがあれば毎秒、なければ30秒ごとに進める（DEC-20261202-live-activity-in-overview） |
-| 関連 | DEC-20261127-archive-instead-of-status・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261210-dashboard-visual-hierarchy |
+| 関連 | DEC-20261127-archive-instead-of-status・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261210-dashboard-visual-hierarchy・DEC-20261226-hand-off |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -217,7 +235,7 @@
 | `dash.sessions.group-head` | 「対応待ち」「稼働中」「終了」＋件数 | 表示 | — | 行のあるグループだけを、この順で出す |
 | `dash.sessions.row` | セッションの行 | 行 | 押す → そのセッション（開くのは最新の起動） | |
 | `dash.sessions.row.task` | セッション名・プロジェクト名 | 表示 | ホバー → タスク名（セッションに名前を付けたとき） | |
-| `dash.sessions.row.state` | 状態の点・状態 | 表示 | ホバー → 理由・取得元・更新時刻 | 開いている承認があれば「承認待ち」（アンバー）。いまの動きがあり、承認待ちでなければ点が脈打つ（`.dot-live`） |
+| `dash.sessions.row.state` | 状態の点・状態 | 表示 | ホバー → 理由・取得元・更新時刻 | 開いている承認があれば「承認待ち」（アンバー）。任せた作業のまとめ役は、応答を終えていても作業全体の状態を出し、分けるのもそれで決める（`navSessions.ts` › `rowGroup`。DEC-20261226-hand-off）。いまの動きがあり、承認待ちでなければ点が脈打つ（`.dot-live`） |
 | `dash.sessions.row.now` | いまの動き | 表示 | ホバー → 全文 | 動いているとき（DEC-20261202-live-activity-in-overview） |
 | `dash.sessions.row.cli` | CLI・モデル | 表示 | — | モデルが分からなければ「—」 |
 | `dash.sessions.row.elapsed` | 経過・「起動 n回」 | 表示 | ホバー（「起動 n回」）→ 数え方 | 「起動 n回」は2回以上のときだけ |
@@ -256,7 +274,7 @@
 - [x] **4. 絞り込みはページを離れると戻る**（DEC-20261213-dashboard-filters で直した。「画面内で保持」を、アプリを閉じるまで覚えることと決めた）。docs/02 S01 の「フィルタは画面内で保持する」は、この動きのことか確かめる。
 - [x] **5. 「セッションなし」に次の操作がない**（DEC-20261213-dashboard-filters で直した。0件の理由に合わせて「絞り込みを戻す」「30日に広げる」「新しい作業」を出す）。絞り込みで0件になったときも同じ文で、絞り込みを戻す導線がない（docs/02「空・失敗状態」は専用メッセージと次の操作を求める）。
 - [ ] **6. 表の行に Tab で移れない**。セッション表と重い会話の行は `tr.click` で `tabIndex` がない。ヒント（f）では押せる。対応待ちの1件も、カード全体は Tab で選べない（中のボタンには届く）。
-- [x] **7. ダッシュボードが使わない集計も受け取っている**。画面は作業件数・対応待ち・セッションだけを取得し、CLI用の使用量要約を分離した（DEC-20261226-screen-consistency）。
+- [x] **7. ホームが使わない集計も受け取っている**。画面は作業件数・対応待ち・セッションだけを取得し、CLI用の使用量要約を分離した（DEC-20261226-screen-consistency）。
 - [x] **8. ページと合わない場所にあるコード**。日別のグラフと利用枠は使用量の画面に移した（DEC-20261226-screen-consistency）。
 - [x] **9. 件数カード「対応待ち」のホバーに「hooks」と出る**（DEC-20261213-consistent-terms で直した。取得元を「CLI からの承認・入力の要求（hooks）」、範囲・注記を計測の欄の名前で言う）。取得元が「hooks（承認/入力要求）」。docs/20 §2 は hooks を目的で言い換え、ホバーでも括弧書きの補足としてだけ使ってよいとしている。
 - [x] **10. 「今日」の日付と境目の基準が違う**（DEC-20261212-today-by-timezone で直した。画面の日付も設定のタイムゾーンで決める）。画面は Mac の日付（`localDate`）を `range` に入れ、Rust は設定のタイムゾーン（既定 Asia/Tokyo）でその日の 0:00〜翌 0:00 を数える。Mac と設定のタイムゾーンが違うと、日付の変わり目の前後で「今日」が1日ずれる。

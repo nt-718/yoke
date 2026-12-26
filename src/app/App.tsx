@@ -35,6 +35,8 @@ import { StatusLine } from "./window/StatusLine";
 import { Palette } from "./palette/CommandPalette";
 import { KeyHelp } from "./shortcuts/KeyHelp";
 import { useUnsaved, QuitDialog } from "./window/QuitDialog";
+import { waitingWork } from "../features/executions/active";
+import { useActiveWork } from "../features/executions/useActive";
 import { useShortcuts } from "./shortcuts/useShortcuts";
 
 export function App() {
@@ -54,6 +56,7 @@ export function App() {
   const info = useQuery(["settings", "runs"], () => call("app_info"), []);
   const settings = useQuery(["settings"], () => call("settings_get"), []);
   const attention = useQuery(["attention", "runs"], () => call<any[]>("attention_list", { includeClosed: false }), []);
+  const work = useActiveWork();
 
   useEffect(() => {
     // 初回起動（CLIをまだ一度も検出していない）なら、作業開始の前に検出しておく
@@ -144,6 +147,8 @@ export function App() {
   useEffect(() => {
     const offs = [
       listen<{ runId: string | null }>("navigate:run", (e) => e.payload.runId && navigate({ screen: "session", id: e.payload.runId })),
+      // 通知から：返事を待っているタスクの、決める画面へ（DEC-20261226-hand-off）
+      listen<{ taskId: string | null }>("navigate:task", (e) => e.payload.taskId && navigate({ screen: "task", id: e.payload.taskId })),
       listen<{ blockers: QuitBlocker[] }>("app:quit-requested", (e) => setQuitBlockers(e.payload.blockers)),
       listen("app:mode-changed", () => window.location.reload()),
       listen<{ runId: string; reason: string }>("terminal:detached", (e) => markDetached(e.payload.runId, e.payload.reason)),
@@ -180,7 +185,8 @@ export function App() {
   );
 
 
-  const openCount = (attention.data ?? []).filter((a) => a.kind === "approval" || a.kind === "input").length;
+  // あなたの返事を待っているもの：CLI の確認・入力と、任せたことの問い（DEC-20261226-hand-off）
+  const openCount = (attention.data ?? []).filter((a) => a.kind === "approval" || a.kind === "input").length + waitingWork(work.data).length;
   const liveCount: number = (info.data?.liveRuns ?? []).length;
 
   return (

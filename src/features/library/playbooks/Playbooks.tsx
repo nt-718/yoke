@@ -30,7 +30,7 @@ export function Playbooks({ head }: { head: ReactNode }) {
         <label className="toggle small">
           <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
         </label>
-        <Button variant="primary" icon="plus" title={tr("作業の進め方（段・終わりの条件）を作ります", "Creates how a piece of work proceeds (steps and done-when conditions)")} onClick={() => setSel(NEW)}>
+        <Button variant="primary" icon="plus" title={tr("作業の進め方（工程・終わりの条件）を作ります", "Creates how a piece of work proceeds (steps and done-when conditions)")} onClick={() => setSel(NEW)}>
           {tr("作成", "Create")}
         </Button>
       </PageHead>
@@ -57,7 +57,7 @@ export function Playbooks({ head }: { head: ReactNode }) {
                 </div>
                 <div className="dim small ellipsis">{b.useWhen || "—"}</div>
                 <div className="row row-wrap small" style={{ marginTop: 3 }}>
-                  <Pill tone="info">{tr(`段 ${b.stepCount}`, `Steps ${b.stepCount}`)}</Pill>
+                  <Pill tone="info">{tr(`工程 ${b.stepCount}`, `Steps ${b.stepCount}`)}</Pill>
                   {b.profileName && <Pill tone="teal">{b.profileName}</Pill>}
                   {b.steps.some((s: any) => s.skillMissing || s.skillArchived) && <Pill tone="amber">{tr("スキルなし", "Skill missing")}</Pill>}
                   {b.archivedAt && <Pill>{tr("アーカイブ済み", "Archived")}</Pill>}
@@ -70,7 +70,7 @@ export function Playbooks({ head }: { head: ReactNode }) {
           <>
             {(list.data ?? []).length > 0 && <Empty title={tr("未選択", "Nothing selected")} />}
             <p className="dim small" style={{ marginTop: 10 }}>
-              {tr("「新しい作業」で選ぶと、段が計画の「残り」に入ります。手順の中身はスキルに書き、段から選びます。", "Choose one in New work to put its steps into the plan's “Next”. Write the how-to in skills and pick them from steps.")}
+              {tr("「新しい作業」で選ぶと、工程が計画の「残り」に入ります。手順の中身はスキルに書き、工程から選びます。", "Choose one in New work to put its steps into the plan's “Next”. Write the how-to in skills and pick them from steps.")}
             </p>
             <p className="dim small">{tr("よくある作業の型は最初から入っています。自由に直せます。使わないものはアーカイブしてください。", "Playbooks for common work are included. Edit them freely, and archive the ones you don't use.")}</p>
           </>
@@ -153,7 +153,7 @@ function PlaybookEditor({ b, onCreated }: { b: any | null; onCreated?: (id: stri
       <Field label={tr("使う場面", "Use when")} hint={tr("「新しい作業」で選ぶときの説明", "Shown when choosing it in New work")}>
         <input value={form.useWhen} placeholder={tr("再現できる不具合を直すとき", "When fixing a bug you can reproduce")} onChange={(e) => set({ useWhen: e.target.value })} />
       </Field>
-      <Field label={tr("段", "Steps")} hint={tr("上から順に計画の「残り」に入ります。各段の終わりの条件を満たしてから次へ進みます", "They go into the plan's “Next” in order. Each step moves on after its done-when condition is met")} group>
+      <Field label={tr("工程", "Steps")} hint={tr("上から順に計画の「残り」に入ります。各工程の終わりの条件を満たしてから次へ進みます", "They go into the plan's “Next” in order. Each step moves on after its done-when condition is met")} group>
         <div className="playbook-steps">
           {form.steps.map((s, i) => (
             <div key={i} className="playbook-step">
@@ -191,7 +191,7 @@ function PlaybookEditor({ b, onCreated }: { b: any | null; onCreated?: (id: stri
             </div>
           ))}
           <Button size="sm" icon="plus" disabled={form.steps.length >= 30} onClick={() => set({ steps: [...form.steps, EMPTY_STEP] })}>
-            {tr("段を足す", "Add step")}
+            {tr("工程を足す", "Add step")}
           </Button>
         </div>
       </Field>

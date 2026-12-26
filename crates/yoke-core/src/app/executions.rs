@@ -11,6 +11,7 @@ mod lifecycle;
 mod plan;
 mod steps;
 mod view;
+mod watch;
 
 use super::Core;
 use crate::domain::execution::{
@@ -189,8 +190,8 @@ impl Exec {
             .optional()?;
         let Some((a, b, v, n, ended_at)) = row else {
             return Err(AppError::not_found(tr!(
-                "管理実行が見つかりません",
-                "Managed run not found"
+                "任せた作業が見つかりません",
+                "Handed-off work not found"
             )));
         };
         let [id, task_id, state, base, policy] = a;
@@ -418,8 +419,8 @@ impl Exec {
                 attempt_id,
             }),
             None => Err(AppError::denied(tr!(
-                "このセッションは、この管理実行の担当ではありません",
-                "This session isn't part of this managed run"
+                "このセッションは、この作業の担当ではありません",
+                "This session isn't part of this work"
             ))),
         }
     }
@@ -514,8 +515,8 @@ impl Core {
             if wrote {
                 e.store(tx)?;
                 let after = asks_person(tx, &e)?;
-                if after != before.1 && e.actor != Actor::Human {
-                    call = after.map(|a| (a, e.parent_run_id.clone()));
+                if after != before.1 && e.actor != Actor::Human && after.is_some() {
+                    call = Some(view::active_row(tx, id)?);
                 }
             }
             Ok((out, e.task_id, wrote, call))
@@ -523,31 +524,30 @@ impl Core {
         if wrote {
             self.exec_changed(id, &task);
         }
-        if let Some((what, run)) = call {
-            self.notify_person(&task, what, run.as_deref());
+        if let Some(row) = call {
+            self.notify_person(&task, &row);
         }
         Ok(out)
     }
 
-    /// 人の判断が要る状態に入ったことを、承認の通知の設定に従って知らせる
-    fn notify_person(&self, task_id: &str, what: Asks, run: Option<&str>) {
-        let title: String = self
-            .db
-            .with(|c| {
-                Ok(
-                    c.query_row("SELECT title FROM tasks WHERE id=?1", [task_id], |r| {
-                        r.get(0)
-                    })?,
-                )
-            })
-            .unwrap_or_default();
-        let head = match what {
-            Asks::Input => tr!("計画の確認待ち", "Plan needs review"),
-            Asks::Final => tr!("完了の承認待ち", "Completion needs approval"),
-            Asks::Paused => tr!("管理実行が停止", "Managed task paused"),
-            Asks::Gate(_) => tr!("成果物の承認待ち", "Result needs approval"),
+    /// 人の返事が要る状態に入ったことを、承認の通知の設定に従って知らせる。押すと、決める画面（タスク）を開く
+    fn notify_person(&self, task_id: &str, row: &Value) {
+        let head = if row["waitingFor"] == "paused" {
+            tr!("任せた作業が止まりました", "Handed-off work stopped")
+        } else {
+            tr!(
+                "決めていただくことがあります",
+                "Something needs your decision"
+            )
         };
-        self.os_notify_if("notifyApproval", head, &title, run);
+        let task = row["taskTitle"].as_str().unwrap_or("");
+        let body = match row["ask"]["title"].as_str() {
+            Some(ask) => trf!("{task}：{ask}", "{task}: {ask}"),
+            None => task.to_string(),
+        };
+        if self.os_notify_on("notifyApproval") {
+            self.sink.os_notify_task(head, &body, task_id);
+        }
     }
 
     pub(crate) fn exec_changed(&self, id: &str, task_id: &str) {
@@ -614,8 +614,8 @@ fn only(role: &Role, allowed: Actor) -> Result<()> {
             "Only a person can do this, in the yoke window"
         ),
         Actor::Orchestrator => tr!(
-            "この操作は、この管理実行の親の会話だけが行えます",
-            "Only the parent conversation of this managed run can do this"
+            "この操作は、この作業のまとめ役の会話だけが行えます",
+            "Only this work's lead conversation can do this"
         ),
         _ => tr!(
             "この操作は、工程の担当だけが行えます",

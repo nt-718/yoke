@@ -27,7 +27,9 @@
 | P6 画面 | 済み（開発版 WKWebView とヘッドレス Chrome で確認） | `src/features/executions/`・`src/features/library/` | EX-09・10・11 |
 | P7 復旧と有効化 | 済み（並行実行と CLI 内蔵の担当は初版の対象外） | `app/sessions/recovery.rs`・`app/interrupted.rs`・`app/automations.rs`・`app/maintenance.rs` | EX-06・07・10 |
 
-**今の仕様**　[要件 ORC-01〜08](01-functional-requirements.md#管理実行)、[画面](02-screens-and-flows.md)、[データと状態](04-data-and-events.md#管理実行)、[CLI](05-cli-adapters.md)、[権限](09-security-and-operations.md#管理実行の境界)、[IPC と yoke-cli](14-ipc-contract.md)、[受け入れ条件](11-acceptance-and-testing.md)、[結果](11-acceptance-results.md)。
+**画面の名前と決め方の変更**　2026-12-26 の [DEC-20261226-hand-off](adr/DEC-20261226-hand-off.md) で、画面の「管理実行」は「任せる」、「親」は「まとめ役」、プレイブックの「段」は「工程」になった（DB v26）。下の本文は、当時の言葉のまま残している。
+
+**今の仕様**　[要件 ORC-01〜11](01-functional-requirements.md#管理実行)、[画面](02-screens-and-flows.md)、[データと状態](04-data-and-events.md#管理実行)、[CLI](05-cli-adapters.md)、[権限](09-security-and-operations.md#管理実行の境界)、[IPC と yoke-cli](14-ipc-contract.md)、[受け入れ条件](11-acceptance-and-testing.md)、[結果](11-acceptance-results.md)。
 
 **手順書の案と違うところ**
 
@@ -131,7 +133,7 @@ A の第 1 版で C1 が通り C2 に不備があれば、S1 に理由を返す�
 | 新設する保存単位の案 | 主なキーと保存内容 |
 | --- | --- |
 | `task_executions` | id、task_id、親 session と現在の run、状態、現行仕様版・計画版、revision、停止理由 |
-| `execution_specs` / `execution_plans` | execution_id と版で一意。依頼時の写し、条件・工程定義、ポリシー、担当やスキルの版、変更理由。既存の期限付き起動プレビュー用 `plans` と分ける |
+| `execution_specs` / `execution_plans` | execution_id と版で一意。依頼時の写し、条件・工程定義、ポリシー、担当やスキルの版、変更理由、承認に添えた一言。既存の期限付き起動プレビュー用 `plans` と分ける |
 | `execution_steps` / `step_attempts` | 計画版・step_id、状態、現在の attempt_id、担当種別、親子 run、入力版、起動予約、時刻・再試行理由 |
 | `execution_artifacts` | 成果物 ID と版、作成した試行、種類、管理下の参照、内容ハッシュ、要約。URL だけでは内容を保証しない |
 | `gate_evidence` / `gate_decisions` | 条件・ゲート ID、対象版とハッシュ、試行、取得元、検証者、検査定義の版、結果、理由、証拠参照、承認者と時刻 |

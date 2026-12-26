@@ -27,8 +27,8 @@ impl Core {
     fn plan_managed(&self, req: &Value, m: &Value) -> Result<Value> {
         if req["resumeSessionId"].is_string() || req["forkSource"].is_object() {
             return Err(AppError::validation(tr!(
-                "管理実行は、新しいセッションで始めてください",
-                "Start a managed task in a new session"
+                "任せる作業は、新しいセッションで始めてください",
+                "Hand off work in a new session"
             )));
         }
         let policy: crate::domain::execution::Policy = serde_json::from_value(m.clone())?;
@@ -114,8 +114,8 @@ impl Core {
             // 管理実行の続きは、状態と一緒に再開する（会話だけを開き直すと、判定の外で進んでしまう）
             if managed.is_none() && self.managed_session(sid)?.is_some() {
                 return Err(AppError::conflict(tr!(
-                    "管理実行の途中の会話です。タスクの管理実行から再開してください",
-                    "This conversation belongs to an unfinished managed task. Resume it from the managed task"
+                    "任せた作業の途中の会話です。タスクの「進み具合」から再開してください",
+                    "This conversation belongs to unfinished handed-off work. Resume it from the task's Progress"
                 )));
             }
             let (adapter, native, snap): (String, Option<String>, String) = self.db.with(|c| {
@@ -712,8 +712,8 @@ impl Core {
         }
         if managed.is_some() && prompt_text.is_none() {
             return Err(AppError::unsupported(trf!(
-                "管理実行は、最初のメッセージを起動時に渡せる CLI で使えます{}",
-                "A managed task needs a CLI that accepts a first message at launch{}",
+                "「任せる」は、最初のメッセージを起動時に渡せる CLI で使えます{}",
+                "Handing off needs a CLI that accepts a first message at launch{}",
                 prompt_reason
                     .as_ref()
                     .map(|r| trf!("（{r}）", " ({r})"))
@@ -820,9 +820,11 @@ impl Core {
         });
         let plan_id = save_plan(self, "launch", &plan, 15)?;
         if prompt.is_some()
-            && let (Some(t), Some(h)) = (&prompt_text, plan["initialPromptHash"].as_str())
+            && let Some(t) = &prompt_text
         {
-            self.pending_prompts.lock().insert(h.to_string(), t.clone());
+            self.pending_prompts
+                .lock()
+                .insert(plan_id.clone(), t.clone());
         }
         Ok(json!({
             "planId": plan_id,

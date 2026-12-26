@@ -1007,7 +1007,7 @@ fn execution(c: ExecutionCmd) -> Result<Value, Fail> {
             let b = json_body(body)?;
             let p = json!({
                 "planVersion": plan, "stepId": step, "attemptId": attempt,
-                "artifact": b["artifact"], "summary": b["summary"], "reviews": b["reviews"]
+                "artifact": b["artifact"], "summary": b["summary"], "reviews": b["reviews"], "ask": b["ask"]
             });
             call("execution_submit", execution_write("submit", w, p))
         }

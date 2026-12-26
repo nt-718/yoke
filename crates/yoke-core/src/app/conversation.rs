@@ -466,6 +466,7 @@ impl Core {
         // 貼り付けている間に承認の画面が開いたら、Enterを送らない
         self.ensure_not_waiting_for_answer(run_id)?;
         self.session_input(run_id, b"\r")?;
+        self.execution_answered(run_id);
         // 端末の中に画面を開く組み込みのコマンド（/help・/model など）は、チャットからは見えないので切り替えてもらう（DEC-20261128-chat-slash-commands）
         let terminal_command = self.slash_needs_terminal(run_id, &text);
         Ok(json!({

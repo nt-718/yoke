@@ -20,7 +20,7 @@
 | --- | --- |
 | ルート | `{ screen: "session", id: runId }`（ワークスペースのペインに入る）。ペインの中身は `{ kind: "run" }` |
 | コード | `src/features/sessions/RunPane.tsx` › `RunPane`（ペイン）・`RunSide`（右パネル）・`InfoPanel`（詳細）。従っているものは `RunGuidance.tsx`。チャットは `ChatView.tsx`、承認は `ApprovalCard.tsx`、Git は `GitBar.tsx`、変更は `ChangesPanel.tsx` |
-| 入口 | ダッシュボード・作業一覧・タスク詳細・コマンドパレットからセッションを開く。新しい作業・開始ダイアログで起動する |
+| 入口 | ホーム・作業一覧・タスク詳細・コマンドパレットからセッションを開く。新しい作業・開始ダイアログで起動する |
 | データ | `session_list` の行（`run`）・`attention`（対応待ち）・`conversation_read`（2秒ごと、終了後は5秒ごと）・`approval_pending`（0.7秒ごと、待ちがある間だけ）・`settings_get`・`useNow`（いまの動き） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 S03。DEC-20261126-chat-view・DEC-20261127-less-screen-duplication・DEC-20261128-chat-slash-commands・DEC-20261128-chat-image-input・DEC-20261130-chat-approvals-questions・DEC-20261202-switch-model-and-mode・DEC-20261202-consistent-workspace-background・DEC-20261202-live-activity-in-overview・DEC-20261202-plan-approval-in-chat・DEC-20261204-markdown-comments・DEC-20261205-mention-subagents・DEC-20261205-right-panel-and-changes-pane・DEC-20261205-continue-in-new-session・DEC-20261206-activity-history-in-menu・DEC-20261210-show-subagents-and-background・DEC-20261210-context-size-breakdown・DEC-20261212-shell-beside-chat・DEC-20261212-model-picker-when-switchable・DEC-20261212-show-effective-instructions・DEC-20261212-same-context-value |
@@ -40,6 +40,7 @@
 │ ├ チャット pane.chat
 │ │ ├ 会話 pane.chat.log         … 依頼・返答・思考・ツール・サブエージェント・スキル・コマンド
 │ │ ├ いま動いているもの pane.chat.tray
+│ │ ├ 決めていただくことの帯 pane.ask-bar … 任せた作業のまとめ役の会話だけ
 │ │ ├ 承認カード pane.approval
 │ │ └ 入力欄 pane.composer        … 稼働中は下の行に表示の切替・状態・経過・中断もまとめる（DEC-20261212-merge-status-into-input）
 │ │   └ コンテキストの内訳 pane.ctx-pop
@@ -103,7 +104,7 @@
 | --- | --- | --- | --- | --- |
 | `pane.guide.plan` | 「今 …・残り n」 | ボタン | 押す → `pane.guide-list`。ホバー → 全文と計画のファイルのパス | 作業フォルダで起動したとき（DEC-20261212-live-work-plan）。Now が空で残りがあれば「次 …」、全部空なら「計画 まだ」、残りも空で済みがあれば「計画 すべて済み」、ファイルがなければ「計画 ファイルなし」 |
 | `pane.guide.focus` | 「今やること」 | 表示 | ホバー → TASK.md のパスと全文 | 計画がないとき（作業フォルダの TASK.md を読む経路は残す）。空なら「未設定」、ファイルがなければ「TASK.md がありません」 |
-| `pane.guide.managed` | 「管理実行の親」／「担当 n」＋状態 | ボタン | 押す → タスク詳細の `task.managed` | 管理実行の親か担当の会話のとき（`features/executions/ExecutionPanel.tsx` › `ExecutionLink`、`execution_for_run`。DEC-20261226-task-orchestration） |
+| `pane.guide.managed` | 「まとめ役」／「工程n 担当の名前」＋状態 | ボタン | 押す → タスク詳細の `task.managed` | 任せた作業のまとめ役か担当の会話のとき（`features/executions/ExecutionPanel.tsx` › `ExecutionLink`、`execution_for_run`。DEC-20261226-task-orchestration・DEC-20261226-hand-off） |
 | `pane.guide.open` | 「知識 n・スキル n・指示 n」 | ボタン | 押す → `pane.guide-list` | いつも。取れないものは「—」 |
 
 ### 従っているものの一覧（Guidance list） `pane.guide-list`
@@ -222,6 +223,22 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 | `pane.chat.jump` | 「↓ 最新へ」 | ボタン | 押す → 最下部へ | 最下部にいないとき |
 | `pane.chat.drop` | 「添付」 | 表示 | ファイルを落とす → 入力欄の添付へ | 稼働中にファイルを持ってきたとき |
 | `pane.chat.file-choose` | 「… の候補（n件）」 | ダイアログ | 候補を押す → 開く | ファイルの参照に候補が複数あるとき（`sessions/chat/fileLink.tsx` › `useFileLink`。作業フォルダにない参照はリンクにしない。DEC-20261127-open-chat-file-refs・DEC-20261128-link-only-existing-files・DEC-20261129-file-viewers） |
+
+### 決めていただくことの帯（Decision strip） `pane.ask-bar`
+
+任せた作業（DEC-20261226-hand-off）で決めてほしいことがあるときに、まとめ役の会話の入力欄の上に出します。ここでは答えず、決める画面（`task.ask`）へ移ります。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `src/features/executions/ExecutionPanel.tsx` › `WorkAskBar`。置いているのは `ChatView.tsx` |
+| データ | `executions_active` のうち、このセッションがまとめ役のもの |
+| 出る条件 | チャット表示で、進め方・質問・工程の承認・できあがりの返事を待っているか、止まっているとき。会話がまだ読めないときも出す。CLI の承認カードがあれば、そちらを先に出す。担当・まとめ役が止まっただけのときは出さない |
+| 関連 | DEC-20261226-hand-off |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `pane.ask-bar.text` | 「決めていただくこと」＋問い | 表示 | ホバー → 問いの全文 | |
+| `pane.ask-bar.open` | 「見て決める」 | ボタン | 押す → タスク詳細の `task.ask` | |
 
 ### 承認カード（Approval card） `pane.approval`
 
@@ -569,7 +586,7 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 - [x] **1. Codex のセッションでも、Claude Code のモデルの選択が出る**（DEC-20261212-model-picker-when-switchable で直した。`modelSwitch` が true のときだけ出す）。`SessionControls` の見出しのコメントと `switchModes.ts` は「Claude Codeのみ」だが、`Composer` はモデルの選択をいつも出す。選択肢は `MODEL_ALIASES`（fable・opus・sonnet）なので、Codex に `/model opus` を送れてしまう。権限モードの選択は `supported` で隠している。
 - [x] **2. 状態行の ctx と入力欄の円が、違う値を見ている**（DEC-20261212-same-context-value で直した。`RunPane` が1つの値を作り、状態行と円の両方に使う）。状態行は `run.context`（status line）だけを見る。円は `effectiveGauge` で、status line がなければ会話ログの量（Codex）を使う。Codex では、状態行が「ctx —」なのに円には量が出ることがある。
-- [x] **3. 「消す」の失敗が分からない**（DEC-20261212-toast-failed-actions で直した。失敗はトースト）。承認待ちの帯・エラーの帯の「消す」は `attention_dismiss` の失敗を受けない（トーストも出ない）。ダッシュボードの「消す」は失敗をトーストで出す。
+- [x] **3. 「消す」の失敗が分からない**（DEC-20261212-toast-failed-actions で直した。失敗はトースト）。承認待ちの帯・エラーの帯の「消す」は `attention_dismiss` の失敗を受けない（トーストも出ない）。ホームの「消す」は失敗をトーストで出す。
 - [x] **4. ボタンに「…」が付いている**（DEC-20261213-consistent-terms で直した。「拒否」「直してもらう」）。承認カードの「拒否…」「直してもらう…」。docs/20 §3 は「ボタンは短い動詞。…を付けない」。
 - [ ] **5. 「新しいセッションで続ける」の入口が3つある**。⋯メニュー・状態行の ctx・円の内訳。入口ごとに出る条件が違う（状態行は目安を超えたときだけ押せる）。意図どおりか確かめる。
 - [x] **6. 画面が CLI の名前で機能を分けている**（DEC-20261212-feature-based-ui で直した。Rust が能力から決めた `run.features` で分ける）。終了の帯の「再開」は `adapter === "claude_code"`、入力欄の添付の種類とサブエージェントの候補も `claude` で分けている。CLAUDE.md の「AgentAdapterごとの差分を閉じ込める」「capability を false/unknown に落とす」に照らすと、能力の値で分けるのが筋。

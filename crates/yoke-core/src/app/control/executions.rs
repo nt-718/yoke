@@ -39,16 +39,16 @@ const WORKER: &[&str] = &[
 fn target(c: &Core, caller: &Caller, p: &Value) -> Result<(String, Value)> {
     let Caller::Run(run) = caller else {
         return Err(AppError::denied(tr!(
-            "管理実行の操作は、その親か担当のセッションからだけ使えます。人の操作は yoke の画面で行ってください",
-            "Managed task commands work only from its parent or worker sessions. Use the yoke window for your own actions"
+            "任された作業の操作は、そのまとめ役か担当のセッションからだけ使えます。人の操作は yoke の画面で行ってください",
+            "Handed-off work commands work only from its lead or worker sessions. Use the yoke window for your own actions"
         )));
     };
     let mut p = obj(p);
     if opt_str(&p, "executionId").is_none() {
         let id = c.execution_of_run(run)?.ok_or_else(|| {
             AppError::not_found(tr!(
-                "このセッションの管理実行はありません",
-                "This session isn't part of a managed task"
+                "このセッションに任された作業はありません",
+                "This session isn't part of handed-off work"
             ))
         })?;
         p["executionId"] = json!(id);
@@ -133,8 +133,8 @@ impl Core {
             return Ok(());
         }
         Err(AppError::denied(trf!(
-            "管理実行の中では {method} を使えません（yoke-cli execution を使ってください）",
-            "{method} isn't available inside a managed task (use yoke-cli execution)"
+            "任された作業の中では {method} を使えません（yoke-cli execution を使ってください）",
+            "{method} isn't available inside handed-off work (use yoke-cli execution)"
         )))
     }
 

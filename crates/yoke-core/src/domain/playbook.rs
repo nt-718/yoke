@@ -111,7 +111,7 @@ fn gates_of(v: &Value, first: bool) -> Result<Vec<Gate>, String> {
     };
     if raw.len() > GATES_MAX {
         return Err(trf!(
-            "1つの段の判定は{GATES_MAX}個までにしてください",
+            "1つの工程の判定は{GATES_MAX}個までにしてください",
             "Keep it to {GATES_MAX} gates per step"
         ));
     }
@@ -162,7 +162,7 @@ fn gates_of(v: &Value, first: bool) -> Result<Vec<Gate>, String> {
         }
         if g.kind == GateKind::Review && first {
             return Err(tr!(
-                "最初の段はレビューにできません（前の段の成果物をレビューします）",
+                "最初の工程はレビューにできません（前の工程の成果物をレビューします）",
                 "The first step can't be a review (a review judges the previous step's deliverable)"
             )
             .into());
@@ -207,7 +207,7 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
         None | Some(Value::Null) => vec![],
         Some(Value::Array(a)) => a.clone(),
         Some(_) => {
-            return Err(tr!("段は配列で指定してください", "steps must be an array").into());
+            return Err(tr!("工程は配列で指定してください", "steps must be an array").into());
         }
     };
     let mut steps: Vec<Step> = vec![];
@@ -224,7 +224,7 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
         if text.is_empty() && skill_id.is_none() {
             if !done.is_empty() {
                 return Err(tr!(
-                    "終わりの条件だけの段があります。段の内容を書いてください",
+                    "終わりの条件だけの工程があります。工程の内容を書いてください",
                     "A step has only a done-when condition. Write what the step does"
                 )
                 .into());
@@ -232,7 +232,7 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
             continue;
         }
         if text.chars().count() > STEP_MAX || done.chars().count() > STEP_MAX {
-            return Err(too_long(tr!("段", "step"), STEP_MAX));
+            return Err(too_long(tr!("工程", "step"), STEP_MAX));
         }
         let mut id = text_of(s, "id")?;
         if id.is_empty() {
@@ -240,7 +240,7 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
             used.push(id.clone());
         }
         if !valid_id(&id) || steps.iter().any(|x| x.id == id) {
-            return Err(tr!("段のIDが不正です", "Invalid step ID").into());
+            return Err(tr!("工程のIDが不正です", "Invalid step ID").into());
         }
         let output = one_line(&text_of(s, "output")?);
         if output.chars().count() > STEP_MAX {
@@ -258,11 +258,11 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
         });
     }
     if steps.is_empty() {
-        return Err(tr!("段を1つ以上入れてください", "Add at least one step").into());
+        return Err(tr!("工程を1つ以上入れてください", "Add at least one step").into());
     }
     if steps.len() > STEPS_MAX {
         return Err(trf!(
-            "段は{STEPS_MAX}個までにしてください",
+            "工程は{STEPS_MAX}個までにしてください",
             "Keep it to {STEPS_MAX} steps"
         ));
     }
@@ -375,7 +375,7 @@ pub fn step_line(s: &SnapStep) -> String {
 pub fn plan_seed(p: &Snapshot) -> Seed {
     Seed {
         note: trf!(
-            "プレイブック「{}」の段。各段の「終わり」を満たしてから Done へ移す。足りない段は足し、要らない段は理由を書いて Done へ移してよい",
+            "プレイブック「{}」の工程。各工程の「終わり」を満たしてから Done へ移す。足りない工程は足し、要らない工程は理由を書いて Done へ移してよい",
             "Steps from the playbook “{}”. Move a step to Done only after its “done when” is met. Add steps that are missing; a step that isn't needed may go to Done with the reason",
             p.name
         ),

@@ -263,7 +263,10 @@ impl Reason {
                 "The worker stopped before submitting"
             ),
             Reason::ParentStopped => {
-                tr!("親の会話が止まりました", "The parent conversation stopped")
+                tr!(
+                    "まとめ役の会話が止まりました",
+                    "The lead's conversation stopped"
+                )
             }
             Reason::LaunchFailed => tr!("起動できませんでした", "Couldn't start the session"),
             Reason::PausedByUser => tr!("止めています", "Paused"),

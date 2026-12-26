@@ -123,6 +123,10 @@ pub trait UiSink: Send + Sync + 'static {
     fn changed(&self, cursor: u64, entity: &str, id: Option<&str>);
     /// macOSの通知（設定で有効な場合のみ呼ばれる）。
     fn os_notify(&self, title: &str, body: &str, run_id: Option<&str>);
+    /// 押すとタスクの画面を開く通知（任せたことの確認。DEC-20261226-hand-off）
+    fn os_notify_task(&self, title: &str, body: &str, _task_id: &str) {
+        self.os_notify(title, body, None);
+    }
     fn terminal_detached(&self, run_id: &str, reason: &str);
     /// 画面を動かす指示（yoke-cli の screen・workspace。DEC-20261129-assistant-screen-control）。結果は screen_reply で返る。
     fn ui_command(&self, _event: &str, _payload: &Value) {}
@@ -159,9 +163,15 @@ pub struct Core {
     pub(crate) ingest_stats: Mutex<HashMap<String, Value>>,
     /// 管理実行の親が、どこまでの履歴を見たか（実行 → seq。メモリのみ。DEC-20261226-task-orchestration）
     pub(crate) exec_seen: Mutex<HashMap<String, i64>>,
+    /// まとめ役が次に進まずに止まっている作業（id → そのときの履歴の番号。進めば番号が変わる）
+    pub(crate) exec_idle: Mutex<HashMap<String, i64>>,
+    /// 始める前の質問に、人が返事を送った作業（id → そのときの履歴の番号）
+    pub(crate) exec_answered: Mutex<HashMap<String, i64>>,
+    /// 応答の終わりごとの見張り（run → 何回目か。新しい応答が来たら、前の見張りはやめる）
+    pub(crate) exec_watch: Mutex<HashMap<String, u64>>,
     /// ワークスペースのシェルペイン（DBには保存しない）
     pub(crate) shells: Mutex<HashMap<String, shells::ShellInfo>>,
-    /// 起動の計画に渡した最初のメッセージ（本文はDB・計画に残さない。キーは本文のhash。起動時に取り出す。DEC-20261129-prepare-diff-review）
+    /// 起動の計画に渡した最初のメッセージ（本文はDB・計画に残さない。キーは計画のID＝同じ文の起動が重なっても取り違えない。起動時に取り出す。DEC-20261129-prepare-diff-review）
     pub(crate) pending_prompts: Mutex<HashMap<String, String>>,
     /// ネイティブのダイアログで選んだフォルダ（rendererには選択IDだけを渡す。DBには保存しない）
     pub(crate) picks: Mutex<HashMap<String, project_repos::PickedFolder>>,
@@ -257,6 +267,9 @@ impl Core {
             approvals: approvals::Approvals::default(),
             ingest_stats: Mutex::new(HashMap::new()),
             exec_seen: Mutex::new(HashMap::new()),
+            exec_idle: Mutex::new(HashMap::new()),
+            exec_answered: Mutex::new(HashMap::new()),
+            exec_watch: Mutex::new(HashMap::new()),
             shells: Mutex::new(HashMap::new()),
             pending_prompts: Mutex::new(HashMap::new()),
             picks: Mutex::new(HashMap::new()),
