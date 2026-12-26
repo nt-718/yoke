@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by DEC-20261226-default-doc-rules
 date: 2026-12-26
 related: [DEC-20261219-default-playbooks, DEC-20261128-agent-skills-per-session, DEC-20261208-archive-skills, DEC-20261130-english-support]
 ---

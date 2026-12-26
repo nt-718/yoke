@@ -129,9 +129,9 @@ an agent decides who does the work, meaning how it works and talks. Press **Crea
 
 a playbook describes how a piece of work proceeds: its steps, when each one is done, and when the whole work is done. Six are included from the start (Bug fix, New feature, Small change, Refactoring, Security fix, and Prototype). Edit them freely and archive the ones you don't use under **Library** → **Playbooks**, or create your own there. Choose one in **New work** to copy it to the task; its steps go into the plan's “Next” the first time the task starts in a working folder. Later edits to the playbook don't affect work already started.
 
-### The included writing skill
+### The included writing rules
 
-a skill named `doc-writing` is included from the start. It has formats for pull request descriptions, review comments, issues, commit messages, decision records, READMEs, and other development documents. To use it, link it to an agent (Claude Code), choose it in a playbook step, or deploy it to a CLI. Edit it to match how you write, or archive it if you don't need it. Updating yoke doesn't change a skill you've edited.
+ten rules for writing development documents are included from the start, in Japanese only: pull requests, review comments, issues, commit messages, decision records (ADRs), READMEs, runbooks, design docs, incident reports, and progress updates. You can edit both the guidance and the templates under **Library** → **Rules**. To use one, select it in an agent or turn on **Always pass**. Claude Code gets only its name and when to use it, and reads the body when needed. Codex gets the full text, so choose only what you use. Updating yoke doesn't change a rule whose title or body you've edited.
 
 ### Bookmarks and effort
 

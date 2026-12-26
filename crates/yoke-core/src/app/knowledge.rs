@@ -6,6 +6,7 @@ use super::{Core, query_json, query_one_json, save_plan, take_plan};
 use crate::adapters::filesystem::{self, Expected, WriteError};
 use crate::adapters::{claude, codex};
 use crate::domain::knowledge_layers as layers;
+use crate::domain::knowledge_presets;
 use crate::domain::managed_block;
 use crate::domain::textdiff::line_diff;
 use crate::domain::types::*;
@@ -371,6 +372,139 @@ impl Core {
                 self.knowledge_get(id)
             }
         }
+    }
+
+    /// 最初から入れておくルール（DEC-20261226-default-doc-rules）を、固定のIDで入れる。起動時に呼ぶ。
+    /// 題名と本文を直していないものは今の yoke の中身に合わせ、直したもの・アーカイブしたものは触らない。
+    /// 「常に渡す」などの設定だけを変えたものは、設定を残して本文を合わせる。
+    pub(crate) fn sync_default_rules(&self) -> Result<()> {
+        let seeded: bool = self.db.with(|c| {
+            Ok(c.query_row(
+                "SELECT EXISTS(SELECT 1 FROM knowledge_items WHERE substr(id, 1, length(?1))=?1)",
+                [knowledge_presets::ID_PREFIX],
+                |r| r.get(0),
+            )?)
+        })?;
+        // 初めて入れるときだけ、前の版が入れた同じ内容のスキルを片付ける
+        if !seeded && let Err(e) = self.retire_default_doc_skill() {
+            log::warn!("retiring the default doc skill failed: {e:?}");
+        }
+        for p in knowledge_presets::presets() {
+            self.sync_default_rule(&p)?;
+        }
+        Ok(())
+    }
+
+    fn sync_default_rule(&self, p: &knowledge_presets::Preset) -> Result<()> {
+        struct Row {
+            revision: i64,
+            title: String,
+            hash: String,
+            use_when: Option<String>,
+            tags: String,
+            path: String,
+            editable: bool,
+        }
+        // 最初の版と題名・本文が同じなら、まだ直していない
+        let row: Option<Row> = self.db.with(|c| {
+            Ok(c.query_row(
+                "SELECT k.revision, k.title, k.content_hash, k.use_when, k.tags_json, k.source_path,
+                    k.archived_at IS NULL AND EXISTS(SELECT 1 FROM knowledge_revisions r
+                        WHERE r.item_id=k.id AND r.revision=1 AND r.title=k.title AND r.content_hash=k.content_hash)
+                 FROM knowledge_items k WHERE k.id=?1",
+                [p.id],
+                |r| {
+                    Ok(Row {
+                        revision: r.get(0)?,
+                        title: r.get(1)?,
+                        hash: r.get(2)?,
+                        use_when: r.get(3)?,
+                        tags: r.get(4)?,
+                        path: r.get(5)?,
+                        editable: r.get(6)?,
+                    })
+                },
+            )
+            .optional()?)
+        })?;
+        if row.as_ref().is_some_and(|r| !r.editable) {
+            return Ok(());
+        }
+        let path = match &row {
+            Some(r) => PathBuf::from(&r.path),
+            None => self.paths.knowledge.join(format!("{}.md", p.id)),
+        };
+        let next = sha256_hex(p.body.as_bytes());
+        let on_disk = filesystem::current_hash(&path)?;
+        // yoke の外でファイルを直してあれば、上書きしない（外部での変更として取り込まれる）
+        if let (Some(r), Some(h)) = (&row, &on_disk)
+            && *h != r.hash
+            && *h != next
+        {
+            return Ok(());
+        }
+        // 使う場面とタグは、設定を一度でも変えていれば利用者のもの
+        let (use_when, tags) = match &row {
+            Some(r) if r.revision > 1 => (r.use_when.clone(), r.tags.clone()),
+            _ => (
+                Some(p.use_when.to_string()),
+                json!([knowledge_presets::TAG]).to_string(),
+            ),
+        };
+        if row.as_ref().is_some_and(|r| {
+            on_disk.as_deref() == Some(next.as_str())
+                && r.hash == next
+                && r.title == p.title
+                && r.use_when == use_when
+                && r.tags == tags
+        }) {
+            return Ok(());
+        }
+        if on_disk.as_deref() != Some(next.as_str()) {
+            let expected = on_disk.map_or(Expected::Absent, Expected::Hash);
+            filesystem::atomic_write(&path, p.body.as_bytes(), &expected).map_err(|e| match e {
+                WriteError::Conflict { current_hash } => conflict_err(current_hash),
+                WriteError::Io(e) => e.into(),
+            })?;
+        }
+        let mtime = std::fs::metadata(&path)
+            .ok()
+            .and_then(|m| filesystem::mtime_str(&m));
+        let now = now_str();
+        let fts = self.db.fts5;
+        self.db.tx(|tx| {
+            match &row {
+                None => {
+                    tx.execute(
+                        "INSERT INTO knowledge_items(id, kind, title, scope_kind, source_kind, source_path, verification_status, tags_json, content_hash, file_mtime, revision, created_at, updated_at, auto_apply, delivery, use_when)
+                         VALUES(?1,'rule',?2,'personal','managed',?3,'confirmed',?4,?5,?6,1,?7,?7,0,?8,?9)",
+                        params![p.id, p.title, path.to_string_lossy(), tags, next, mtime, now, layers::DELIVERY_ON_DEMAND, use_when],
+                    )?;
+                    tx.execute(
+                        "INSERT INTO knowledge_revisions(item_id, revision, title, body, content_hash, note, created_at) VALUES(?1,1,?2,?3,?4,?5,?6)",
+                        params![p.id, p.title, p.body, next, tr!("最初から入っているルール", "Included with yoke"), now],
+                    )?;
+                }
+                Some(r) => {
+                    tx.execute(
+                        "UPDATE knowledge_items SET title=?2, tags_json=?3, content_hash=?4, file_mtime=?5, use_when=?6, external_change=NULL, updated_at=?7 WHERE id=?1",
+                        params![p.id, p.title, tags, next, mtime, use_when, now],
+                    )?;
+                    // 版は増やさない。入れたときの文のままの版だけを置き換え、利用者が書いた版は残す
+                    tx.execute(
+                        "UPDATE knowledge_revisions SET title=?2, body=?3, content_hash=?4 WHERE item_id=?1 AND title=?5 AND content_hash=?6",
+                        params![p.id, p.title, p.body, next, r.title, r.hash],
+                    )?;
+                }
+            }
+            fts_update(tx, fts, p.id, p.title, &p.body, &tags)
+        })?;
+        // 配置してあるコピーは、編集したときと同じく古い版として扱う（配置し直すまで書き換えない）
+        if row.is_some_and(|r| r.hash != next) {
+            self.mark_deployments_outdated(p.id)?;
+        }
+        self.emit("knowledge", Some(p.id));
+        Ok(())
     }
 
     fn mark_journal(&self, id: &str, state: &str) {
