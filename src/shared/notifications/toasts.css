@@ -1,0 +1,20 @@
+.toasts {
+  position: fixed;
+  bottom: 32px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 70;
+}
+.toast {
+  background: var(--float-bg);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--accent);
+  padding: 6px 12px;
+  max-width: 380px;
+  cursor: pointer;
+}
+.toast-error {
+  border-left-color: var(--red);
+}

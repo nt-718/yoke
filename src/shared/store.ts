@@ -1,4 +1,5 @@
 // 画面ルーティングとクライアント表示状態（サーバーの状態はIPCで取得する）。
+import { useNotifications, type Toast } from "./notifications/store";
 import { create } from "zustand";
 import { recordRecent } from "./recent";
 import { openRunInWorkspace, paneNavTarget, sessionNavTarget, useWorkspace, wsApply } from "../features/workspace/store";
@@ -36,12 +37,6 @@ export interface ReturnTo {
   relaunchTaskId?: string;
   /** 寄り道の目的のCLI（設定できたら戻る案内を強調する） */
   adapter?: string;
-}
-
-export interface Toast {
-  id: number;
-  kind: "info" | "error" | "success";
-  text: string;
 }
 
 export type PaletteMode = "goto" | "command";
@@ -102,7 +97,6 @@ interface UiState {
   setSidebarWidth: (w: number) => void;
   /** 1文字のショートカット（vim風の j/k・g系・/・:・?）。キー操作の支援技術と衝突する場合は設定で切れる */
   vimKeys: boolean;
-  toasts: Toast[];
   fontScale: number;
   /** タイトルバー（題名と閉じる等のボタン）を隠しているか（DEC-20261128-hide-window-buttons。設定 windowTitleBarHidden）。隠しているときは上端の領域でウィンドウを動かす */
   titleBarHidden: boolean;
@@ -133,7 +127,6 @@ interface UiState {
   toggleSidebar: () => void;
   setVimKeys: (v: boolean) => void;
   toast: (kind: Toast["kind"], text: string) => void;
-  dismissToast: (id: number) => void;
   setFontScale: (v: number) => void;
   /** 戻り先を覚えて別画面へ移動する */
   detour: (to: Route, ret: ReturnTo) => void;
@@ -159,8 +152,6 @@ export function openNewWorkForSelected() {
   ui.openNewWork(sel && sel !== ALL_PROJECTS ? sel : null);
 }
 
-let toastSeq = 1;
-
 export const useUi = create<UiState>((set, get) => ({
   // 前回の画面から始める（DEC-20261128-stress-free-usability）
   route: readLastRoute(),
@@ -180,7 +171,7 @@ export const useUi = create<UiState>((set, get) => ({
     set({ sidebarWidth: v });
   },
   vimKeys: readFlag(VIM_KEYS_KEY, true),
-  toasts: [],
+  toast: useNotifications.getState().toast,
   fontScale: 1,
   titleBarHidden: true,
   setTitleBarHidden: (v) => set({ titleBarHidden: v }),
@@ -249,12 +240,6 @@ export const useUi = create<UiState>((set, get) => ({
     writeFlag(VIM_KEYS_KEY, v);
     set({ vimKeys: v });
   },
-  toast: (kind, text) => {
-    const id = toastSeq++;
-    set({ toasts: [...get().toasts.slice(-4), { id, kind, text }] });
-    setTimeout(() => get().dismissToast(id), kind === "error" ? 8000 : 4000);
-  },
-  dismissToast: (id) => set({ toasts: get().toasts.filter((t) => t.id !== id) }),
   setFontScale: (v) => set({ fontScale: v }),
   detour: (to, ret) => {
     set({ returnTo: ret });

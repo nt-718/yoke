@@ -3,7 +3,7 @@
 // 端末の承認画面も同時に出ていて、先に答えた方が使われる。
 import { useEffect, useRef, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
-import { useUi } from "../../shared/store";
+import { useNotifications } from "../../shared/notifications/store";
 import { Button, Markdown, Spinner } from "../../shared/ui";
 import { tr } from "../../shared/i18n";
 import { buildAnswers, emptyChoice, planHidesText, setOther, toggleOption, type Choice, type PendingApproval, type PlanMode } from "./approval";
@@ -16,7 +16,7 @@ import { buildCommentMessage } from "../comments/model";
 const GUARD_MS = 600;
 
 export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p: PendingApproval; more: number; /** 端末表示へ切り替える。スマホの画面には端末がないので渡さない（DEC-20261224-phone-remote） */ onTerminal?: () => void }) {
-  const toast = useUi((s) => s.toast);
+  const toast = useNotifications((s) => s.toast);
   const v = p.preview;
   const [ready, setReady] = useState(false);
   const [sent, setSent] = useState(p.answered);

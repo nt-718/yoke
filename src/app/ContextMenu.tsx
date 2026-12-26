@@ -7,7 +7,7 @@ import { openNewWorkForSelected, useUi } from "../shared/store";
 import { Icon } from "../shared/ui";
 import { tr } from "../shared/i18n";
 import { jumpToNextAttention, openShellFor, runWsCommand } from "../features/workspace/actions";
-import { openFilePicker } from "../features/viewer/FilePicker";
+import { openFilePicker } from "../features/viewer/filePickerStore";
 import { selectionIn } from "../features/terminal/registry";
 import { paneMenuAt, type PaneMenuItem } from "../features/workspace/paneMenu";
 import { commentMenuAction } from "../features/comments/Comments";

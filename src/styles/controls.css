@@ -1,0 +1,403 @@
+/* ---- controls ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ib-bg);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn-sm {
+  padding: 0 7px;
+  font-size: 12px;
+}
+.btn-primary {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--ib-bg);
+}
+/* 線画のアイコン（DEC-20261212-merge-status-into-input）。記号のアイコンと高さをそろえる */
+.icon-line {
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
+}
+/* アイコン＋数（pull ↓2・push ↑1 など） */
+.btn-icon-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.btn-icon {
+  justify-content: center;
+  min-width: 24px;
+  padding-inline: 4px;
+}
+.btn-ghost {
+  border-color: transparent;
+  color: var(--text-2);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--panel-2);
+  border-color: transparent;
+  color: var(--text);
+}
+.btn-danger {
+  border-color: var(--red-border);
+  color: var(--red);
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--on-accent);
+}
+.btn-amber {
+  border-color: var(--amber);
+  color: var(--amber);
+}
+.btn-amber:hover:not(:disabled) {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: var(--on-accent);
+}
+.iconbtn {
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  padding: 1px 5px;
+  min-width: 22px;
+  display: inline-grid;
+  place-items: center;
+}
+/* アイコンは等幅の記号（Icon）。幅をそろえて並びが崩れないようにする */
+.icon {
+  display: inline-block;
+  min-width: 1.2ch;
+  text-align: center;
+  line-height: 1;
+  font-weight: 400;
+  font-style: normal;
+}
+.iconbtn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.iconbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+input[type="text"],
+input[type="search"],
+input[type="number"],
+input[type="date"],
+input:not([type]),
+select,
+textarea {
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  width: 100%;
+}
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: transparent;
+  color: var(--text-3);
+  cursor: default;
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-3);
+}
+/* 日付欄のカレンダー記号は前景色に合わせて控えめにする */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8) sepia(0.2) hue-rotate(190deg);
+  opacity: 0.55;
+  cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+}
+input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 28px;
+  padding-block: 0;
+}
+input[type="search"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
+  padding-right: 22px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0h8L4 5z' fill='%23a4a4a4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+textarea {
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+input[type="checkbox"],
+input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 13px;
+  height: 13px;
+  margin: 0 2px;
+  border: 1px solid var(--text-2);
+  background: var(--field-bg);
+  flex-shrink: 0;
+  vertical-align: -2px;
+  cursor: pointer;
+}
+input[type="radio"] {
+  border-radius: 50%;
+}
+input[type="checkbox"]:checked,
+input[type="radio"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--field-bg);
+}
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.field-label {
+  color: var(--text-2);
+  font-size: 12px;
+}
+.field-hint {
+  color: var(--text-3);
+  font-size: 11.5px;
+}
+/* 補足のある言葉（ホバーで出す） */
+.has-hint {
+  border-bottom: 1px dotted var(--text-faint);
+  cursor: help;
+}
+.toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+.toggle-disabled {
+  opacity: 0.5;
+}
+/* 状態タグは [ラベル] で示す（角丸のピルにしない） */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  font-size: 11.5px;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.pill::before {
+  content: "[";
+  opacity: 0.55;
+}
+.pill::after {
+  content: "]";
+  opacity: 0.55;
+}
+.pill > .icon {
+  margin: 0 3px 0 1px;
+}
+.pill-teal {
+  color: var(--working);
+}
+.pill-amber {
+  color: var(--amber);
+}
+.pill-red {
+  color: var(--red);
+}
+.pill-info {
+  color: var(--info);
+}
+.pill-done {
+  color: var(--done);
+}
+/* 状態は丸、プロジェクトの色は四角（proj-chip）。形で見分ける */
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--text-3);
+  flex-shrink: 0;
+}
+.dot-teal {
+  background: var(--working);
+}
+.dot-amber {
+  background: var(--amber);
+}
+.dot-red {
+  background: var(--red);
+}
+.dot-info {
+  background: var(--info);
+}
+.dot-done {
+  background: var(--done);
+}
+/* 稼働中だが細かい状態が分からない：作業中の色の中抜き。終了（灰色の塗り）と見分ける（DEC-20261210-dashboard-visual-hierarchy） */
+.dot-live-unknown {
+  background: transparent;
+  border: 1.5px solid var(--working);
+  box-sizing: border-box;
+}
+.pill-live-unknown {
+  color: var(--working);
+}
+/* いまの動き（DEC-20261202-live-activity-in-overview）：動いている間は丸が脈打ち、動きが変わるたびに文がふわっと入れ替わる。考え中は文に光が流れる */
+.dot-live {
+  animation: dot-pulse 1.6s ease-out infinite;
+}
+@keyframes dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--working) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+.now-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+.now-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: now-in 0.28s ease-out;
+}
+.now-head {
+  color: var(--working);
+  font-weight: 600;
+  margin-right: 5px;
+}
+.now-detail {
+  color: var(--text-2);
+}
+.now-sec {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.now-thinking .now-head {
+  background: linear-gradient(90deg, var(--working) 0%, var(--working) 35%, var(--text-3) 50%, var(--working) 65%, var(--working) 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: now-shimmer 2.2s linear infinite;
+}
+@keyframes now-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes now-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot-live,
+  .now-text,
+  .now-thinking .now-head {
+    animation: none;
+  }
+}
+.now-cell {
+  max-width: 300px;
+}
+.work-item-line .now-line {
+  flex: 1;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+* + .tabs {
+  margin-top: 10px;
+}
+.tab {
+  background: none;
+  border: 0;
+  padding: 1px 10px;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.tab:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.tab-on,
+.tab-on:hover {
+  background: var(--text);
+  color: var(--ib-bg);
+  font-weight: 700;
+}

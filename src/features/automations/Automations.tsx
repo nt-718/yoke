@@ -6,7 +6,8 @@ import { useQuery } from "../../shared/useQuery";
 import { useUi } from "../../shared/store";
 import { useViewState } from "../../shared/drafts";
 import { askConfirm } from "../../shared/confirm";
-import { Button, Card, Empty, ErrorBox, Field, Hint, Loading, Pill, Toggle, PageHead } from "../../shared/ui";
+import { Button, Card, Empty, ErrorBox, Field, Hint, Loading, Pill, Toggle } from "../../shared/ui";
+import { PageHead } from "../../app/window/PageHead";
 import { fmtRelative, fmtTime } from "../../shared/format";
 import {
   ACTION_LABEL,

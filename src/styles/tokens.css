@@ -1,0 +1,153 @@
+/*
+ * 端末風の見た目（DEC-20261126-terminal-style-ui）。
+ * 等幅フォント・角なし・影なし・1pxの罫線・Iceberg の配色（ダーク／ライト。DEC-20261127-light-and-system-theme）。選択は反転表示、状態は [ラベル] で示す。
+ * 色だけで意味を伝えない方針（ラベル・記号を併記）は従来どおり。
+ */
+:root {
+  /* Iceberg（cocopon/iceberg.vim）のダーク配色 */
+  --ib-bg: #161821;
+  --ib-bg-deep: #0f1117;
+  --ib-line: #1e2132;
+  --ib-visual: #272c42;
+  --ib-pmenu: #3d425b;
+  --ib-fg: #c6c8d1;
+  --ib-comment: #6b7089;
+  --ib-red: #e27878;
+  --ib-orange: #e2a478;
+  --ib-green: #b4be82;
+  --ib-cyan: #89b8c2;
+  --ib-blue: #84a0c6;
+  --ib-purple: #a093c7;
+
+  --bg: var(--ib-bg);
+  --bg-deep: var(--ib-bg-deep);
+  --panel: var(--ib-bg);
+  --panel-2: var(--ib-line);
+  --border: #33384f;
+  --border-soft: var(--ib-visual);
+  --text: var(--ib-fg);
+  /* 補足文字（--text-3）も背景比4.5:1以上にする（#868da8 は #161821 に対して約5.4:1、選択行 #1e2132 でも約4.9:1）。
+     Icebergのコメント色（約3.6:1）は括弧・区切り・罫線の飾り（--text-faint）にだけ使う */
+  --text-2: #a8abbd;
+  --text-3: #868da8;
+  --text-faint: var(--ib-comment);
+  /* アクセント＝Icebergの青。作業中・主要操作・フォーカス・選択に使う */
+  --accent: var(--ib-blue);
+  --accent-dim: #252f45;
+  --on-accent: var(--ib-bg);
+  /* 承認待ち・入力待ち（変数名は歴史的にamber。色はIcebergのオレンジ） */
+  --amber: var(--ib-orange);
+  --amber-dim: #33281f;
+  --red: var(--ib-red);
+  --red-dim: #33222a;
+  /* 状態の色はアクセント（選択・操作・フォーカス）の青と分ける：作業中＝シアン、応答終了＝紫、完了＝緑 */
+  --working: var(--ib-cyan);
+  --info: var(--ib-purple);
+  --done: var(--ib-green);
+  --selection: var(--ib-pmenu);
+  --status-bg: var(--ib-line);
+  --term-bg: var(--ib-bg);
+  /* 浮く部品（ダイアログ・メニュー・通知）の背景。背景透過（DEC-20261128-color-themes-and-transparency）でも不透明のまま */
+  --float-bg: var(--ib-bg);
+  --radius: 0;
+  /* 入力欄。無効な欄（地の色のまま）と見分けられるように、地より一段ずらす */
+  --field-bg: var(--bg-deep);
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, "Hiragino Sans", "Hiragino Kaku Gothic ProN", monospace;
+  --font: var(--mono);
+  /* 部品の色（ライトでは下で置き換える） */
+  --selection-fg: #eff0f4;
+  --scroll-thumb: #2e3244;
+  --scroll-thumb-hover: #444b71;
+  --red-border: #6b3a42;
+  --diff-add-bg: #2a3027;
+  --diff-add-fg: #c0ca8e;
+  --diff-del-bg: #38262d;
+  --diff-del-fg: #ddb4ba;
+  --diff-hunk-bg: #1b2433;
+  --diff-hunk-fg: var(--ib-cyan);
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --backdrop-soft: rgba(0, 0, 0, 0.35);
+  /* プロジェクトの識別色（Icebergの青・シアン・紫・緑とその明るい色。オレンジ・赤は対応待ち・失敗に使うため除く） */
+  --proj-0: #84a0c6;
+  --proj-1: #89b8c2;
+  --proj-2: #a093c7;
+  --proj-3: #b4be82;
+  --proj-4: #91acd1;
+  --proj-5: #95c4ce;
+  --proj-6: #ada0d3;
+  --proj-7: #c0ca8e;
+  /* 左上のペンギン（DEC-20261202-penguin-status-icon）。体と荷物は配色テーマごとに palette.ts で置き換える */
+  --ms-coat: #6b78a6;
+  --ms-coat-dark: #525d87;
+  --ms-load: #89b8c2;
+  --ms-load-dark: #5f8f9a;
+  --ms-belly: #e3e5ec;
+  --ms-ink: #11131b;
+  --ms-beak: #dcc377;
+  --ms-sled: #9c7d60;
+  --ms-sled-dark: #735a44;
+  --ms-ground: var(--ib-pmenu);
+  color-scheme: dark;
+}
+
+/*
+ * ライト（DEC-20261127-light-and-system-theme）。Iceberg（cocopon/iceberg.vim）のライト配色を基に、文字に使う色は背景比4.5:1以上へ濃くする
+ * （補足文字 #52586f は背景 #e8e9ec に約5.8:1、サイドメニュー #e0e2e9 に約5.4:1、選択行 #d8dbe3 に約5.1:1。
+ *  状態の色も背景に約5.5〜6.2:1）。Icebergのコメント色 #8389a3 は飾り（--text-faint）にだけ使う。
+ */
+:root[data-theme="light"] {
+  --field-bg: color-mix(in srgb, var(--bg) 35%, #fff);
+  --ib-bg: #e8e9ec;
+  --ib-bg-deep: #e0e2e9;
+  --ib-line: #d8dbe3;
+  --ib-visual: #c9cdd7;
+  --ib-pmenu: #b9c2d6;
+  --ib-fg: #33374c;
+  --ib-comment: #8389a3;
+  --ib-red: #a33258;
+  --ib-orange: #8c4a1e;
+  --ib-green: #43632a;
+  --ib-cyan: #245f7c;
+  --ib-blue: #2d539e;
+  --ib-purple: #5f43a0;
+  --border: #b8bdcb;
+  --text-2: #454a62;
+  --text-3: #52586f;
+  --accent-dim: #d3dbec;
+  --on-accent: #eef0f4;
+  --amber-dim: #f0e2d6;
+  --red-dim: #f1dbe3;
+  --selection-fg: #262a3f;
+  --scroll-thumb: #c4c8d4;
+  --scroll-thumb-hover: #a9afc2;
+  --red-border: #d9a3b6;
+  --diff-add-bg: #dce8cf;
+  --diff-add-fg: #3d5a22;
+  --diff-del-bg: #f2d9e1;
+  --diff-del-fg: #8f2a4d;
+  --diff-hunk-bg: #d6deef;
+  --diff-hunk-fg: #245f7c;
+  --backdrop: rgba(51, 55, 76, 0.35);
+  --backdrop-soft: rgba(51, 55, 76, 0.2);
+  --bar-cache-read: #8ea0c4;
+  --bar-cache-write: #c99a77;
+  --proj-0: #2d539e;
+  --proj-1: #245f7c;
+  --proj-2: #5f43a0;
+  --proj-3: #43632a;
+  --proj-4: #5a78b8;
+  --proj-5: #3f83a6;
+  --proj-6: #7d66b8;
+  --proj-7: #668e3d;
+  --ms-coat: #44507a;
+  --ms-coat-dark: #333d61;
+  --ms-load: #3f83a6;
+  --ms-load-dark: #245f7c;
+  --ms-belly: #f7f8fb;
+  --ms-ink: #1c2033;
+  --ms-beak: #c9a227;
+  --ms-sled: #8d6b4c;
+  --ms-sled-dark: #6d5038;
+  --ms-ground: var(--border);
+  color-scheme: light;
+}

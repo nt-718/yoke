@@ -4,6 +4,7 @@
 // - シェル・エディタのペインは開くだけ（DEC-20261129-assistant-open-and-read。セッションからは確認の後に届く）
 import { call, errorMessage } from "../../shared/ipc";
 import { useDrafts } from "../../shared/drafts";
+import { useNotifications } from "../../shared/notifications/store";
 import { useUi } from "../../shared/store";
 import { openEditorPane, openFileInEditorPane, openFileView, openShellPane, openViewInWorkspace } from "../workspace/actions";
 import * as L from "../workspace/layout";
@@ -165,7 +166,7 @@ export function applyScreen(a: Exclude<ScreenAction, OpenAction>, by: string): s
  */
 let lastNotice: string | null = null;
 function notify(text: string | null) {
-  const ui = useUi.getState();
+  const ui = useNotifications.getState();
   ui.toasts.filter((t) => t.text === lastNotice).forEach((t) => ui.dismissToast(t.id));
   lastNotice = text;
   if (text) ui.toast("info", text);

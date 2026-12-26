@@ -1,0 +1,394 @@
+/* 承認・質問への回答（DEC-20261130-chat-approvals-questions）。中身は省略せず、長いときは中でスクロールする */
+.approval-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--amber);
+  background: var(--amber-dim);
+  padding: 6px 12px 8px;
+  font-size: 12px;
+  min-height: 0;
+  max-height: 60%;
+}
+.approval-card-head,
+.approval-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.approval-path {
+  overflow-wrap: anywhere;
+}
+.approval-card-body {
+  overflow: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.approval-card-body .tool-io {
+  margin: 0;
+  max-height: none;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg-deep);
+  flex-shrink: 0;
+}
+.approval-card-body .tool-diff {
+  max-height: none;
+  overflow: visible;
+  background: var(--bg-deep);
+  flex-shrink: 0;
+}
+.approval-card-body .tool-diff .dl {
+  grid-template-columns: 1fr;
+}
+.approval-card-body .tool-diff .dl .dt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.approval-fields {
+  margin: 0;
+}
+.approval-fields > div {
+  display: flex;
+  gap: 8px;
+}
+.approval-fields dt {
+  color: var(--text-2);
+  flex-shrink: 0;
+}
+.approval-fields dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.approval-q {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.approval-q legend {
+  padding: 0;
+  margin-bottom: 4px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.approval-opt {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.approval-opt.on {
+  background: var(--bg-deep);
+}
+.approval-opt-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* 計画の承認（DEC-20261202-plan-approval-in-chat）：整えた表示。長いときはカードの中でスクロールする */
+.approval-plan {
+  background: var(--bg-deep);
+  padding: 6px 10px;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+.approval-plan .md > :first-child {
+  margin-top: 0;
+}
+.approval-plan .md > :last-child {
+  margin-bottom: 0;
+}
+.approval-other,
+.approval-reason {
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+/* 入力欄（DEC-20261130-rounded-chat-input）：角丸の枠に、添えるもの・入力・操作の行（左に＋、右にモデルと送信）をまとめる。
+   端末風（DEC-20261126-terminal-style-ui）の例外で、ここだけ角丸と丸いボタンにする */
+.composer-box {
+  position: relative;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--bg-deep);
+}
+.composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.composer:focus-within {
+  border-color: var(--text-3);
+}
+/* 入力欄の中の添付（DEC-20261128-chat-image-input） */
+.composer-atts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 4px 2px 0;
+}
+.att-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 260px;
+  padding: 2px 2px 2px 2px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  font-size: 12px;
+}
+/* 角丸の入力欄の中では、添付と「画面を添える」も角を丸めて揃える（DEC-20261130-rounded-chat-input） */
+.composer .att-chip,
+.composer .ctx-add {
+  border-radius: 8px;
+}
+.composer .att-chip img,
+.composer .att-noimg {
+  border-radius: 6px;
+}
+.att-chip img,
+.att-noimg {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.att-noimg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-3);
+  font-size: 10px;
+  background: var(--bg-deep);
+}
+.att-name {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.att-size {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+/* スラッシュコマンドの候補（DEC-20261128-chat-slash-commands）：入力欄の上に重ねる */
+.slash-pop {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(100% + 2px);
+  max-height: min(320px, 50vh);
+  overflow: auto;
+  background: var(--float-bg);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px var(--backdrop-soft);
+  padding: 4px 0;
+  z-index: 20;
+  font-family: var(--mono);
+  font-size: 12.5px;
+}
+.slash-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 10px;
+  cursor: pointer;
+  min-width: 0;
+}
+.slash-item.on {
+  background: var(--panel-2);
+}
+.slash-name {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.slash-hint {
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+.slash-desc {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--text-2);
+}
+.slash-tag {
+  flex-shrink: 0;
+  color: var(--amber);
+  font-size: 11px;
+}
+.slash-tag::before {
+  content: "[";
+}
+.slash-tag::after {
+  content: "]";
+}
+.slash-src {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: 11px;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slash-note {
+  padding: 4px 10px;
+  color: var(--text-3);
+}
+.slash-foot {
+  border-top: 1px solid var(--border-soft);
+  margin-top: 4px;
+  padding: 4px 10px 2px;
+  color: var(--text-3);
+  font-size: 11px;
+}
+.composer textarea {
+  width: 100%;
+  resize: none;
+  min-height: 24px;
+  max-height: 200px;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px 2px 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.composer textarea:focus-visible {
+  border: 0;
+}
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-left: -6px;
+}
+.composer-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.composer-add:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.composer-model {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+  font-size: 12px;
+}
+/* セッションの下の帯をまとめた左側（切替・状態・経過。DEC-20261212-merge-status-into-input） */
+/* 縮めない：狭いときはモデル・権限モードの選択が先に縮み、項目は下の @container で隠す */
+.composer-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.composer-lead .sb {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+}
+/* 中断：送信と同じ丸。塗らずに枠だけにして、送信と見分ける */
+.send-btn.send-stop {
+  background: none;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1.5px var(--text-2);
+}
+.send-btn.send-stop:hover:not(:disabled) {
+  opacity: 1;
+  background: var(--panel-2);
+}
+/* 狭いペインでは経過、さらに狭いと状態の文字を隠す（点は残す。文字はホバーで出る） */
+@container (max-width: 560px) {
+  .composer-lead .cb-opt {
+    display: none;
+  }
+}
+@container (max-width: 440px) {
+  .composer-lead .sb-label {
+    display: none;
+  }
+}
+/* モデル・権限モードの切り替え（入力欄の下） */
+.composer-select {
+  min-width: 0;
+  max-width: 12em;
+  padding: 1px 22px 1px 4px;
+  font-size: 12px;
+  color: var(--text-3);
+  background-color: transparent;
+  border-color: transparent;
+  /* 選んでいる値の幅にする（いちばん長い選択肢の幅を取ると、狭いペインで値が切れる）。使えない WebKit では従来の幅 */
+  width: auto;
+  field-sizing: content;
+}
+.composer-select:hover:not(:disabled),
+.composer-select:focus-visible {
+  color: var(--text);
+  border-color: var(--border);
+}
+/* 狭いペインでは▾の分も値に使う */
+@container (max-width: 440px) {
+  .composer-select {
+    padding-right: 4px;
+    background-image: none;
+  }
+}
+/* 送信：前景色で塗った丸に↑。押せないときは沈ませる */
+.send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+}
+.send-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+.send-btn:disabled {
+  background: var(--panel-2);
+  color: var(--text-faint);
+  cursor: default;
+}
+.composer-add:focus-visible,
+.send-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

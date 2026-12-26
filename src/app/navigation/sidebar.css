@@ -1,0 +1,422 @@
+/* ---- layout ---- */
+:root {
+  /* アイコン16px＋左右14px＋罫線1px。開いているときのアイコンと左右の位置が揃う */
+  --rail-w: 45px;
+}
+/* エディタ風の骨組み（DEC-20261126-editor-style-controls）：エクスプローラー＋本体、最下段にステータスライン */
+.app {
+  display: grid;
+  grid-template-columns: var(--nav-w, 236px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.app.no-sidebar {
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+}
+/* タブの別ウィンドウ（DEC-20261218-tab-windows）：サイドメニューもステータス行もなく、タブとペインだけ */
+.app.app-detached {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+/* サイドメニューを隠しているときに残す細い列（DEC-20261129-side-menu-collapsed-icons）。トグルと画面のアイコンを、開いているときと同じ位置に置く */
+.nav-rail {
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  z-index: 6; /* ツールチップを本体の上に出す */
+}
+.nav-rail .sidebar-toggle {
+  height: 34px;
+  width: 100%;
+  border-bottom: 1px solid var(--border-soft);
+}
+.nav-rail .nav-main {
+  border-bottom: 0;
+}
+.nav-rail button {
+  position: relative;
+}
+.rail-new {
+  height: 34px;
+  flex-shrink: 0;
+  border: 0;
+  border-top: 1px solid var(--border-soft);
+  background: none;
+  color: var(--text-2);
+  font-size: 16px;
+  cursor: pointer;
+}
+.rail-new:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+/* 未保存の印（アイコンの右上の角） */
+.rail-dot {
+  position: absolute;
+  background: var(--amber);
+  top: 5px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+}
+/* 名前のないアイコンなので、待たずに右へ名前とキーを出す（既定の title は出るまでが遅い） */
+.nav-rail [data-tip]:hover::after,
+.nav-rail [data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: calc(100% + 6px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  background: var(--float-bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: pre;
+  pointer-events: none;
+}
+.nav {
+  background: var(--bg-deep);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+/* 右端のつかみ（6px。罫線の上に重ねる） */
+.nav-resizer {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.nav-resizer:hover,
+.nav-resizer:focus-visible,
+body.resizing-col .nav-resizer {
+  background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+  outline: none;
+}
+/* 画面のアイコン（DEC-20261127-side-menu-icons） */
+.nav-icon {
+  flex-shrink: 0;
+  color: var(--text-3);
+}
+.nav-item:hover .nav-icon {
+  color: var(--text-2);
+}
+.nav-item.on .nav-icon {
+  color: var(--on-accent);
+}
+.sidebar-toggle {
+  flex-shrink: 0;
+}
+/* 戻る・進む（ブランド欄の右端。サイドメニューを隠しているときは細い列のトグルの下） */
+.backfwd {
+  display: flex;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.backfwd .iconbtn {
+  width: 24px;
+  height: 24px;
+  color: var(--text-2);
+}
+.backfwd .iconbtn:hover:not(:disabled) {
+  color: var(--text);
+}
+.backfwd .iconbtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.backfwd-rail {
+  margin: 0;
+  justify-content: center;
+  border-bottom: 1px solid var(--border-soft);
+}
+.backfwd-rail .iconbtn {
+  width: 50%;
+  height: 26px;
+}
+.brand .sidebar-toggle {
+  margin: 0 0 0 -14px;
+  height: 34px;
+  width: 44px;
+}
+.sidebar-toggle .nav-icon {
+  color: var(--text-2);
+}
+.sidebar-toggle:hover .nav-icon {
+  color: var(--text);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+/* 左上のペンギン（DEC-20261202-penguin-status-icon）。1ドット＝1.5px（Retinaで3物理px）。下端を揃え、半端な位置に置かない */
+.mascot {
+  align-self: flex-end;
+  flex-shrink: 0;
+  line-height: 0;
+  margin-bottom: 2px;
+}
+.nav-items {
+  padding: 0 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+/* 画面の一覧（見出しなし）。下の節（プロジェクト・作業セッション）と罫線で分ける */
+.nav-main {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 2px;
+}
+/* エクスプローラーの節（折りたためる見出し） */
+.nav-section {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font-size: 11px;
+  padding: 7px 10px 3px;
+  text-align: left;
+  cursor: pointer;
+}
+.nav-section:hover {
+  color: var(--text);
+}
+/* 対応待ちの節（DEC-20261223-group-sidebar-sessions）：見出しと件数だけアンバー */
+.nav-section-attn,
+.nav-section-attn .nav-count {
+  color: var(--amber);
+}
+.nav-caret {
+  width: 1ch;
+  color: var(--text-faint);
+}
+.nav-count {
+  color: var(--text-faint);
+}
+.nav-project {
+  padding: 6px 10px 0;
+}
+.nav-empty {
+  padding: 2px 14px 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* 高さを決めておき、閉じてアイコンだけにしても上下の位置を変えない */
+  height: 28px;
+  flex-shrink: 0;
+  padding: 0 14px;
+  border-radius: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: var(--text-2);
+  cursor: pointer;
+}
+.nav-item:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.nav-item.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.nav-item.on .pill,
+.nav-item.on .pill::before,
+.nav-item.on .pill::after,
+.nav-item.on .badge {
+  color: var(--on-accent);
+}
+.nav-item .badge {
+  margin-left: auto;
+}
+.nav-sub {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0 8px;
+}
+.nav-project select {
+  width: 100%;
+}
+.work-item {
+  border: 0;
+  border-left: 2px solid transparent;
+  padding: 5px 10px 5px 12px;
+  background: none;
+  cursor: pointer;
+}
+.work-item:hover {
+  background: var(--panel-2);
+}
+.work-item.on {
+  border-left-color: var(--accent);
+  background: var(--panel-2);
+}
+.work-item-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  margin-bottom: 1px;
+}
+/* 行の見出し：名前と★（DEC-20261205-favorite-tasks） */
+.work-item-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.work-item-head .work-item-title {
+  flex: 1;
+  min-width: 0;
+}
+/* お気に入りの切り替え（DEC-20261205-favorite-tasks）。記号は CSS で描く（行の文字に混ぜない）。付いていないものはホバー・フォーカスのときだけ出す */
+.fav-toggle {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fav-toggle::before {
+  content: "☆";
+}
+.fav-toggle.on {
+  opacity: 1;
+  color: var(--amber);
+}
+.fav-toggle.on::before,
+.fav-mark::before {
+  content: "★";
+}
+.work-item:hover .fav-toggle,
+.fav-toggle:focus-visible,
+.fav-toggle-md {
+  opacity: 1;
+}
+.fav-toggle:hover {
+  color: var(--amber);
+}
+.fav-toggle-md {
+  width: 26px;
+  height: 26px;
+  font-size: 16px;
+  line-height: 26px;
+}
+.fav-mark {
+  color: var(--amber);
+  margin-right: 4px;
+}
+.work-item-line {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.glyph {
+  color: var(--text-3);
+  width: 1.2ch;
+  flex-shrink: 0;
+  text-align: center;
+}
+.nav-foot {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border-soft);
+}
+.nav-foot .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* ページのペイン（DEC-20261203-pages-in-tabs）：ページ（.content / .content-full）をペインの中でそのまま描く */
+.page-pane-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.content {
+  flex: 1;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 14px 10px 28px 18px;
+  min-height: 0;
+}
+.content-full {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  margin-bottom: 14px;
+}
+/* タブのある画面：タブの並びの右に、その画面の操作を置く */
+.page-head > .tabs {
+  flex: 1;
+  margin: 0;
+}
+.page-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin: -8px 0 12px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.page-head h1 {
+  flex: 1;
+}
+.page-head > h1.sr-only + * {
+  margin-left: auto;
+}
+.page-head h1::before {
+  content: "# ";
+  color: var(--accent);
+}

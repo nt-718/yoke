@@ -2,7 +2,7 @@
 import { call, errorMessage } from "../../shared/ipc";
 import { useUi } from "../../shared/store";
 import * as L from "./layout";
-import { openFilePicker } from "../viewer/FilePicker";
+import { openFilePicker } from "../viewer/filePickerStore";
 import { baseName } from "../viewer/model";
 import { useDrafts } from "../../shared/drafts";
 import * as reg from "../terminal/registry";

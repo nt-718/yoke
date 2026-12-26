@@ -1,13 +1,12 @@
 // 共通UI部品。色だけで意味を伝えず、ラベルとアイコンを併用する。
 import { labels, tr } from "./i18n";
 import { Children, createContext, isValidElement, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { call, errorMessage, IpcError } from "./ipc";
 import { fmtNum, QUALITY } from "./format";
 import { frontMatterRows, splitFrontMatter } from "./frontMatter";
-import { useDragRegion, useUi } from "./store";
+import { useNotifications } from "./notifications/store";
 import { isImeComposing } from "./ime";
 import { remarkFoldSections } from "./mdFold";
 import { cycleIndex } from "./hints";
@@ -143,24 +142,6 @@ type BtnProps = {
 
 /** 非同期のonClickを待ち、二重実行を防ぐボタン。
  * 端末風の見た目のため、文字のあるボタンにはアイコンを描かない（アイコンだけのボタンは描く）。 */
-/**
- * ページの見出し行の置き場所（DEC-20261204-single-header-row）。ペインで描くページは、見出し行をペインの見出し行へ描いて1行にまとめる。
- * undefined はペインの外（自分で行を描く）、null は置き場所の準備中（何も描かない）。
- */
-export const PageHeadSlot = createContext<HTMLElement | null | undefined>(undefined);
-
-/** 画面の見出し行（ボタン・絞り込み）。タイトルバーを隠しているときは空いた部分でウィンドウを動かせる（DEC-20261128-hide-window-buttons） */
-export function PageHead({ children }: { children: ReactNode }) {
-  const slot = useContext(PageHeadSlot);
-  const drag = useDragRegion();
-  if (slot !== undefined) return slot ? createPortal(children, slot) : null;
-  return (
-    <div className="page-head" {...drag}>
-      {children}
-    </div>
-  );
-}
-
 export function Button({ children, onClick, variant = "secondary", size = "md", icon, disabled, title, type = "button", busyLabel }: BtnProps) {
   const [busy, setBusy] = useState(false);
   return (
@@ -520,7 +501,7 @@ function Fold({ children }: { children?: ReactNode }) {
  * 記号は CSS で描き、本文の文字に混ぜない（⌘F の検索・コメントの選択・選んでコピーした文に入らないように）。
  */
 export function CopyButton({ text, label, action }: { text: () => string; label?: string; action?: boolean }) {
-  const toast = useUi((s) => s.toast);
+  const toast = useNotifications((s) => s.toast);
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!done) return;

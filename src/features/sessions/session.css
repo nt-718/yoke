@@ -1,0 +1,43 @@
+/* ---- session ---- */
+.session {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  flex: 1;
+  min-height: 0;
+}
+.session.collapsed {
+  grid-template-columns: minmax(0, 1fr) 0;
+}
+.session-center {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+}
+.session-head {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 起動ダイアログ：最初のメッセージとして送る依頼文 */
+.launch-prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.launch-prompt textarea {
+  width: 100%;
+}
+.prompt-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 7.5em;
+  overflow: auto;
+  border-left: 2px solid var(--border);
+  padding: 2px 8px;
+  color: var(--text-2);
+}

@@ -1,4 +1,5 @@
-import { Icon, PageHeadSlot } from "../../shared/ui";
+import { Icon } from "../../shared/ui";
+import { PageHeadSlot } from "../../app/window/PageHead";
 import { projectColor } from "../../shared/format";
 import { TaskDetail } from "../projects/TaskDetail";
 import { ChangesPanel } from "../sessions/ChangesPanel";

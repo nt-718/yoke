@@ -1,0 +1,123 @@
+/* ---- エディタ風の操作（DEC-20261126-editor-style-controls） ---- */
+/* キーボードのカーソル行（vim の cursorline）。選択中（.on）の左線と区別するため、背景と点線で示す */
+.nav-section:focus,
+.nav-item:focus,
+.work-item:focus,
+.list-item:focus,
+.file:focus,
+.picker-item:focus,
+tr.click:focus {
+  outline: none;
+}
+.nav-section:focus,
+.nav-item:focus:not(.on),
+.work-item:focus,
+.list-item:focus,
+.file:focus,
+.picker-item:focus {
+  background: var(--ib-visual);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+/* 表の行は、行全体を1つの枠で囲む（セルごとの枠にしない） */
+tr.click:focus > td {
+  background: var(--ib-visual);
+  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+tr.click:focus > td:first-child {
+  box-shadow: inset 1px 0 0 var(--accent), inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+tr.click:focus > td:last-child {
+  box-shadow: inset -1px 0 0 var(--accent), inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+.nav-item.on:focus {
+  box-shadow: inset 0 0 0 1px var(--on-accent);
+}
+
+/* ステータスライン（左に稼働数・対応待ち、右に入力途中のキーとアシスタント） */
+.statusline {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: stretch;
+  height: 22px;
+  background: var(--bg-deep);
+  border-top: 1px solid var(--border);
+  color: var(--text-2);
+  font-size: 11.5px;
+  line-height: 21px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sl-demo {
+  padding: 0 10px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--amber);
+}
+.sl-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-right: 1px solid var(--border-soft);
+  background: none;
+  color: inherit;
+  padding: 0 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.spacer + .sl-showcmd + .sl-item,
+.spacer + .sl-item,
+.sl-item + .sl-item:last-child {
+  border-left: 1px solid var(--border-soft);
+}
+.sl-item:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+.sl-attn,
+.sl-attn:hover {
+  background: var(--amber);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.sl-showcmd {
+  padding: 0 10px;
+  color: var(--text);
+}
+/* いまの場所（DEC-20261205-show-branch-and-folder）。長いときはブランチより先にプロジェクト・作業フォルダを縮める */
+.sl-place {
+  min-width: 0;
+  max-width: 55%;
+  flex-shrink: 1;
+}
+.sl-place-name {
+  min-width: 32px;
+  flex-shrink: 3;
+}
+.sl-place-branch {
+  min-width: 48px;
+  font-family: var(--mono);
+}
+.statusline kbd {
+  background: none;
+  padding: 0;
+  color: var(--text-3);
+}
+
+/* キー一覧 */
+.keyhelp {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+}
+.keyhelp-group h3 {
+  margin-bottom: 4px;
+}
+.keyhelp-group h3::before {
+  content: "# ";
+  color: var(--accent);
+}
+.keyhelp-keys {
+  white-space: nowrap;
+  width: 1%;
+}

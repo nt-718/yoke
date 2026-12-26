@@ -1,3 +1,4 @@
+import { useNotifications } from "../shared/notifications/store";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { openNewWorkForSelected, useDragRegion, useUi, type PaletteMode, type Route } from "../shared/store";
@@ -105,7 +106,8 @@ function overlayOpen(): boolean {
 }
 
 export function App() {
-  const { navigate, setMode, paletteOpen, paletteMode, setPalette, helpOpen, setHelp, sidebarOpen, sidebarWidth, toasts, dismissToast, toast, newWork, closeNewWork } = useUi();
+  const { navigate, setMode, paletteOpen, paletteMode, setPalette, helpOpen, setHelp, sidebarOpen, sidebarWidth, toast, newWork, closeNewWork } = useUi();
+  const { toasts, dismissToast } = useNotifications();
   const [quitBlockers, setQuitBlockers] = useState<QuitBlocker[] | null>(null);
   const [showcmd, setShowcmd] = useState("");
   const unsaved = useUnsaved();

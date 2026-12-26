@@ -1,0 +1,34 @@
+.term-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--term-bg);
+}
+.term-host {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 4px 4px 10px;
+}
+.term-host-inner {
+  width: 100%;
+  height: 100%;
+}
+/* 背景透過（DEC-20261128-color-themes-and-transparency）：xterm.css が端末の下地を黒で塗るので、透過中は透明にする（端末の背景色はxtermがテーマから塗る） */
+:root[data-transparent] .xterm .xterm-viewport {
+  background-color: transparent;
+}
+.term-banner {
+  background: var(--amber-dim);
+  color: var(--amber);
+  padding: 4px 12px;
+  font-size: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.term-banner-muted {
+  background: var(--panel-2);
+  color: var(--text-2);
+}

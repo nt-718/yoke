@@ -7,7 +7,8 @@ import { useUi } from "../../shared/store";
 import { askDiscard } from "../../shared/confirm";
 import { useDrafts, useViewState } from "../../shared/drafts";
 import { AVAIL_TONE, availSummary } from "./availability";
-import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, PageHead, Pill, Tabs } from "../../shared/ui";
+import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs } from "../../shared/ui";
+import { PageHead } from "../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, fmtRelative, fmtTime, shortHash } from "../../shared/format";
 import { fileKindOf } from "../viewer/model";
 

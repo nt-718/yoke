@@ -1,0 +1,151 @@
+/* ---- Git操作（DEC-20261127-git-in-app） ---- */
+.gitbar {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  margin: 6px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--panel);
+}
+/* 狭い右パネルでは操作を次の行に送り、ブランチ名を省略しない */
+.gitbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.gitbar-row > .btn,
+.gitbar-row > .iconbtn {
+  flex-shrink: 0;
+}
+.gitbar-sync {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 3;
+}
+.gitbar-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 56px;
+  flex: 0 1 auto;
+  max-width: 260px;
+  border: 1px solid var(--border);
+  background: none;
+  color: var(--text);
+  padding: 1px 6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.gitbar-branch:hover,
+.gitbar-branch:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+.gitbar-commit textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.gitbar-error {
+  margin: 0;
+  padding: 6px 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 180px;
+  overflow: auto;
+  color: var(--red);
+  background: var(--red-dim);
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius);
+}
+.gitbar-running {
+  color: var(--text-2);
+}
+.gitbar-stash summary {
+  cursor: pointer;
+  color: var(--text-2);
+}
+.gitbar-stash-row {
+  gap: 6px;
+  padding: 2px 0;
+}
+.gitlog {
+  max-height: 260px;
+  overflow: auto;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 4px;
+}
+.gitlog-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 1px 0;
+  min-width: 0;
+}
+.branch-list {
+  max-height: 320px;
+  overflow: auto;
+  margin: 4px 0 8px;
+}
+.filelist-actions {
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+.file-act {
+  padding: 0 4px;
+  min-width: 18px;
+  font-family: var(--mono);
+  opacity: 0;
+}
+/* 行のボタン（表示・エディタで開くも）はホバー・選択中・キーボードのフォーカスのときだけ出す（DEC-20261205-right-panel-and-changes-pane） */
+.file .file-open {
+  opacity: 0;
+}
+.file:hover .file-act,
+.file.on .file-act,
+.file-act:focus-visible,
+.file:hover .file-open,
+.file.on .file-open,
+.file:focus-within .file-act,
+.file:focus-within .file-open,
+.file-open:focus-visible {
+  opacity: 1;
+}
+.dl:has(.dl-tools) {
+  grid-template-columns: 42px 42px 1fr auto;
+}
+.dl-tools {
+  user-select: none;
+  display: inline-flex;
+  gap: 4px;
+  padding: 0 4px;
+  white-space: nowrap;
+  font-family: var(--font);
+}
+.hunk-btn {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text-2);
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.hunk-btn:hover,
+.hunk-btn:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+.hunk-btn-danger:hover {
+  color: var(--red);
+  border-color: var(--red-border);
+}

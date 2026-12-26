@@ -1,0 +1,202 @@
+.approval {
+  margin: 8px 12px;
+  border: 1px solid var(--amber);
+  background: var(--amber-dim);
+  padding: 8px 12px;
+}
+.approval-title {
+  color: var(--amber);
+  font-weight: 700;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.approval-cmd {
+  font-family: var(--mono);
+  background: var(--term-bg);
+  border: 1px solid var(--border);
+  padding: 4px 8px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+/* tmux/vimのステータスライン風 */
+.statusbar {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 2px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--status-bg);
+  color: var(--text-2);
+  font-size: 11.5px;
+  flex-wrap: wrap;
+}
+.statusbar .sb {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+/* 会話の量が目安を超えた（DEC-20261205-context-gauge-warning） */
+.statusbar .ctx-warn {
+  color: var(--amber);
+}
+.statusbar .ctx-high {
+  color: var(--red);
+}
+.statusbar .sb-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+/* 引き継ぎメモ（DEC-20261205-continue-in-new-session） */
+.handoff-text {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  width: 100%;
+}
+.side {
+  overflow: auto;
+  min-width: 0;
+  padding: 8px 12px;
+}
+.filelist {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-bottom: 10px;
+}
+.file {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 8px;
+  cursor: pointer;
+  border: 0;
+  border-left: 2px solid transparent;
+}
+.file:hover {
+  background: var(--panel-2);
+}
+.file.on {
+  border-left-color: var(--accent);
+  background: var(--panel-2);
+}
+.file-tag {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 3px;
+  background: none;
+  color: var(--amber);
+  cursor: pointer;
+}
+.file-tag:hover {
+  background: var(--panel-2);
+}
+.file-tag-u {
+  color: var(--info);
+}
+.file-tag-s {
+  color: var(--done);
+}
+/* 活動履歴（DEC-20261126-activity-history-per-request）：依頼ごとのまとまり。新しい依頼を上に、各依頼の中は時刻順 */
+.act {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.act-turn {
+  border-left: 2px solid var(--border);
+  padding: 2px 0 2px 8px;
+}
+.act-turn[open] {
+  border-left-color: var(--accent);
+}
+.act-turn > summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  list-style: none;
+}
+.act-turn > summary::-webkit-details-marker {
+  display: none;
+}
+.act-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.act-time {
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.act-prompt {
+  color: var(--text);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.act-sum {
+  color: var(--text-3);
+}
+.act-steps {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.act-step {
+  display: grid;
+  grid-template-columns: 40px auto minmax(0, 1fr);
+  column-gap: 6px;
+  align-items: baseline;
+}
+.act-tool {
+  color: var(--working);
+}
+.act-title {
+  color: var(--text-2);
+}
+/* 拒否されたツールは実行されていない */
+.act-step.is-rejected .act-title {
+  color: var(--text-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--text-faint);
+}
+.act-meta {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.act-note {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+.act-note-text {
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.act-note.tone-warn .act-note-text {
+  color: var(--amber);
+}
+.act-note.tone-error .act-note-text {
+  color: var(--red);
+}
+.act-reply {
+  color: var(--text-2);
+  padding-left: 46px;
+  overflow-wrap: anywhere;
+}
+.act-before {
+  margin-top: 0;
+}

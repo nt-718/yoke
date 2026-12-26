@@ -1,0 +1,166 @@
+/* ---- サブエージェント・スキル・裏の作業（DEC-20261210-show-subagents-and-background） ---- */
+.agent-mark-running {
+  color: var(--working);
+}
+.agent-mark-done {
+  color: var(--done);
+}
+.agent-mark-failed {
+  color: var(--red);
+}
+.agent-mark-stopped,
+.agent-mark-unknown {
+  color: var(--text-3);
+}
+.agent-running {
+  border-color: color-mix(in srgb, var(--working) 45%, var(--border-soft));
+}
+.agent-chip,
+.skill-chip,
+.cmd-chip {
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.agent-chip {
+  color: var(--accent);
+}
+.skill-chip {
+  color: var(--info);
+}
+.cmd-chip {
+  color: var(--text-3);
+}
+.agent-bg {
+  flex-shrink: 0;
+  border: 1px dashed var(--border);
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.agent-bg-live {
+  color: var(--working);
+  border-color: color-mix(in srgb, var(--working) 50%, var(--border));
+}
+/* サイドメニューの動いているものの数（DEC-20261212-background-work-wording） */
+.busy-counts {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+.busy-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--working);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.busy-count .icon-background {
+  animation: busy-spin 2.4s linear infinite;
+}
+@keyframes busy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .busy-count .icon-background {
+    animation: none;
+  }
+}
+.agent-meta {
+  flex-shrink: 0;
+  color: var(--text-3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.agent-now {
+  padding: 0 8px 3px 26px;
+  font-size: 12px;
+  color: var(--working);
+  min-width: 0;
+}
+.agent-label {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-bottom: 2px;
+}
+.agent-facts {
+  overflow-wrap: anywhere;
+}
+.agent-log-toggle {
+  align-self: flex-start;
+  font-size: 12px;
+}
+.agent-log {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 2px solid var(--border);
+  padding: 2px 0 2px 10px;
+  margin-top: 2px;
+}
+.skill-head {
+  cursor: default;
+}
+.skill-name {
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.chat-cmd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  min-width: 0;
+}
+.agent-tray {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.agent-tray-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.agent-tray-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  padding: 1px 0;
+}
+.agent-tray-row:hover {
+  background: var(--panel-2);
+}
+.agent-tray-arrow {
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+.agent-tray-desc {
+  color: var(--text-2);
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 45%;
+}
+.act-agents {
+  margin-bottom: 12px;
+}

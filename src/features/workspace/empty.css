@@ -1,0 +1,63 @@
+/* 空のワークスペース：稼働中のセッションをカードで並べる */
+.ws-empty-head {
+  margin: 4px 0 8px;
+}
+.run-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+}
+.run-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 9px 12px 10px;
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--working);
+  background: none;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.run-card:hover,
+.run-card:focus-visible {
+  background: var(--panel-2);
+}
+.run-card-attn {
+  border-color: transparent;
+  border-left-color: var(--amber);
+  background: var(--amber-dim);
+}
+.run-card-attn:hover,
+.run-card-attn:focus-visible {
+  background: color-mix(in srgb, var(--amber-dim) 80%, var(--amber));
+}
+.run-card-state,
+.run-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-2);
+}
+.run-card-title {
+  font-size: 13.5px;
+}
+.run-card-now {
+  min-height: 1.5em;
+  overflow: hidden;
+}
+.run-card-cta {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--amber);
+  font-weight: 700;
+}
+.ws-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 14px;
+}

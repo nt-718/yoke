@@ -4,7 +4,7 @@ import { tr } from "../shared/i18n";
 import { call, errorMessage, onDomainChanged } from "../shared/ipc";
 import { ADAPTER, effectiveActivity } from "../shared/format";
 import { notifyOnFail } from "../shared/notify";
-import { useUi } from "../shared/store";
+import { useNotifications } from "../shared/notifications/store";
 import { Button, ErrorBox, Loading, Pill, SendButton, StopButton } from "../shared/ui";
 import { useQuery } from "../shared/useQuery";
 import { ApprovalCard } from "../features/sessions/ApprovalCard";
@@ -293,7 +293,7 @@ function NextWaiting({ r, more, ask }: { r: PhoneRun; more: number; ask?: PhoneA
 }
 
 function Composer({ runId, busy, onSent, onStop }: { runId: string; busy: boolean; onSent: () => void; onStop: () => Promise<void> }) {
-  const toast = useUi((s) => s.toast);
+  const toast = useNotifications((s) => s.toast);
   const [text, setTextState] = useState(drafts.get(runId) ?? "");
   const setText = (v: string) => {
     drafts.set(runId, v);

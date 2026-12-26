@@ -6,7 +6,8 @@ import { useQuery } from "../../shared/useQuery";
 import { useUi } from "../../shared/store";
 import { askDiscard } from "../../shared/confirm";
 import { sameFields, useDrafts, useViewState } from "../../shared/drafts";
-import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, PageHead, Pill, Tabs, Toggle } from "../../shared/ui";
+import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs, Toggle } from "../../shared/ui";
+import { PageHead } from "../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, KNOWLEDGE_KIND, SCOPE, VERIFICATION, fmtRelative, fmtTime, shortHash } from "../../shared/format";
 import { tr } from "../../shared/i18n";
 

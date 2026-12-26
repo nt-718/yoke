@@ -1,0 +1,26 @@
+/* ---- アシスタントへの依頼・ライブラリ（DEC-20261129-ai-entry-and-library） ---- */
+/* メモリ・ルール・スキルのタブ（DEC-20261129-ai-entry-and-library） */
+/* メモリの変更案（DEC-20261129-memory-proposals） */
+.ast-memory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.ast-memory textarea {
+  resize: vertical;
+}
+.ast-memory select {
+  min-width: 0;
+  max-width: 100%;
+}
+/* アシスタントへの依頼（入力欄に入るまで。DEC-20261129-ai-entry-and-library） */
+.ast-pending {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 120px;
+  overflow: auto;
+}
+.amber {
+  color: var(--amber);
+}

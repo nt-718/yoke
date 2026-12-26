@@ -173,7 +173,7 @@ function targets() {
   return sourceFiles(ROOT)
     .filter((f) => /^(?:src\/|src-tauri\/src\/|crates\/)/.test(f))
     .filter((f) => /\.(tsx?|rs)$/.test(f) && existsSync(join(ROOT, f)))
-    .filter((f) => !/\.test\.tsx?$|_tests\.rs$|\/tests\/|\/examples\/|^crates\/yoke-i18n\//.test(f));
+    .filter((f) => !/\.test\.tsx?$|_tests\.rs$|\/e2e_tests\/|\/tests\/|\/examples\/|^crates\/yoke-i18n\//.test(f));
 }
 
 function main() {

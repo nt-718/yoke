@@ -1,0 +1,256 @@
+/* ---- アシスタント（DEC-20261128-assistant-and-proposals）：アプリ全体の右端のパネル ---- */
+.app.with-assistant {
+  grid-template-columns: var(--nav-w, 236px) minmax(0, 1fr) var(--ast-w, 400px);
+}
+.app.no-sidebar.with-assistant {
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--ast-w, 400px);
+}
+/* 幅が足りずにアシスタントを一時的に隠しているとき（DEC-20261206-narrow-window-panels）。中身（書きかけ・会話）は残す */
+.app.ast-suspended > .ast {
+  display: none;
+}
+.ast {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--panel);
+}
+.ast-resizer {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+  touch-action: none;
+}
+.ast-resizer:hover,
+.ast-resizer:focus-visible {
+  background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
+  outline: none;
+}
+.ast-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+.ast-title {
+  font-weight: 600;
+}
+/* アシスタントのペンギン（DEC-20261213-assistant-penguin）。ヘッダーでは左上のペンギンと同じ1ドット＝1.5px。状態は隣の文字でも出す */
+.ast-penguin {
+  flex-shrink: 0;
+  line-height: 0;
+  margin-right: -2px;
+}
+/* 起動前：入力欄の上で手を振る（1ドット＝4px） */
+.ast-hello {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0 4px;
+}
+.ast-hello-penguin {
+  line-height: 0;
+}
+.ast-hello-text {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.ast-state {
+  font-size: 11.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.ast-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+  min-width: 0;
+}
+.ast-model {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.ast-model select,
+.ast-model-input {
+  font-size: 12px;
+  padding: 1px 4px;
+  max-width: 11em;
+}
+/* 右端の矢印の分を空ける */
+.ast-model select {
+  padding-right: 22px;
+  max-width: 13em;
+}
+.ast-agent {
+  font-size: 12px;
+  color: var(--text-2);
+  min-width: 0;
+}
+.ast-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ast-empty {
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+}
+/* 起動前の入力欄（DEC-20261129-prepare-diff-review）は余白のある枠の中に置くので、外側の罫線と背景は要らない */
+.ast-empty .composer-box {
+  padding: 0;
+  border-top: 0;
+  background: none;
+}
+/* アシスタントの「画面を添える」：画像の添付と同じチップ（入力欄の上の行） */
+.ctx-chip {
+  padding-left: 6px;
+  max-width: 100%;
+}
+.ctx-tag {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 11px;
+  flex-shrink: 0;
+}
+/* 対象の選び直し（DEC-20261129-prepare-diff-review） */
+.ctx-select {
+  min-width: 0;
+  max-width: 240px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.ctx-add {
+  background: none;
+  border: 1px dashed var(--border);
+  color: var(--text-3);
+  font-size: 12px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.ctx-add:hover {
+  color: var(--text-2);
+  border-color: var(--text-3);
+}
+.ast-props {
+  flex-shrink: 0;
+  max-height: 60%;
+  overflow: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.ast-recent-toggle {
+  align-self: flex-start;
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+.ast-card {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ast-card.pending {
+  border-color: var(--amber);
+}
+.ast-card-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.ast-card-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.ast-card-reason {
+  color: var(--text-2);
+  white-space: pre-wrap;
+}
+.ast-kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 10px;
+  margin: 0;
+}
+.ast-kv dt {
+  color: var(--text-2);
+}
+.ast-kv dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ast-objective {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: var(--term-bg);
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+.ast-warn {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--amber);
+}
+.ast-actions,
+.ast-reject {
+  gap: 6px;
+}
+/* 確定のボタンは、カードが長くても見える位置に置く（DEC-20261129-prepare-diff-review） */
+.ast-card.pending > .ast-actions,
+.ast-card.pending > .ast-reject {
+  position: sticky;
+  bottom: -8px;
+  padding: 6px 0;
+  background: var(--bg);
+}
+.ast-reject input {
+  font-size: 12px;
+  min-width: 0;
+}
+.ast-notice {
+  margin: 8px;
+}

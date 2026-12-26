@@ -8,7 +8,8 @@ import { useUi } from "../../shared/store";
 import { askDiscard } from "../../shared/confirm";
 import { useDrafts, useViewState } from "../../shared/drafts";
 import { notifyOnFail, toastError } from "../../shared/notify";
-import { Button, Card, Empty, ErrorBox, Field, Loading, PageHead, Pill } from "../../shared/ui";
+import { Button, Card, Empty, ErrorBox, Field, Loading, Pill } from "../../shared/ui";
+import { PageHead } from "../../app/window/PageHead";
 import { fmtRelative } from "../../shared/format";
 import { EMPTY_PLAYBOOK, formOf, samePlaybook, type PForm, type PStep } from "./model";
 

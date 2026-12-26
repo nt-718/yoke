@@ -1,0 +1,104 @@
+/* ---- charts（ブロック文字の積み上げ棒） ---- */
+.chart {
+  overflow-x: auto;
+}
+.tchart {
+  display: flex;
+  align-items: flex-end;
+  font-size: 13px;
+  line-height: 1;
+  white-space: pre;
+}
+.tchart-axis {
+  color: var(--text-3);
+  text-align: right;
+  font-size: 11px;
+  padding-right: 6px;
+  border-right: 1px solid var(--border);
+  margin-bottom: 23px;
+}
+.tchart-axis .tchart-row {
+  height: 13px;
+  line-height: 13px;
+}
+.tchart-axis .tchart-label {
+  display: none;
+}
+.tchart-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  max-width: 14ch;
+}
+.tchart-row {
+  height: 13px;
+  line-height: 13px;
+  overflow: hidden;
+}
+.tchart-label {
+  height: 20px;
+  line-height: 20px;
+  margin-top: 2px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 11px;
+  overflow: visible;
+}
+.tchart-none {
+  color: var(--text-faint);
+}
+:root {
+  --bar-input: var(--ib-blue);
+  --bar-output: var(--ib-green);
+  --bar-total: var(--ib-blue);
+}
+:root:not([data-theme="light"]) {
+  --bar-cache-read: #5d6f93;
+  --bar-cache-write: #a77f5f;
+}
+.bar-input {
+  color: var(--bar-input);
+}
+.bar-output {
+  color: var(--bar-output);
+}
+.bar-cache-read {
+  color: var(--bar-cache-read);
+}
+.bar-cache-write {
+  color: var(--bar-cache-write);
+}
+.bar-total {
+  color: var(--bar-total);
+}
+.legend {
+  display: flex;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  color: var(--text-2);
+  font-size: 11.5px;
+  margin-top: 6px;
+}
+.legend-sw {
+  margin-right: 5px;
+}
+/* htop風の区切りメーター */
+.meter {
+  height: 10px;
+  padding: 1px;
+  background: none;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.meter > i {
+  --c: var(--accent);
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 6px);
+}
+.meter.warn > i {
+  --c: var(--amber);
+}
+.meter.crit > i {
+  --c: var(--red);
+}

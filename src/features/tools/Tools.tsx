@@ -7,7 +7,8 @@ import { useQuery } from "../../shared/useQuery";
 import { useUi } from "../../shared/store";
 import { askDiscard } from "../../shared/confirm";
 import { sameFields, useDrafts, useViewState } from "../../shared/drafts";
-import { Button, Card, Empty, ErrorBox, Field, KV, Loading, PageHead, Pill, Tabs } from "../../shared/ui";
+import { Button, Card, Empty, ErrorBox, Field, KV, Loading, Pill, Tabs } from "../../shared/ui";
+import { PageHead } from "../../app/window/PageHead";
 import { fmtRelative } from "../../shared/format";
 import { fmtBytes } from "../viewer/model";
 

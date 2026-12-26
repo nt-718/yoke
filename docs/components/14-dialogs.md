@@ -18,7 +18,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `src/features/projects/NewWork.tsx` › `NewWork`。`LaunchDialog.tsx` › `LaunchDialog`・`CliSetup`・`LaunchPreview`・`InitialPromptNotice`。`sessions/RenameSession.tsx` › `RenameSessionHost`・`openRenameSession`。`viewer/FilePicker.tsx` › `FilePickerHost`・`openFilePicker` |
+| コード | `src/features/projects/NewWork.tsx` › `NewWork`。`LaunchDialog.tsx` › `LaunchDialog`・`CliSetup`・`LaunchPreview`・`InitialPromptNotice`。`sessions/RenameSession.tsx` › `RenameSessionHost`・`openRenameSession`。`viewer/FilePicker.tsx` › `FilePickerHost`・`viewer/filePickerStore.ts` › `openFilePicker` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 S02・主な操作フロー。DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance・DEC-20261126-request-text-handoff・DEC-20261126-new-work・DEC-20261126-request-as-first-message・DEC-20261127-start-from-issue・DEC-20261128-stress-free-usability・DEC-20261129-ai-entry-and-library・DEC-20261129-file-viewers・DEC-20261129-assistant-screen-control・DEC-20261205-task-agent-model-mode |
 
@@ -144,7 +144,7 @@ yoke の中での表示名です。CLI には送りません。空にすると�
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `viewer/FilePicker.tsx` › `FilePickerHost`・`openFilePicker` |
+| コード | `viewer/FilePicker.tsx` › `FilePickerHost`・`viewer/filePickerStore.ts` › `openFilePicker` |
 | データ | `file_view_list`（新しい20,000件まで） |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |

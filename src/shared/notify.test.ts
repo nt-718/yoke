@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 const toast = vi.fn();
-vi.mock("./store", () => ({ useUi: { getState: () => ({ toast }) } }));
+vi.mock("./notifications/store", () => ({ useNotifications: { getState: () => ({ toast }) } }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 

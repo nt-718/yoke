@@ -1,0 +1,369 @@
+/* Markdown（会話・プレビュー共通） */
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  margin: 14px 0 6px;
+  line-height: 1.5;
+}
+.md h1 {
+  font-size: 15px;
+}
+.md h2 {
+  font-size: 14px;
+}
+.md h3,
+.md h4 {
+  font-size: 13px;
+}
+.md p {
+  margin: 6px 0;
+}
+.md ul,
+.md ol {
+  margin: 4px 0;
+  padding-left: 22px;
+}
+.md li {
+  margin: 1px 0;
+}
+.md code {
+  color: var(--ib-cyan);
+}
+.md pre code {
+  color: var(--text);
+}
+/* チャットのファイル参照（DEC-20261127-open-chat-file-refs）：クリックでエディタの該当行へ */
+.md .code-link,
+.md .code-link-a {
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.md .code-link:hover,
+.md .code-link-a:hover {
+  text-decoration-style: solid;
+}
+.md .code-link:focus-visible,
+.md .code-link-a:focus-visible {
+  outline: 1px solid var(--accent);
+}
+.file-ref-choices .menu-item {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+/* 表はペインより広ければ表の中で横にスクロールする */
+.md-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 6px 0;
+}
+/* 幅は自動（文章のセルはペインの幅で折り返す）。折り返せない語（コード・URL）で収まらなければ枠の中で横にスクロール */
+.md table {
+  border-collapse: collapse;
+}
+.md th,
+.md td {
+  border: 1px solid var(--border);
+  padding: 2px 10px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 5em;
+  /* anywhere だと最小幅が1文字になり列が潰れる */
+  overflow-wrap: break-word;
+}
+.md td code,
+.md th code {
+  white-space: nowrap;
+}
+.md th {
+  color: var(--text-2);
+  background: var(--panel-2);
+  font-weight: 600;
+}
+.md del {
+  color: var(--text-3, var(--text-2));
+}
+/* ツールの中身（DEC-20261202-tools-and-library） */
+.tool-content {
+  max-height: 60vh;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* プレイブックの段（DEC-20261216-playbooks）。番号・内容（やること／スキル・終わりの条件）・並べ替えの3列 */
+.playbook-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.playbook-step {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+}
+.playbook-step-no {
+  min-width: 1.4em;
+  padding-top: 6px;
+  text-align: right;
+}
+/* 狭い編集欄でも終わりの条件が読めるよう、スキルと横に並べない */
+.playbook-step-fields {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+.playbook-step-ops {
+  display: flex;
+  gap: 2px;
+}
+/* 先頭の frontmatter（DEC-20261202-frontmatter-table）。本文の表と見分けるため、字を小さくして縦の線を引かない */
+.frontmatter {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  background: var(--panel-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+pre.frontmatter {
+  padding: 8px 10px;
+  overflow: auto;
+}
+.frontmatter :is(th, td) {
+  padding: 3px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.frontmatter tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+.frontmatter th {
+  width: 1%;
+  color: var(--text-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.frontmatter td {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.md .task-list-item {
+  list-style: none;
+  margin-left: -18px;
+}
+.md .task-list-item > input[type="checkbox"] {
+  margin: 0 6px 0 0;
+  vertical-align: -1px;
+}
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+/* ツールの実行（Read・Edit・Bash 等）は1行に畳み、開くと入力・差分・出力を出す */
+.tool {
+  border: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+.tool-pending {
+  border-color: var(--amber);
+}
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 3px 8px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12.5px;
+}
+.tool-head:hover:not(:disabled) {
+  background: var(--panel-2);
+}
+.tool-head:disabled {
+  cursor: default;
+}
+.tool-mark {
+  width: 1ch;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tool-ok .tool-mark {
+  color: var(--done);
+}
+.tool-error .tool-mark {
+  color: var(--red);
+}
+.tool-running .tool-mark {
+  color: var(--working);
+}
+.tool-pending .tool-mark {
+  color: var(--amber);
+}
+.tool-name {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tool-title {
+  color: var(--text-2);
+  flex: 1;
+  min-width: 0;
+}
+.tool-stat {
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+.tool-add {
+  color: var(--done);
+}
+.tool-del {
+  color: var(--red);
+}
+.tool-caret {
+  color: var(--text-faint);
+  flex-shrink: 0;
+}
+/* 続けて呼んだツールのまとまり（DEC-20261215-group-tool-calls）。閉じると1行、開くと左に線を引いて中の札を並べる */
+.tool-group {
+  border: 1px solid var(--border-soft);
+  background: var(--bg);
+}
+.tool-group-mark-ok {
+  color: var(--done);
+}
+.tool-group-mark-running {
+  color: var(--working);
+}
+.tool-group-names {
+  flex: 1;
+  min-width: 0;
+}
+/* まとめた行に目的の見出しがあるときは、ツールの名前を右へ寄せて小さく（DEC-20261218-tool-card-headings） */
+.tool-group-title + .tool-group-names {
+  flex: 0 1 auto;
+  max-width: 40%;
+  font-size: 11.5px;
+}
+.tool-group-sep,
+.tool-group-count {
+  color: var(--text-2);
+}
+.tool-group-err {
+  color: var(--red);
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+.tool-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border-soft);
+  padding: 6px 8px 6px 12px;
+}
+.tool-group-body[hidden] {
+  display: none;
+}
+.tool-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px;
+  border-top: 1px solid var(--border-soft);
+  color: var(--amber);
+  font-size: 12px;
+}
+.tool-body {
+  border-top: 1px solid var(--border-soft);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tool-io {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  max-height: 320px;
+  overflow: auto;
+  background: var(--term-bg);
+  color: var(--text-2);
+  padding: 4px 8px;
+  border: 1px solid var(--border-soft);
+}
+.tool-out-err {
+  color: var(--red);
+}
+.tool-diff {
+  max-height: 360px;
+}
+.todo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 12.5px;
+}
+.todo-mark {
+  color: var(--text-3);
+  margin-right: 6px;
+}
+.todo-done {
+  color: var(--text-3);
+}
+.todo-doing .todo-mark {
+  color: var(--working);
+}
+.chat-working {
+  color: var(--working);
+  font-size: 12px;
+}
+.chat-log > .chat-jump {
+  position: sticky;
+  bottom: 4px;
+  width: auto;
+  margin: 0 0 0 auto;
+}
+.chat-jump {
+  border: 1px solid var(--border);
+  background: var(--float-bg);
+  color: var(--text-2);
+  padding: 1px 8px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+}
+.chat-jump:hover {
+  color: var(--text);
+  border-color: var(--text-3);
+}
+.chat-approval {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--amber);
+  background: var(--amber-dim);
+  padding: 4px 12px;
+  font-size: 12px;
+}
+.chat-approval-label {
+  color: var(--amber);
+  font-weight: 700;
+  flex-shrink: 0;
+}

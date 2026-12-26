@@ -18,7 +18,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `src/shared/ui.tsx`（ほぼすべて）・`src/shared/confirm.tsx`（確認ダイアログ）・`src/shared/PermissionNotes.tsx`（権限の注意） |
+| コード | `src/shared/ui.tsx`・`src/app/window/PageHead.tsx`（見出し）・`src/shared/notifications/store.ts`（トースト）・`src/shared/confirm.tsx`（確認ダイアログ）・`src/shared/PermissionNotes.tsx`（権限の注意） |
 | 見た目 | 端末風の等幅の記号のアイコン（DEC-20261126-terminal-style-ui）。サイドメニューの画面のアイコンと、記号では形が伝わりにくいもの（道具のボタン DEC-20261212-merge-status-into-input、サイドメニューのサブエージェント・バックグラウンドの数 DEC-20261212-background-work-wording）は線画の SVG（DEC-20261127-side-menu-icons） |
 | 関連 | DEC-20261126-terminal-style-ui・DEC-20261127-side-menu-icons・DEC-20261128-hide-window-buttons・DEC-20261128-link-only-existing-files・DEC-20261130-wording-and-visuals・DEC-20261130-confirm-destructive-actions・DEC-20261130-rounded-chat-input・DEC-20261202-frontmatter-table・DEC-20261202-live-activity-in-overview・DEC-20261204-markdown-comments・DEC-20261205-copy-chat-code・DEC-20261205-collapsible-replies |
 

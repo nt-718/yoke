@@ -1,0 +1,45 @@
+/* ---- modal ---- */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+}
+.modal {
+  background: var(--float-bg);
+  border: 1px solid var(--text-3);
+  width: min(640px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.modal-wide {
+  width: min(1040px, 94vw);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 6px 0 12px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.modal-head h2 {
+  flex: 1;
+  font-size: 13px;
+}
+.modal-body {
+  padding: 12px 14px;
+  overflow: auto;
+}
+.modal-foot {
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}

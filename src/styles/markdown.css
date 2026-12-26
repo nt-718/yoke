@@ -1,0 +1,112 @@
+/* コードのコピー（DEC-20261205-copy-chat-code）。枠のホバー・キーボードのフォーカスで右上に出す。記号は ::before（本文の文字に入れない） */
+.code-wrap {
+  position: relative;
+}
+.code-copy {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--border-soft);
+  background: var(--panel);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+  cursor: pointer;
+  opacity: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.code-copy::before {
+  content: "⧉";
+}
+.code-copy.done::before {
+  content: "✓";
+}
+.code-copy.done {
+  color: var(--done);
+}
+.code-wrap:hover .code-copy,
+.code-copy:focus-visible,
+.code-copy.done {
+  opacity: 1;
+}
+.code-copy:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.md h1::before,
+.md h2::before,
+.md h3::before {
+  color: var(--accent);
+}
+.md h1::before {
+  content: "# ";
+}
+.md h2::before {
+  content: "## ";
+}
+.md h3::before {
+  content: "### ";
+}
+/* 見出しごとにたためる節（チャットの返答。DEC-20261205-collapsible-replies）。▾／▸ は CSS で描く（本文の文字に混ぜない） */
+.md-fold > summary {
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  cursor: text;
+}
+.md-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.md-fold > summary > :is(h1, h2, h3, h4, h5, h6) {
+  flex: 1;
+  min-width: 0;
+}
+.md-fold-btn {
+  flex: none;
+  width: 14px;
+  margin-left: -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.md-fold-btn::before {
+  content: "▾";
+}
+.md-fold:not([open]) > summary .md-fold-btn::before {
+  content: "▸";
+}
+.md-fold-btn:hover,
+.md-fold:not([open]) > summary .md-fold-btn {
+  color: var(--accent);
+}
+/* たたんだ見出しは、下に余白を残さない */
+.md-fold:not([open]) > summary > :is(h1, h2, h3, h4, h5, h6) {
+  margin-bottom: 2px;
+}
+.md blockquote {
+  margin: 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+  color: var(--text-2);
+}
+.three-way {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.three-way textarea {
+  min-height: 300px;
+}

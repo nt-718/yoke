@@ -1,3 +1,4 @@
+import { useNotifications } from "../shared/notifications/store";
 // タブの別ウィンドウ（DEC-20261218-tab-windows）の画面。サイドメニュー・ステータス行は出さず、タブとペインだけを出す。
 // 中身はメインから受け取り、変わるたびにメインへ送る（保存はメイン。windows.ts）。
 import { useEffect, useState } from "react";
@@ -22,7 +23,8 @@ import { ContextMenuHost } from "./ContextMenu";
 import { CommentHost } from "../features/comments/Comments";
 
 export function DetachedApp({ windowId }: { windowId: string }) {
-  const { setMode, toasts, dismissToast } = useUi();
+  const { setMode } = useUi();
+  const { toasts, dismissToast } = useNotifications();
   const [ready, setReady] = useState(false);
   const info = useQuery(["settings"], () => call("app_info"), []);
   const settings = useQuery(["settings"], () => call("settings_get"), []);
