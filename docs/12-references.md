@@ -47,4 +47,4 @@ Claude CodeとCodexの両方にSKILL.mdを使う仕組みがあるが、独自�
 
 CLI導入版、認証種別、契約、組織ポリシー、既存設定、実行時のpayloadは環境ごとに異なる。実施したモデル通信・macOSビルド等の確認は、[検証結果](11-acceptance-results.md) と日付付きのADRを参照する。初期仕様の参照日を現在の実機確認日として使わない。
 
-contractsのSchemaとexamplesはアプリ独自の正規化イベントの契約。公式APIから生成したSchemaではない。databaseの参照SQLは初期fixture用で、現在のDBは実装マイグレーションとER図を参照する。
+contractsのSchemaとexamplesはアプリ独自の正規化イベントの契約。公式APIから生成したSchemaではない。現在のDBは実装マイグレーションとER図を参照する。

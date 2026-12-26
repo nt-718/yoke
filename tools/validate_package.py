@@ -107,18 +107,16 @@ def check_aggregation(rows: list[dict]) -> tuple[int, int, int]:
     return len(seen), local, account
 
 
-def check_reference_sql(rows: list[dict]) -> int:
-    db = sqlite3.connect(":memory:")
-    db.executescript((ROOT / "database/001_reference.sql").read_text(encoding="utf-8"))
+def check_runtime_constraints(db: sqlite3.Connection, rows: list[dict]) -> None:
     stamp = "2026-11-24T23:00:00Z"
-    db.execute("INSERT INTO projects VALUES (?, ?, NULL, ?, ?, ?, ?)",
+    db.execute("INSERT INTO projects (id,canonical_path,git_root,display_name,timezone,created_at,updated_at) VALUES (?, ?, NULL, ?, ?, ?, ?)",
                ("project-example", "/example/project", "Example", "Asia/Tokyo", stamp, stamp))
-    db.execute("INSERT INTO tasks VALUES (?, ?, ?, ?, ?, NULL, 1, ?, ?)",
+    db.execute("INSERT INTO tasks (id,project_id,title,objective,status,pending_reason,revision,created_at,updated_at) VALUES (?, ?, ?, ?, ?, NULL, 1, ?, ?)",
                ("task-example", "project-example", "Example", "Fixture", "in_progress", stamp, stamp))
-    db.execute("INSERT INTO sessions VALUES (?, ?, ?, NULL, NULL, ?, ?, NULL)",
+    db.execute("INSERT INTO sessions (id,task_id,adapter,account_id,native_session_id,profile_snapshot_json,created_at,archived_at) VALUES (?, ?, ?, NULL, NULL, ?, ?, NULL)",
                ("session-example", "task-example", "claude_code", "{}", stamp))
-    db.execute("INSERT INTO runs (id,session_id,cwd,process_state,started_at,capability_snapshot_json) VALUES (?,?,?,?,?,?)",
-               ("run-example-1", "session-example", "/example/project", "running", stamp, "{}"))
+    db.execute("INSERT INTO runs (id,session_id,adapter,executable_path,cwd,process_state,started_at,capability_snapshot_json) VALUES (?,?,?,?,?,?,?,?)",
+               ("run-example-1", "session-example", "claude_code", "/example/claude", "/example/project", "running", stamp, "{}"))
     inserted = 0
     for row in rows:
         scope = row["scope"]
@@ -158,9 +156,6 @@ def check_reference_sql(rows: list[dict]) -> int:
         pass
     else:
         raise AssertionError("Retention removed replay protection")
-    count = db.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
-    db.close()
-    return count
 
 
 def check_build_env() -> str:
@@ -252,9 +247,9 @@ def main() -> None:
     rows = [json.loads(line) for line in (ROOT / "examples/events.jsonl").read_text(encoding="utf-8").splitlines() if line]
     full_schema, negatives = check_schema(rows)
     unique, local, account = check_aggregation(rows)
-    reference_tables = check_reference_sql(rows)
     db, version = runtime_schema()
     try:
+        check_runtime_constraints(db, rows)
         document = (ROOT / "docs/04-data-and-events.md").read_text(encoding="utf-8")
         declared = re.search(r'schema v(\d+)', document)
         require(declared is not None and int(declared[1]) == version, "Documented schema version is stale")
@@ -263,7 +258,7 @@ def main() -> None:
     finally:
         db.close()
     print(json.dumps({"result": "PASS", "fullJsonSchema": full_schema, "rejectedInvalidEvents": negatives,
-                      "fixtureEvents": len(rows), "uniqueEvents": unique, "referenceFixtureTables": reference_tables,
+                      "fixtureEvents": len(rows), "uniqueEvents": unique,
                       "runtimeSchemaVersion": version, "runtimeTables": tables, "erRelations": relations, "erColumns": columns,
                       "localInputTokens": local, "accountBucketTokensSeparate": account,
                       "macosDeploymentTarget": check_build_env(), "applicationTested": False}, ensure_ascii=False, indent=2))

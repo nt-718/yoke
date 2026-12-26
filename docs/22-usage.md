@@ -263,7 +263,7 @@ crates/yoke-core/     ドメイン（純粋）・SQLite永続化・アダプタ�
 crates/yoke-bridge/   Claude Codeのhooks/status lineから呼ばれ、ローカル受信口へ転送する小さなバイナリ
 crates/yoke-cli/      起動中のyokeを操作するコマンド
 crates/yoke-i18n/     表示言語と文言のマクロ
-docs/ contracts/ database/ examples/ design/ tools/   文書・イベント契約・検証用fixture・画像・検査器
+docs/ contracts/ examples/ design/ tools/   文書・イベント契約・検証用fixture・画像・検査器
 ```
 
 ## 関連資料

@@ -70,7 +70,6 @@ crates/
   yoke-i18n/src/               表示言語・文言のマクロ
 docs/                         仕様・設計・ADR
 contracts/                    正規化イベントのJSON Schema
-database/                     当初設計の参照SQL（実DBの最新定義とは別）
 ```
 
 ## 依存方向

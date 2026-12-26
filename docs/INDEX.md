@@ -76,6 +76,6 @@ yokeの管理データはこのMac内に保存します。モデルの実行と�
 | [generated/component-findings.md](generated/component-findings.md) | 未チェック項目から生成する未解決一覧 |
 | [components/](components/INDEX.md) | コンポーネント設計書：全ページの領域・要素の ID・呼び名・コード・状態と点検メモ（DEC-20261212-component-design-docs） |
 
-参照データ： [イベント契約](../contracts/normalized-event.schema.json)、[SQL](../database/001_reference.sql)、[イベント例](../examples/events.jsonl)、[プロファイル例](../examples/profile.json)、[メモリ例](../examples/memory.json)。
+参照データ： [イベント契約](../contracts/normalized-event.schema.json)、[DBマイグレーション](../crates/yoke-core/src/persistence/migrations/)、[イベント例](../examples/events.jsonl)、[プロファイル例](../examples/profile.json)。
 
 外観： [撮影時点を明記した参考画面](screenshots/README.md)。現行の操作・状態は仕様とコンポーネント設計書を参照。開発は [CONTRIBUTING.md](../CONTRIBUTING.md)、利用条件は [LICENSE](../LICENSE)、脆弱性の窓口は [SECURITY.md](../SECURITY.md)。

@@ -523,14 +523,6 @@ command!(project_get(id: String) |core| core.project_get(&id));
 command!(project_update(id: String, expected_revision: i64, patch: Value) |core| core.project_update(&id, expected_revision, &patch));
 command!(project_archive(id: String) |core| core.project_archive(&id));
 command!(project_restore(id: String) |core| core.project_restore(&id));
-command!(project_reveal(id: String) |core| {
-    let path = core.project_folder(&id)?;
-    if !path.is_dir() {
-        return Err(AppError::not_found(tr!("フォルダがありません", "The folder doesn't exist")));
-    }
-    let _ = std::process::Command::new("/usr/bin/open").arg(&path).status();
-    Ok(json!({}))
-});
 // 外部アプリ（許可リストのエディタ・ターミナル・Finder）で作業フォルダ/変更ファイルを開く
 command!(external_apps() | core | core.external_apps());
 command!(open_in_app(target: String, app: Option<String>, kind: Option<String>, path: Option<String>) |core| core.open_in_app(&target, app.as_deref(), kind.as_deref(), path.as_deref()));
@@ -559,7 +551,6 @@ command!(git_repo_state(workspace_id: String, repo: Option<String>) |core| core.
 command!(main_test_status(workspace_id: String, repo: Option<String>) |core| core.main_test_status(&workspace_id, repo.as_deref()));
 command!(main_test_start(workspace_id: String, repo: Option<String>) |core| core.main_test_start(&workspace_id, repo.as_deref()));
 command!(main_test_end(workspace_id: String, repo: Option<String>, forget: Option<bool>) |core| core.main_test_end(&workspace_id, repo.as_deref(), forget.unwrap_or(false)));
-command!(main_test_list() | core | core.main_test_list());
 command!(main_test_repos(workspace_id: String) |core| core.main_test_repos(&workspace_id));
 command!(git_log(workspace_id: String, repo: Option<String>, limit: Option<usize>) |core| core.git_log(&workspace_id, repo.as_deref(), limit.unwrap_or(50)));
 command!(git_branches(workspace_id: String, repo: Option<String>) |core| core.git_branches(&workspace_id, repo.as_deref()));
@@ -605,7 +596,6 @@ command!(codex_account_refresh() | core | core.refresh_codex_account(true));
 command!(session_plan_launch(request: Value) |core| core.session_plan_launch(&request));
 command!(session_launch(request_id: String, plan_id: String) |core| core.session_launch(&request_id, &plan_id));
 command!(session_list(filter: Option<Value>) |core| core.session_list(&filter.unwrap_or(json!({}))));
-command!(session_get(session_id: String) |core| core.session_get(&session_id));
 // 新しいセッションで続ける（DEC-20261205-continue-in-new-session）：引き継ぎメモ（書き込まない）
 command!(session_handoff_draft(run_id: String) |core| core.session_handoff_draft(&run_id));
 command!(session_fork_draft(run_id: String, item_id: String) |core| core.session_fork_draft(&run_id, &item_id));
@@ -680,7 +670,6 @@ command!(project_repo_branches(project_id: String, repo: String) |core| core.pro
 command!(unit_list(project_id: String) |core| core.unit_list(&project_id));
 command!(unit_move_targets(id: String) |core| core.unit_move_targets(&id));
 command!(unit_move(id: String, project_id: String) |core| core.unit_move(&id, &project_id));
-command!(unit_get(id: String) |core| core.unit_get(&id));
 command!(unit_plan(project_id: String, request: Value) |core| core.unit_plan(&project_id, &request));
 command!(unit_create(plan_id: String) |core| core.unit_create(&plan_id));
 command!(unit_attach_docs(unit_id: String, pick_ids: Vec<String>) |core| core.unit_attach_docs(&unit_id, &pick_ids));
@@ -769,7 +758,6 @@ fn knowledge_register_native(app: AppHandle, state: State<'_, AppState>, request
 }
 command!(deployment_plan(request: Value) |core| core.deployment_plan(&request));
 command!(deployment_apply(plan_id: String) |core| core.deployment_apply(&plan_id));
-command!(deployment_list(artifact_id: Option<String>) |core| core.deployment_list(artifact_id.as_deref()));
 command!(context_pack(ids: Vec<String>) |core| core.context_pack(&ids));
 command!(context_pack_send(run_id: String, ids: Vec<String>) |core| core.context_pack_send(&run_id, &ids));
 command!(session_paste_objective(run_id: String) |core| core.session_paste_objective(&run_id));
@@ -830,7 +818,6 @@ command!(task_set_favorite(id: String, on: bool) |core| core.task_set_favorite(&
 command!(skill_source_candidates(project_id: Option<String>) |core| core.skill_source_candidates(project_id.as_deref()));
 command!(skill_source_add_candidate(project_id: Option<String>, path: String) |core| core.skill_source_add_candidate(project_id.as_deref(), &path));
 command!(skill_source_list() | core | core.skill_source_list());
-command!(skill_source_remove(id: String) |core| core.skill_source_remove(&id).map(|_| json!({})));
 command!(skill_scan() | core | core.skill_scan());
 command!(skill_list(filter: Option<Value>) |core| core.skill_list(&filter.unwrap_or(json!({}))));
 command!(skill_get(id: String) |core| core.skill_get(&id));
@@ -1359,7 +1346,6 @@ pub fn run() {
             project_update,
             project_archive,
             project_restore,
-            project_reveal,
             external_apps,
             open_in_app,
             file_ref_resolve,
@@ -1380,7 +1366,6 @@ pub fn run() {
             main_test_status,
             main_test_start,
             main_test_end,
-            main_test_list,
             main_test_repos,
             git_log,
             git_branches,
@@ -1402,7 +1387,6 @@ pub fn run() {
             session_plan_launch,
             session_launch,
             session_list,
-            session_get,
             session_handoff_draft,
             session_fork_draft,
             context_check,
@@ -1436,7 +1420,6 @@ pub fn run() {
             unit_list,
             unit_move_targets,
             unit_move,
-            unit_get,
             unit_plan,
             unit_create,
             unit_import,
@@ -1464,7 +1447,6 @@ pub fn run() {
             knowledge_register_native,
             deployment_plan,
             deployment_apply,
-            deployment_list,
             context_pack,
             context_pack_send,
             session_paste_objective,
@@ -1500,7 +1482,6 @@ pub fn run() {
             skill_source_candidates,
             skill_source_add_candidate,
             skill_source_list,
-            skill_source_remove,
             skill_source_add_dialog,
             skill_scan,
             skill_list,

@@ -10,7 +10,7 @@
 2. `docs/01-functional-requirements.md` と `docs/02-screens-and-flows.md`。
 3. `docs/03-architecture.md`〜`docs/09-security-and-operations.md`。
 4. `docs/10-implementation-plan.md`、`docs/11-acceptance-and-testing.md`、`docs/14-ipc-contract.md`。
-5. `contracts/`、`database/`、`examples/`。
+5. `contracts/`、`examples/`。
 
 ユーザーの最新指示を優先する。現在の振る舞いは実装と採用済みの最新ADRに照らして確認し、変更時は要件・受け入れ条件・ドメイン/データ契約・画面仕様も同じ変更で更新する。後のADRで置き換えられた初期仕様を再実装しない。図と生成文書は元のコード・マイグレーション・Mermaidソースに従って更新する。外部CLIの実際の機能は、確認した公式仕様・インストール済みバージョンを優先する。解消した差分は `docs/adr/DEC-YYYYMMDD-短い名前.md` に1件1ファイルで残す（形式は `docs/adr/TEMPLATE.md`）。一覧への追記はしない。
 

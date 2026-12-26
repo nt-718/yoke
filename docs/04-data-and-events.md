@@ -6,7 +6,7 @@
 
 - Taskは依頼、Sessionは論理的な会話、Runは1回のローカルプロセス起動です。
 - 観測は出典と対象runを確認して保存し、再送や累積値をそのまま足しません。
-- ER図は実装マイグレーションに対応します。database/の参照SQLとは役割が異なります。
+- ER図は実装マイグレーションに対応します。制約の検査にも同じマイグレーションを使います。
 
 ## 依頼と実行の所有関係
 
@@ -46,7 +46,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ## ER図
 
-2026-12-26時点の **schema v24**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。[参照SQL](../database/001_reference.sql) は当初設計の資料で、最新の実DBとは区別する。
+2026-12-26時点の **schema v24**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。
 
 見やすさのため領域ごとに分け、列は主要なものだけを載せる。テーブル名・列名は実DBと同じ。`PK` は主キー（複数列なら複合主キー）、`FK` はSQLの外部キー、`UK` は単独列の一意制約。線は実際のFKだけを表し、実線はFK列が子の主キーに含まれる関係、破線は含まれない関係。`||` は1、`o|` は0または1、`o{` は0以上。図をまたいで同じテーブルを再掲する。
 
@@ -188,8 +188,8 @@ raw eventは既定30日、日別投影は180日、タスク/知識は手動ア�
 
 本文を含まない軽量イベントを基本にする。raw OTLP本文の恒久保存は既定OFF。schemaVersionの未知イベントは隔離して診断表示し、既存データを書き換えない。
 
-## 参照SQL
+## DB制約の検査
 
-[001_reference.sql](../database/001_reference.sql) はテーブル・FK・CHECK・一意制約の出発点。実装の現在の定義は [migrations/](../crates/yoke-core/src/persistence/migrations/) を順に適用したもの。上のER図はその結果に対応する。JSON列だけに全ドメインを押し込み、整合性をUIへ任せる実装は避ける。
+検証器はマイグレーション適用後のDBで重複排除・外部キー・不正な値やスコープの拒否・履歴削除後の再送防止を検査する。実装の現在の定義は [migrations/](../crates/yoke-core/src/persistence/migrations/) を順に適用したもの。上のER図はその結果に対応する。JSON列だけに全ドメインを押し込み、整合性をUIへ任せる実装は避ける。
 
 マイグレーションを追加したら、ER図の対象schema・列・PK/FK/一意制約・多重度と、補助テーブル一覧を更新する。列名がIDでもFKとは限らないため、適用後の `PRAGMA table_info`・`foreign_key_list`・`index_list` で照合する。イベントの取り込み先・投影先を変えた場合は、観測データのフローも更新する。
