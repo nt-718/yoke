@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-12-08
 amends: [DEC-20261128-no-unregister-folder-button]
+amended-by: [DEC-20261226-library-two-columns]
 ---
 
 # DEC-20261208-archive-skills：スキルをアーカイブできるようにする（一覧とエージェントから外す。ファイルは消さない）

@@ -10,6 +10,7 @@ import { AVAIL_TONE, availSummary } from "./availability";
 import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs } from "../../../shared/ui";
 import { LibraryActions } from "../LibraryActions";
 import { SkillRefPicker } from "./SkillRefPicker";
+import { LibrarySelect } from "../LibrarySelect";
 import { PageHead } from "../../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, fmtRelative, fmtTime, shortHash } from "../../../shared/format";
 import { fileKindOf } from "../../viewer/model";
@@ -41,9 +42,13 @@ export function Skills({ head }: { head: ReactNode }) {
     <div className="content content-three">
       <PageHead>
         {head}
-        <Button variant="ghost" icon="refresh" title={tr("再読み込み", "Reload")} onClick={() => call("skill_scan").then(() => toast("success", tr("再読み込みしました", "Reloaded"))).catch((e) => toast("error", errorMessage(e)))} />
+        <label className="toggle small">
+          <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
+        </label>
+        <Button icon="refresh" onClick={() => call("skill_scan").then(() => toast("success", tr("再読み込みしました", "Reloaded"))).catch((e) => toast("error", errorMessage(e)))}>
+          {tr("再読み込み", "Reload")}
+        </Button>
         <Button
-          variant="ghost"
           title={tr("yoke-cli の使い方（コマンド・JSONの形・承認を代行しないこと）を書いたスキル。追加後に配置先を選んで CLI へ配置します", "A skill describing how to use yoke-cli (commands, JSON format, and not approving on your behalf). After adding it, choose where to deploy it")}
           onClick={() =>
             call<{ id: string; created: boolean }>("skill_install_bundled")
@@ -54,39 +59,16 @@ export function Skills({ head }: { head: ReactNode }) {
               .catch((e) => toast("error", errorMessage(e)))
           }
         >
-          yoke-cli
+          {tr("yoke-cli を追加", "Add yoke-cli")}
         </Button>
         <LibraryActions registerTitle={tr("SKILL.md のあるフォルダを参照します（移動・変更しません）", "References a folder containing SKILL.md (doesn't move or change it)")} onRegister={() => setSrcOpen(true)} onCreate={() => setCreating(true)} />
       </PageHead>
       <div className="three">
         <div>
-          <div className="filter-group">
-            <h4>{tr("種類", "Type")}</h4>
-            {[["", tr("すべて", "All")], ...Object.entries(SRC)].map(([k, v]) => (
-              <button key={k} className={`filter-btn ${kind === k ? "on" : ""}`} title={SRC_HINT[k]} onClick={() => setKind(k)}>
-                {v}
-              </button>
-            ))}
-            <label className="toggle small">
-              <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
-            </label>
-          </div>
-          <div className="filter-group">
-            <h4>{tr("フォルダ", "Folder")}</h4>
-            {(sources.data ?? []).length === 0 && <div className="dim small">{tr("なし", "None")}</div>}
-            {(sources.data ?? []).map((s) => (
-              <div key={s.id} className="small" style={{ padding: "3px 0" }} title={s.displayPath}>
-                <div className="ellipsis">{s.label}</div>
-                <div className="dim mono ellipsis">{s.displayPath}</div>
-                {/* 登録の解除は画面に置かない（押すとそのフォルダのスキルが一覧からまとめて消え、紛らわしいため。DEC-20261128-no-unregister-folder-button）。
-                    解除は yoke-cli skill source remove で行う */}
-                <div className="dim">{s.skillCount}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div>
           <input type="search" placeholder={tr("検索", "Search")} value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 8 }} />
+          <div className="lib-filters">
+            <LibrarySelect label={tr("種類", "Type")} value={kind} onChange={setKind} title={kind ? SRC_HINT[kind] : Object.entries(SRC).map(([k, v]) => tr(`${v}：${SRC_HINT[k]}`, `${v}: ${SRC_HINT[k]}`)).join("\n")} options={[["", tr("すべて", "All")], ...Object.entries(SRC)]} />
+          </div>
           <ErrorBox error={list.error} onRetry={list.reload} />
           {list.data && list.data.length === 0 && <Empty title={tr("なし", "None")} />}
           <div className="listing">
@@ -117,8 +99,21 @@ export function Skills({ head }: { head: ReactNode }) {
               </div>
             ))}
           </div>
+          <details className="advanced">
+            <summary>{tr("フォルダ", "Folder")}</summary>
+            {(sources.data ?? []).length === 0 && <div className="dim small">{tr("なし", "None")}</div>}
+            {(sources.data ?? []).map((s) => (
+              <div key={s.id} className="small" style={{ padding: "3px 0" }} title={s.displayPath}>
+                <div className="ellipsis">{s.label}</div>
+                <div className="dim mono ellipsis">{s.displayPath}</div>
+                {/* 登録の解除は画面に置かない（押すとそのフォルダのスキルが一覧からまとめて消え、紛らわしいため。DEC-20261128-no-unregister-folder-button）。
+                    解除は yoke-cli skill source remove で行う */}
+                <div className="dim">{s.skillCount}</div>
+              </div>
+            ))}
+          </details>
         </div>
-        <div>{sel ? <SkillDetail key={sel} id={sel} onSelect={setSel} /> : <Empty title={tr("未選択", "Nothing selected")} />}</div>
+        <div>{sel ? <SkillDetail key={sel} id={sel} onSelect={setSel} /> : (list.data ?? []).length > 0 ? <Empty title={tr("未選択", "Nothing selected")} /> : null}</div>
       </div>
       {srcOpen && <SourceModal onClose={() => setSrcOpen(false)} />}
       {creating && <CreateSkill onClose={() => setCreating(false)} onCreated={(id) => { setCreating(false); setSel(id); }} />}
@@ -175,7 +170,7 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
       )
       .catch((e) => toast("error", errorMessage(e)));
   return (
-    <Card title={s.name} actions={<><Pill>r{s.revision}</Pill><Pill tone={s.sourceKind === "managed" ? "teal" : "info"}>{SRC[s.sourceKind]}</Pill></>}>
+    <div className="col">
       <Tabs
         value={tab}
         onChange={setTab}
@@ -189,238 +184,240 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
           { id: "usage", label: tr("呼出", "Calls") },
         ]}
       />
-      {tab === "overview" && (
-        <div className="col">
-          {archived && (
-            <div className="notice small">
-              {s.userArchived
-                ? tr("アーカイブ済みです。一覧とエージェントから外れています（ファイルは残っています）", "Archived. It's off the list and isn't passed to agents (the files remain)")
-                : tr("原本が見つからないか、登録したフォルダが解除されたため一覧から外れています。原本を戻すかフォルダを登録し直すと、読み直しで戻ります", "It's off the list because the original is missing or its folder was unregistered. Put the original back or register the folder again, and it returns on reload")}
-            </div>
-          )}
-          <KV
-            items={[
-              [tr("説明", "Description"), s.description || <span className="dim">{tr("なし", "None")}</span>],
-              [tr("場所", "Location"), <span className="mono small">{s.bundleDisplay}</span>],
-              ["hash", <span className="mono small">{shortHash(s.currentHash)}{!s.inSync && <Pill tone="amber">{tr("不一致", "Mismatch")}</Pill>}</span>],
-              [tr("更新", "Updated"), fmtTime(s.updatedAt)],
-            ]}
-          />
-          {(s.collisions ?? []).length > 0 && (
-            <div className="notice notice-amber small">
-              {tr("同名", "Same name")}
-              {s.collisions.map((c: any) => (
-                <div key={c.id} className="mono">
-                  {tr(<>{SRC[c.sourceKind]}・{c.canonicalDirectory}</>, <>{SRC[c.sourceKind]} · {c.canonicalDirectory}</>)}
-                </div>
-              ))}
-            </div>
-          )}
-          <h3><Hint text={tr("「配置済み」は読込の保証ではありません。「読み込み確認済み」はCLIの公式イベントで呼出を確認した場合だけです", "Deployed doesn't guarantee it was loaded. Load confirmed means a call was seen in the CLI's official events")}>{tr("利用状態", "Availability")}</Hint></h3>
-          <table className="tbl skill-avail">
-            <tbody>
-              {([
-                ["claude_code", "claudeCode"],
-                ["codex", "codex"],
-              ] as const).map(([adapter, key]) => {
-                const av = s.availability?.[key];
-                const en = s.enabledStates?.[key];
-                const disabled = adapter === "claude_code" ? en?.override === "off" : en?.configured === false;
-                const reachable = av && ["deployed", "read_confirmed", "disabled"].includes(av.state);
-                // 今配置しているものだけ（外したもの・置き換わった前の版は履歴なので出さない）
-                const deps = (s.deployments ?? []).filter((d: any) => d.adapter === adapter && d.state === "deployed");
-                return (
-                  <tr key={adapter}>
-                    <td className="nowrap">{ADAPTER[adapter]}</td>
-                    <td>
-                      {av ? <Pill tone={AVAIL_TONE[av.state]}>{av.label}</Pill> : <Pill>{tr("不明", "Unknown")}</Pill>}{" "}
-                      <span className="small dim avail-enabled" title={av?.detail}>{en?.label ?? "—"}</span>
-                      {/* 配置先（以前の「配置」タブ。DEC-20261206-remove-skill-placement-tab） */}
-                      {deps.map((d: any) => {
-                        const st = d.effectiveState ?? d.state;
-                        return (
-                          <div key={d.id} className="row small avail-deploy">
-                            <span className="mono dim ellipsis" title={d.targetDisplay}>{d.targetDisplay}</span>
-                            <span className="dim">r{d.artifactRevision}</span>
-                            {st !== "deployed" && <Pill tone={st === "conflict" ? "red" : "muted"}>{DEPLOY_STATE[st]}</Pill>}
-                            {d.state === "deployed" && (
-                              <Button size="sm" variant="ghost" onClick={() => call("skill_undeploy", { deploymentId: d.id }).then(() => toast("success", tr("配置を外しました（コピーはyokeの管理領域へ移動）", "Undeployed (the copy was moved to yoke's managed area)"))).catch((e) => toast("error", errorMessage(e)))}>
-                                {tr("外す", "Remove")}
-                              </Button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </td>
-                    <td className="avail-next">
-                      {av?.next === "deploy" && (
-                        <Button size="sm" variant="primary" onClick={() => setDeploy(adapter)}>
-                          {tr("配置", "Deploy")}
-                        </Button>
-                      )}
-                      {av?.next === "redeploy" && (
-                        <Button size="sm" variant="primary" onClick={() => setDeploy(adapter)}>
-                          {tr("配置", "Deploy")}
-                        </Button>
-                      )}
-                      {av?.next === "enable" && (
-                        <Button size="sm" variant="primary" onClick={() => setToggle({ adapter, enabled: true })}>
-                          {tr("有効化", "Enable")}
-                        </Button>
-                      )}
-                      {reachable && !disabled && (
-                        <Button size="sm" onClick={() => setToggle({ adapter, enabled: false })}>
-                          {tr("無効化", "Disable")}
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          <div className="row">
-            <Button onClick={() => call<any>("skill_duplicate", { id }).then((r) => { toast("success", tr("yokeにコピーを作成しました（編集できます）", "Created an editable copy in yoke")); onSelect(r.id); }).catch((e) => toast("error", errorMessage(e)))}>
-              {tr("複製", "Duplicate")}
-            </Button>
-            <div className="spacer" />
-            {(!archived || s.userArchived) && (
-              <Button
-                title={archived ? undefined : tr("一覧とエージェントから外します。ファイルは削除しません。CLIへ配置中なら先に「外す」を押してください", "Removes it from the list and agents. Files aren't deleted. If it's deployed to a CLI, press Remove first")}
-                onClick={archive}
-              >
-                {archived ? tr("戻す", "Restore") : tr("アーカイブ", "Archive")}
-              </Button>
+      <Card title={s.name} actions={<><Pill>r{s.revision}</Pill><Pill tone={s.sourceKind === "managed" ? "teal" : "info"}>{SRC[s.sourceKind]}</Pill></>}>
+        {tab === "overview" && (
+          <div className="col">
+            {archived && (
+              <div className="notice small">
+                {s.userArchived
+                  ? tr("アーカイブ済みです。一覧とエージェントから外れています（ファイルは残っています）", "Archived. It's off the list and isn't passed to agents (the files remain)")
+                  : tr("原本が見つからないか、登録したフォルダが解除されたため一覧から外れています。原本を戻すかフォルダを登録し直すと、読み直しで戻ります", "It's off the list because the original is missing or its folder was unregistered. Put the original back or register the folder again, and it returns on reload")}
+              </div>
             )}
-          </div>
-        </div>
-      )}
-      {tab === "body" && (
-        <div>
-          {!editable && <Pill>{tr("読取専用", "Read-only")}</Pill>}
-          {mdStale && (
-            <div className="notice notice-amber small" style={{ marginBottom: 8 }}>
-              {tr("別の場所で更新", "Updated elsewhere")}
-            </div>
-          )}
-          <SkillRefPicker area={mdRef} value={md} onChange={setMd} disabled={!editable} />
-          <textarea ref={mdRef} className="editor" rows={22} value={md} disabled={!editable} onChange={(e) => setMd(e.target.value)} />
-          {editable && (
-            <div className="row" style={{ marginTop: 8 }}>
-              <Button
-                variant="primary"
-                disabled={!mdDirty}
-                onClick={() => {
-                  const saving = md;
-                  // 編集開始時のhashを条件にする（別の場所で更新されていれば保存しない）
-                  return call<any>("skill_save_file", { id, path: "SKILL.md", content: saving, expectedHash: draft?.baseHash ?? s.skillMdHash })
-                    .then(() => {
-                      if (useDrafts.getState().drafts[draftKey]?.value === saving) dropDraft(draftKey);
-                      toast("success", s.sourceKind === "managed" ? tr("新しい版として保存しました", "Saved as a new revision") : tr("保存しました", "Saved"));
-                    })
-                    .catch((e) => toast("error", errorMessage(e)));
-                }}
-              >
-                {tr("保存", "Save")}
+            <KV
+              items={[
+                [tr("説明", "Description"), s.description || <span className="dim">{tr("なし", "None")}</span>],
+                [tr("場所", "Location"), <span className="mono small">{s.bundleDisplay}</span>],
+                ["hash", <span className="mono small">{shortHash(s.currentHash)}{!s.inSync && <Pill tone="amber">{tr("不一致", "Mismatch")}</Pill>}</span>],
+                [tr("更新", "Updated"), fmtTime(s.updatedAt)],
+              ]}
+            />
+            {(s.collisions ?? []).length > 0 && (
+              <div className="notice notice-amber small">
+                {tr("同名", "Same name")}
+                {s.collisions.map((c: any) => (
+                  <div key={c.id} className="mono">
+                    {tr(<>{SRC[c.sourceKind]}・{c.canonicalDirectory}</>, <>{SRC[c.sourceKind]} · {c.canonicalDirectory}</>)}
+                  </div>
+                ))}
+              </div>
+            )}
+            <h3><Hint text={tr("「配置済み」は読込の保証ではありません。「読み込み確認済み」はCLIの公式イベントで呼出を確認した場合だけです", "Deployed doesn't guarantee it was loaded. Load confirmed means a call was seen in the CLI's official events")}>{tr("利用状態", "Availability")}</Hint></h3>
+            <table className="tbl skill-avail">
+              <tbody>
+                {([
+                  ["claude_code", "claudeCode"],
+                  ["codex", "codex"],
+                ] as const).map(([adapter, key]) => {
+                  const av = s.availability?.[key];
+                  const en = s.enabledStates?.[key];
+                  const disabled = adapter === "claude_code" ? en?.override === "off" : en?.configured === false;
+                  const reachable = av && ["deployed", "read_confirmed", "disabled"].includes(av.state);
+                  // 今配置しているものだけ（外したもの・置き換わった前の版は履歴なので出さない）
+                  const deps = (s.deployments ?? []).filter((d: any) => d.adapter === adapter && d.state === "deployed");
+                  return (
+                    <tr key={adapter}>
+                      <td className="nowrap">{ADAPTER[adapter]}</td>
+                      <td>
+                        {av ? <Pill tone={AVAIL_TONE[av.state]}>{av.label}</Pill> : <Pill>{tr("不明", "Unknown")}</Pill>}{" "}
+                        <span className="small dim avail-enabled" title={av?.detail}>{en?.label ?? "—"}</span>
+                        {/* 配置先（以前の「配置」タブ。DEC-20261206-remove-skill-placement-tab） */}
+                        {deps.map((d: any) => {
+                          const st = d.effectiveState ?? d.state;
+                          return (
+                            <div key={d.id} className="row small avail-deploy">
+                              <span className="mono dim ellipsis" title={d.targetDisplay}>{d.targetDisplay}</span>
+                              <span className="dim">r{d.artifactRevision}</span>
+                              {st !== "deployed" && <Pill tone={st === "conflict" ? "red" : "muted"}>{DEPLOY_STATE[st]}</Pill>}
+                              {d.state === "deployed" && (
+                                <Button size="sm" variant="ghost" onClick={() => call("skill_undeploy", { deploymentId: d.id }).then(() => toast("success", tr("配置を外しました（コピーはyokeの管理領域へ移動）", "Undeployed (the copy was moved to yoke's managed area)"))).catch((e) => toast("error", errorMessage(e)))}>
+                                  {tr("外す", "Remove")}
+                                </Button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </td>
+                      <td className="avail-next">
+                        {av?.next === "deploy" && (
+                          <Button size="sm" variant="primary" onClick={() => setDeploy(adapter)}>
+                            {tr("配置", "Deploy")}
+                          </Button>
+                        )}
+                        {av?.next === "redeploy" && (
+                          <Button size="sm" variant="primary" onClick={() => setDeploy(adapter)}>
+                            {tr("配置", "Deploy")}
+                          </Button>
+                        )}
+                        {av?.next === "enable" && (
+                          <Button size="sm" variant="primary" onClick={() => setToggle({ adapter, enabled: true })}>
+                            {tr("有効化", "Enable")}
+                          </Button>
+                        )}
+                        {reachable && !disabled && (
+                          <Button size="sm" onClick={() => setToggle({ adapter, enabled: false })}>
+                            {tr("無効化", "Disable")}
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <div className="row">
+              <Button onClick={() => call<any>("skill_duplicate", { id }).then((r) => { toast("success", tr("yokeにコピーを作成しました（編集できます）", "Created an editable copy in yoke")); onSelect(r.id); }).catch((e) => toast("error", errorMessage(e)))}>
+                {tr("複製", "Duplicate")}
               </Button>
-              {mdDirty && (
-                <>
-                  <span className="small" style={{ color: "var(--amber)" }} title={tr("画面を移動しても残ります", "Kept when you switch screens")}>{tr("未保存", "Unsaved")}</span>
-                  <Button size="sm" variant="ghost" onClick={async () => { if (await askDiscard(s.name)) dropDraft(draftKey); }}>
-                    {tr("破棄", "Discard")}
-                  </Button>
-                </>
+              <div className="spacer" />
+              {(!archived || s.userArchived) && (
+                <Button
+                  title={archived ? undefined : tr("一覧とエージェントから外します。ファイルは削除しません。CLIへ配置中なら先に「外す」を押してください", "Removes it from the list and agents. Files aren't deleted. If it's deployed to a CLI, press Remove first")}
+                  onClick={archive}
+                >
+                  {archived ? tr("戻す", "Restore") : tr("アーカイブ", "Archive")}
+                </Button>
               )}
             </div>
-          )}
-        </div>
-      )}
-      {tab === "preview" && <MarkdownFile text={md} />}
-      {tab === "files" && (
-        <div>
-          <table className="tbl">
-            <tbody>
-              {(s.files ?? []).map((f: any) => (
-                <tr key={f.path} className="click" onClick={() => !f.symlink && call("skill_file_read", { id, path: f.path }).then(setFile).catch((e) => toast("error", errorMessage(e)))}>
-                  <td className="mono small">{f.path}</td>
-                  <td className="num dim small">{f.size}B</td>
-                  <td>
-                    {f.symlink && <Pill tone={f.escapesRoot ? "red" : "muted"}>{f.escapesRoot ? tr("ルート外", "Outside root") : "symlink"}</Pill>}
-                    {(f.executable || f.path.startsWith("scripts/")) && <Pill tone="amber">{tr("スクリプト", "Script")}</Pill>}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {file && <SkillFile file={file} onClose={() => setFile(null)} />}
-        </div>
-      )}
-      {tab === "history" && (
-        <table className="tbl">
-          <tbody>
-            {(s.revisions ?? []).map((r: any) => (
-              <tr key={r.revision}>
-                <td>
-                  <Pill>r{r.revision}</Pill>
-                </td>
-                <td>{r.note}</td>
-                <td className="mono dim small">{shortHash(r.bundleHash)}</td>
-                <td className="dim small">{fmtTime(r.createdAt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {tab === "compat" && (
-        <div className="col">
-          <div className="row">
-            <Button size="sm" title={tr("構造だけを検査します（LLM・外部コマンドは実行しません）", "Checks structure only (doesn't run an LLM or external commands)")} onClick={() => call("skill_validate", { id }).then(() => toast("success", tr("構造チェックを実行しました（スクリプトは実行していません）", "Ran the structure check (scripts weren't run)")))}>
-              {tr("チェック", "Check")}
-            </Button>
           </div>
-          {(s.check?.compatibility ?? []).map((c: any) => (
-            <div key={c.adapter} className="notice">
-              {tr(<><b>{ADAPTER[c.adapter]}</b>：<Pill tone={c.status === "compatible" ? "teal" : c.status === "partial" ? "amber" : "red"}>{({ compatible: "互換", partial: "一部非対応", incompatible: "非互換" } as any)[c.status]}</Pill></>, <><b>{ADAPTER[c.adapter]}</b>: <Pill tone={c.status === "compatible" ? "teal" : c.status === "partial" ? "amber" : "red"}>{({ compatible: "Compatible", partial: "Partly unsupported", incompatible: "Incompatible" } as any)[c.status]}</Pill></>)}
-              {c.notes.map((n: string) => (
-                <div key={n} className="small">
-                  {tr(<>・{n}</>, <>• {n}</>)}
-                </div>
-              ))}
-            </div>
-          ))}
-          {diags.length === 0 && <div className="dim">{tr("指摘なし", "No issues")}</div>}
-          {diags.map((d: any, i: number) => (
-            <div key={i} className="row small">
-              <Pill tone={d.severity === "error" ? "red" : d.severity === "warning" ? "amber" : "muted"}>{({ error: tr("エラー", "Error"), warning: tr("警告", "Warning"), info: tr("情報", "Info") } as any)[d.severity]}</Pill>
-              {d.adapter && <Pill>{ADAPTER[d.adapter]}</Pill>}
-              <span>{d.message}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      {tab === "usage" && (
-        <div>
-          {(s.invocations ?? []).length === 0 ? (
-            <div className="dim" title={tr("CLIの公式イベントで確認できた呼出だけを記録します", "Records only calls confirmed by the CLI's official events")}>{tr("なし", "None")}</div>
-          ) : (
+        )}
+        {tab === "body" && (
+          <div>
+            {!editable && <Pill>{tr("読取専用", "Read-only")}</Pill>}
+            {mdStale && (
+              <div className="notice notice-amber small" style={{ marginBottom: 8 }}>
+                {tr("別の場所で更新", "Updated elsewhere")}
+              </div>
+            )}
+            <SkillRefPicker area={mdRef} value={md} onChange={setMd} disabled={!editable} />
+            <textarea ref={mdRef} className="editor" rows={22} value={md} disabled={!editable} onChange={(e) => setMd(e.target.value)} />
+            {editable && (
+              <div className="row" style={{ marginTop: 8 }}>
+                <Button
+                  variant="primary"
+                  disabled={!mdDirty}
+                  onClick={() => {
+                    const saving = md;
+                    // 編集開始時のhashを条件にする（別の場所で更新されていれば保存しない）
+                    return call<any>("skill_save_file", { id, path: "SKILL.md", content: saving, expectedHash: draft?.baseHash ?? s.skillMdHash })
+                      .then(() => {
+                        if (useDrafts.getState().drafts[draftKey]?.value === saving) dropDraft(draftKey);
+                        toast("success", s.sourceKind === "managed" ? tr("新しい版として保存しました", "Saved as a new revision") : tr("保存しました", "Saved"));
+                      })
+                      .catch((e) => toast("error", errorMessage(e)));
+                  }}
+                >
+                  {tr("保存", "Save")}
+                </Button>
+                {mdDirty && (
+                  <>
+                    <span className="small" style={{ color: "var(--amber)" }} title={tr("画面を移動しても残ります", "Kept when you switch screens")}>{tr("未保存", "Unsaved")}</span>
+                    <Button size="sm" variant="ghost" onClick={async () => { if (await askDiscard(s.name)) dropDraft(draftKey); }}>
+                      {tr("破棄", "Discard")}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+        {tab === "preview" && <MarkdownFile text={md} />}
+        {tab === "files" && (
+          <div>
             <table className="tbl">
               <tbody>
-                {s.invocations.map((v: any) => (
-                  <tr key={v.id}>
-                    <td>{v.taskTitle}</td>
-                    <td>{tr(<>版 {v.skillRevision ? `r${v.skillRevision}` : "不明"}</>, <>Revision {v.skillRevision ? `r${v.skillRevision}` : "unknown"}</>)}</td>
-                    <td className="mono dim small">{v.nativeCallId ?? "—"}</td>
-                    <td className="dim small">{fmtRelative(v.observedAt)}</td>
+                {(s.files ?? []).map((f: any) => (
+                  <tr key={f.path} className="click" onClick={() => !f.symlink && call("skill_file_read", { id, path: f.path }).then(setFile).catch((e) => toast("error", errorMessage(e)))}>
+                    <td className="mono small">{f.path}</td>
+                    <td className="num dim small">{f.size}B</td>
+                    <td>
+                      {f.symlink && <Pill tone={f.escapesRoot ? "red" : "muted"}>{f.escapesRoot ? tr("ルート外", "Outside root") : "symlink"}</Pill>}
+                      {(f.executable || f.path.startsWith("scripts/")) && <Pill tone="amber">{tr("スクリプト", "Script")}</Pill>}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-          )}
-        </div>
-      )}
-      {deploy && <SkillDeployModal id={id} initialAdapter={deploy} onClose={() => setDeploy(null)} />}
-      {toggle && <ToggleModal id={id} adapter={toggle.adapter} enabled={toggle.enabled} onClose={() => setToggle(null)} />}
-    </Card>
+            {file && <SkillFile file={file} onClose={() => setFile(null)} />}
+          </div>
+        )}
+        {tab === "history" && (
+          <table className="tbl">
+            <tbody>
+              {(s.revisions ?? []).map((r: any) => (
+                <tr key={r.revision}>
+                  <td>
+                    <Pill>r{r.revision}</Pill>
+                  </td>
+                  <td>{r.note}</td>
+                  <td className="mono dim small">{shortHash(r.bundleHash)}</td>
+                  <td className="dim small">{fmtTime(r.createdAt)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {tab === "compat" && (
+          <div className="col">
+            <div className="row">
+              <Button size="sm" title={tr("構造だけを検査します（LLM・外部コマンドは実行しません）", "Checks structure only (doesn't run an LLM or external commands)")} onClick={() => call("skill_validate", { id }).then(() => toast("success", tr("構造チェックを実行しました（スクリプトは実行していません）", "Ran the structure check (scripts weren't run)")))}>
+                {tr("チェック", "Check")}
+              </Button>
+            </div>
+            {(s.check?.compatibility ?? []).map((c: any) => (
+              <div key={c.adapter} className="notice">
+                {tr(<><b>{ADAPTER[c.adapter]}</b>：<Pill tone={c.status === "compatible" ? "teal" : c.status === "partial" ? "amber" : "red"}>{({ compatible: "互換", partial: "一部非対応", incompatible: "非互換" } as any)[c.status]}</Pill></>, <><b>{ADAPTER[c.adapter]}</b>: <Pill tone={c.status === "compatible" ? "teal" : c.status === "partial" ? "amber" : "red"}>{({ compatible: "Compatible", partial: "Partly unsupported", incompatible: "Incompatible" } as any)[c.status]}</Pill></>)}
+                {c.notes.map((n: string) => (
+                  <div key={n} className="small">
+                    {tr(<>・{n}</>, <>• {n}</>)}
+                  </div>
+                ))}
+              </div>
+            ))}
+            {diags.length === 0 && <div className="dim">{tr("指摘なし", "No issues")}</div>}
+            {diags.map((d: any, i: number) => (
+              <div key={i} className="row small">
+                <Pill tone={d.severity === "error" ? "red" : d.severity === "warning" ? "amber" : "muted"}>{({ error: tr("エラー", "Error"), warning: tr("警告", "Warning"), info: tr("情報", "Info") } as any)[d.severity]}</Pill>
+                {d.adapter && <Pill>{ADAPTER[d.adapter]}</Pill>}
+                <span>{d.message}</span>
+              </div>
+            ))}
+          </div>
+        )}
+        {tab === "usage" && (
+          <div>
+            {(s.invocations ?? []).length === 0 ? (
+              <div className="dim" title={tr("CLIの公式イベントで確認できた呼出だけを記録します", "Records only calls confirmed by the CLI's official events")}>{tr("なし", "None")}</div>
+            ) : (
+              <table className="tbl">
+                <tbody>
+                  {s.invocations.map((v: any) => (
+                    <tr key={v.id}>
+                      <td>{v.taskTitle}</td>
+                      <td>{tr(<>版 {v.skillRevision ? `r${v.skillRevision}` : "不明"}</>, <>Revision {v.skillRevision ? `r${v.skillRevision}` : "unknown"}</>)}</td>
+                      <td className="mono dim small">{v.nativeCallId ?? "—"}</td>
+                      <td className="dim small">{fmtRelative(v.observedAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+        {deploy && <SkillDeployModal id={id} initialAdapter={deploy} onClose={() => setDeploy(null)} />}
+        {toggle && <ToggleModal id={id} adapter={toggle.adapter} enabled={toggle.enabled} onClose={() => setToggle(null)} />}
+      </Card>
+    </div>
   );
 }
 

@@ -50,7 +50,9 @@ export function pageView(screen: PageScreen, id?: string | null, label = "", pro
   return { type: "page", screen, ...(id ? { id } : {}), label, projectId, projectName };
 }
 export function pageTitle(v: Extract<ViewRef, { type: "page" }>): string {
-  return v.label || PAGE_LABEL[v.screen];
+  // ライブラリの中の画面は、見出しを「ライブラリ」にそろえる。終了確認などで区別する PAGE_LABEL の値は変えない
+  const inLibrary = v.screen === "skills" || v.screen === "tools" || v.screen === "playbooks";
+  return v.label || PAGE_LABEL[inLibrary ? "knowledge" : v.screen];
 }
 /** 画面の種類の名前 */
 export const VIEW_LABEL: Record<ViewRef["type"], string> = labels(() => ({ task: tr("タスク", "Task"), changes: tr("変更", "Changes"), file: tr("ファイル", "File"), page: tr("ページ", "Page") }));

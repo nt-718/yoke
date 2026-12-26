@@ -3,6 +3,7 @@ status: accepted
 date: 2026-12-19
 amends: [DEC-20261216-playbooks]
 related: [DEC-20261130-english-support, DEC-20261212-live-work-plan]
+amended-by: [DEC-20261226-library-two-columns]
 ---
 
 # DEC-20261219-default-playbooks：よくある作業のプレイブックを6つ、最初から入れておく

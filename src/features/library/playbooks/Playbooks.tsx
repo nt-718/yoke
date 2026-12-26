@@ -27,20 +27,14 @@ export function Playbooks({ head }: { head: ReactNode }) {
     <div className="content content-three">
       <PageHead>
         {head}
+        <label className="toggle small">
+          <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
+        </label>
         <Button variant="primary" icon="plus" title={tr("作業の進め方（工程・終わりの条件）を作ります", "Creates how a piece of work proceeds (steps and done-when conditions)")} onClick={() => setSel(NEW)}>
           {tr("作成", "Create")}
         </Button>
       </PageHead>
       <div className="three">
-        <div>
-          <label className="toggle small">
-            <input type="checkbox" checked={archived} onChange={(e) => setArchived(e.target.checked)} /> {tr("アーカイブ済み", "Archived")}
-          </label>
-          <p className="dim small" style={{ marginTop: 10 }}>
-            {tr("「新しい作業」で選ぶと、工程が計画の「残り」に入ります。手順の中身はスキルに書き、工程から選びます。", "Choose one in New work to put its steps into the plan's “Next”. Write the how-to in skills and pick them from steps.")}
-          </p>
-          <p className="dim small">{tr("よくある作業の型は最初から入っています。自由に直せます。使わないものはアーカイブしてください。", "Playbooks for common work are included. Edit them freely, and archive the ones you don't use.")}</p>
-        </div>
         <div>
           <input type="search" placeholder={tr("検索", "Search")} value={q} onChange={(e) => setQ(e.target.value)} style={{ marginBottom: 8 }} />
           <ErrorBox error={list.error} onRetry={list.reload} />
@@ -72,7 +66,15 @@ export function Playbooks({ head }: { head: ReactNode }) {
             ))}
           </div>
         </div>
-        <div>{sel === NEW ? <PlaybookEditor key={NEW} b={null} onCreated={setSel} /> : sel ? <PlaybookDetail key={sel} id={sel} /> : <Empty title={tr("未選択", "Nothing selected")} />}</div>
+        <div>{sel === NEW ? <PlaybookEditor key={NEW} b={null} onCreated={setSel} /> : sel ? <PlaybookDetail key={sel} id={sel} /> : (
+          <>
+            {(list.data ?? []).length > 0 && <Empty title={tr("未選択", "Nothing selected")} />}
+            <p className="dim small" style={{ marginTop: 10 }}>
+              {tr("「新しい作業」で選ぶと、工程が計画の「残り」に入ります。手順の中身はスキルに書き、工程から選びます。", "Choose one in New work to put its steps into the plan's “Next”. Write the how-to in skills and pick them from steps.")}
+            </p>
+            <p className="dim small">{tr("よくある作業の型は最初から入っています。自由に直せます。使わないものはアーカイブしてください。", "Playbooks for common work are included. Edit them freely, and archive the ones you don't use.")}</p>
+          </>
+        )}</div>
       </div>
     </div>
   );

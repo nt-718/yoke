@@ -621,6 +621,12 @@ describe("ページのペイン（DEC-20261203-pages-in-tabs）", () => {
     const v = L.pageView("settings");
     expect(v.type === "page" && L.pageTitle(v)).toBe("設定");
     expect(L.isPageScreen("workspace")).toBe(false);
+    // ライブラリの5タブは同じ見出し。区別に使う PAGE_LABEL は画面ごとのまま
+    for (const screen of ["knowledge", "skills", "tools", "playbooks"] as const) {
+      const page = L.pageView(screen);
+      expect(page.type === "page" && L.pageTitle(page)).toBe("ライブラリ");
+    }
+    expect([L.PAGE_LABEL.skills, L.PAGE_LABEL.tools, L.PAGE_LABEL.playbooks]).toEqual(["スキル", "ツール", "プレイブック"]);
     expect(L.isPageScreen("project")).toBe(true);
   });
 });
