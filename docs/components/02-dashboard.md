@@ -136,7 +136,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `Dashboard.tsx` › `Dashboard` の `#dashboard-attention`、1件は `AttentionItem`（目印：`.attn`） |
+| コード | `Dashboard.tsx` › `Dashboard` の `#dashboard-attention`、1件は `AttentionItem`（`dashboard.css` の `.attn`。承認と入力だけを表示。DEC-20261226-dashboard-attention） |
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button` |
 | データ | `dashboard_query` の `attention`（Rust の `attention_open_filtered`。開いている承認・入力の要求を、プロジェクト・CLI で絞る。件数カードはこの件数）・`attention_dismiss` |
 | 出る条件 | 1件以上のとき。0件ならカードごと出さない（件数は件数カードにある） |

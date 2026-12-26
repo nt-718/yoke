@@ -81,7 +81,7 @@ export function Dashboard() {
   }
   const groups = groupSessions(sessions);
   const groupLabel: Record<SessionGroup, string> = { attention: tr("対応待ち", "Needs attention"), live: tr("稼働中", "Running"), ended: tr("終了", "Ended") };
-  const attention: any[] = d?.attention ?? [];
+  const attention: DashboardAttention[] = d?.attention ?? [];
   // 上から「対応待ち → レビュー待ち → セッション」。急ぐものほど上・左に置き、急がない「重い会話」は横の列へ（DEC-20261210-dashboard-visual-hierarchy）
   return (
     <div className="content">
@@ -121,7 +121,7 @@ export function Dashboard() {
                 <div id={ATTENTION_ID}>
                   <Card title={<Hint text={tr("開いて、セッションの中で答えます。ここで消しても承認はされません", "Open the session and answer there. Dismissing it here doesn't approve it")}>{tr("対応待ち", "Needs attention")}</Hint>} actions={<span className="dim small">{attention.length}</span>}>
                     <div className="attn-list">
-                      {attention.map((a: any) => (
+                      {attention.map((a) => (
                         <AttentionItem key={a.id} a={a} onOpen={() => navigate({ screen: "session", id: a.runId })} onDismiss={() => call<void>("attention_dismiss", { id: a.id }).catch((err) => toast("error", errorMessage(err)))} />
                       ))}
                     </div>
@@ -198,14 +198,26 @@ export function Dashboard() {
   );
 }
 
+interface DashboardAttention {
+  id: string;
+  runId: string;
+  kind: "approval" | "input";
+  sessionTitle: string | null;
+  taskTitle: string;
+  createdAt: string;
+  summary: string | null;
+  projectName: string;
+  adapter: string;
+  weak: boolean;
+}
+
 /** 対応待ちの1件。押してほしいのは「開いて答える」。消すは控えめに（DEC-20261210-dashboard-visual-hierarchy） */
-function AttentionItem({ a, onOpen, onDismiss }: { a: any; onOpen: () => void; onDismiss: () => Promise<void> }) {
-  const kindLabel = ({ approval: tr("承認待ち", "Needs approval"), input: tr("入力待ち", "Needs input"), error: tr("エラー", "Error"), review: tr("レビュー", "Review") } as Record<string, string>)[a.kind] ?? a.kind;
-  const answer = a.kind === "approval" || a.kind === "input";
+function AttentionItem({ a, onOpen, onDismiss }: { a: DashboardAttention; onOpen: () => void; onDismiss: () => Promise<void> }) {
+  const kindLabel = a.kind === "approval" ? tr("承認待ち", "Needs approval") : tr("入力待ち", "Needs input");
   return (
-    <div className={`attn attn-${a.kind}`} onClick={onOpen} title={tr("クリックでセッションを開く", "Click to open the session")}>
+    <div className="attn" onClick={onOpen} title={tr("クリックでセッションを開く", "Click to open the session")}>
       <div className="row">
-        <Pill tone={a.kind === "error" ? "red" : "amber"}>{kindLabel}</Pill>
+        <Pill tone="amber">{kindLabel}</Pill>
         <b className="ellipsis grow">{sessionName(a)}</b>
         <span className="dim small nowrap">{fmtRelative(a.createdAt)}</span>
       </div>
@@ -222,7 +234,7 @@ function AttentionItem({ a, onOpen, onDismiss }: { a: any; onOpen: () => void; o
         <span className="row attn-actions" onClick={(e) => e.stopPropagation()}>
           <Button size="sm" variant="ghost" icon="close" title={tr("消す（CLI側の承認状態は変わりません）", "Dismiss (doesn't change its approval state in the CLI)")} onClick={onDismiss} />
           <Button size="sm" variant="primary" onClick={onOpen}>
-            {answer ? tr("開いて答える", "Open and answer") : tr("開く", "Open")}
+            {tr("開いて答える", "Open and answer")}
           </Button>
         </span>
       </div>
