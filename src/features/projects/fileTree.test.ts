@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { keysToReveal, nodeKey, rootTitle, toggleKey } from "./fileTree";
 
-describe("ファイルタブのツリー（DEC-83）", () => {
+describe("ファイルタブのツリー（DEC-20261129-project-files-tab）", () => {
   it("途中のフォルダをすべて開く", () => {
     const root = { target: "project:p", start: "" };
     expect(keysToReveal(root, ".claude/skills")).toEqual(["", ".claude", ".claude/skills"].map((p) => nodeKey("project:p", p)));

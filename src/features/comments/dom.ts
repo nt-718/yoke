@@ -1,4 +1,4 @@
-// Markdownへのコメント（DEC-129）の画面の処理：選んだ文字からコメントの下書きを作る、付けた箇所に色を付ける。
+// Markdownへのコメント（DEC-20261204-markdown-comments）の画面の処理：選んだ文字からコメントの下書きを作る、付けた箇所に色を付ける。
 // 色は CSS Custom Highlight API で付け、表示のDOMは書き換えない（2秒ごとの読み直しでReactの描画とぶつからない）。
 // ないとき（macOS 14.0〜14.1 のWebKit）は、引用のある段落に印を付ける。
 import { at, collect } from "../find/dom";
@@ -41,7 +41,7 @@ function sourceOf(host: HTMLElement): CommentSource | null {
   return COMMENT_KINDS.includes(kind) ? { kind, key: host.dataset.cmtKey ?? "", label: host.dataset.cmtLabel ?? "" } : null;
 }
 
-// ---- 差分の行（DEC-226）。行の要素は UnifiedDiff の .dl（data-l0＝行番号、消した行は data-side="old"） ----
+// ---- 差分の行（DEC-20261223-diff-line-comments）。行の要素は UnifiedDiff の .dl（data-l0＝行番号、消した行は data-side="old"） ----
 
 function rowOf(el: Element | null, host: Element): HTMLElement | null {
   const row = el?.closest<HTMLElement>(".dl[data-l0]") ?? null;

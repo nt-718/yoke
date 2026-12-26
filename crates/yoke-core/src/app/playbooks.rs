@@ -1,5 +1,5 @@
-//! プレイブック（作業の進め方の型。DEC-204）。段・終わりの条件・エージェント・頼むことのひな形を保存し、
-//! 開始時にタスクへ写す。写したものは計画（DEC-180）の雛形と、起動時のスキルに使う。
+//! プレイブック（作業の進め方の型。DEC-20261216-playbooks）。段・終わりの条件・エージェント・頼むことのひな形を保存し、
+//! 開始時にタスクへ写す。写したものは計画（DEC-20261212-live-work-plan）の雛形と、起動時のスキルに使う。
 
 use super::{Core, query_json, query_one_json};
 use crate::domain::playbook::{self, SnapStep, Snapshot};
@@ -165,7 +165,7 @@ impl Core {
         self.playbook_get(&id)
     }
 
-    /// 最初から入れておくプレイブック（DEC-212）を、固定のIDで入れる。起動時と、言語を変えたときに呼ぶ。
+    /// 最初から入れておくプレイブック（DEC-20261219-default-playbooks）を、固定のIDで入れる。起動時と、言語を変えたときに呼ぶ。
     /// 一度も直していないもの（版が1）は今の言語・中身に合わせ、直したもの・アーカイブしたものは触らない。
     pub(crate) fn sync_default_playbooks(&self) -> Result<()> {
         let now = now_str();

@@ -1,6 +1,6 @@
 # スマホの画面（Phone） `mb`
 
-スマホのブラウザで開く、操作だけの画面です。エージェントは Mac で動き、ここには登録した端末だけが入れます（DEC-230・232・233）。写真は架空のデータです。
+スマホのブラウザで開く、操作だけの画面です。エージェントは Mac で動き、ここには登録した端末だけが入れます（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps・DEC-20261226-phone-alerts）。写真は架空のデータです。
 
 ## 画面から読む
 
@@ -18,10 +18,10 @@
 | --- | --- |
 | ルート | アプリ本体とは別の入口 `mobile.html`。`#/`（一覧）・`#/run/<ID>`（会話）・`#/new`（新しい作業）。`src/mobile/model.ts` › `parseRoute` |
 | コード | `src/mobile/MobileApp.tsx` › `MobileApp`、`PairScreen.tsx` › `PairScreen`、`RunList.tsx` › `RunList`、`RunScreen.tsx` › `RunScreen`、`ChatLog.tsx` › `ChatLog`、`NewWorkScreen.tsx` › `NewWorkScreen`。行き来は `src/mobile/nav.ts`、今していることは `src/mobile/now.tsx`、通知は `src/mobile/push.ts` と `public/phone-sw.js`、通信は `src/mobile/http.ts`、見た目は `src/mobile/mobile.css` |
-| 入口 | スマホのブラウザ（Tailscale の https の名前。DEC-231）。オン・オフと端末の登録は設定の「スマホ」（[12-settings.md](12-settings.md) `set.general.phone`） |
+| 入口 | スマホのブラウザ（Tailscale の https の名前。DEC-20261224-phone-over-tailscale）。オン・オフと端末の登録は設定の「スマホ」（[12-settings.md](12-settings.md) `set.general.phone`） |
 | データ | `app_info`・`session_list`・`attention_list`・`session_now`・`conversation_read`・`approval_pending`・`approval_answer`・`session_send_prompt`・`session_stop`・`project_list`・`project_repo_branches`・`profile_list`・`work_preview`・`work_start`・`push_state`・`push_on`・`push_off`（docs/14「スマホの画面の口」） |
 | 参考画面 | [撮影時点を明記した写真](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S08・docs/09。DEC-101・230・231・232・233 |
+| 要件 | docs/02 S08・docs/09。DEC-20261130-chat-approvals-questions・DEC-20261224-phone-remote・DEC-20261224-phone-over-tailscale・DEC-20261226-phone-fewer-taps・DEC-20261226-phone-alerts |
 
 言葉は Mac の yoke の設定に、明暗はスマホの設定に合わせます。押せるものは 44px 以上の高さにし、主なボタンは下に置きます。
 
@@ -48,11 +48,11 @@
 | コード | `PairScreen.tsx` › `PairScreen`（目印：`.mb-pair`） |
 | 部品 | `ui.Field`・`ui.Button`・`ui.Spinner` |
 | 状態 | 合言葉が違う・切れた・Mac で断られたときは、理由を出して最初に戻る |
-| 関連 | DEC-230 |
+| 関連 | DEC-20261224-phone-remote |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `mb.pair.code` | 「合言葉」 | 入力欄 | 書く（大文字と区切りは自動） | QR で開いたら入っていて、「合言葉は入っています」と出す（DEC-231） |
+| `mb.pair.code` | 「合言葉」 | 入力欄 | 書く（大文字と区切りは自動） | QR で開いたら入っていて、「合言葉は入っています」と出す（DEC-20261224-phone-over-tailscale） |
 | `mb.pair.home` | 通知も受け取るなら、先に「ホーム画面に追加」をする案内 | 表示 | — | iPhone・iPad を、ホーム画面からでなくブラウザで開いたとき |
 | `mb.pair.name` | 「この端末の名前」 | 入力欄 | 書く | 端末の種類から候補を入れておく。Mac の確認・一覧・操作の記録に出る |
 | `mb.pair.ask` | 「登録を頼む」 | ボタン（主） | 押す → Mac に登録の確認を出す | 合言葉が8文字そろうまで押せない |
@@ -77,7 +77,7 @@
 | コード | `RunList.tsx` › `RunList`。分け方は `src/mobile/model.ts` › `splitRuns` |
 | 部品 | `ui.Pill`・`ui.Empty`・`ui.ErrorBox`・`ui.Loading` |
 | 状態 | 空は「セッションはまだありません」。アシスタントは出さない。新しい60件まで。会話から戻ると、同じ位置と「もっと見る」の開き方を保つ |
-| 関連 | DEC-230・DEC-232 |
+| 関連 | DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -98,7 +98,7 @@
 | コード | `PushMenu.tsx` › `PushMenu`。状態は `src/mobile/push.ts` › `usePush`。通知を受けて出すのは `public/phone-sw.js` |
 | 部品 | `ui.Button` |
 | 状態 | 既定はオフ。通知には種類とタスク名だけを出す。押すとその会話が開き、画面を開くと残りの通知を消す |
-| 関連 | DEC-233 |
+| 関連 | DEC-20261226-phone-alerts |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -115,7 +115,7 @@
 | コード | `RunScreen.tsx` › `RunScreen`、会話の並びは `ChatLog.tsx` › `ChatLog` |
 | 部品 | `ui.Markdown`・`ui.SendButton`・`ui.StopButton`・`sessions/ApprovalCard.tsx` › `ApprovalCard`（Mac と同じ承認カード）。まとめ方は `sessions/toolGroups.ts`、長い依頼は `sessions/longText.ts` |
 | 状態 | 直近120項目まで。それより前は「これより前の会話は Mac で見られます」。会話がまだなければ理由を出す。画像は枚数だけ。指示を書いている間は、`mb.run.now` と `mb.run.next` を隠し、見出しを1行にする |
-| 関連 | DEC-101・DEC-121・DEC-177・DEC-222・DEC-230・DEC-232 |
+| 関連 | DEC-20261130-chat-approvals-questions・DEC-20261202-plan-approval-in-chat・DEC-20261212-merge-status-into-input・DEC-20261223-collapse-long-requests・DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -142,7 +142,7 @@
 | コード | `NewWorkScreen.tsx` › `NewWorkScreen`。名前とブランチの付け方は `projects/newWorkDraft.ts`（Mac と同じ） |
 | 部品 | `ui.Field`・`ui.Button` |
 | 状態 | プロジェクトがなければ「プロジェクトがありません。Mac で作ってください」。書きかけは一覧へ戻っても残る。主なボタンは下に固定する |
-| 関連 | DEC-125・DEC-184・DEC-230・DEC-232 |
+| 関連 | DEC-20261203-read-only-main-clone・DEC-20261212-unify-new-work・DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |

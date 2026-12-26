@@ -1,6 +1,6 @@
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { parseDecision } from './decisions.mjs';
+import { DECISION_ID, parseDecision } from './decisions.mjs';
 
 export const documentCategories = {
   guides: ['使い方・入口', 'Guides'], specifications: ['仕様・仕組み', 'Specifications'],
@@ -18,8 +18,8 @@ export const documentStates = {
 export const localized = (pair, lang) => pair[lang === 'en' ? 1 : 0];
 
 function category(source) {
-  if (/^docs\/adr\/DEC-\d+\.md$/.test(source)) return 'decisions';
-  if (source.startsWith('docs/reports/') || source === 'IMPLEMENTATION_STATUS.md') return 'archives';
+  if (new RegExp(`^docs/adr/${DECISION_ID}\\.md$`).test(source)) return 'decisions';
+  if (source.startsWith('docs/reports/')) return 'archives';
   if (source.startsWith('docs/components/')) return 'components';
   if (source.startsWith('docs/generated/')) return 'generated';
   if (/^docs\/(?:17-|18-|19-|23-|24-)/.test(source)) return 'plans';
@@ -45,12 +45,12 @@ export function readingMetadata(source, markdown, ast, headings) {
     notice = ['日付付きの記録です。当時の未確認や指摘は、後続の記録と現行仕様を合わせて確認してください。', 'Read historical findings alongside later evidence and current specifications.'];
   }
   let decision = null;
-  const id = source.match(/\/(DEC-\d+)\.md$/)?.[1];
+  const id = source.match(new RegExp(`/(${DECISION_ID})\\.md$`))?.[1];
   if (id) {
     const parsed = parseDecision(id, markdown);
     if (parsed.errors.length) throw new Error(parsed.errors.join('\n'));
     state = parsed.meta.status.startsWith('superseded') ? 'superseded' : parsed.meta.status;
-    const supersededBy = parsed.meta.status.match(/^superseded by (DEC-\d+)$/)?.[1];
+    const supersededBy = parsed.meta.status.match(/^superseded by (DEC-\S+)$/)?.[1];
     const steps = [];
     for (const names of [['Context and Problem Statement'], ['Decision Outcome'], ['Consequences', 'Confirmation', 'Unverified Points and Constraints']]) {
       const heading = headings.find((candidate) => names.includes(candidate.text));

@@ -1,4 +1,4 @@
-// チャットの表示（DOM）の中を探す（DEC-106）。閉じている項目（ツールの出力・思考）は、元の文で一致だけ調べる。
+// チャットの表示（DOM）の中を探す（DEC-20261201-chat-terminal-search）。閉じている項目（ツールの出力・思考）は、元の文で一致だけ調べる。
 import { findAll, hasMatch, MATCH_LIMIT } from "./match";
 
 /** 検索する項目：画面の要素と、閉じていて画面に出ていない文 */
@@ -13,7 +13,7 @@ export type FindMatch = { itemId: string; order: number; el: HTMLElement; range:
 const BLOCK = new Set(["P", "DIV", "LI", "UL", "OL", "PRE", "TABLE", "TR", "TD", "TH", "BLOCKQUOTE", "H1", "H2", "H3", "H4", "H5", "H6", "BR", "HR", "SUMMARY", "DETAILS", "BUTTON"]);
 
 function skipped(el: Element): boolean {
-  // 長い依頼の開閉ボタン（DEC-222）は発言の文、差分のハンクのボタンは差分の文ではない
+  // 長い依頼の開閉ボタン（DEC-20261223-collapse-long-requests）は発言の文、差分のハンクのボタンは差分の文ではない
   return el.getAttribute("aria-hidden") === "true" || el.classList.contains("ln") || el.classList.contains("sr-only") || el.classList.contains("msg-fold-btn") || el.classList.contains("dl-tools");
 }
 
@@ -22,7 +22,7 @@ export interface Segment {
   start: number;
 }
 
-/** 見えている文を1本にする。段落などの境目には改行を入れ、語をまたいで一致させない（コメントの引用探しでも使う。DEC-129） */
+/** 見えている文を1本にする。段落などの境目には改行を入れ、語をまたいで一致させない（コメントの引用探しでも使う。DEC-20261204-markdown-comments） */
 export function collect(root: Element): { text: string; segs: Segment[] } {
   let text = "";
   const segs: Segment[] = [];
@@ -63,7 +63,7 @@ export function findInItems(items: FindItem[], pattern: RegExp): { matches: Find
   const matches: FindMatch[] = [];
   for (let order = 0; order < items.length; order++) {
     const it = items[order];
-    // 隠した要素（まとめて閉じたツールの札など。DEC-203）の中は画面に出ていないので、閉じた項目と同じく hidden の文だけで調べる
+    // 隠した要素（まとめて閉じたツールの札など。DEC-20261215-group-tool-calls）の中は画面に出ていないので、閉じた項目と同じく hidden の文だけで調べる
     const { text, segs } = it.el.closest("[hidden]") ? { text: "", segs: [] } : collect(it.el);
     for (const [s, e] of findAll(text, pattern, MATCH_LIMIT - matches.length)) {
       const a = at(segs, s);

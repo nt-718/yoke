@@ -1,4 +1,4 @@
-// 起動確認の「知識」：層（共通・プロジェクト・タスク・エージェント）ごとに並べる（DEC-149）
+// 起動確認の「知識」：層（共通・プロジェクト・タスク・エージェント）ごとに並べる（DEC-20261205-layered-knowledge）
 import { tr } from "../../shared/i18n";
 
 export type PlannedKnowledge = { id: string; title: string; revision: number; layer?: string; delivery?: string };

@@ -51,7 +51,7 @@ export function sessionLabel(r: { agentIcon?: string | null; sessionTitle?: stri
 /** 実効の活動表示。プロセスが動いていないなら古い活動を出さない。 */
 export function effectiveActivity(processState: string, activity: string): { label: string; tone: string } {
   if (!["running", "stopping", "starting"].includes(processState)) return PROCESS_STATE[processState] ?? { label: processState, tone: "muted" };
-  // 細かい状態は分からなくても、プロセスは生きている。終了（灰色の塗り）と見分けるため、作業中の色の中抜き（DEC-169）
+  // 細かい状態は分からなくても、プロセスは生きている。終了（灰色の塗り）と見分けるため、作業中の色の中抜き（DEC-20261210-dashboard-visual-hierarchy）
   if (activity === "unknown") return { label: tr("稼働中・詳細状態不明", "Running, status unknown"), tone: "live-unknown" };
   return ACTIVITY[activity] ?? { label: activity, tone: "muted" };
 }
@@ -118,7 +118,7 @@ export function localDate(d = new Date()): string {
 }
 
 /**
- * 指定したタイムゾーンでの日付（YYYY-MM-DD）。集計の「今日」と境目を、設定のタイムゾーンにそろえるために使う（DEC-189）。
+ * 指定したタイムゾーンでの日付（YYYY-MM-DD）。集計の「今日」と境目を、設定のタイムゾーンにそろえるために使う（DEC-20261212-today-by-timezone）。
  * タイムゾーンが未指定・不正なら Mac の日付を返す。
  */
 export function dateInZone(timeZone: string | null | undefined, d = new Date()): string {

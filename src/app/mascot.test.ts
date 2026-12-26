@@ -9,7 +9,7 @@ function dots(f: MascotFrame, dot: Dot): number {
   return [...d.matchAll(/h(\d+)v1/g)].reduce((n, m) => n + Number(m[1]), 0);
 }
 
-describe("左上のペンギンの状態（DEC-116）", () => {
+describe("左上のペンギンの状態（DEC-20261202-penguin-status-icon）", () => {
   it("動いているセッションがなければ「稼働なし」", () => {
     expect(mascotState([])).toEqual({ state: "idle", running: 0 });
     expect(mascotState([run("working", { processState: "exited" }), run("working", { processState: "lost" })])).toEqual({ state: "idle", running: 0 });
@@ -74,7 +74,7 @@ describe("左上のペンギンのコマ", () => {
   });
 });
 
-describe("アシスタントのペンギンのコマ（DEC-200）", () => {
+describe("アシスタントのペンギンのコマ（DEC-20261213-assistant-penguin）", () => {
   const STATES: BuddyState[] = ["hello", "working", "waiting", "finished", "unknown", "idle"];
 
   it("どのコマも枠からはみ出さず、時間を持つ。ソリと荷物は描かない", () => {

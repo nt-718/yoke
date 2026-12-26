@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { autocompactFromArgv, bgBadgeLabel, bgStateOf, heavyLevel, runningCounts, shortModel, skillParts, sparkPath, turnGrowth, workStateLabel } from "./agentsView";
 
 describe("agentsView", () => {
-  it("バックグラウンドの状態とバッジの文（DEC-178）", () => {
+  it("バックグラウンドの状態とバッジの文（DEC-20261212-background-work-wording）", () => {
     expect(bgStateOf(null)).toBe("running");
     expect(bgStateOf("completed")).toBe("done");
     expect(bgStateOf("Failed")).toBe("failed");

@@ -40,9 +40,9 @@ pub struct AgentFile {
     pub tools: Option<Vec<String>>,
     /// 追加の引数（extraArgv）
     pub args: Option<Vec<String>>,
-    /// CLIが自分で読み込む文脈（selected / project / all。DEC-74）
+    /// CLIが自分で読み込む文脈（selected / project / all。DEC-20261128-agent-only-knowledge）
     pub context: Option<String>,
-    /// 自動で圧縮する量（トークン。0 は CLI の既定。DEC-146）。書かれていなければ設定の既定
+    /// 自動で圧縮する量（トークン。0 は CLI の既定。DEC-20261205-auto-compact-threshold）。書かれていなければ設定の既定
     pub autocompact: Option<u64>,
     pub instructions: String,
     /// yokeにない項目（Claude Code の `tools` など）
@@ -388,7 +388,7 @@ mod tests {
         };
         let back = parse(&render(&f)).unwrap();
         assert_eq!(back, f);
-        // 自動で圧縮する量（DEC-146）：0 は CLI の既定。範囲外・文字は断る
+        // 自動で圧縮する量（DEC-20261205-auto-compact-threshold）：0 は CLI の既定。範囲外・文字は断る
         assert_eq!(
             parse("---\nname: a\nautocompact: 0\n---\n")
                 .unwrap()

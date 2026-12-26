@@ -1,4 +1,4 @@
-// チャットに出すサブエージェント・スキル・バックグラウンドの作業（DEC-166）。
+// チャットに出すサブエージェント・スキル・バックグラウンドの作業（DEC-20261210-show-subagents-and-background）。
 // サブエージェントの会話は、開いたときだけ conversation_agent_read で読む（会話ログはDBに保存しない）。
 // 本文・出力は信頼しない表示データ：MarkdownはHTMLを解釈しない。
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -278,7 +278,7 @@ export function CmdLine({ id, cmd, text, kind }: { id: string; cmd: string; text
 /**
  * いま動いているもの（入力欄の上）：メインの今していることと、動いているサブエージェント・バックグラウンドの作業。
  * 応答が終わってもバックグラウンドで動いているものがあれば出し、「応答の終わり」と「作業の終わり」を分けて見せる。
- * 行は帯の下に並ぶもの自体がメイン以外の作業なので、行ごとの「バックグラウンド」の印は付けない（DEC-178）。
+ * 行は帯の下に並ぶもの自体がメイン以外の作業なので、行ごとの「バックグラウンド」の印は付けない（DEC-20261212-background-work-wording）。
  */
 export function AgentTray({ working, main, agents, background, onFocus }: { working: boolean; main: ReactNode; agents: AgentRow[]; background: BgRow[]; onFocus: (itemId: string) => void }) {
   const n = agents.length + background.length;

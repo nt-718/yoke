@@ -1,5 +1,5 @@
-// セッションのペインの見出しの下：このセッションが従っているもの（DEC-176）。
-// 1行に「今」と残りの件数（作業の計画。DEC-180）か「今やること」（作業フォルダの TASK.md）と、知識・スキル・指示ファイルの件数。
+// セッションのペインの見出しの下：このセッションが従っているもの（DEC-20261212-show-effective-instructions）。
+// 1行に「今」と残りの件数（作業の計画。DEC-20261212-live-work-plan）か「今やること」（作業フォルダの TASK.md）と、知識・スキル・指示ファイルの件数。
 // 押すと一覧を開く。読むだけ。
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -112,7 +112,7 @@ function GuidanceList({ g, focus }: { g: Guidance; focus: string | null }) {
   );
 }
 
-/** タスク画面の「計画」（DEC-180）：最新のセッションの作業フォルダにある、このタスクの計画。作業フォルダでなければ出さない */
+/** タスク画面の「計画」（DEC-20261212-live-work-plan）：最新のセッションの作業フォルダにある、このタスクの計画。作業フォルダでなければ出さない */
 export function TaskPlan({ runId }: { runId: string }) {
   const q = useQuery(["runs"], () => call<Guidance>("run_guidance", { runId }), [runId]);
   const reload = q.reload;
@@ -129,7 +129,7 @@ export function TaskPlan({ runId }: { runId: string }) {
   );
 }
 
-/** 作業の計画（DEC-180）：今・残り・済み。AI と人が書くファイルの今の内容 */
+/** 作業の計画（DEC-20261212-live-work-plan）：今・残り・済み。AI と人が書くファイルの今の内容 */
 function PlanList({ plan, heading = true }: { plan: NonNullable<Guidance["plan"]>; heading?: boolean }) {
   const list = (items: string[], mark: string) =>
     items.length === 0 ? (

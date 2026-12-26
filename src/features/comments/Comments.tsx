@@ -1,4 +1,4 @@
-// Markdownへのコメント（DEC-129）の画面：選んだ文字のそばの［コメント］、書く欄、付けたコメントのチップ。
+// Markdownへのコメント（DEC-20261204-markdown-comments）の画面：選んだ文字のそばの［コメント］、書く欄、付けたコメントのチップ。
 // 書く欄と［コメント］はアプリに1つ（CommentHost）。チャット・計画のカード・ファイル表示・差分は useCommentable で範囲を登録する。
 import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";

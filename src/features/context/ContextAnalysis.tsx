@@ -1,4 +1,4 @@
-// コンテキストの分析の表示（DEC-172）：今の中身の内訳の帯、応答ごとの推移（ホバーでその応答までに入ったもの）、
+// コンテキストの分析の表示（DEC-20261212-context-trend-analysis）：今の中身の内訳の帯、応答ごとの推移（ホバーでその応答までに入ったもの）、
 // 依頼ごとの表、最初から入っている分・キャッシュ・圧縮・繰り返し・サブエージェント。値は会話ログからの実測と概算。
 import { useState } from "react";
 import { fmtPct, fmtTime, fmtTokens } from "../../shared/format";

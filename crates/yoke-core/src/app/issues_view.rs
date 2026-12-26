@@ -1,6 +1,6 @@
-//! 課題をyoke内で読む（DEC-52）。プロジェクトのGitHubリポジトリ（gh）と、設定したBacklogのプロジェクトの
+//! 課題をyoke内で読む（DEC-20261127-issues-in-app）。プロジェクトのGitHubリポジトリ（gh）と、設定したBacklogのプロジェクトの
 //! 課題・PRの一覧と詳細。取得だけで課題の更新はしない。本文はDBに保存せず、表示のたびに取得する。
-//! 「この課題で作業を始める」は「新しい作業」（DEC-44）へ参照を渡すだけ。
+//! 「この課題で作業を始める」は「新しい作業」（DEC-20261127-start-from-issue）へ参照を渡すだけ。
 
 use super::Core;
 use crate::adapters::{issues, probe};

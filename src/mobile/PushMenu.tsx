@@ -1,4 +1,4 @@
-// 一覧の「通知」（DEC-233）：答えを待っている会話を、この端末に知らせる。20秒は app/push.rs の WAIT。
+// 一覧の「通知」（DEC-20261226-phone-alerts）：答えを待っている会話を、この端末に知らせる。20秒は app/push.rs の WAIT。
 import { tr } from "../shared/i18n";
 import { toastError } from "../shared/notify";
 import { Button } from "../shared/ui";

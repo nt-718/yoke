@@ -1,7 +1,7 @@
-//! プロジェクトのリポジトリ（DEC-35）。プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意）。
+//! プロジェクトのリポジトリ（DEC-20261126-project-repository-list）。プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意）。
 //!
 //! - 同じリポジトリを複数のプロジェクトに入れられる。1つのプロジェクトには同じ実体（symlinkを解決したもの）を1回だけ。
-//! - フォルダはネイティブのダイアログでRust側が受け取り（DEC-16）、rendererには選択ID（pick）と、そのフォルダで
+//! - フォルダはネイティブのダイアログでRust側が受け取り（DEC-20261125-webview-boundary）、rendererには選択ID（pick）と、そのフォルダで
 //!   見つかったリポジトリの名前だけを渡す。作成・追加はpickのIDと名前で指定する（任意のパスを受け取らない）。
 //! - リポジトリが1つのときだけ `projects.git_root` をそのリポジトリにする（単一リポジトリの機能：worktree・差分）。
 //! - リポジトリを外してもファイル・Gitには触れない。
@@ -29,7 +29,7 @@ pub(crate) struct PickedFolder {
     pub at: Instant,
 }
 
-/// yoke-cli から追加するプロジェクト（保存前。DEC-89）。
+/// yoke-cli から追加するプロジェクト（保存前。DEC-20261129-assistant-add-project）。
 pub(crate) struct ProjectAdd {
     pub folder: PathBuf,
     pub name: String,
@@ -347,7 +347,7 @@ impl Core {
         })
     }
 
-    /// パスで指定したフォルダの候補（yoke-cli。DEC-89）。フォルダも、中で見つかったリポジトリも、追加できる場所だけ。
+    /// パスで指定したフォルダの候補（yoke-cli。DEC-20261129-assistant-add-project）。フォルダも、中で見つかったリポジトリも、追加できる場所だけ。
     fn folder_candidates_at(&self, path: &str) -> Result<PickedFolder> {
         let p = Path::new(path);
         if !p.is_absolute() {
@@ -563,7 +563,7 @@ impl Core {
         self.insert_project(&name, &repos, base.as_deref())
     }
 
-    /// パスで指定したフォルダから、まだ入っていないリポジトリを選ぶ（DEC-90）。labels が空なら見つかったものすべて。
+    /// パスで指定したフォルダから、まだ入っていないリポジトリを選ぶ（DEC-20261129-assistant-open-and-read）。labels が空なら見つかったものすべて。
     pub(crate) fn project_add_repos_prepare(
         &self,
         id: &str,
@@ -630,7 +630,7 @@ impl Core {
         self.project_get(&id)
     }
 
-    /// 本線のクローンの置き場（設定 `sourceRoots`、DEC-125）。~/ は展開する。
+    /// 本線のクローンの置き場（設定 `sourceRoots`、DEC-20261203-read-only-main-clone）。~/ は展開する。
     pub(crate) fn source_roots(&self) -> Vec<PathBuf> {
         let home = crate::adapters::probe::home();
         self.setting("sourceRoots")
@@ -689,7 +689,7 @@ impl Core {
         Ok(json!({ "roots": out }))
     }
 
-    /// プロジェクトの既定の作業フォルダ（片付けていないもの。DEC-125）。
+    /// プロジェクトの既定の作業フォルダ（片付けていないもの。DEC-20261203-read-only-main-clone）。
     pub(crate) fn project_home_unit(&self, project_id: &str) -> Option<String> {
         self.db
             .with(|c| {

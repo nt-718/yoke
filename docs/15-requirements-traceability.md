@@ -5,7 +5,7 @@
 ## 先に押さえること
 
 - 要件の意味は機能要件、受け入れ条件の意味は受け入れ条件と検証の資料が原稿です。
-- この表は検査の入口です。個別のPASSや確認環境は実装状況で確認します。
+- この表は検査の入口です。個別のPASSや確認環境は[検証結果](11-acceptance-results.md)で確認します。
 - 将来項目を、対応表だけで現行機能として扱いません。
 
 ## 要件と証拠を行き来する
@@ -32,4 +32,4 @@
 | SYS-05〜06 | [明示デモ](../crates/yoke-core/src/app/demo.rs)・[終了](../src/app/quit.ts) | Web・Rustテスト、AC-02・10〜12・43 |
 | 文書と公開ソース | [文書検査](../tools/validate_package.py)・[Markdown検査](../tools/check-markdown.mjs)・[公開候補検査](../tools/check-public.mjs) | `check:docs`・`test:tooling`・`check:public`、AC-44 |
 
-GIT-05・MEM-05・SKL-06などの将来項目は、採用して実装したもの以外を現行機能として案内しない。検証結果は [実装状況](../IMPLEMENTATION_STATUS.md) と日付付きのADRに記録し、fixture・実CLI・macOS実機の別を明記する。
+GIT-05・MEM-05・SKL-06などの将来項目は、採用して実装したもの以外を現行機能として案内しない。検証結果は [検証結果](11-acceptance-results.md) と日付付きのADRに記録し、fixture・実CLI・macOS実機の別を明記する。

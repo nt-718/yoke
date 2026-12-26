@@ -1,4 +1,4 @@
-// 表示できるファイルを、作業フォルダから探して開く（DEC-82）。新しいものから並べ、あいまい一致で絞り込む。
+// 表示できるファイルを、作業フォルダから探して開く（DEC-20261129-file-viewers）。新しいものから並べ、あいまい一致で絞り込む。
 import { useMemo, useState } from "react";
 import { create } from "zustand";
 import { call } from "../../shared/ipc";

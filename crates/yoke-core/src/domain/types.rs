@@ -206,9 +206,9 @@ pub fn valid_model(m: &str) -> bool {
 
 pub type Capabilities = std::collections::BTreeMap<String, Capability>;
 
-/// 能力のキー：エージェントに紐づけたスキルを、そのセッションだけに読み込めるか（DEC-70）
+/// 能力のキー：エージェントに紐づけたスキルを、そのセッションだけに読み込めるか（DEC-20261128-agent-skills-per-session）
 pub const SESSION_SKILLS: &str = "sessionSkills";
-/// 能力のキー：CLIが自分で読み込む文脈（設定・CLAUDE.md・MCP）を、そのセッションだけ絞れるか（DEC-74）
+/// 能力のキー：CLIが自分で読み込む文脈（設定・CLAUDE.md・MCP）を、そのセッションだけ絞れるか（DEC-20261128-agent-only-knowledge）
 pub const SESSION_ISOLATION: &str = "sessionIsolation";
 
 #[cfg(test)]

@@ -10,7 +10,7 @@ const at = (over: Partial<PanelLayout> = {}): PanelLayout => ({
   ...over,
 });
 
-describe("右パネルとアシスタント（DEC-160）", () => {
+describe("右パネルとアシスタント（DEC-20261206-narrow-window-panels）", () => {
   it("1440px で両方を開くとエージェントが約440pxになるので、片方を隠す", () => {
     expect(1440 - 236 - 400 - 360).toBeLessThan(MIN_CENTER);
     expect(suspendedPanel(at({ last: "assistant" }))).toBe("side");

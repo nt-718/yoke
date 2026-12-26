@@ -3,7 +3,7 @@ import { bookmarkLabel, byItem, useBookmarkJump, type Bookmark } from "./bookmar
 
 const b = (itemId: string, x: Partial<Bookmark> = {}): Bookmark => ({ id: `bkm_${itemId}`, sessionId: "s", itemId, role: "assistant", excerpt: "", itemTs: null, createdAt: "", taskId: "t", sessionTitle: null, taskTitle: "", projectId: "p", runId: "r", ...x });
 
-describe("チャットのブックマーク（DEC-209）", () => {
+describe("チャットのブックマーク（DEC-20261218-chat-bookmarks）", () => {
   it("要約がなければ発言の種類を見出しにする", () => {
     expect(bookmarkLabel(b("a", { excerpt: "設計の方針" }))).toBe("設計の方針");
     expect(bookmarkLabel(b("a", { role: "user" }))).toBe("（自分の発言）");

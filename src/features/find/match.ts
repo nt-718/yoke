@@ -1,4 +1,4 @@
-// 検索の一致（DEC-106）。純粋関数。チャットの本文の検索に使う（端末は @xterm/addon-search が行う）。
+// 検索の一致（DEC-20261201-chat-terminal-search）。純粋関数。チャットの本文の検索に使う（端末は @xterm/addon-search が行う）。
 
 export interface FindOptions {
   caseSensitive: boolean;

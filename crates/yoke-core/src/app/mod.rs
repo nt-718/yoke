@@ -124,7 +124,7 @@ pub trait UiSink: Send + Sync + 'static {
     /// macOSの通知（設定で有効な場合のみ呼ばれる）。
     fn os_notify(&self, title: &str, body: &str, run_id: Option<&str>);
     fn terminal_detached(&self, run_id: &str, reason: &str);
-    /// 画面を動かす指示（yoke-cli の screen・workspace。DEC-86）。結果は screen_reply で返る。
+    /// 画面を動かす指示（yoke-cli の screen・workspace。DEC-20261129-assistant-screen-control）。結果は screen_reply で返る。
     fn ui_command(&self, _event: &str, _payload: &Value) {}
 }
 
@@ -154,12 +154,12 @@ pub struct Core {
     pub(crate) ingest_base: Mutex<Option<String>>,
     pub(crate) tokens: Mutex<HashMap<String, TokenEntry>>,
     pub(crate) activity: Mutex<HashMap<String, RunActivity>>,
-    /// チャットで答えられる承認・質問（メモリのみ。DEC-101）
+    /// チャットで答えられる承認・質問（メモリのみ。DEC-20261130-chat-approvals-questions）
     pub(crate) approvals: approvals::Approvals,
     pub(crate) ingest_stats: Mutex<HashMap<String, Value>>,
     /// ワークスペースのシェルペイン（DBには保存しない）
     pub(crate) shells: Mutex<HashMap<String, shells::ShellInfo>>,
-    /// 起動の計画に渡した最初のメッセージ（本文はDB・計画に残さない。キーは本文のhash。起動時に取り出す。DEC-93）
+    /// 起動の計画に渡した最初のメッセージ（本文はDB・計画に残さない。キーは本文のhash。起動時に取り出す。DEC-20261129-prepare-diff-review）
     pub(crate) pending_prompts: Mutex<HashMap<String, String>>,
     /// ネイティブのダイアログで選んだフォルダ（rendererには選択IDだけを渡す。DBには保存しない）
     pub(crate) picks: Mutex<HashMap<String, project_repos::PickedFolder>>,
@@ -169,26 +169,26 @@ pub struct Core {
     pub(crate) suggestions: Mutex<HashMap<String, suggest::Suggestion>>,
     /// hook で観測した権限モード（会話ログがないときの表示用。メモリのみ）
     pub(crate) hook_modes: Mutex<HashMap<String, String>>,
-    /// CLIが知らせた今の権限モード（OTLP logs のモードの変化・計画の承認の hook）。会話ログにモードの行が増えるまで使う（メモリのみ。DEC-121・DEC-122）
+    /// CLIが知らせた今の権限モード（OTLP logs のモードの変化・計画の承認の hook）。会話ログにモードの行が増えるまで使う（メモリのみ。DEC-20261202-plan-approval-in-chat・DEC-20261202-confirm-mode-switch）
     pub(crate) live_modes: Mutex<HashMap<String, session_mode::LiveMode>>,
     /// 作業の資料として選んだファイル（rendererには選択IDだけを渡す。DBには保存しない）
     pub(crate) doc_picks: Mutex<HashMap<String, workdocs::PickedDoc>>,
     /// ユーザーが押して読み込んだシェルの変数（BacklogのAPIキー等。メモリのみ）
     pub(crate) shell_env: Mutex<HashMap<String, String>>,
-    /// エディタペインに渡すログインシェルの環境（初回に読む。メモリのみ。DEC-51）
+    /// エディタペインに渡すログインシェルの環境（初回に読む。メモリのみ。DEC-20261127-editor-pane）
     pub(crate) login_env: Mutex<Option<Vec<(String, String)>>>,
-    /// Git操作（DEC-50）の実行中のリポジトリ
+    /// Git操作（DEC-20261127-git-in-app）の実行中のリポジトリ
     pub(crate) git_busy: Mutex<std::collections::HashSet<PathBuf>>,
-    /// BacklogのプロジェクトID・自分のユーザーID（"スペース|キー" → ID。DEC-52）
+    /// BacklogのプロジェクトID・自分のユーザーID（"スペース|キー" → ID。DEC-20261127-issues-in-app）
     pub(crate) backlog_ids: Mutex<HashMap<String, u64>>,
     /// 自動化のワーカー（発火を順に処理する）
     pub(crate) automation_tx: OnceLock<crossbeam_channel::Sender<automations::AutoMsg>>,
     /// yoke-cli の制御ソケット（docs/15-cli-control-plan.md）
     pub(crate) control_server: Mutex<Option<ControlServer>>,
     pub(crate) control: control::ControlState,
-    /// スマホの画面（受信口・登録の途中・変更の知らせ。DEC-230）
+    /// スマホの画面（受信口・登録の途中・変更の知らせ。DEC-20261224-phone-remote）
     pub(crate) remote: remote::RemoteState,
-    /// 同じデータフォルダを2つのyokeで開かないためのロック（DEC-88）。終了まで持つ
+    /// 同じデータフォルダを2つのyokeで開かないためのロック（DEC-20261129-single-instance-per-data）。終了まで持つ
     instance: Mutex<Option<InstanceLock>>,
     cursor: AtomicU64,
     weak: OnceLock<Weak<Core>>,
@@ -226,7 +226,7 @@ impl Core {
     pub fn init(opts: InitOptions, sink: Arc<dyn UiSink>) -> Result<Arc<Core>> {
         let paths = DataPaths::new(&opts.root);
         paths.ensure()?;
-        // DBを開く前に確かめる。復旧処理は、ほかのyokeが管理中のセッションまで管理外にしてしまう（DEC-88）
+        // DBを開く前に確かめる。復旧処理は、ほかのyokeが管理中のセッションまで管理外にしてしまう（DEC-20261129-single-instance-per-data）
         let instance = InstanceLock::acquire(&paths.root).map_err(|e| match e {
             InstanceError::InUse(pid) => AppError::conflict(trf!(
                 "別のyoke{}が同じデータを使っています。稼働中のセッションの記録が壊れるため、同時には開けません。先に起動したyokeを終了してください（開発用は YOKE_DATA_DIR で保存先を分けられます）",
@@ -339,7 +339,7 @@ impl Core {
                     if tick % 120 == 1 {
                         let _ = core.run_retention();
                     }
-                    // Codex のアカウント情報：Codex を使っているときだけ自動で取る（DEC-78）
+                    // Codex のアカウント情報：Codex を使っているときだけ自動で取る（DEC-20261128-prune-weak-features）
                     if core.mode == Mode::Real
                         && tick % 180 == 6
                         && core.setting_bool("codexAccountAutoRefresh", true)
@@ -445,7 +445,7 @@ impl Core {
             .collect()
     }
 
-    /// 設定のモデルの既定（DEC-73）。空ならNone（CLIの既定）。
+    /// 設定のモデルの既定（DEC-20261128-default-model）。空ならNone（CLIの既定）。
     pub fn default_model(&self, adapter: crate::domain::types::Adapter) -> Option<String> {
         let key = default_model_key(adapter);
         self.setting(key)
@@ -454,7 +454,7 @@ impl Core {
             .filter(|s| !s.is_empty())
     }
 
-    /// エージェントなしの起動で CLI に読ませる文脈（DEC-179）。未設定・不正な値なら既定（project）
+    /// エージェントなしの起動で CLI に読ませる文脈（DEC-20261212-agentless-repo-settings）。未設定・不正な値なら既定（project）
     pub fn agentless_cli_context(&self) -> String {
         self.setting("agentlessCliContext")
             .and_then(|v| v.as_str().map(str::to_string))
@@ -729,7 +729,7 @@ impl Core {
         self.settings()
     }
 
-    /// 設定の言語（DEC-100）をこのプロセスの表示言語にする
+    /// 設定の言語（DEC-20261130-english-support）をこのプロセスの表示言語にする
     pub fn apply_language(&self) {
         let pref = self.setting("language");
         let pref = pref.as_ref().and_then(Value::as_str).unwrap_or("system");
@@ -749,7 +749,7 @@ impl Core {
     }
 }
 
-/// CLIごとのモデルの既定の設定キー（DEC-73）
+/// CLIごとのモデルの既定の設定キー（DEC-20261128-default-model）
 pub fn default_model_key(adapter: crate::domain::types::Adapter) -> &'static str {
     match adapter {
         crate::domain::types::Adapter::ClaudeCode => "defaultModelClaude",
@@ -791,36 +791,36 @@ pub fn default_settings() -> Value {
         "defaultTerminalApp": "",
         "workspaceUnitsRoot": "",
         "backlogSpace": "",
-        // 使わない（DEC-79）。保存済みの値が残っていても設定の保存が「未知の設定」で失敗しないよう残す
+        // 使わない（DEC-20261129-ai-entry-and-library）。保存済みの値が残っていても設定の保存が「未知の設定」で失敗しないよう残す
         "aiDraftModel": "",
         "controlActAllowedAgents": [],
         "assistantModel": "",
         "assistantAgentId": "",
         "defaultIntegration": { "activityEvents": true, "statusline": true, "telemetry": true, "statuslineMode": "wrap" }
     });
-    // モデルの既定（DEC-73）：エージェントにモデルがないとき起動時に --model で渡す。空はCLIの既定
+    // モデルの既定（DEC-20261128-default-model）：エージェントにモデルがないとき起動時に --model で渡す。空はCLIの既定
     // （json! の再帰の上限に当たるため、ここで足す）
     v["controlOpenAllowedAgents"] = json!([]);
     // 次の指示の候補：追加のモデル呼び出しが発生するので既定はオフ
     v["promptSuggestEnabled"] = json!(false);
     v["promptSuggestModel"] = json!("haiku");
-    // どこからでも yoke を呼ぶキー（DEC-108）。空は使わない
+    // どこからでも yoke を呼ぶキー（DEC-20261201-global-hotkey）。空は使わない
     v["globalHotkey"] = json!("");
-    // 端末の ⌥ をメタキー（Esc＋キー）として送る（DEC-109）。日本語・記号の入力を変えないよう既定はオフ
+    // 端末の ⌥ をメタキー（Esc＋キー）として送る（DEC-20261201-terminal-option-as-meta）。日本語・記号の入力を変えないよう既定はオフ
     v["terminalOptionAsMeta"] = json!(false);
     v["defaultModelClaude"] = json!("sonnet");
     v["defaultModelCodex"] = json!("");
-    // 作業場所の案内（本線のクローンでは作業フォルダを作る・作業フォルダでは本線で試す）をセッションに渡す（DEC-124）
+    // 作業場所の案内（本線のクローンでは作業フォルダを作る・作業フォルダでは本線で試す）をセッションに渡す（DEC-20261203-try-on-main-clone）
     v["workspaceGuide"] = json!(true);
-    // 本線のクローンの置き場（DEC-125）。絶対パスか ~/。プロジェクトの作成で、ここのリポジトリから選ぶ
+    // 本線のクローンの置き場（DEC-20261203-read-only-main-clone）。絶対パスか ~/。プロジェクトの作成で、ここのリポジトリから選ぶ
     v["sourceRoots"] = json!([]);
-    // 会話の量の目安（トークン。DEC-145）。超えたらペインの ctx の色を変える。0 は使わない
+    // 会話の量の目安（トークン。DEC-20261205-context-gauge-warning）。超えたらペインの ctx の色を変える。0 は使わない
     v["contextWarnTokens"] = json!(CONTEXT_WARN_DEFAULT);
-    // 自動で圧縮する量の既定（トークン。DEC-146）。0 は CLI の既定（渡さない）。エージェントで変えられる
+    // 自動で圧縮する量の既定（トークン。DEC-20261205-auto-compact-threshold）。0 は CLI の既定（渡さない）。エージェントで変えられる
     v["autocompactTokens"] = json!(0);
-    // エージェントなしの起動で CLI に読ませる文脈（DEC-179）。selected・project・all
+    // エージェントなしの起動で CLI に読ませる文脈（DEC-20261212-agentless-repo-settings）。selected・project・all
     v["agentlessCliContext"] = json!(crate::domain::profile::AGENTLESS_CLI_CONTEXT_DEFAULT);
-    // スマホの画面（DEC-230）。待ち受けは 127.0.0.1 だけで、既定はオフ
+    // スマホの画面（DEC-20261224-phone-remote）。待ち受けは 127.0.0.1 だけで、既定はオフ
     v[remote::ENABLED_KEY] = json!(false);
     v[remote::PORT_KEY] = json!(crate::domain::remote::DEFAULT_PORT);
     v[remote::PUBLIC_HOST_KEY] = json!("");

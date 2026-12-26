@@ -14,9 +14,9 @@ yoke-cliは、起動中のアプリへドメイン操作を依頼する窓口で
 
 例：session planで起動内容を読み、確認済みの計画をlaunchへ渡します。計画の表示だけではCLIは起動しません。
 
-状態：実装済み（2026-11-27、DEC-63）。契約は `docs/14-ipc-contract.md` の「CLI」節。実行表の共通化は部分的（DEC-63）。7の未決事項は未決のまま。
+状態：実装済み（2026-11-27、DEC-20261127-yoke-cli-control-socket）。契約は `docs/14-ipc-contract.md` の「CLI」節。実行表の共通化は部分的（DEC-20261127-yoke-cli-control-socket）。7の未決事項は未決のまま。
 目的：yoke を `yoke-cli` コマンドでスクリプトから操作できるようにし、AI（yoke で起動したエージェントを含む）にも使わせる。
-memo の「yoke を操作する専用エージェント」もこの上に作る（アシスタントと変更案：`docs/16-assistant-plan.md`、DEC-67）。
+memo の「yoke を操作する専用エージェント」もこの上に作る（アシスタントと変更案：`docs/16-assistant-plan.md`、DEC-20261128-assistant-and-proposals）。
 
 ## 1. 方式
 
@@ -28,7 +28,7 @@ memo の「yoke を操作する専用エージェント」もこの上に作る�
 - **ソケットの場所**：`<データフォルダ>/<mode>/control.sock`。データフォルダは `app.yoke.desktop`（`YOKE_DATA_DIR` があればそちら）。権限は 0600 で、親フォルダは 0700。
 - **プロトコル**：1行1件の JSON（`{"id","method","params"}` → `{"id","result"|"error"}`）。エラーは既存の `AppError` のコード（VALIDATION / CONFLICT / NOT_FOUND / UNSUPPORTED …）をそのまま返す。
 - **本体が起動していないとき**：「yoke を起動してください」と表示し、終了コード 3 で終わる。オフラインでの操作は v1 では作らない（必要になったら案 A で `agent import/export` だけ足す）。
-- **WebView の境界（DEC-16）**：変えない。ソケットはドメイン操作だけを受け付け、任意のファイル・シェル実行の口は作らない。
+- **WebView の境界（DEC-20261125-webview-boundary）**：変えない。ソケットはドメイン操作だけを受け付け、任意のファイル・シェル実行の口は作らない。
 
 ## 2. 本体側の構成
 
@@ -50,37 +50,37 @@ memo の「yoke を操作する専用エージェント」もこの上に作る�
 | 対象 | 操作 | レベル | 備考 |
 |---|---|---|---|
 | `status` | — | read | 本体の版・モード（実データ/デモ）・データフォルダ・稼働中の run 数 |
-| `agent` | `list` `get` | read | 経歴の集計（DEC-62）を含む |
+| `agent` | `list` `get` | read | 経歴の集計（DEC-20261127-agent-icon-and-bio）を含む |
 | `agent` | `export <名前>` | read | 下記「エージェントのファイル形式」 |
-| `agent` | `import <file.md>` `archive` | act | run からは毎回画面で確認（DEC-84） |
-| `project` | `list` `get` `inspect <フォルダ>` | read | `inspect` は追加せずに確かめる（DEC-89） |
-| `project` | `add <フォルダ>` `add-repo <id> <フォルダ>` | act | プロジェクト・リポジトリの追加。ファイルは変えない。run からは毎回画面で確認（DEC-89/90） |
-| `project` | `update <id>` | write | 名前・既定のエージェント。権限を緩めるエージェントにするときだけ確認（DEC-90） |
-| `git` | `status` `changes` `diff` `log` `branches` | read | 読むだけ（DEC-90） |
-| `unit` `worktree` `shell` `app` | `list`（`unit get`） | read | 作業フォルダ・worktree・開いているシェル・外部アプリ（DEC-90） |
-| `shell` `editor` `app` | `open` | act | 開くだけ。入力・終了はできない。「以後確認しない」は起動などと別に記憶する（DEC-90） |
+| `agent` | `import <file.md>` `archive` | act | run からは毎回画面で確認（DEC-20261129-confirm-agent-rule-changes） |
+| `project` | `list` `get` `inspect <フォルダ>` | read | `inspect` は追加せずに確かめる（DEC-20261129-assistant-add-project） |
+| `project` | `add <フォルダ>` `add-repo <id> <フォルダ>` | act | プロジェクト・リポジトリの追加。ファイルは変えない。run からは毎回画面で確認（DEC-20261129-assistant-add-project/DEC-20261129-assistant-open-and-read） |
+| `project` | `update <id>` | write | 名前・既定のエージェント。権限を緩めるエージェントにするときだけ確認（DEC-20261129-assistant-open-and-read） |
+| `git` | `status` `changes` `diff` `log` `branches` | read | 読むだけ（DEC-20261129-assistant-open-and-read） |
+| `unit` `worktree` `shell` `app` | `list`（`unit get`） | read | 作業フォルダ・worktree・開いているシェル・外部アプリ（DEC-20261129-assistant-open-and-read） |
+| `shell` `editor` `app` | `open` | act | 開くだけ。入力・終了はできない。「以後確認しない」は起動などと別に記憶する（DEC-20261129-assistant-open-and-read） |
 | `task` | `list` `get` | read | |
-| `task` | `create` `update` `archive` `favorite` | write | `update` は版の条件付き（`--expected-revision`）。`--agent`・`--model`・`--mode` で起動の設定を変える（指定した項目だけ。`""` で既定。DEC-138） |
-| `knowledge` | `list` `get` `import` | read / act | run からの `import` は、ルールは毎回画面で確認（DEC-84）、メモリは拒否（DEC-80） |
-| `tool` | `list` `get` / `register` `update` `archive` `restore` | read / act | ツール（DEC-113）。run からの変更は毎回画面で確認 |
+| `task` | `create` `update` `archive` `favorite` | write | `update` は版の条件付き（`--expected-revision`）。`--agent`・`--model`・`--mode` で起動の設定を変える（指定した項目だけ。`""` で既定。DEC-20261205-task-agent-model-mode） |
+| `knowledge` | `list` `get` `import` | read / act | run からの `import` は、ルールは毎回画面で確認（DEC-20261129-confirm-agent-rule-changes）、メモリは拒否（DEC-20261129-memory-proposals） |
+| `tool` | `list` `get` / `register` `update` `archive` `restore` | read / act | ツール（DEC-20261202-tools-and-library）。run からの変更は毎回画面で確認 |
 | `skill` | `list` `get` `file get` `source list` `source candidates` `deploy-plan` `toggle-plan` | read | スキルはIDか名前で指す（同名が複数ならID）。plan は書き込まない |
 | `skill` | `create` `duplicate` `check` `scan` `install-bundled` `source add` `source remove` | write | yokeの索引・管理領域だけを変える（登録・解除はファイルを変えない） |
-| `skill` | `deploy --plan <id>` `toggle --plan <id>` `undeploy` `file put` | act | CLIのスキルのフォルダ・設定・原本へ書く（DEC-69）。plan → apply の2段、`--yes` で1回に |
-| `settings` | `default-model [--cli …] [<モデル>]` | read / write | モデルの既定（DEC-73）。モデルを指定すると変更 |
+| `skill` | `deploy --plan <id>` `toggle --plan <id>` `undeploy` `file put` | act | CLIのスキルのフォルダ・設定・原本へ書く（DEC-20261128-cli-skill-management）。plan → apply の2段、`--yes` で1回に |
+| `settings` | `default-model [--cli …] [<モデル>]` | read / write | モデルの既定（DEC-20261128-default-model）。モデルを指定すると変更 |
 | `session` | `list` `get` | read | `--agent` `--live` などは既存の `session_list` の絞り込み |
-| `session` | `plan` | read | `session_plan_launch` のプレビューを表示する（起動しない）。`--model`・`--mode` で起動時に指定できる（DEC-138） |
+| `session` | `plan` | read | `session_plan_launch` のプレビューを表示する（起動しない）。`--model`・`--mode` で起動時に指定できる（DEC-20261205-task-agent-model-mode） |
 | `session` | `launch --plan <id>` | act | plan → launch の2段にして、確認してから起動する。`--yes` で1回にまとめる |
-| `session` | `continue <run> [--cli codex\|claude_code] [--message <文>\|-] [--keep] [--yes]` | read / act | 同じタスク・作業フォルダで引き継ぎメモから続ける。`--cli` でCLIを変更、`--yes` なしはメモと計画だけ。起動できた後に元を止める（`--keep` で残す）。DEC-148・183 |
-| `session` | `rename` | write | DEC-59 |
-| `session` | `send <run> <text>` | act | 依頼の送信（貼り付け＋Enter。自動化 DEC-45 と同じ処理）。**承認待ち・入力待ちの run へは送らない**（承認の代行はしない） |
+| `session` | `continue <run> [--cli codex\|claude_code] [--message <文>\|-] [--keep] [--yes]` | read / act | 同じタスク・作業フォルダで引き継ぎメモから続ける。`--cli` でCLIを変更、`--yes` なしはメモと計画だけ。起動できた後に元を止める（`--keep` で残す）。DEC-20261205-continue-in-new-session・DEC-20261212-handoff-between-clis |
+| `session` | `rename` | write | DEC-20261127-agent-profile-names |
+| `session` | `send <run> <text>` | act | 依頼の送信（貼り付け＋Enter。自動化 DEC-20261127-automations と同じ処理）。**承認待ち・入力待ちの run へは送らない**（承認の代行はしない） |
 | `session` | `stop` `resume` | act | |
 | `session` | `wait <run> --until response_finished\|exited --timeout` | read | AI が「応答終了まで待つ」ために使う |
-| `session` | `tail <run>` | read | 会話ログ（DEC-38/42）の直近の発言。端末の生出力は返さない |
+| `session` | `tail <run>` | read | 会話ログ（DEC-20261126-chat-view/DEC-20261126-activity-history-per-request）の直近の発言。端末の生出力は返さない |
 | `attention` | `list` | read | 承認待ちの一覧。承認そのものは CLI 本来の画面で人が行う |
 | `usage` | `summary` | read | 実測・推定・利用枠を混ぜない（既存の区別のまま） |
-| `workspace` | `open <run>` `arrange <tab\|auto\|row\|col>` | write | 画面の表示だけを変える（DEC-22/60） |
-| `screen` | `show` | read | 今の画面（DEC-86） |
-| `screen` | `open` `file` `changes` `issue` `new-work` `launch` `focus` `zoom` `close` | write | 画面の移動・ペイン・ダイアログへの入力まで。作成・起動・保存は人が押す（DEC-86） |
+| `workspace` | `open <run>` `arrange <tab\|auto\|row\|col>` | write | 画面の表示だけを変える（DEC-20261125-workspace-layout/DEC-20261127-workspace-overview-layouts） |
+| `screen` | `show` | read | 今の画面（DEC-20261129-assistant-screen-control） |
+| `screen` | `open` `file` `changes` `issue` `new-work` `launch` `focus` `zoom` `close` | write | 画面の移動・ペイン・ダイアログへの入力まで。作成・起動・保存は人が押す（DEC-20261129-assistant-screen-control） |
 
 ### エージェントのファイル形式（`agent import` / `export`）
 
@@ -105,12 +105,12 @@ skills: []
 
 ## 4. AI に使わせる
 
-- **スキル**：`yoke-cli` の使い方を書いたスキル（SKILL.md）を同梱し、スキル画面（DEC-29）から Claude Code / Codex に配置する。内容はコマンド表、`--json` の形、「承認は代行しない」などの禁止事項。
-- **専用エージェント「yoke 操作」**：エージェント定義（DEC-61）で作る。役割の指示で `yoke-cli` を使うことを指示する。Claude Code では、CLI の正式な権限設定で `Bash(yoke-cli:*)` だけを許可する（追加の引数か設定で指定）。
+- **スキル**：`yoke-cli` の使い方を書いたスキル（SKILL.md）を同梱し、スキル画面（DEC-20261126-skill-usage-state）から Claude Code / Codex に配置する。内容はコマンド表、`--json` の形、「承認は代行しない」などの禁止事項。
+- **専用エージェント「yoke 操作」**：エージェント定義（DEC-20261127-agent-role-instructions）で作る。役割の指示で `yoke-cli` を使うことを指示する。Claude Code では、CLI の正式な権限設定で `Bash(yoke-cli:*)` だけを許可する（追加の引数か設定で指定）。
 - **暴走を防ぐ上限**（本体側で強制する）：
   - run からの `act` は、既定で「確認が必要」。画面に確認を出し、人が許可したら実行する。設定で「このエージェントには許可」にできる。
   - 同時に稼働できる run の上限（例：8）、run から起動できる深さ（親子の段数、例：2）、1分あたりの `act` の回数。
-  - 起動した親の run を記録し、経歴（DEC-62）に「誰が起動したか」を出す。
+  - 起動した親の run を記録し、経歴（DEC-20261127-agent-icon-and-bio）に「誰が起動したか」を出す。
 - **費用の扱い**：`session launch` / `send` は CLI の利用枠を使う。確認画面と `--json` の結果に、その旨を必ず含める。
 
 ## 5. 段取り

@@ -70,7 +70,7 @@ enum Cmd {
     #[command(about = tr!("プレイブック（作業の進め方の型：段・終わりの条件。読むだけ。作成・変更は画面で）", "Playbooks (how a piece of work proceeds: steps and done-when conditions. Read only; create and edit them in the app)"))]
     #[command(subcommand)]
     Playbook(PlaybookCmd),
-    #[command(about = tr!("チャットのブックマーク（発言に付けた印。DEC-209）", "Chat bookmarks (marks on messages. DEC-209)"))]
+    #[command(about = tr!("チャットのブックマーク（発言に付けた印。DEC-20261218-chat-bookmarks）", "Chat bookmarks (marks on messages. DEC-20261218-chat-bookmarks)"))]
     #[command(subcommand)]
     Bookmark(BookmarkCmd),
     #[command(about = tr!("セッション（CLIの起動・依頼の送信・待機・停止）", "Sessions (launch CLIs, send requests, wait, stop)"))]
@@ -577,7 +577,7 @@ enum TaskCmd {
         objective: Option<String>,
         #[arg(long)]
         objective_file: Option<PathBuf>,
-        #[arg(help = tr!("起動に使うエージェントの名前かID（\"\" でプロジェクトの既定。DEC-138）", "Agent name or ID used to launch (\"\" for the project default. DEC-138)"))]
+        #[arg(help = tr!("起動に使うエージェントの名前かID（\"\" でプロジェクトの既定。DEC-20261205-task-agent-model-mode）", "Agent name or ID used to launch (\"\" for the project default. DEC-20261205-task-agent-model-mode)"))]
         #[arg(long)]
         agent: Option<String>,
         #[arg(help = tr!("起動に使うモデル（例: sonnet、opus。\"\" で既定）", "Model used to launch (e.g. sonnet, opus; \"\" for the default)"))]
@@ -586,14 +586,14 @@ enum TaskCmd {
         #[arg(help = tr!("起動に使う権限モード: default・acceptEdits・plan・auto（\"\" で既定。Claude Code のみ）", "Permission mode used to launch: default, acceptEdits, plan, auto (\"\" for the default; Claude Code only)"))]
         #[arg(long)]
         mode: Option<String>,
-        #[arg(help = tr!("起動に使う推論の労力: low・medium・high・xhigh・max（\"\" で既定。Claude Code のみ。DEC-205）", "Reasoning effort used to launch: low, medium, high, xhigh, max (\"\" for the default; Claude Code only. DEC-205)"))]
+        #[arg(help = tr!("起動に使う推論の労力: low・medium・high・xhigh・max（\"\" で既定。Claude Code のみ。DEC-20261218-reasoning-effort）", "Reasoning effort used to launch: low, medium, high, xhigh, max (\"\" for the default; Claude Code only. DEC-20261218-reasoning-effort)"))]
         #[arg(long)]
         effort: Option<String>,
     },
     Archive {
         id: String,
     },
-    #[command(about = tr!("お気に入りにする（サイドメニューの先頭に出す。--off で外す。DEC-139）", "Add to favorites (shown at the top of the side menu; --off removes it. DEC-139)"))]
+    #[command(about = tr!("お気に入りにする（サイドメニューの先頭に出す。--off で外す。DEC-20261205-favorite-tasks）", "Add to favorites (shown at the top of the side menu; --off removes it. DEC-20261205-favorite-tasks)"))]
     Favorite {
         id: String,
         #[arg(long)]
@@ -994,13 +994,13 @@ struct PlanArgs {
     #[arg(help = tr!("セッションの名前（省略時はエージェント名）", "Session name (defaults to the agent name)"))]
     #[arg(long)]
     name: Option<String>,
-    #[arg(help = tr!("モデル（例: sonnet、opus。\"\" でCLIの既定。省略時はタスク・エージェント・設定の順。DEC-138）", "Model (e.g. sonnet, opus; \"\" for the CLI default. Defaults to the task's, then the agent's, then Settings. DEC-138)"))]
+    #[arg(help = tr!("モデル（例: sonnet、opus。\"\" でCLIの既定。省略時はタスク・エージェント・設定の順。DEC-20261205-task-agent-model-mode）", "Model (e.g. sonnet, opus; \"\" for the CLI default. Defaults to the task's, then the agent's, then Settings. DEC-20261205-task-agent-model-mode)"))]
     #[arg(long)]
     model: Option<String>,
     #[arg(help = tr!("権限モード: default・acceptEdits・plan・auto（省略時はタスクの設定。Claude Code のみ）", "Permission mode: default, acceptEdits, plan, auto (defaults to the task's setting; Claude Code only)"))]
     #[arg(long)]
     mode: Option<String>,
-    #[arg(help = tr!("推論の労力: low・medium・high・xhigh・max（省略時はタスクの設定。Claude Code のみ。DEC-205）", "Reasoning effort: low, medium, high, xhigh, max (defaults to the task's setting; Claude Code only. DEC-205)"))]
+    #[arg(help = tr!("推論の労力: low・medium・high・xhigh・max（省略時はタスクの設定。Claude Code のみ。DEC-20261218-reasoning-effort）", "Reasoning effort: low, medium, high, xhigh, max (defaults to the task's setting; Claude Code only. DEC-20261218-reasoning-effort)"))]
     #[arg(long)]
     effort: Option<String>,
 }
@@ -3008,7 +3008,7 @@ fn print_worktrees(v: &Value) {
     );
 }
 
-// 本線で試す（DEC-124）の状態・結果
+// 本線で試す（DEC-20261203-try-on-main-clone）の状態・結果
 fn print_main_test(v: &Value) {
     let s = |x: &Value| x.as_str().unwrap_or("").to_string();
     if v.get("restored").is_some() {
@@ -3251,7 +3251,7 @@ fn print_skills(v: &Value) {
     );
 }
 
-// スキルの種類の表示名（画面と同じ。DEC-71）
+// スキルの種類の表示名（画面と同じ。DEC-20261128-skill-kind-names）
 fn skill_kind_label(v: &Value) -> String {
     match v.as_str() {
         Some("managed") => tr!("yokeで作成", "Created in yoke").into(),
@@ -3985,7 +3985,7 @@ fn print_plan(v: &Value) {
     note(v);
 }
 
-// 起動前の文脈の見積もり（DEC-144）。CLI 本体の指示・ツールの定義は含まない
+// 起動前の文脈の見積もり（DEC-20261205-context-estimate-and-measure）。CLI 本体の指示・ツールの定義は含まない
 fn context_line(c: &Value) -> String {
     if !c.is_object() {
         return "—".into();
@@ -4011,7 +4011,7 @@ fn context_line(c: &Value) -> String {
     out
 }
 
-// 使っていないスキル（DEC-152）
+// 使っていないスキル（DEC-20261205-unused-skill-notice）
 fn print_agent_usage(v: &Value) {
     println!(
         "{}",
@@ -4050,7 +4050,7 @@ fn print_agent_usage(v: &Value) {
     );
 }
 
-// 振り返り（DEC-151）
+// 振り返り（DEC-20261205-context-review）
 fn print_session_context(v: &Value) {
     let start = if v["resumed"] == true {
         tr!("再開時", "At resume")
@@ -4103,7 +4103,7 @@ fn print_session_context(v: &Value) {
     }
 }
 
-// 内訳の種類の名前（DEC-172）
+// 内訳の種類の名前（DEC-20261212-context-trend-analysis）
 fn ctx_part_label(kind: &str) -> String {
     match kind {
         "start" => tr!(
@@ -4335,7 +4335,7 @@ fn print_context_recent(v: &Value) {
     );
 }
 
-// 指示ファイルの診断（DEC-150）
+// 指示ファイルの診断（DEC-20261205-instruction-file-diagnosis）
 fn print_context_check(v: &Value) {
     println!(
         "{}",
@@ -4448,7 +4448,7 @@ fn print_context_fixed(v: &Value) {
     }
 }
 
-// 新しいセッションで続ける（DEC-148）：引き継ぎメモと計画
+// 新しいセッションで続ける（DEC-20261205-continue-in-new-session）：引き継ぎメモと計画
 fn print_continue_plan(v: &Value) {
     println!("{}", s(&v["handoff"]));
     println!("---");

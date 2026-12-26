@@ -11,7 +11,7 @@ import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, 
 import { ADAPTER, DEPLOY_STATE, fmtRelative, fmtTime, shortHash } from "../../shared/format";
 import { fileKindOf } from "../viewer/model";
 
-// 種類の名前は「原本がどこにあるか」で呼ぶ（DEC-71）。内部の値（managed/native_reference/vendor）は変えない
+// 種類の名前は「原本がどこにあるか」で呼ぶ（DEC-20261128-skill-kind-names）。内部の値（managed/native_reference/vendor）は変えない
 const SRC: Record<string, string> = labels(() => ({ managed: "yoke", native_reference: tr("フォルダ", "Folder"), vendor: tr("外部", "External") }));
 const SRC_HINT: Record<string, string> = labels(() => ({
   managed: tr("原本はyokeの中にあります。保存するたびに版が残ります", "The original lives in yoke. A revision is kept each time you save"),
@@ -78,7 +78,7 @@ export function Skills({ head }: { head: ReactNode }) {
               <div key={s.id} className="small" style={{ padding: "3px 0" }} title={s.displayPath}>
                 <div className="ellipsis">{s.label}</div>
                 <div className="dim mono ellipsis">{s.displayPath}</div>
-                {/* 登録の解除は画面に置かない（押すとそのフォルダのスキルが一覧からまとめて消え、紛らわしいため。DEC-72）。
+                {/* 登録の解除は画面に置かない（押すとそのフォルダのスキルが一覧からまとめて消え、紛らわしいため。DEC-20261128-no-unregister-folder-button）。
                     解除は yoke-cli skill source remove で行う */}
                 <div className="dim">{s.skillCount}</div>
               </div>
@@ -130,7 +130,7 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
   const toast = useUi((s) => s.toast);
   const q = useQuery(["skills"], () => call<any>("skill_get", { id }), [id]);
   const [savedTab, setTab] = useViewState<"overview" | "body" | "preview" | "files" | "history" | "compat" | "usage" | "deploy">(`skills.tab.${id}`, "overview");
-  // 「配置」タブは外し、概要の利用状態の行から操作する（DEC-158）。前に選んでいた場合は概要を開く
+  // 「配置」タブは外し、概要の利用状態の行から操作する（DEC-20261206-remove-skill-placement-tab）。前に選んでいた場合は概要を開く
   const tab = savedTab === "deploy" ? "overview" : savedTab;
   // SKILL.mdの編集内容は画面を移動しても残す（保存・破棄するまで）
   const draftKey = `skill:${id}`;
@@ -156,7 +156,7 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
   };
   const editable = !s.readOnly && s.sourceKind !== "vendor";
   const diags = s.check?.diagnostics ?? [];
-  // 一覧から外す・戻す（DEC-164）。ファイルは消さない。元に戻せるので確認は出さない（DEC-96）
+  // 一覧から外す・戻す（DEC-20261208-archive-skills）。ファイルは消さない。元に戻せるので確認は出さない（DEC-20261130-confirm-destructive-actions）
   const archived = !!s.archivedAt;
   // CLIのスキルのフォルダにある原本は、yokeで外してもCLIが読み込み続ける
   const cliReadsOriginal = s.sourceKind !== "managed" && Object.values(s.availability ?? {}).some((a: any) => ["deployed", "read_confirmed"].includes(a?.state));
@@ -234,7 +234,7 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
                     <td>
                       {av ? <Pill tone={AVAIL_TONE[av.state]}>{av.label}</Pill> : <Pill>{tr("不明", "Unknown")}</Pill>}{" "}
                       <span className="small dim avail-enabled" title={av?.detail}>{en?.label ?? "—"}</span>
-                      {/* 配置先（以前の「配置」タブ。DEC-158） */}
+                      {/* 配置先（以前の「配置」タブ。DEC-20261206-remove-skill-placement-tab） */}
                       {deps.map((d: any) => {
                         const st = d.effectiveState ?? d.state;
                         return (

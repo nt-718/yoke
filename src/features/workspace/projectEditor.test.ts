@@ -1,4 +1,4 @@
-// プロジェクトの「エディタ」タブ（DEC-92）の操作：開く先・終了・ワークスペースとの行き来。
+// プロジェクトの「エディタ」タブ（DEC-20261129-project-page-editor）の操作：開く先・終了・ワークスペースとの行き来。
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { call } from "../../shared/ipc";
 import { useDrafts } from "../../shared/drafts";

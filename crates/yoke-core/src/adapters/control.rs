@@ -1,6 +1,6 @@
 //! 制御ソケット（yoke-cli の受け口）。Unix ドメインソケット（0600、親フォルダは0700）で、1行1件の JSON を受け取る。
 //! 要求 `{"id","method","params","token"?}` → 応答 `{"id","result"}` または `{"id","error"}`（AppError の形）。
-//! 同じユーザーのプロセスだけを受け付ける（ピアの実効uidを確認）。任意のファイル・シェル実行の口は持たない（DEC-16）。
+//! 同じユーザーのプロセスだけを受け付ける（ピアの実効uidを確認）。任意のファイル・シェル実行の口は持たない（DEC-20261125-webview-boundary）。
 
 use crate::error::AppError;
 use serde_json::{Value, json};

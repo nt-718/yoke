@@ -1,4 +1,4 @@
-// タブの別ウィンドウ（DEC-210）の画面。サイドメニュー・ステータス行は出さず、タブとペインだけを出す。
+// タブの別ウィンドウ（DEC-20261218-tab-windows）の画面。サイドメニュー・ステータス行は出さず、タブとペインだけを出す。
 // 中身はメインから受け取り、変わるたびにメインへ送る（保存はメイン。windows.ts）。
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";

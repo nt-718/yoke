@@ -13,7 +13,7 @@ import { useToday } from "../../shared/today";
 export function Usage() {
   const navigate = useUi((s) => s.navigate);
   const toast = useUi((s) => s.toast);
-  // 既定の期間は設定のタイムゾーンの日付で決める（DEC-189）。日付を選び直すまでは、設定の読み込み・変更に合わせて既定を直す
+  // 既定の期間は設定のタイムゾーンの日付で決める（DEC-20261212-today-by-timezone）。日付を選び直すまでは、設定の読み込み・変更に合わせて既定を直す
   const today = useToday();
   const [from, setFrom] = useState(addDays(today, -6));
   const [to, setTo] = useState(today);

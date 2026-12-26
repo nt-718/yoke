@@ -4,7 +4,7 @@ import { currentPlace, editorAt, editorPlaces, endedCleanly, isProjectEditor, ty
 const root = (target: string, exists = true) => ({ target, base: target.startsWith("project:"), repo: target.split("/")[1] ?? null, exists, displayPath: `~/${target}`, start: "", files: [], missing: [] });
 const ed = (id: string, target: string, x: Partial<EditorInfo> = {}): EditorInfo => ({ id, target, label: target, projectId: "p", tool: "editor", editor: "nvim", live: true, busy: false, foreground: null, unsaved: 0, exit: null, ...x });
 
-describe("プロジェクトのエディタ（DEC-92）", () => {
+describe("プロジェクトのエディタ（DEC-20261129-project-page-editor）", () => {
   const roots = [root("project:p"), root("repo:p/api"), root("repo:p/gone", false)];
   it("基準フォルダとリポジトリで開いたエディタだけを扱う", () => {
     expect(isProjectEditor(ed("1", "project:p"), "p")).toBe(true);

@@ -1,11 +1,11 @@
-//! スマホの画面の受信口（DEC-230）。127.0.0.1 の固定ポートだけで待ち、画面のファイルと、許可した操作だけを返す。
+//! スマホの画面の受信口（DEC-20261224-phone-remote）。127.0.0.1 の固定ポートだけで待ち、画面のファイルと、許可した操作だけを返す。
 //! hook の受信口（ingest.rs）とは別にする：あちらはブラウザからの要求（Origin 付き）をすべて断る。
 //!
 //! - どの要求も `Host` を確かめる（別の名前を 127.0.0.1 に向けたページから使わせない）
 //! - 操作はすべて POST。`Origin` が同じページであること・専用ヘッダー・JSON を必須にする（別のサイトのフォームでは作れない）
 //! - 登録した端末だけ（Cookie の鍵。HttpOnly・SameSite=Strict）
 //! - CORS ヘッダは返さない
-//! - Tailscale Funnel（インターネットへの公開）を通った要求は、すべて断る（DEC-231）
+//! - Tailscale Funnel（インターネットへの公開）を通った要求は、すべて断る（DEC-20261224-phone-over-tailscale）
 
 use crate::domain::remote as rules;
 use crate::error::{AppError, ErrorCode};

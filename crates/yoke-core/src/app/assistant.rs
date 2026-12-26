@@ -1,4 +1,4 @@
-//! アシスタント（docs/16-assistant-plan.md、DEC-67）。yoke の右端に常駐する「yoke 操作」エージェントの run。
+//! アシスタント（docs/16-assistant-plan.md、DEC-20261128-assistant-and-proposals）。yoke の右端に常駐する「yoke 操作」エージェントの run。
 //! 自前でモデルを呼ばず、ユーザーの Claude Code を PTY で起動する（利用枠もユーザーのもの）。
 //! run はタスク・プロジェクトに属するため、アシスタント専用の内部プロジェクト（projects.kind='assistant'）を1つ持つ。
 //! 内部プロジェクトの作業フォルダは `<データ>/<mode>/assistant/`（リポジトリではない）。
@@ -281,7 +281,7 @@ impl Core {
     }
 
     /// アシスタントを起動する（稼働中ならそれを返す）。req: model（"" はCLIの既定。省略時は設定）、resume（前回の会話を再開）、
-    /// prompt（最初のメッセージ。CLIの起動時の引数で渡すので、フォルダの信頼の確認が出ても失われない。DEC-93）。
+    /// prompt（最初のメッセージ。CLIの起動時の引数で渡すので、フォルダの信頼の確認が出ても失われない。DEC-20261129-prepare-diff-review）。
     /// prompt を渡せたかは promptSent で返す（再開・稼働中・CLIが未対応なら false と理由。本文は呼び出し側が持っている）。
     pub fn assistant_start(&self, req: &Value) -> Result<Value> {
         if self.mode == Mode::Demo {

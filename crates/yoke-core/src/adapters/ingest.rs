@@ -19,12 +19,12 @@ const RATE_PER_SEC: u32 = 200;
 pub enum IngestKind {
     Hook,
     Statusline,
-    /// 承認要求（答えを待つIDを返す。DEC-101）
+    /// 承認要求（答えを待つIDを返す。DEC-20261130-chat-approvals-questions）
     Permission,
     /// 承認要求の答えの問い合わせ
     Decision,
     OtlpMetrics,
-    /// OTLP logs（権限モードの変化だけを読む。DEC-122）
+    /// OTLP logs（権限モードの変化だけを読む。DEC-20261202-confirm-mode-switch）
     OtlpLogs,
 }
 
@@ -54,7 +54,7 @@ pub trait IngestHandler: Send + Sync + 'static {
     ) -> Result<Option<String>, String>;
     fn poll_decision(&self, run_id: &str, id: &str) -> Poll;
     fn handle_otlp(&self, run_id: &str, body: &[u8]) -> Result<(), String>;
-    /// OTLP logs（権限モードの変化だけを読む。DEC-122）
+    /// OTLP logs（権限モードの変化だけを読む。DEC-20261202-confirm-mode-switch）
     fn handle_otlp_logs(&self, run_id: &str, body: &[u8]) -> Result<(), String>;
     fn rejected(&self, _reason: &str) {}
 }

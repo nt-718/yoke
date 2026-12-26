@@ -4,7 +4,7 @@ import { hiddenTextOf } from "./chatFindText";
 
 const lines = (n: number) => Array.from({ length: n }, (_, i) => `行${i + 1}`).join("\n");
 
-describe("長い依頼を閉じる（DEC-222）", () => {
+describe("長い依頼を閉じる（DEC-20261223-collapse-long-requests）", () => {
   it("短い依頼は閉じない（境目の行数まで）", () => {
     expect(foldLongText("")).toBeNull();
     expect(foldLongText("ログインを直して")).toBeNull();
@@ -30,7 +30,7 @@ describe("長い依頼を閉じる（DEC-222）", () => {
   });
 });
 
-describe("閉じた依頼の検索（DEC-222）", () => {
+describe("閉じた依頼の検索（DEC-20261223-collapse-long-requests）", () => {
   const user = (text: string) => ({ kind: "user", text, tool: null });
   const closed = { toolOpen: false, detailsOpen: false, textOpen: false };
   it("閉じている間は、出していない残りだけを隠れた文にする", () => {

@@ -1,4 +1,4 @@
-// プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意、DEC-35）。本線のクローンを参照し、作業は作業フォルダで行う（DEC-125）。
+// プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意、DEC-20261126-project-repository-list）。本線のクローンを参照し、作業は作業フォルダで行う（DEC-20261203-read-only-main-clone）。
 // 作成ダイアログと、プロジェクト設定のリポジトリ・基準フォルダの管理。フォルダはネイティブのダイアログで選ぶ（パスは渡さない）。
 import { useEffect, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
@@ -41,7 +41,7 @@ function PickedRepos({ pick, chosen, onToggle, existing }: { pick: FolderPick; c
 }
 
 /**
- * 「フォルダを選んで始める」（DEC-77）：プロジェクトがないときの入口。DEC-125 からは作成ダイアログ
+ * 「フォルダを選んで始める」（DEC-20261128-stress-free-usability）：プロジェクトがないときの入口。DEC-20261203-read-only-main-clone からは作成ダイアログ
  * （本線の置き場からリポジトリを選び、作業フォルダも作る）を開き、作ったら「新しい作業」を開く。
  */
 export function StartFromFolder({ label = tr("プロジェクトを作成", "Create project"), variant = "primary" }: { label?: string; variant?: "primary" | "default" }) {
@@ -58,7 +58,7 @@ export function StartFromFolder({ label = tr("プロジェクトを作成", "Cre
 }
 
 /**
- * 新しいプロジェクト（DEC-125）：本線の置き場（設定 sourceRoots）のリポジトリから選び、
+ * 新しいプロジェクト（DEC-20261203-read-only-main-clone）：本線の置き場（設定 sourceRoots）のリポジトリから選び、
  * プロジェクト名の作業フォルダ（git worktree）も一緒に作る。本線のクローンのブランチは変えない。
  */
 export function CreateProject({ onClose, onCreated }: { onClose: () => void; onCreated: (p: any) => void }) {
@@ -66,7 +66,7 @@ export function CreateProject({ onClose, onCreated }: { onClose: () => void; onC
   const sources = useQuery([], () => call<{ roots: SourceRoot[] }>("project_sources"), []);
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
   const [roots, setRoots] = useState<SourceRoot[] | null>(null);
-  // 閉じても書きかけを残し、次に開いたときに戻す（DEC-156）。選択は置き場を読み直してから重ねる
+  // 閉じても書きかけを残し、次に開いたときに戻す（DEC-20261206-keep-dialog-drafts）。選択は置き場を読み直してから重ねる
   const [kept] = useState(() => useDialogDrafts.getState().project);
   const [d, setD] = useState<ProjectDraft>(() => ({ ...emptyProjectDraft(), name: kept?.name ?? "", nameTouched: kept?.nameTouched ?? false }));
   const [withUnit, setWithUnit] = useState(kept?.withUnit ?? true);

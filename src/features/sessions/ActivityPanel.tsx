@@ -1,4 +1,4 @@
-// 活動履歴（DEC-42）：依頼ごとに、ツール呼出（対象・結果・承認待ち・所要時間）と応答の1行目を並べる。
+// 活動履歴（DEC-20261126-activity-history-per-request）：依頼ごとに、ツール呼出（対象・結果・承認待ち・所要時間）と応答の1行目を並べる。
 // データはRustの run_activity（会話ログ＋hooksの観測＋承認待ちの記録）。本文はDBに保存されていない。
 import { useEffect } from "react";
 import { call } from "../../shared/ipc";
@@ -28,7 +28,7 @@ export function ActivityPanel({ runId, live }: { runId: string; live: boolean })
   );
 }
 
-/** サブエージェントの呼出（入れ子は字下げ）とバックグラウンドの作業の一覧（DEC-166）。なければ出さない */
+/** サブエージェントの呼出（入れ子は字下げ）とバックグラウンドの作業の一覧（DEC-20261210-show-subagents-and-background）。なければ出さない */
 function AgentTree({ runId, live }: { runId: string; live: boolean }) {
   const q = useQuery(["runs"], () => call<AgentList>("conversation_agents", { runId }), [runId]);
   useEffect(() => {

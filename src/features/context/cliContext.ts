@@ -1,9 +1,9 @@
-// CLI が自分で読み込む文脈（DEC-74）。エージェントの「読み込む文脈」と、設定の「エージェントなしで読み込む文脈」（DEC-179）で使う。
+// CLI が自分で読み込む文脈（DEC-20261128-agent-only-knowledge）。エージェントの「読み込む文脈」と、設定の「エージェントなしで読み込む文脈」（DEC-20261212-agentless-repo-settings）で使う。
 import { tr } from "../../shared/i18n";
 
 export type CliContext = "selected" | "project" | "all";
 
-/** CLIが自分で読み込む文脈（DEC-74）。新しいエージェントの既定は「リポジトリの設定も」（DEC-213） */
+/** CLIが自分で読み込む文脈（DEC-20261128-agent-only-knowledge）。新しいエージェントの既定は「リポジトリの設定も」（DEC-20261219-agents-behavior-knowledge-project） */
 export const cliContexts = (): { value: string; label: string; hint: string }[] => [
   {
     value: "selected",
@@ -18,7 +18,7 @@ export const cliContexts = (): { value: string; label: string; hint: string }[] 
   { value: "all", label: tr("すべて", "Everything"), hint: tr("yoke から起動しないときと同じです（個人の設定・CLAUDE.md・MCP・auto memory を読み込みます）", "Same as starting without yoke (loads personal settings, CLAUDE.md, MCP, and auto memory)") },
 ];
 
-/** エージェントなしの起動の既定（DEC-179）。サーバーの既定と揃える */
+/** エージェントなしの起動の既定（DEC-20261212-agentless-repo-settings）。サーバーの既定と揃える */
 export const AGENTLESS_CLI_CONTEXT_DEFAULT: CliContext = "project";
 
 /** 設定の値を読む。未設定・知らない値は既定 */
@@ -27,7 +27,7 @@ export function parseCliContext(v: unknown, fallback: CliContext = AGENTLESS_CLI
 }
 
 /**
- * 新しいエージェントの既定（DEC-213）。プロジェクトの決まりは、誰が担当しても効かせる。
+ * 新しいエージェントの既定（DEC-20261219-agents-behavior-knowledge-project）。プロジェクトの決まりは、誰が担当しても効かせる。
  * 保存済みで項目のないエージェントは、これまでどおり「選んだものだけ」として扱う。
  */
 export const NEW_AGENT_CLI_CONTEXT: CliContext = "project";

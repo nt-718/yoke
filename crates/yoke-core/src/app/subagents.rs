@@ -1,4 +1,4 @@
-//! サブエージェントと裏の作業の表示（DEC-166）。
+//! サブエージェントと裏の作業の表示（DEC-20261210-show-subagents-and-background）。
 //! Claude Code はサブエージェントの会話を `<会話ログの名前>/subagents/agent-<id>.jsonl` に、
 //! 属性（種類・呼出のID など）を `agent-<id>.meta.json` に書く。どちらも CLI の内部形式で版により変わりうるため、
 //! 読めないものは捨て、分からない値は null にする。状態は会話ログの記録から domain::subagent で決める。
@@ -338,7 +338,7 @@ fn ended_at(t: &ToolCall) -> Option<String> {
     }
 }
 
-/// 会話の今していること（DEC-120 と同じ作り方）
+/// 会話の今していること（DEC-20261202-live-activity-in-overview と同じ作り方）
 pub(crate) fn step_of(conv: &Conversation, activity: ActivityState) -> Option<NowStep> {
     let items: Vec<Item> = conv
         .items
@@ -396,7 +396,7 @@ impl Core {
         }
     }
 
-    /// サブエージェントの呼出と裏の作業の一覧（DEC-166）
+    /// サブエージェントの呼出と裏の作業の一覧（DEC-20261210-show-subagents-and-background）
     pub fn conversation_agents(&self, run_id: &str) -> Result<Value> {
         let live = self.run_live(run_id);
         let mut all = self.conversations.lock();
@@ -408,7 +408,7 @@ impl Core {
         Ok(json!({ "available": true, "agents": agents, "background": background }))
     }
 
-    /// サブエージェント1つの会話（DEC-166）。known_rev が今の版と同じなら項目を省く
+    /// サブエージェント1つの会話（DEC-20261210-show-subagents-and-background）。known_rev が今の版と同じなら項目を省く
     pub fn conversation_agent_read(
         &self,
         run_id: &str,

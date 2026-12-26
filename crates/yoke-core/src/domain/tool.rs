@@ -1,4 +1,4 @@
-//! ツール（AIが使うスクリプト・OpenAPI）。種類の判定、OpenAPIの要約、起動時に渡す文。純粋関数。DEC-113
+//! ツール（AIが使うスクリプト・OpenAPI）。種類の判定、OpenAPIの要約、起動時に渡す文。純粋関数。DEC-20261202-tools-and-library
 //! yoke はファイルを参照するだけで、スクリプトを実行せず、APIへ接続しない。
 
 use super::profile::looks_like_secret;

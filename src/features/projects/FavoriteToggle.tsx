@@ -1,4 +1,4 @@
-// タスクのお気に入り（DEC-139）の切り替え。左の一覧の行とタスク詳細で使う。版は上げない（task_set_favorite）。
+// タスクのお気に入り（DEC-20261205-favorite-tasks）の切り替え。左の一覧の行とタスク詳細で使う。版は上げない（task_set_favorite）。
 // 記号は CSS で描き、行の文字（検索・読み上げの名前）に混ぜない。
 import { call, errorMessage } from "../../shared/ipc";
 import { useUi } from "../../shared/store";

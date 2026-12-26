@@ -1,4 +1,4 @@
-// Git操作（DEC-50）の表示の判断（純粋関数。vitestで検証）。
+// Git操作（DEC-20261127-git-in-app）の表示の判断（純粋関数。vitestで検証）。
 import { plural, tr } from "../../shared/i18n";
 
 export interface RepoState {

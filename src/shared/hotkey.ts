@@ -1,4 +1,4 @@
-// どこからでも yoke を呼ぶキー（DEC-108）。保存の形は `Ctrl+Alt+Shift+Cmd+<KeyboardEvent.code>`。使えるかどうかは本体が判定する。
+// どこからでも yoke を呼ぶキー（DEC-20261201-global-hotkey）。保存の形は `Ctrl+Alt+Shift+Cmd+<KeyboardEvent.code>`。使えるかどうかは本体が判定する。
 
 interface KeyLike {
   code: string;

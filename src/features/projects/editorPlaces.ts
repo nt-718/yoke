@@ -1,4 +1,4 @@
-// プロジェクトの「エディタ」タブ（DEC-92）の純粋な処理：開ける場所と、その場所で動いているエディタを選ぶ。
+// プロジェクトの「エディタ」タブ（DEC-20261129-project-page-editor）の純粋な処理：開ける場所と、その場所で動いているエディタを選ぶ。
 import { rootTitle, type PlaceRoot } from "./fileTree";
 
 export interface EditorInfo {

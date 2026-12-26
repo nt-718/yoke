@@ -1,4 +1,4 @@
-//! Tailscale の状態の読み取り（DEC-231）。`tailscale status --json` と `tailscale serve status --json` から、
+//! Tailscale の状態の読み取り（DEC-20261224-phone-over-tailscale）。`tailscale status --json` と `tailscale serve status --json` から、
 //! スマホの画面を開けるかと、開く名前だけを取り出す（利用者名・ほかの端末は使わない）。
 
 use super::remote::normalize_public_host;

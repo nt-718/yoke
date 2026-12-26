@@ -1,4 +1,4 @@
--- yoke schema v3. プロジェクト＝名前＋リポジトリのリスト（DEC-35）。
+-- yoke schema v3. プロジェクト＝名前＋リポジトリのリスト（DEC-20261126-project-repository-list）。
 -- projects.canonical_path を「基準フォルダ（任意）」にし、一意制約を外す（同じフォルダを基準にした複数のプロジェクトを作れる）。
 -- SQLiteは制約を外せないため表を作り直す（migration中は外部キーの検査を止め、最後に foreign_key_check で確認する）。
 

@@ -4,7 +4,7 @@
 //! `default → acceptEdits → plan →（有効なら）bypassPermissions → auto →（有効なら）→ default`。
 //! `bypassPermissions` は起動時に有効化したとき、`auto` は対応モデル・プランのときだけ循環に入る（外からは確かめられない）。
 //! そのため切り替えは「1回押す → 着地を確かめる → 目的のモードまで繰り返す」で行う。着地は、CLIが知らせるモードの変化
-//! （OTLP logs。DEC-122）か会話ログのモードの行で確かめる。2.1.332 は会話ログにすぐには書かないため、知らせを受け取れないと切り替えない。
+//! （OTLP logs。DEC-20261202-confirm-mode-switch）か会話ログのモードの行で確かめる。2.1.332 は会話ログにすぐには書かないため、知らせを受け取れないと切り替えない。
 
 /// 切り替えの目的にできるモード。`bypassPermissions`（確認をすべて省く）は目的にしない
 pub const TARGETS: [&str; 4] = ["default", "acceptEdits", "plan", "auto"];
@@ -52,7 +52,7 @@ pub enum Blocked {
     LaunchedLoose,
     /// 現在が bypassPermissions／dontAsk（循環から外れている）
     OutOfCycle,
-    /// モードの変化を受け取れない（着地を確かめられない。DEC-122）
+    /// モードの変化を受け取れない（着地を確かめられない。DEC-20261202-confirm-mode-switch）
     NoSignal,
 }
 
@@ -130,7 +130,7 @@ mod tests {
             assert_eq!(blocked_reason(Some(m), &plain, true), None, "{m}");
         }
         assert_eq!(blocked_reason(None, &plain, true), Some(Blocked::Unknown));
-        // モードの変化を受け取れないと、着地を確かめられないので切り替えない（DEC-122）
+        // モードの変化を受け取れないと、着地を確かめられないので切り替えない（DEC-20261202-confirm-mode-switch）
         assert_eq!(
             blocked_reason(Some("default"), &plain, false),
             Some(Blocked::NoSignal)

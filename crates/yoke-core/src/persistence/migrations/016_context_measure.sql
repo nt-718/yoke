@@ -1,4 +1,4 @@
--- yoke schema v16. 文脈の実測と見積もり（DEC-144）
+-- yoke schema v16. 文脈の実測と見積もり（DEC-20261205-context-estimate-and-measure）
 -- 起動して最初に測れた量・最大の量（status line の current_usage。トークン）と圧縮の回数（SessionStart の compact）
 ALTER TABLE runs ADD COLUMN ctx_first_tokens INTEGER CHECK(ctx_first_tokens IS NULL OR ctx_first_tokens >= 0);
 ALTER TABLE runs ADD COLUMN ctx_peak_tokens INTEGER CHECK(ctx_peak_tokens IS NULL OR ctx_peak_tokens >= 0);

@@ -1,4 +1,4 @@
-// チャット・文書の中のファイル参照（`src/a.ts:12` など）をクリックで開く（DEC-57／82）。
+// チャット・文書の中のファイル参照（`src/a.ts:12` など）をクリックで開く（DEC-20261127-open-chat-file-refs／DEC-20261129-file-viewers）。
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { useUi } from "../../shared/store";
@@ -16,8 +16,8 @@ type How = "default" | "editor" | "tab";
  * yoke側で作業フォルダ内の実在するファイルに解決して開く。
  * クリックは、Markdown・CSV・PDF・画像ならファイル表示（行の指定があればエディタ）、それ以外はエディタ（nvim/vim）の該当行。
  * ⌥クリックは常にエディタ、⌘クリックは新しいタブでファイル表示。候補が複数なら選ばせる。
- * 作業フォルダに見つからない参照はリンクにしない（DEC-76）。
- * doc を渡すと、その文書からの相対パスを先に試し、doc.open で同じ場所に開く（種類を問わない。DEC-91）。
+ * 作業フォルダに見つからない参照はリンクにしない（DEC-20261128-link-only-existing-files）。
+ * doc を渡すと、その文書からの相対パスを先に試し、doc.open で同じ場所に開く（種類を問わない。DEC-20261129-view-text-files）。
  * 行の指定があるものは、doc.lines のときだけ同じ場所で開く（ほかは今までどおりエディタの該当行）。
  */
 export function useFileLink(target: string, doc?: { path: string; open: (path: string, line?: number) => void; lines?: boolean }): { link: CodeLink; chooser: ReactNode } {

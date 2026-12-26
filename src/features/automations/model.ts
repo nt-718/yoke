@@ -1,13 +1,13 @@
-// 自動化（DEC-45）の画面用の型・変換・要約。判定と実行はRust側（domain::automation / app::automations）。
+// 自動化（DEC-20261127-automations）の画面用の型・変換・要約。判定と実行はRust側（domain::automation / app::automations）。
 import { labels, plural, tr } from "../../shared/i18n";
 import { EMPTY_LAUNCH, launchFields, launchPatch, type LaunchFields } from "../projects/taskLaunch";
 
-// タスクのステータス（とそれを使うトリガー・アクション）は廃止した（DEC-58）
+// タスクのステータス（とそれを使うトリガー・アクション）は廃止した（DEC-20261127-archive-instead-of-status）
 export type EventKind = "response_finished" | "approval_waiting" | "process_exited";
 export type ActionKind = "create_task" | "launch_task" | "send_prompt" | "notify";
 export type ScheduleType = "daily" | "interval" | "once";
 export type TriggerKind = "schedule" | "event";
-/** スケジュールで見に行くもの（DEC-165）。空なら決まった時刻に1回動く。
+/** スケジュールで見に行くもの（DEC-20261208-scheduled-tasks-and-pr-checks）。空なら決まった時刻に1回動く。
  * 保存の形は別のきっかけ（{kind: "github"}）だが、画面ではスケジュールの一部として扱う */
 export type Watch = "" | "github_review";
 
@@ -30,7 +30,7 @@ export interface AutomationForm {
   ghScope: "project" | "all";
   actionKind: ActionKind;
   aTaskId: string;
-  /** タスクを作るプロジェクトと、そのタスクの起動の設定（DEC-138） */
+  /** タスクを作るプロジェクトと、そのタスクの起動の設定（DEC-20261205-task-agent-model-mode） */
   aProjectId: string;
   launch: LaunchFields;
   prompt: string;

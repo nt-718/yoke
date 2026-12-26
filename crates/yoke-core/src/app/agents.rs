@@ -233,7 +233,7 @@ impl Core {
 
     // ---- Codex account（読み取り専用app-server） ----
 
-    /// Codex を使っているか（DEC-78）：yoke から Codex を直近30日に起動した、または稼働中。
+    /// Codex を使っているか（DEC-20261128-prune-weak-features）：yoke から Codex を直近30日に起動した、または稼働中。
     /// 使っていないのにアカウント情報を15分ごとに取りに行かない（app-server を起動するため）。
     /// 使っていない場合も、使用量・設定の「取得」ボタンでは取得できる。
     pub fn codex_in_use(&self) -> bool {

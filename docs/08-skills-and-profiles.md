@@ -65,7 +65,7 @@ session/run/native呼出ID、skill ID、版、時刻、取得元を保持。呼�
 
 usageや所要時間との関連は参考分析。同じ課題・条件の評価セットを作るまでは、スキル単独の効果や品質を断定しない。V1は構造検査と履歴まで、実行評価はP2。
 
-## ツール（DEC-113）
+## ツール（DEC-20261202-tools-and-library）
 
 AIが使うスクリプト・OpenAPIのファイルへの参照。id、name、kind（script・openapi・other。中身から決める）、purpose（いつ使うか）、usage（呼び方）、sourcePath、revision。原本は元の場所のファイルで、yoke は写し・編集・実行をしない。API の認証情報も持たない。
 
@@ -75,21 +75,21 @@ AIが使うスクリプト・OpenAPIのファイルへの参照。id、name、ki
 
 id、name、adapter、model、extraArgv、knowledgeIds、skillIds、toolIds、workingDirectoryPolicy、integrationSettings、cliContext、autocompactTokens、revision、secretReferences、instructions・icon・summary（いずれも任意）を持つ。
 
-`autocompactTokens`（DEC-146）は自動で圧縮する量（トークン）。なければ設定 `autocompactTokens` の既定、0 は CLI の既定（渡さない）。Claude Code は `--autocompact <n>`、Codex は `-c model_auto_compact_token_limit=<n>`。
+`autocompactTokens`（DEC-20261205-auto-compact-threshold）は自動で圧縮する量（トークン）。なければ設定 `autocompactTokens` の既定、0 は CLI の既定（渡さない）。Claude Code は `--autocompact <n>`、Codex は `-c model_auto_compact_token_limit=<n>`。
 
-`cliContext`（DEC-74）はCLIが自分で読み込む文脈：`selected`（選んだ知識・スキルだけ。項目のない保存済みの設定はこれとして読む。Claude Code の CLAUDE.md・個人とリポジトリの設定・MCP・auto memory を読み込まない）、`project`（新しいエージェントの既定。DEC-213。作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの設定（許可・hooks を含む）とスキルは読み込む。ホームの `~/.claude/CLAUDE.md` とルールも親フォルダとして読まれる。DEC-144 で確認）、`all`（CLIのまま）。エージェントなしの起動は設定 `agentlessCliContext` の値（既定 `project`。DEC-179）。Codex は絞れない。
+`cliContext`（DEC-20261128-agent-only-knowledge）はCLIが自分で読み込む文脈：`selected`（選んだ知識・スキルだけ。項目のない保存済みの設定はこれとして読む。Claude Code の CLAUDE.md・個人とリポジトリの設定・MCP・auto memory を読み込まない）、`project`（新しいエージェントの既定。DEC-20261219-agents-behavior-knowledge-project。作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの設定（許可・hooks を含む）とスキルは読み込む。ホームの `~/.claude/CLAUDE.md` とルールも親フォルダとして読まれる。DEC-20261205-context-estimate-and-measure で確認）、`all`（CLIのまま）。エージェントなしの起動は設定 `agentlessCliContext` の値（既定 `project`。DEC-20261212-agentless-repo-settings）。Codex は絞れない。
 
-**役割の分け方**（DEC-213）：プロジェクトの決まりは CLAUDE.md、手順は `.claude/skills`、人に見せない自分だけの決まりはライブラリのルールの「常に渡す」に置く。エージェントは働き方と話し方を決め、`knowledgeIds`・`skillIds`・`toolIds` は、別のプロジェクトへ連れて行っても要るものだけに使う。
+**役割の分け方**（DEC-20261219-agents-behavior-knowledge-project）：プロジェクトの決まりは CLAUDE.md、手順は `.claude/skills`、人に見せない自分だけの決まりはライブラリのルールの「常に渡す」に置く。エージェントは働き方と話し方を決め、`knowledgeIds`・`skillIds`・`toolIds` は、別のプロジェクトへ連れて行っても要るものだけに使う。
 
-画面上の名前は「エージェント」（DEC-61。内部名・IPC・DBは profile のまま）。`instructions` は役割の指示（エージェントごとのAGENT.mdにあたるMarkdown、20,000字まで）で、起動時に選択した知識と合わせてそのセッションだけへ渡す（Claude Code：`--append-system-prompt`、Codex：`-c developer_instructions=<TOML文字列>`）。リポジトリのCLAUDE.md・AGENTS.mdへは書き込まない。
+画面上の名前は「エージェント」（DEC-20261127-agent-role-instructions。内部名・IPC・DBは profile のまま）。`instructions` は役割の指示（エージェントごとのAGENT.mdにあたるMarkdown、20,000字まで）で、起動時に選択した知識と合わせてそのセッションだけへ渡す（Claude Code：`--append-system-prompt`、Codex：`-c developer_instructions=<TOML文字列>`）。リポジトリのCLAUDE.md・AGENTS.mdへは書き込まない。
 
-`icon`（絵文字や短い文字、8文字まで・空白なし）と `summary`（1行・100文字まで、例「差分のレビュー用」）は見分けるための情報で、起動したエージェントの表示（タブ・ペイン・一覧）に添える。エージェントごとの経歴（起動した実行の一覧と、起動回数・タスク数・最初/最後の起動）は、セッションの起動時snapshotの `profileId` から集める（DEC-62）。
+`icon`（絵文字や短い文字、8文字まで・空白なし）と `summary`（1行・100文字まで、例「差分のレビュー用」）は見分けるための情報で、起動したエージェントの表示（タブ・ペイン・一覧）に添える。エージェントごとの経歴（起動した実行の一覧と、起動回数・タスク数・最初/最後の起動）は、セッションの起動時snapshotの `profileId` から集める（DEC-20261127-agent-icon-and-bio）。
 
 例：「実装用」「レビュー用」「調査用」。起動時に対応CLIの機能へ解決し、unsupported項目を隠さず表示する。権限はCLIの正式な設定で選び、単なるMarkdownルールで代用しない。
 
 起動時の解決結果と選択した知識/スキルの版をSessionへsnapshot保存する。後からprofileやskillを編集しても、そのセッションが新しい版で始まったと表示しない。
 
-プロファイルのskill選択が、既存のユーザースキル全体の非表示を意味するとは限らない。選択したスキルは、Claude Code では起動時に `--plugin-dir` でそのセッションだけに読み込む（`yoke-agent:<名前>`。DEC-70）。セッション単位で読み込めないCLI（Codex）では、配置したスキルだけが使われる。厳密なallowlist/隔離ができないCLIでは、選択外を禁止したと表示しない。
+プロファイルのskill選択が、既存のユーザースキル全体の非表示を意味するとは限らない。選択したスキルは、Claude Code では起動時に `--plugin-dir` でそのセッションだけに読み込む（`yoke-agent:<名前>`。DEC-20261128-agent-skills-per-session）。セッション単位で読み込めないCLI（Codex）では、配置したスキルだけが使われる。厳密なallowlist/隔離ができないCLIでは、選択外を禁止したと表示しない。
 
 ## 将来拡張
 

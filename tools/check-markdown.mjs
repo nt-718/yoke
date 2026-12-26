@@ -109,6 +109,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const decisions = validateDecisions(ROOT);
   result.failures.push(...decisions.failures);
   for (const error of result.failures) console.error(error);
-  if (!result.failures.length) console.log(`Markdown references and anchors: ${result.links} passed; IPC descriptions match registered arguments; ${decisions.count} decision records (MADR) match the list`);
+  if (!result.failures.length) console.log(`Markdown references and anchors: ${result.links} passed; IPC descriptions match registered arguments; ${decisions.count} decision records (MADR) passed`);
   process.exitCode = result.failures.length ? 1 : 0;
 }

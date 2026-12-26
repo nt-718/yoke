@@ -14,13 +14,13 @@
 
 画面の領域 → 要素のID → 操作と状態 → 実装コードの順に追います。HTMLの領域マップから各見出しへ移動できます。写真に出ていない空・失敗・未取得の状態も、以下の表で確認してください。
 
-書き方は [INDEX.md](INDEX.md) §4。1つの画面からしか開かないダイアログは、その画面のファイルに書きます。新しいプロジェクト・作業フォルダは [03-projects.md](03-projects.md)、アーカイブは [04-task.md](04-task.md)、新しいセッションで続ける・強制終了は [06-session.md](06-session.md)、閉じる前の確認は [05-workspace.md](05-workspace.md)、終了の確認は [01-app-shell.md](01-app-shell.md)、アシスタントの操作の確認は [13-assistant.md](13-assistant.md)、確認ダイアログの共通部品は [00-shared.md](00-shared.md) です。タスクを作る画面は下記「新しい作業」に統一しています（DEC-184）。
+書き方は [INDEX.md](INDEX.md) §4。1つの画面からしか開かないダイアログは、その画面のファイルに書きます。新しいプロジェクト・作業フォルダは [03-projects.md](03-projects.md)、アーカイブは [04-task.md](04-task.md)、新しいセッションで続ける・強制終了は [06-session.md](06-session.md)、閉じる前の確認は [05-workspace.md](05-workspace.md)、終了の確認は [01-app-shell.md](01-app-shell.md)、アシスタントの操作の確認は [13-assistant.md](13-assistant.md)、確認ダイアログの共通部品は [00-shared.md](00-shared.md) です。タスクを作る画面は下記「新しい作業」に統一しています（DEC-20261212-unify-new-work）。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `src/features/projects/NewWork.tsx` › `NewWork`。`LaunchDialog.tsx` › `LaunchDialog`・`CliSetup`・`LaunchPreview`・`InitialPromptNotice`。`sessions/RenameSession.tsx` › `RenameSessionHost`・`openRenameSession`。`viewer/FilePicker.tsx` › `FilePickerHost`・`openFilePicker` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S02・主な操作フロー。DEC-30・31・33・39・41・44・77・79・82・86・138 |
+| 要件 | docs/02 S02・主な操作フロー。DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance・DEC-20261126-request-text-handoff・DEC-20261126-new-work・DEC-20261126-request-as-first-message・DEC-20261127-start-from-issue・DEC-20261128-stress-free-usability・DEC-20261129-ai-entry-and-library・DEC-20261129-file-viewers・DEC-20261129-assistant-screen-control・DEC-20261205-task-agent-model-mode |
 
 ## 領域の並び
 
@@ -37,9 +37,9 @@
 
 ### 新しい作業（New work） `dlg.new-work`
 
-タスクと、その作業場所を1画面で用意します。タスク名は頼むことの1行目から自動で付け、名前だけの登録もできます。「作業場所」で開始時に選ぶ・既定のフォルダ・新しく作るを選べます。タスクだけを先に作る場合は、フォルダやブランチを作りません。書きかけはどの入口から開いても復元し、作ったときだけ消えます（DEC-39・77・184）。
+タスクと、その作業場所を1画面で用意します。タスク名は頼むことの1行目から自動で付け、名前だけの登録もできます。「作業場所」で開始時に選ぶ・既定のフォルダ・新しく作るを選べます。タスクだけを先に作る場合は、フォルダやブランチを作りません。書きかけはどの入口から開いても復元し、作ったときだけ消えます（DEC-20261126-new-work・DEC-20261128-stress-free-usability・DEC-20261212-unify-new-work）。
 
-**最初のプロジェクト**（DEC-192）：ボタン・⌘N・細い列・右クリック・空のペイン・タブがないときの入口は、どれも `shared/store.ts` › `openNewWorkForSelected` で開き、サイドメニューで選んでいるプロジェクトだけを渡します。渡さなかったとき（選んでいない・「すべて」）は、書きかけのプロジェクト→稼働中のセッションが多いもの（`newWorkDraft.ts` › `defaultProjectId`。サイドメニューの既定と同じ）→一覧の先頭の順で決めます。プロジェクト・課題の画面と、アシスタント・CLI からの依頼は、その対象のプロジェクトを渡します。
+**最初のプロジェクト**（DEC-20261212-new-work-dialog）：ボタン・⌘N・細い列・右クリック・空のペイン・タブがないときの入口は、どれも `shared/store.ts` › `openNewWorkForSelected` で開き、サイドメニューで選んでいるプロジェクトだけを渡します。渡さなかったとき（選んでいない・「すべて」）は、書きかけのプロジェクト→稼働中のセッションが多いもの（`newWorkDraft.ts` › `defaultProjectId`。サイドメニューの既定と同じ）→一覧の先頭の順で決めます。プロジェクト・課題の画面と、アシスタント・CLI からの依頼は、その対象のプロジェクトを渡します。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -47,13 +47,13 @@
 | 部品 | `ui.Modal`（wide）・`ui.Field`・`ui.Hint`・`ui.Pill`・`ui.Button`・`projects/ProjectRepos` › `StartFromFolder` |
 | データ | `project_list`・`project_get`・`playbook_list`・`project_repo_branches`・`docs_pick_files`・`unit_plan`・`unit_create`・`unit_attach_docs`・`unit_attach_issues`・`task_create`・`task_update`・`session_plan_launch`・`session_launch` |
 | 状態 | 計画に問題があれば、下の行に理由をアンバーで出して作れない。確認が要る点があれば「続けて作成」「続けて開始」になる。作成中は「作成中…」、入力・両方の実行ボタン・閉じる操作を止める。プロジェクトの取得失敗は表示し、切替中は前の作業場所で作らない |
-| 関連 | DEC-39・DEC-41・DEC-44・DEC-77・DEC-79・DEC-138・DEC-184・DEC-192・DEC-204 |
+| 関連 | DEC-20261126-new-work・DEC-20261126-request-as-first-message・DEC-20261127-start-from-issue・DEC-20261128-stress-free-usability・DEC-20261129-ai-entry-and-library・DEC-20261205-task-agent-model-mode・DEC-20261212-unify-new-work・DEC-20261212-new-work-dialog・DEC-20261216-playbooks |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `dlg.new-work.by` | 「入力：…」 | 表示 | — | アシスタント・課題などが中身を入れたとき |
 | `dlg.new-work.no-project` | 「プロジェクトなし」・「プロジェクトを作成」 | 表示・ボタン | 押す → 新しいプロジェクト | プロジェクトがないとき |
-| `dlg.new-work.playbook` | 「プレイブック」 | 選択 | 選ぶ → 頼むことが空ならひな形、エージェントが既定ならプレイブックのエージェントを入れる。作成時にタスクへ写す（DEC-204） | プレイブックが1件以上あるとき。「使わない」も選べる |
+| `dlg.new-work.playbook` | 「プレイブック」 | 選択 | 選ぶ → 頼むことが空ならひな形、エージェントが既定ならプレイブックのエージェントを入れる。作成時にタスクへ写す（DEC-20261216-playbooks） | プレイブックが1件以上あるとき。「使わない」も選べる |
 | `dlg.new-work.request` | 「頼むこと」 | 入力欄 | 書く | タスク名か頼むことのどちらかが必要 |
 | `dlg.new-work.where` | 作業場所の要約の行 | 切替（開閉） | 押す → 詳しい欄を開く／たたむ | プロジェクト・作業フォルダ・ブランチを1行で |
 | `dlg.new-work.launch` | 「起動」の要約の行 | 切替（開閉） | 押す → 同上 | エージェント・モデル・権限モード・effort を1行で |
@@ -75,7 +75,7 @@
 
 ### 開始ダイアログ（Launch dialog） `dlg.launch`
 
-エージェント・CLI・作業フォルダ・頼むこと・連携を選び、起動の計画を確かめてから起動します。CLI が見つからなければ、その場で検出・指定でき、設定へ寄り道しても元の作業へ戻れます（DEC-30・31）。連携は既定のままで使えるので、詳細にまとめます。
+エージェント・CLI・作業フォルダ・頼むこと・連携を選び、起動の計画を確かめてから起動します。CLI が見つからなければ、その場で検出・指定でき、設定へ寄り道しても元の作業へ戻れます（DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance）。連携は既定のままで使えるので、詳細にまとめます。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -83,19 +83,19 @@
 | 部品 | `ui.Modal`・`ui.Field`・`ui.Toggle`・`ui.KV`・`ui.Pill`・`ui.Button` |
 | データ | `agent_list`・`profile_list`・`worktree_list`・`project_get`・`unit_list`・`settings_get`・`task_get`・`session_plan_launch`・`session_launch`・`agent_register_manual` |
 | 状態 | 見出しは「開始」か「再開」。検出中は「検出中…」。起動中は「起動中…」。CLI がないと開始できない |
-| 関連 | DEC-30・DEC-31・DEC-33・DEC-41・DEC-107・DEC-138 |
+| 関連 | DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance・DEC-20261126-request-text-handoff・DEC-20261126-request-as-first-message・DEC-20261201-resume-interrupted-sessions・DEC-20261205-task-agent-model-mode |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `dlg.launch.agent` | 「エージェント」 | 選択 | 選ぶ | 説明があれば下に。「（なし）」も選べる。プロジェクトの CLAUDE.md とスキルを読まないエージェントなら、その旨を下に出す（DEC-213） |
+| `dlg.launch.agent` | 「エージェント」 | 選択 | 選ぶ | 説明があれば下に。「（なし）」も選べる。プロジェクトの CLAUDE.md とスキルを読まないエージェントなら、その旨を下に出す（DEC-20261219-agents-behavior-knowledge-project） |
 | `dlg.launch.name` | 「名前」 | 入力欄 | 書く → タブに出す名前 | 空ならタスク名 |
 | `dlg.launch.cli` | 「CLI」 | 表示 | ホバー → 実行ファイルのパスとバージョン | 診断に失敗していれば「診断エラー」 |
 | `dlg.launch.policy` | 「エージェントの設定」：「前回と同じ」「今の設定」 | 選択 | 選ぶ → 再開のとき、前回の設定を使うか今のものを使うか | 再開のとき |
 | `dlg.launch.unit` | 「作業フォルダ」 | 選択 | 選ぶ。「＋ 新規」→ 新しく作る。「本線のクローン」も選べる | 既定のものに「・既定」。下にリポジトリごとのブランチ |
 | `dlg.launch.main-notice` | 「本線のクローンで作業します…」・「作業フォルダを作成」 | 表示・ボタン | 押す → 新しい作業フォルダ | 本線のクローンを選んだとき |
-| `dlg.launch.send` | 「頼むことを送る」 | 切替 | 入れる → 最初のメッセージとして送る | 既定はオン。再開では送らない（DEC-41） |
+| `dlg.launch.send` | 「頼むことを送る」 | 切替 | 入れる → 最初のメッセージとして送る | 既定はオン。再開では送らない（DEC-20261126-request-as-first-message） |
 | `dlg.launch.request` | 頼むこと | 表示・入力欄 | ホバー → タスク詳細で編集できること。空なら書ける | |
-| `dlg.launch.integ` | 連携（詳細）：「承認待ち・応答終了」「コンテキスト・利用枠」「トークン・推定費用」「計測を yoke へ送る」 | 切替 | 入れる・外す。「計測」のホバー → この起動だけに使うこと、最初の値は設定の「CLI」の既定、エージェントを選ぶとエージェントの計測を使うこと | エージェントを選ばないときだけ。要約を「オン」「オフ」か欄の名前の並び（「／」区切り）で出す。仕組みの名前（hooks など）は欄の補足だけ（DEC-195） |
+| `dlg.launch.integ` | 連携（詳細）：「承認待ち・応答終了」「コンテキスト・利用枠」「トークン・推定費用」「計測を yoke へ送る」 | 切替 | 入れる・外す。「計測」のホバー → この起動だけに使うこと、最初の値は設定の「CLI」の既定、エージェントを選ぶとエージェントの計測を使うこと | エージェントを選ばないときだけ。要約を「オン」「オフ」か欄の名前の並び（「／」区切り）で出す。仕組みの名前（hooks など）は欄の補足だけ（DEC-20261213-consistent-terms） |
 | `dlg.launch.statusline` | 既存の status line の扱い：「既存の表示を残す」「既存があれば使わない」 | 選択 | 選ぶ | コンテキスト・利用枠をオンにしたとき |
 | `dlg.launch.estimate` | 文脈の見積もり | 表示 | — | 起動時に読む指示の量 |
 | `dlg.launch.cancel` | 「キャンセル」 | ボタン | 押す → 閉じる | |
@@ -140,7 +140,7 @@ yoke の中での表示名です。CLI には送りません。空にすると�
 
 ### ファイルを選ぶ（File picker） `dlg.file-picker`
 
-作業フォルダから、表示できるファイル（コード・設定を含む。DEC-220）を探して開きます。新しいものから並べ、あいまい一致で絞ります（DEC-82）。⌘P のクイックオープンでも同じファイルを探せます。
+作業フォルダから、表示できるファイル（コード・設定を含む。DEC-20261221-quick-open-files）を探して開きます。新しいものから並べ、あいまい一致で絞ります（DEC-20261129-file-viewers）。⌘P のクイックオープンでも同じファイルを探せます。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -157,5 +157,5 @@ yoke の中での表示名です。CLI には送りません。空にすると�
 
 書いていて見つけたものです。直すかどうかは未決です。
 
-- [x] **1. コードのコメントが古いボタン名のまま**（DEC-184）。`NewWork.tsx` の先頭のコメントを「開始」に合わせた。
+- [x] **1. コードのコメントが古いボタン名のまま**（DEC-20261212-unify-new-work）。`NewWork.tsx` の先頭のコメントを「開始」に合わせた。
 - [ ] **2. 「起動内容を確認」を入れても、もう1回「確認」を押す**。新しい作業で「起動内容を確認」を入れて「開始」を押すと、開始ダイアログが開く。計画（`dlg.launch.preview`）を見るには、そこでさらに「確認」を押す。

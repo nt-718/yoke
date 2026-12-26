@@ -1,4 +1,4 @@
-// 稼働中のセッションが今していることと、計画の今・残り（DEC-232）。言葉は Mac のペインの見出し・いまの動きと同じ規則を使う。
+// 稼働中のセッションが今していることと、計画の今・残り（DEC-20261226-phone-fewer-taps）。言葉は Mac のペインの見出し・いまの動きと同じ規則を使う。
 import { useEffect, useState } from "react";
 import { tr } from "../shared/i18n";
 import { call } from "../shared/ipc";

@@ -1,6 +1,6 @@
-// チャットの入力欄の下：モデル・effort・権限モードの切り替え（Claude Codeのみ。DEC-118・DEC-205）。
-// 出すかどうかは session_mode_get の能力（modelSwitch・supported）で決める（DEC-175）。
-// まだ分からないモデル・権限モードは出さない（「不明」や項目名だけを並べない。DEC-223）。
+// チャットの入力欄の下：モデル・effort・権限モードの切り替え（Claude Codeのみ。DEC-20261202-switch-model-and-mode・DEC-20261218-reasoning-effort）。
+// 出すかどうかは session_mode_get の能力（modelSwitch・supported）で決める（DEC-20261212-model-picker-when-switchable）。
+// まだ分からないモデル・権限モードは出さない（「不明」や項目名だけを並べない。DEC-20261223-hide-unknown-input-values）。
 import { useEffect, useState } from "react";
 import { call, errorMessage, onDomainChanged } from "../../shared/ipc";
 import { useUi } from "../../shared/store";
@@ -8,7 +8,7 @@ import { tr } from "../../shared/i18n";
 import { MODEL_ALIASES } from "../assistant/context";
 import { EFFORT_LEVELS, blockedMessage, canSwitchModel, effortCommand, effortLabel, modeLabel, modelCommand, showsMode, type ModeInfo } from "./switchModes";
 
-/** このアプリで送った effort（run ごと）。CLI の今の値は読めないため、送ったものを「送った値」として出す（DEC-205） */
+/** このアプリで送った effort（run ごと）。CLI の今の値は読めないため、送ったものを「送った値」として出す（DEC-20261218-reasoning-effort） */
 const sentEffort = new Map<string, string>();
 
 export function SessionControls({ runId, modelLabel, disabled }: { runId: string; modelLabel: string | null; disabled: boolean }) {
@@ -82,7 +82,7 @@ export function SessionControls({ runId, modelLabel, disabled }: { runId: string
   const offWhy = disabled ? tr("応答中・承認待ちの間は切り替えられません", "Can't switch while the CLI is responding or waiting for an answer") : undefined;
   return (
     <>
-      {/* 切り替えられないセッション（Codex など）も、モデル名は見せる（下の帯を入力欄へまとめたため。DEC-177） */}
+      {/* 切り替えられないセッション（Codex など）も、モデル名は見せる（下の帯を入力欄へまとめたため。DEC-20261212-merge-status-into-input） */}
       {info && !canSwitchModel(info) && modelLabel && (
         <span className="composer-model" title={tr("このセッションのモデル", "This session's model")}>
           {modelLabel}

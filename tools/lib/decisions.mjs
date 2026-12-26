@@ -1,10 +1,15 @@
-// 判断記録（docs/adr/DEC-xx.md、MADR 形式）の検査。書き方は docs/13-decisions-and-open-questions.md、形は docs/adr/TEMPLATE.md。
+// 判断記録（docs/adr/DEC-*.md、MADR 形式）の検査と列挙。書き方は docs/13-decisions-and-open-questions.md、形は docs/adr/TEMPLATE.md。
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const KEYS = ["status", "date", "amends", "amended-by", "related", "decision-makers", "consulted", "informed"];
 const LIST_KEYS = new Set(["amends", "amended-by", "related"]);
-const STATUS = /^(?:proposed|accepted|rejected|deprecated|superseded by (DEC-\d+))$/;
+// ID は DEC-YYYYMMDD-短い名前（並行するブランチで重ならない）
+export const DECISION_ID = "DEC-\\d{8}(?:-[a-z0-9]+)+";
+const ID_ONLY = new RegExp(`^${DECISION_ID}$`);
+const FILE = new RegExp(`^${DECISION_ID}\\.md$`);
+const TITLE = new RegExp(`^\\s*# (${DECISION_ID})：(.+)$`, "m");
+const STATUS = new RegExp(`^(?:proposed|accepted|rejected|deprecated|superseded by (${DECISION_ID}))$`);
 // MADR の見出しの順。Context と Decision Outcome は必須
 const SECTIONS = ["Context and Problem Statement", "Decision Drivers", "Considered Options", "Decision Outcome", "Pros and Cons of the Options", "More Information"];
 const REQUIRED = ["Context and Problem Statement", "Decision Outcome"];
@@ -23,13 +28,15 @@ export function parseDecision(id, text) {
       const list = value.match(/^\[(.*)\]$/);
       if (!list) { errors.push(`${id}: ${key} は [DEC-x, DEC-y] の形にする`); continue; }
       meta[key] = list[1].split(",").map((s) => s.trim()).filter(Boolean);
-      for (const ref of meta[key]) if (!/^DEC-\d+$/.test(ref)) errors.push(`${id}: ${key} に DEC 番号でないもの: ${ref}`);
+      for (const ref of meta[key]) if (!ID_ONLY.test(ref)) errors.push(`${id}: ${key} に DEC の ID でないもの: ${ref}`);
     } else meta[key] = value;
   }
   if (!STATUS.test(meta.status ?? "")) errors.push(`${id}: status が不正: ${meta.status ?? "(なし)"}（proposed／accepted／rejected／deprecated／superseded by DEC-x）`);
   if (!/^\d{4}-\d\d-\d\d$/.test(meta.date ?? "")) errors.push(`${id}: date は YYYY-MM-DD にする`);
   const body = text.slice(match[0].length);
-  const title = body.match(/^\s*# (DEC-\d+)：(.+)$/m);
+  const dated = id.match(/^DEC-(\d{4})(\d\d)(\d\d)-/);
+  if (dated && meta.date !== dated.slice(1).join("-")) errors.push(`${id}: ID の日付と date が違う`);
+  const title = body.match(TITLE);
   if (!title || title[1] !== id) errors.push(`${id}: 題名は「# ${id}：…」にする`);
   const headings = [...body.matchAll(/^## (.+)$/gm)].map((m) => m[1].trim());
   let last = -1;
@@ -43,12 +50,14 @@ export function parseDecision(id, text) {
   return { id, meta, title: title?.[2], errors };
 }
 
-const num = (id) => Number(id.slice(4));
+export function readDecisions(root) {
+  const dir = join(root, "docs/adr");
+  return readdirSync(dir).filter((f) => FILE.test(f)).map((f) => f.slice(0, -3)).sort()
+    .map((id) => { const text = readFileSync(join(dir, `${id}.md`), "utf8"); return { ...parseDecision(id, text), text }; });
+}
 
 export function validateDecisions(root) {
-  const dir = join(root, "docs/adr");
-  const ids = readdirSync(dir).filter((f) => /^DEC-\d+\.md$/.test(f)).map((f) => f.slice(0, -3)).sort((a, b) => num(a) - num(b));
-  const decisions = new Map(ids.map((id) => [id, parseDecision(id, readFileSync(join(dir, `${id}.md`), "utf8"))]));
+  const decisions = new Map(readDecisions(root).map((d) => [d.id, d]));
   const failures = [...decisions.values()].flatMap((d) => d.errors);
   const refs = (d, key) => d.meta[key] ?? [];
   for (const d of decisions.values()) {
@@ -59,17 +68,5 @@ export function validateDecisions(root) {
     for (const ref of refs(d, "amends")) if (decisions.has(ref) && !refs(decisions.get(ref), "amended-by").includes(d.id)) failures.push(`${ref}: amended-by に ${d.id} を足す（${d.id} の amends にある）`);
     for (const ref of refs(d, "amended-by")) if (decisions.has(ref) && !refs(decisions.get(ref), "amends").includes(d.id)) failures.push(`${ref}: amends に ${d.id} を足す（${d.id} の amended-by にある）`);
   }
-  // 一覧（docs/13）に1件1行、日付はファイルと同じ
-  const list = readFileSync(join(root, "docs/13-decisions-and-open-questions.md"), "utf8");
-  const rows = [...list.matchAll(/^\| \[(DEC-\d+)\]\(adr\/(DEC-\d+)\.md\) \| .+ \| (\S+) \|$/gm)];
-  const seen = new Set();
-  for (const [, id, file, date] of rows) {
-    if (id !== file) failures.push(`docs/13: ${id} のリンク先が ${file}.md`);
-    if (seen.has(id)) failures.push(`docs/13: ${id} が2行ある`);
-    seen.add(id);
-    if (!decisions.has(id)) failures.push(`docs/13: ${id} のファイルがない`);
-    else if (decisions.get(id).meta.date !== date) failures.push(`docs/13: ${id} の日付 ${date} がファイル（${decisions.get(id).meta.date}）と違う`);
-  }
-  for (const id of ids) if (!seen.has(id)) failures.push(`docs/13: ${id} の行がない`);
-  return { count: ids.length, failures };
+  return { count: decisions.size, failures };
 }

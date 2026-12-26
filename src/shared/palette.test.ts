@@ -4,7 +4,7 @@ import { PALETTES, PALETTE_IDS, contrast, mix, paletteVars, parseOpacity, parseP
 const MODES = ["dark", "light"] as const;
 const HEX = /^#[0-9a-f]{6}$/;
 
-describe("デザイン（配色テーマ。DEC-66）", () => {
+describe("デザイン（配色テーマ。DEC-20261128-color-themes-and-transparency）", () => {
   it("どの配色もダーク・ライトの両方を持ち、色の書き方が正しい", () => {
     expect(PALETTE_IDS[0]).toBe("iceberg");
     expect(PALETTE_IDS).toEqual(["iceberg", "solarized", "gruvbox", "catppuccin", "tokyonight", "rosepine", "everforest", "github"]);
@@ -21,7 +21,7 @@ describe("デザイン（配色テーマ。DEC-66）", () => {
     }
   });
 
-  it("文字に使う色は、背景・サイドメニュー・選択行に対して4.5:1以上（DEC-48と同じ基準）", () => {
+  it("文字に使う色は、背景・サイドメニュー・選択行に対して4.5:1以上（DEC-20261127-light-and-system-themeと同じ基準）", () => {
     for (const id of PALETTE_IDS) {
       for (const m of MODES) {
         const c = resolveColors(id, m);
@@ -48,7 +48,7 @@ describe("デザイン（配色テーマ。DEC-66）", () => {
     }
   });
 
-  it("左上のペンギンの体は、サイドメニューの背景に対して3:1以上（DEC-116）", () => {
+  it("左上のペンギンの体は、サイドメニューの背景に対して3:1以上（DEC-20261202-penguin-status-icon）", () => {
     for (const id of PALETTE_IDS.filter((x) => x !== "iceberg")) {
       for (const m of MODES) expect(contrast(paletteVars(id, m)["--ms-coat"], PALETTES[id][m].bgDeep), `${id}.${m}`).toBeGreaterThanOrEqual(3);
     }
@@ -81,7 +81,7 @@ describe("デザイン（配色テーマ。DEC-66）", () => {
   });
 });
 
-describe("背景透過（DEC-66）", () => {
+describe("背景透過（DEC-20261128-color-themes-and-transparency）", () => {
   it("ウィンドウの背景だけを半透明にし、同じ色の面は透明・浮く部品は対象外", () => {
     expect(transparencyVars("iceberg", "dark", { enabled: false, opacity: 0.8, blur: true })).toEqual({});
     const v = transparencyVars("iceberg", "dark", { enabled: true, opacity: 0.8, blur: true });

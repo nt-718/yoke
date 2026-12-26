@@ -1,4 +1,4 @@
-// ワークスペースのタブバーへのドラッグ（DEC-132）。HTML5 のドラッグを使い、運ぶ中身はこのモジュールに持つ。
+// ワークスペースのタブバーへのドラッグ（DEC-20261204-drag-pages-to-tabs）。HTML5 のドラッグを使い、運ぶ中身はこのモジュールに持つ。
 // dataTransfer には独自の型だけを入れる（入力欄・端末へ落としても文字が入らない）。
 import { viewKey, type ViewRef } from "./layout";
 

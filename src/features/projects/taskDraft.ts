@@ -4,7 +4,7 @@ export interface TaskDraft {
   title: string;
   objective: string;
   links: string;
-  /** 起動の設定（DEC-138） */
+  /** 起動の設定（DEC-20261205-task-agent-model-mode） */
   launch: LaunchFields;
   baseRevision: number;
   dirty: boolean;

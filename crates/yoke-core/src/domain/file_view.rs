@@ -1,4 +1,4 @@
-//! ファイル表示（DEC-82・DEC-87・DEC-91）で扱う種類と、中身の確認（純粋）。
+//! ファイル表示（DEC-20261129-file-viewers・DEC-20261129-safe-html-view・DEC-20261129-view-text-files）で扱う種類と、中身の確認（純粋）。
 //! 画面へ渡すのは登録済みの作業フォルダの中の、この種類のファイルだけ（WebViewに汎用のファイル読取を公開しない）。
 
 use super::attachment::sniff_image;
@@ -10,9 +10,9 @@ pub enum FileKind {
     Csv,
     Pdf,
     Image,
-    /// HTML。画面ではスクリプトを動かさない sandbox の iframe で描く（DEC-87）
+    /// HTML。画面ではスクリプトを動かさない sandbox の iframe で描く（DEC-20261129-safe-html-view）
     Html,
-    /// そのほかの文字のファイル（コード・設定など）。文字のまま表示する（DEC-91）
+    /// そのほかの文字のファイル（コード・設定など）。文字のまま表示する（DEC-20261129-view-text-files）
     Text,
 }
 
@@ -74,7 +74,7 @@ const BINARY_EXT: &[&str] = &[
     "ppt", "key", "numbers", "pages", "dmg", "pkg", "iso",
 ];
 
-/// 「ファイルを開く」の一覧（⌘P・ファイルの検索。DEC-220）に出すか。整えて表示する種類と、
+/// 「ファイルを開く」の一覧（⌘P・ファイルの検索。DEC-20261221-quick-open-files）に出すか。整えて表示する種類と、
 /// 拡張子から文字でないと分からないもの（コード・設定・拡張子なし）。最終的な判定は開くときの `check_content`。
 pub fn listable(path: &str) -> bool {
     if kind_of(path).is_some() {

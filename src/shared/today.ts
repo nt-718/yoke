@@ -1,4 +1,4 @@
-// 集計の「今日」。設定のタイムゾーン（Rust が 0:00 の境目に使うもの）で日付を決める（DEC-189）。
+// 集計の「今日」。設定のタイムゾーン（Rust が 0:00 の境目に使うもの）で日付を決める（DEC-20261212-today-by-timezone）。
 import { call } from "./ipc";
 import { dateInZone } from "./format";
 import { useQuery } from "./useQuery";

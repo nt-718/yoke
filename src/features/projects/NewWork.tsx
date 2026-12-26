@@ -1,9 +1,9 @@
-// 新しい作業（DEC-39）：リポジトリ・ブランチ（既存／新規）・タスク・資料を1画面で指定し、
+// 新しい作業（DEC-20261126-new-work）：リポジトリ・ブランチ（既存／新規）・タスク・資料を1画面で指定し、
 // 作成時点で作業場所（作業フォルダ：worktree＋config/TASK.md＋config/docs＋CLAUDE.md）とタスクを用意する。
 // ブランチは名前を1つ入力するだけ：手元にあれば既存、originにだけあれば取得、なければ分岐元から新規（判定はRust側の計画で行う）。
-// 「開始」は確認が必要な場合を除き、そのまま起動する（DEC-41）。作業場所を後で選ぶ場合はタスクだけを作る。
-// AIに作業を作らせるのはアシスタントの変更案（DEC-67）に一本化した（DEC-79）。課題の写しは作業フォルダの config/docs/ に置く。
-// DEC-77・184：依頼文からタスク名を自動で付ける（名前だけの登録も可）。ブランチは yoke/…、分岐元は既定を使い、
+// 「開始」は確認が必要な場合を除き、そのまま起動する（DEC-20261126-request-as-first-message）。作業場所を後で選ぶ場合はタスクだけを作る。
+// AIに作業を作らせるのはアシスタントの変更案（DEC-20261128-assistant-and-proposals）に一本化した（DEC-20261129-ai-entry-and-library）。課題の写しは作業フォルダの config/docs/ に置く。
+// DEC-20261128-stress-free-usability・DEC-20261212-unify-new-work：依頼文からタスク名を自動で付ける（名前だけの登録も可）。ブランチは yoke/…、分岐元は既定を使い、
 // 1行の要約で見せる（「変更」で欄を開く）。書きかけは閉じても残し、作成したときだけ消す。
 import { useEffect, useMemo, useRef, useState } from "react";
 import { call, errorMessage, newRequestId } from "../../shared/ipc";
@@ -69,18 +69,18 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
   }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const projects = useQuery(["projects"], () => call<any[]>("project_list", {}), []);
-  // プレイブック（DEC-204）。1件もなければ欄を出さない
+  // プレイブック（DEC-20261216-playbooks）。1件もなければ欄を出さない
   const playbooks = useQuery(["playbooks", "profiles"], () => call<any[]>("playbook_list", { filter: {} }), []);
   const playbook = (playbooks.data ?? []).find((b) => b.id === f.playbookId) ?? null;
   const projectId = f.projectId;
   useEffect(() => {
     const list = projects.data ?? [];
-    // 入口が選んでいない・書きかけもないときの既定（DEC-192）
+    // 入口が選んでいない・書きかけもないときの既定（DEC-20261212-new-work-dialog）
     if (list.length && !list.some((p) => p.id === projectId)) set({ projectId: defaultProjectId(list) ?? "", chosen: [] });
   }, [projects.data, projectId]); // eslint-disable-line react-hooks/exhaustive-deps
   const project = useQuery(["projects"], () => (projectId ? call<any>("project_get", { id: projectId }) : Promise.resolve(null)), [projectId]);
   const repos: any[] = project.data?.repos ?? [];
-  // プロジェクトの既定の作業フォルダ（DEC-125）。あればそこで作業する（「新しく作る」を選ばない限り）
+  // プロジェクトの既定の作業フォルダ（DEC-20261203-read-only-main-clone）。あればそこで作業する（「新しく作る」を選ばない限り）
   const home: any = project.data?.id === projectId ? project.data?.homeUnit ?? null : null;
   const projectLoaded = project.data?.id === projectId;
   const deferWorkspace = f.deferWorkspace || (projectLoaded && repos.length === 0);
@@ -120,7 +120,7 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
   const [working, setWorking] = useState(false);
   const inFlight = useRef(false);
 
-  // タスクの起動の設定（DEC-138）
+  // タスクの起動の設定（DEC-20261205-task-agent-model-mode）
   const lctx = useLaunchContext(f.launch, project.data?.id === projectId ? project.data : null);
   const needsRepo = newFolder && repos.length > 1 && chosen.length === 0;
   const ready = projectLoaded && !!projectId && title !== "" && (deferWorkspace ? !hasAttachments : useHome || (chosen.length > 0 && branch !== "" && theSlug !== ""));
@@ -185,7 +185,7 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
           }
           if ((p.warnings ?? []).length > 0 && !confirmed) return;
         }
-        // 同じブランチを開いている作業フォルダがあれば共有する（DEC-49）。なければ作る
+        // 同じブランチを開いている作業フォルダがあれば共有する（DEC-20261127-second-task-same-branch）。なければ作る
         shared = p.sharedUnit ?? null;
         const unit = shared ?? (await call<any>("unit_create", { planId: p.planId }));
         unitId = unit.id;
@@ -205,9 +205,9 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
         }
       }
       let task = await call<any>("task_create", { projectId: v.projectId, title: v.title.trim(), objective: v.objective });
-      // 起動の設定はタスクに残す（2回目以降の起動でも使う。DEC-138）
+      // 起動の設定はタスクに残す（2回目以降の起動でも使う。DEC-20261205-task-agent-model-mode）
       const launchSet = launchPatch(f.launch, lctx.codex);
-      // プレイブックはその時点の中身をタスクへ写す（計画の「残り」に段が入る。DEC-204）
+      // プレイブックはその時点の中身をタスクへ写す（計画の「残り」に段が入る。DEC-20261216-playbooks）
       const patch = { ...(launchSet ? { launch: launchSet } : {}), ...(playbook ? { playbookId: playbook.id } : {}) };
       if (Object.keys(patch).length) task = await call<any>("task_update", { id: task.id, expectedRevision: task.revision, patch });
       // 作成できたので書きかけは消す（以後の状態の変化で残さない）

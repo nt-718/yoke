@@ -69,7 +69,7 @@ describe("quickProjectDraft", () => {
   });
 });
 
-describe("本線の置き場から作る（DEC-125）", () => {
+describe("本線の置き場から作る（DEC-20261203-read-only-main-clone）", () => {
   const roots: SourceRoot[] = [
     { ...main, root: "~/dev/main", baseCandidate: true, hasClaude: true },
     { root: "~/dev/missing", problem: "フォルダが見つかりません" },

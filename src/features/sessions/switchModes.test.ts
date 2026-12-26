@@ -35,7 +35,7 @@ describe("modeLabel", () => {
   });
 });
 
-describe("effort の切り替え（DEC-205）", () => {
+describe("effort の切り替え（DEC-20261218-reasoning-effort）", () => {
   it("決まった値だけ /effort にする", () => {
     expect(effortCommand("xhigh")).toBe("/effort xhigh");
     expect(effortCommand("high; rm")).toBeNull();
@@ -43,7 +43,7 @@ describe("effort の切り替え（DEC-205）", () => {
   });
 });
 
-describe("取れない値を仮の文字で出さない（DEC-223）", () => {
+describe("取れない値を仮の文字で出さない（DEC-20261223-hide-unknown-input-values）", () => {
   it("effort は、送った値 → 起動時の指定 → 既定", () => {
     expect(effortLabel("max", "high")).toBe("effort max");
     expect(effortLabel(null, "high")).toBe("effort high");

@@ -23,7 +23,7 @@
 | 入口 | ダッシュボード・作業一覧・タスク詳細・コマンドパレットからセッションを開く。新しい作業・開始ダイアログで起動する |
 | データ | `session_list` の行（`run`）・`attention`（対応待ち）・`conversation_read`（2秒ごと、終了後は5秒ごと）・`approval_pending`（0.7秒ごと、待ちがある間だけ）・`settings_get`・`useNow`（いまの動き） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S03。DEC-38・55・64・65・101・118・119・120・121・129・137・142・148・157・166・167・174・175・176・190 |
+| 要件 | docs/02 S03。DEC-20261126-chat-view・DEC-20261127-less-screen-duplication・DEC-20261128-chat-slash-commands・DEC-20261128-chat-image-input・DEC-20261130-chat-approvals-questions・DEC-20261202-switch-model-and-mode・DEC-20261202-consistent-workspace-background・DEC-20261202-live-activity-in-overview・DEC-20261202-plan-approval-in-chat・DEC-20261204-markdown-comments・DEC-20261205-mention-subagents・DEC-20261205-right-panel-and-changes-pane・DEC-20261205-continue-in-new-session・DEC-20261206-activity-history-in-menu・DEC-20261210-show-subagents-and-background・DEC-20261210-context-size-breakdown・DEC-20261212-shell-beside-chat・DEC-20261212-model-picker-when-switchable・DEC-20261212-show-effective-instructions・DEC-20261212-same-context-value |
 
 ## 領域の並び
 
@@ -33,7 +33,7 @@
 │ ├ シェルの開き方 pane.head.shell-menu
 │ ├ ⋯メニュー pane.menu
 │ └ 従っているもの pane.guide     … 計画（今・残り）か今やること・知識・スキル・指示ファイルの件数
-├ 本線で試している帯 pane.main-test … 本線で試しているとき（DEC-174）
+├ 本線で試している帯 pane.main-test … 本線で試しているとき（DEC-20261212-shell-beside-chat）
 ├ 承認待ちの帯 pane.wait-strip    … 端末表示のときだけ
 ├ エラーの帯 pane.error
 ├ 本体（どちらか）
@@ -41,29 +41,29 @@
 │ │ ├ 会話 pane.chat.log         … 依頼・返答・思考・ツール・サブエージェント・スキル・コマンド
 │ │ ├ いま動いているもの pane.chat.tray
 │ │ ├ 承認カード pane.approval
-│ │ └ 入力欄 pane.composer        … 稼働中は下の行に表示の切替・状態・経過・中断もまとめる（DEC-177）
+│ │ └ 入力欄 pane.composer        … 稼働中は下の行に表示の切替・状態・経過・中断もまとめる（DEC-20261212-merge-status-into-input）
 │ │   └ コンテキストの内訳 pane.ctx-pop
 │ └ 端末 pane.term
 ├ 終了の帯 pane.ended             … プロセスが終わったとき
-└ 状態行 pane.status              … 端末表示・終わったセッション・会話ログがまだないとき（DEC-177）
+└ 状態行 pane.status              … 端末表示・終わったセッション・会話ログがまだないとき（DEC-20261212-merge-status-into-input）
 
 ペインから開くもの：強制終了の確認 pane.force・活動履歴 pane.activity・詳細 pane.details・コンテキストの分析 pane.ctx-analysis・新しいセッションで続ける pane.continue・開始ダイアログ（14-dialogs.md）
 
 右パネル（ワークスペースの右端。フォーカス中のセッションに追従）
 ├ 対象 pane.side.target
-├ 「変更｜ファイル」の切り替え（ファイルのツリーは 05-workspace.md の ws.side.files。DEC-221）
+├ 「変更｜ファイル」の切り替え（ファイルのツリーは 05-workspace.md の ws.side.files。DEC-20261221-workspace-files-tab）
 ├ タスクのアーカイブ pane.side.archive
 ├ 変更の一覧 pane.side.changes
 └ Git の操作 pane.side.git
 ```
 
-ペインの幅が 640px 以下のときは `compact` になり、状態行の CLI・経過を隠し、ctx をトークンだけにします（DEC-119）。
+ペインの幅が 640px 以下のときは `compact` になり、状態行の CLI・経過を隠し、ctx をトークンだけにします（DEC-20261202-consistent-workspace-background）。
 
 ## 領域
 
 ### 見出し（Pane header） `pane.head`
 
-どのセッションかを示す行です。ボタンはシェル・「⋯」・最大化・閉じるだけを並べます（DEC-55・133・174）。
+どのセッションかを示す行です。ボタンはシェル・「⋯」・最大化・閉じるだけを並べます（DEC-20261127-less-screen-duplication・DEC-20261205-remove-cursor-button・DEC-20261212-shell-beside-chat）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -72,7 +72,7 @@
 | データ | `run.sessionTitle`・`taskTitle`・`unitSlug`・`branch`・`branchRecorded`・`taskFavoriteAt` |
 | 出る条件 | いつも |
 | 状態 | ホバーで、セッション名（タスク名）・エージェント・プロジェクト/ブランチ・CLI・モデル・作業フォルダのパスを出す |
-| 関連 | DEC-55・DEC-119・DEC-133・DEC-135・DEC-139・DEC-174 |
+| 関連 | DEC-20261127-less-screen-duplication・DEC-20261202-consistent-workspace-background・DEC-20261205-remove-cursor-button・DEC-20261205-show-branch-and-folder・DEC-20261205-favorite-tasks・DEC-20261212-shell-beside-chat |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -89,7 +89,7 @@
 
 ### 従っているもの（Guidance） `pane.guide`
 
-見出しの2行目です。このセッションの AI が何に従っているかを示します（DEC-176）。作業フォルダで起動したときは、タスクの計画（`config/plans/<タスクID>.md`。DEC-180）の「今」と残りの件数を出します。計画と TASK.md は yoke の外でも書き換わるので、10秒ごとにも読み直します。
+見出しの2行目です。このセッションの AI が何に従っているかを示します（DEC-20261212-show-effective-instructions）。作業フォルダで起動したときは、タスクの計画（`config/plans/<タスクID>.md`。DEC-20261212-live-work-plan）の「今」と残りの件数を出します。計画と TASK.md は yoke の外でも書き換わるので、10秒ごとにも読み直します。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -101,7 +101,7 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `pane.guide.plan` | 「今 …・残り n」 | ボタン | 押す → `pane.guide-list`。ホバー → 全文と計画のファイルのパス | 作業フォルダで起動したとき（DEC-180）。Now が空で残りがあれば「次 …」、全部空なら「計画 まだ」、残りも空で済みがあれば「計画 すべて済み」、ファイルがなければ「計画 ファイルなし」 |
+| `pane.guide.plan` | 「今 …・残り n」 | ボタン | 押す → `pane.guide-list`。ホバー → 全文と計画のファイルのパス | 作業フォルダで起動したとき（DEC-20261212-live-work-plan）。Now が空で残りがあれば「次 …」、全部空なら「計画 まだ」、残りも空で済みがあれば「計画 すべて済み」、ファイルがなければ「計画 ファイルなし」 |
 | `pane.guide.focus` | 「今やること」 | 表示 | ホバー → TASK.md のパスと全文 | 計画がないとき（作業フォルダの TASK.md を読む経路は残す）。空なら「未設定」、ファイルがなければ「TASK.md がありません」 |
 | `pane.guide.open` | 「知識 n・スキル n・指示 n」 | ボタン | 押す → `pane.guide-list` | いつも。取れないものは「—」 |
 
@@ -115,7 +115,7 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `pane.guide-list.plan` | 「計画」（今・残り（n）・済み（n）とファイルのパス） | 表示 | — | 作業フォルダで起動したとき（DEC-180）。中身は `task.plan` と同じ（`PlanList`） |
+| `pane.guide-list.plan` | 「計画」（今・残り（n）・済み（n）とファイルのパス） | 表示 | — | 作業フォルダで起動したとき（DEC-20261212-live-work-plan）。中身は `task.plan` と同じ（`PlanList`） |
 | `pane.guide-list.focus` | 「今やること」・「エージェント」 | 表示 | — | 「今やること」は計画がないときだけ。作業フォルダでなければ「作業フォルダで起動していません」。エージェントなしは「なし」 |
 | `pane.guide-list.knowledge` | 「起動時に渡した知識」 | 表示 | — | 名前・層（共通・プロジェクト・タスク・エージェント）・渡し方（「いつも」「必要なとき」）。消えた項目は「（消えた項目）」 |
 | `pane.guide-list.skills` | 「読み込んだスキル」 | 表示 | — | Claude Code のとき。ほかの CLI は「この CLI は知らせません」 |
@@ -139,13 +139,13 @@
 | `pane.menu.task` | 「タスク」 | メニュー項目 | 押す → タスク詳細 | |
 | `pane.menu.task-split` | 「タスクを右に分割」 | メニュー項目 | 押す → タスク詳細を右のペインに開く | |
 | `pane.menu.continue` | 「新しいセッションで続ける」 | メニュー項目 | 押す → `pane.continue` | |
-| `pane.menu.switch-cli` | 「Codexで続ける」／「Claude Codeで続ける」 | メニュー項目 | 押す → 別のCLIを選んだ `pane.continue` | 元が Claude Code なら Codex、それ以外は Claude Code（DEC-183） |
-| `pane.menu.activity` | 「活動履歴」 | メニュー項目 | 押す → `pane.activity` | DEC-157 |
-| `pane.menu.details` | 「詳細」 | メニュー項目 | 押す → `pane.details` | DEC-142 |
+| `pane.menu.switch-cli` | 「Codexで続ける」／「Claude Codeで続ける」 | メニュー項目 | 押す → 別のCLIを選んだ `pane.continue` | 元が Claude Code なら Codex、それ以外は Claude Code（DEC-20261212-handoff-between-clis） |
+| `pane.menu.activity` | 「活動履歴」 | メニュー項目 | 押す → `pane.activity` | DEC-20261206-activity-history-in-menu |
+| `pane.menu.details` | 「詳細」 | メニュー項目 | 押す → `pane.details` | DEC-20261205-right-panel-and-changes-pane |
 | `pane.menu.paste` | 「頼むことを端末へ入力」 | メニュー項目 | 押す → 頼むことを端末に入れる（Enter は送らない） | 稼働中で、頼むことがあるとき |
 | `pane.menu.copy-request` | 「頼むことをコピー」 | メニュー項目 | 押す → クリップボードへ | 頼むことがあるとき |
 | `pane.menu.stop` | 「停止」 | メニュー項目（危険） | 押す → 確認のあと `session_stop`（graceful：中断→猶予→終了） | 稼働中のとき |
-| `pane.menu.copy-path` | 「パスをコピー」 | メニュー項目 | 押す → 作業フォルダのパス | DEC-105 |
+| `pane.menu.copy-path` | 「パスをコピー」 | メニュー項目 | 押す → 作業フォルダのパス | DEC-20261201-copy-path-branch-session |
 | `pane.menu.copy-branch` | 「ブランチ名をコピー」 | メニュー項目 | 押す → ブランチ名 | ブランチが分かるとき |
 | `pane.menu.copy-session` | 「セッションIDをコピー」 | メニュー項目 | 押す → CLI のセッション ID | 取れているとき |
 
@@ -162,8 +162,8 @@
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `pane.wait-strip.text` | 「承認待ち」「入力待ち」＋要約 | 表示 | ホバー → 全文・相対時刻・「通知由来（推定）」 | |
-| `pane.wait-strip.term` | `>_` | ボタン | 押す → 端末にフォーカス | ホバー → 「端末で答える」（DEC-177） |
-| `pane.wait-strip.dismiss` | 消す（×） | ボタン | 押す → `attention_dismiss`。承認はされない。失敗はトースト（DEC-191） | |
+| `pane.wait-strip.term` | `>_` | ボタン | 押す → 端末にフォーカス | ホバー → 「端末で答える」（DEC-20261212-merge-status-into-input） |
+| `pane.wait-strip.dismiss` | 消す（×） | ボタン | 押す → `attention_dismiss`。承認はされない。失敗はトースト（DEC-20261212-toast-failed-actions） | |
 
 ### エラーの帯（Error notice） `pane.error`
 
@@ -177,11 +177,11 @@
 | --- | --- | --- | --- | --- |
 | `pane.error.text` | エラーの要約 | 表示 | ホバー → 全文 | |
 | `pane.error.terminate` | 「残りを終了」 | ボタン（危険） | 押す → 確認のあと `run_terminate_leftovers`。終了を送った件数をトーストで出す | CLI の終了後に子プロセスが残ったとき（`process:leftover`・`process:orphan`） |
-| `pane.error.dismiss` | 消す（×） | ボタン | 押す → `attention_dismiss`。失敗はトースト（DEC-191） | |
+| `pane.error.dismiss` | 消す（×） | ボタン | 押す → `attention_dismiss`。失敗はトースト（DEC-20261212-toast-failed-actions） | |
 
 ### チャット（Chat） `pane.chat`
 
-CLI の会話ログを、チャットの形で出します。CLI は裏の端末で動き続け、送った文は端末へ貼り付けて Enter を送ります（DEC-38）。本文は信頼しない表示データとして扱います。Markdown は HTML として解釈せず、リンクは http(s) だけを外部のブラウザで開きます。
+CLI の会話ログを、チャットの形で出します。CLI は裏の端末で動き続け、送った文は端末へ貼り付けて Enter を送ります（DEC-20261126-chat-view）。本文は信頼しない表示データとして扱います。Markdown は HTML として解釈せず、リンクは http(s) だけを外部のブラウザで開きます。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -190,41 +190,41 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 | データ | `conversation_read`（`knownRev` で差分だけ）・`conversation_image`・`conversation_agents`・`bookmark_list`・`bookmark_add`・`bookmark_remove`（`bookmarks.ts`） |
 | 出る条件 | 表示の切替が「チャット」のとき（Claude Code の既定） |
 | 状態 | 最初の読み込みは「読み込み中」。失敗は赤い文。会話ログがまだないとき（最初の入力の前・フォルダの信頼の確認中など）は理由の文と端末を出す。0件は「会話なし」。古い部分を省いたら「-- 省略 --」。場所を推定した会話ログなら「推定した会話ログ」。最下部にいるときだけ自動でスクロールする |
-| 関連 | DEC-38・DEC-65・DEC-106・DEC-129・DEC-141・DEC-166・DEC-167・DEC-202・DEC-203・DEC-207・DEC-209・DEC-222・DEC-227 |
+| 関連 | DEC-20261126-chat-view・DEC-20261128-chat-image-input・DEC-20261201-chat-terminal-search・DEC-20261204-markdown-comments・DEC-20261205-collapsible-replies・DEC-20261210-show-subagents-and-background・DEC-20261210-context-size-breakdown・DEC-20261215-copy-reply・DEC-20261215-group-tool-calls・DEC-20261218-tool-card-headings・DEC-20261218-chat-bookmarks・DEC-20261223-collapse-long-requests・DEC-20261223-message-action-bar |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `pane.chat.user` | 依頼（❯） | 表示 | — | 添付したファイルは名前の札で、画像は縮小で出す。長い依頼（折り返しを含めておよそ12行を超えるもの。圧縮のあとの引き継ぎ文・貼り付けた長文など）は、先頭の5行ほどだけ出して閉じておく（DEC-222） |
-| `pane.chat.user.fold` | 「▸ 全文を開く（n文字）」「▾ たたむ」 | 切替（開閉） | 押す → 依頼の全文を出す／先頭だけに戻す | 長い依頼だけ。既定は閉じる。開いている間は、見えている範囲の下端に留まる。⌘F・ブックマークで移ると開く（DEC-222） |
-| `pane.chat.user.grow` | 増えた量（+n） | バッジ | ホバー → 次の依頼までに増えたコンテキストの量 | 量で色が変わる（DEC-167） |
+| `pane.chat.user` | 依頼（❯） | 表示 | — | 添付したファイルは名前の札で、画像は縮小で出す。長い依頼（折り返しを含めておよそ12行を超えるもの。圧縮のあとの引き継ぎ文・貼り付けた長文など）は、先頭の5行ほどだけ出して閉じておく（DEC-20261223-collapse-long-requests） |
+| `pane.chat.user.fold` | 「▸ 全文を開く（n文字）」「▾ たたむ」 | 切替（開閉） | 押す → 依頼の全文を出す／先頭だけに戻す | 長い依頼だけ。既定は閉じる。開いている間は、見えている範囲の下端に留まる。⌘F・ブックマークで移ると開く（DEC-20261223-collapse-long-requests） |
+| `pane.chat.user.grow` | 増えた量（+n） | バッジ | ホバー → 次の依頼までに増えたコンテキストの量 | 量で色が変わる（DEC-20261210-context-size-breakdown） |
 | `pane.chat.user.image` | 添付した画像 | ボタン | 押す → 拡大のダイアログ | 表示できない画像は「画像」の札 |
-| `pane.chat.user.copy` | 「依頼をコピー」 | ボタン | 押す → 依頼の全文（たたんだ続き・添付したファイルのパスも）をクリップボードへ。1.5秒「✓」 | `pane.chat.actions` の中。画像だけの依頼には出さない（DEC-227） |
-| `pane.chat.reply` | 返答 | 表示 | 見出しの ▾/▸ → その節をたたむ。ファイルの参照を押す → 開く（⌥はエディタ、⌘は新しいタブでファイル表示）。文字を選ぶ → コメント | コメントは稼働中だけ付けられる（DEC-129）。⌘クリックは表示中のファイルも別のタブに開く（DEC-186） |
-| `pane.chat.actions` | 発言の操作（コピー・ここから分岐・ブックマーク） | 表示 | — | ユーザーの発言・返答の右上に、横並びの1つの枠で浮かせる。ホバー・キーでのフォーカスで出す（タッチでは常時）。発言と発言のすき間に置き、本文の幅を取らない（DEC-227） |
-| `pane.chat.reply.copy` | 「返答をコピー」 | ボタン | 押す → 返答の原文（Markdown）をクリップボードへ。1.5秒「✓」 | `pane.chat.actions` の中。アシスタント専用画面・サブエージェントの会話でも出す（DEC-202） |
-| `pane.chat.bookmark` | 「ブックマーク」「ブックマークを外す」（栞のアイコン） | 切替 | 押す → その発言に印を付ける／外す。付いた発言は左端に線（返答は文字に触れないよう余白の側） | `pane.chat.actions` の中（右端）。印が付いていれば、栞だけを常に出す。会話ログが読めるときだけ（DEC-209・DEC-227） |
-| `pane.chat.bookmarks` | この会話のブックマーク（右上の栞と件数） | メニュー | 押す → 印を付けた発言の一覧（自分・AI・抜粋・時刻）。項目を押す → その発言へ移る（トレイ・検索と同じ移り方）。読み込んだ範囲の外なら「この発言は、読み込んだ範囲（直近の会話）の外にあります」 | 印が1件以上あるとき。Esc・外を押す → 閉じる（DEC-209） |
-| `pane.chat.fork` | 「ここから分岐」 | ボタン | 押す → 選んだ発言までを引き継ぐ分岐画面 | `pane.chat.actions` の中。終了済みでも使える。サブエージェントの会話・アシスタント専用画面には出さない（DEC-185） |
+| `pane.chat.user.copy` | 「依頼をコピー」 | ボタン | 押す → 依頼の全文（たたんだ続き・添付したファイルのパスも）をクリップボードへ。1.5秒「✓」 | `pane.chat.actions` の中。画像だけの依頼には出さない（DEC-20261223-message-action-bar） |
+| `pane.chat.reply` | 返答 | 表示 | 見出しの ▾/▸ → その節をたたむ。ファイルの参照を押す → 開く（⌥はエディタ、⌘は新しいタブでファイル表示）。文字を選ぶ → コメント | コメントは稼働中だけ付けられる（DEC-20261204-markdown-comments）。⌘クリックは表示中のファイルも別のタブに開く（DEC-20261212-cmd-click-new-tab） |
+| `pane.chat.actions` | 発言の操作（コピー・ここから分岐・ブックマーク） | 表示 | — | ユーザーの発言・返答の右上に、横並びの1つの枠で浮かせる。ホバー・キーでのフォーカスで出す（タッチでは常時）。発言と発言のすき間に置き、本文の幅を取らない（DEC-20261223-message-action-bar） |
+| `pane.chat.reply.copy` | 「返答をコピー」 | ボタン | 押す → 返答の原文（Markdown）をクリップボードへ。1.5秒「✓」 | `pane.chat.actions` の中。アシスタント専用画面・サブエージェントの会話でも出す（DEC-20261215-copy-reply） |
+| `pane.chat.bookmark` | 「ブックマーク」「ブックマークを外す」（栞のアイコン） | 切替 | 押す → その発言に印を付ける／外す。付いた発言は左端に線（返答は文字に触れないよう余白の側） | `pane.chat.actions` の中（右端）。印が付いていれば、栞だけを常に出す。会話ログが読めるときだけ（DEC-20261218-chat-bookmarks・DEC-20261223-message-action-bar） |
+| `pane.chat.bookmarks` | この会話のブックマーク（右上の栞と件数） | メニュー | 押す → 印を付けた発言の一覧（自分・AI・抜粋・時刻）。項目を押す → その発言へ移る（トレイ・検索と同じ移り方）。読み込んだ範囲の外なら「この発言は、読み込んだ範囲（直近の会話）の外にあります」 | 印が1件以上あるとき。Esc・外を押す → 閉じる（DEC-20261218-chat-bookmarks） |
+| `pane.chat.fork` | 「ここから分岐」 | ボタン | 押す → 選んだ発言までを引き継ぐ分岐画面 | `pane.chat.actions` の中。終了済みでも使える。サブエージェントの会話・アシスタント専用画面には出さない（DEC-20261212-branch-from-message） |
 | `pane.chat.thinking` | 「思考」 | 切替（開閉） | 押す → 中身を開く | |
 | `pane.chat.sys` | 「-- … --」 | 表示 | — | CLI のシステムの行 |
 | `pane.chat.cmd` | 「コマンド」「スキル」の行 | 表示 | スキル名を押す → ライブラリのスキル | スラッシュコマンド・スキルを呼んだ行 |
-| `pane.chat.tool` | ツールの札 | 切替（開閉） | 見出しを押す → 入力・差分・出力を開く。Bash の見出しにホバー → 元のコマンド | 印は ✓ 完了・✗ エラー・… 実行中・! 承認待ち。小さな編集と TODO は最初から開く。Bash の見出しは呼出に添えた目的の1行、なければ先頭の `cd …;` を省いたコマンド（DEC-203）。ほかのツールは入力から作る「何をしたか」の文（例「README.md を読む（10–50行）」「「Usage」を docs で探す」。DEC-207） |
-| `pane.chat.toolgroup` | ツールのまとまり（目的の見出し＋「Bash 4・Read 1」） | 切替（開閉） | 押す → 中のツールの札・思考を並べて出す／たたむ | 見出しは中の Bash の目的を重ねずに「 · 」でつなぎ、なければ先頭の札の見出し。ツール名と件数は後ろに薄く（DEC-207）。続けて呼んだツールが2件以上のとき（間の思考も入れる。サブエージェント・スキルの札は入れない）。実行中・承認待ちのツールがある間と、いま動いている最後のまとまりは開く。押して開閉したらその後は自動で変えない。エラーは ✗n、差分は +n −n の合計。⌘F・トレイで中の項目に移ると開く（DEC-203） |
+| `pane.chat.tool` | ツールの札 | 切替（開閉） | 見出しを押す → 入力・差分・出力を開く。Bash の見出しにホバー → 元のコマンド | 印は ✓ 完了・✗ エラー・… 実行中・! 承認待ち。小さな編集と TODO は最初から開く。Bash の見出しは呼出に添えた目的の1行、なければ先頭の `cd …;` を省いたコマンド（DEC-20261215-group-tool-calls）。ほかのツールは入力から作る「何をしたか」の文（例「README.md を読む（10–50行）」「「Usage」を docs で探す」。DEC-20261218-tool-card-headings） |
+| `pane.chat.toolgroup` | ツールのまとまり（目的の見出し＋「Bash 4・Read 1」） | 切替（開閉） | 押す → 中のツールの札・思考を並べて出す／たたむ | 見出しは中の Bash の目的を重ねずに「 · 」でつなぎ、なければ先頭の札の見出し。ツール名と件数は後ろに薄く（DEC-20261218-tool-card-headings）。続けて呼んだツールが2件以上のとき（間の思考も入れる。サブエージェント・スキルの札は入れない）。実行中・承認待ちのツールがある間と、いま動いている最後のまとまりは開く。押して開閉したらその後は自動で変えない。エラーは ✗n、差分は +n −n の合計。⌘F・トレイで中の項目に移ると開く（DEC-20261215-group-tool-calls） |
 | `pane.chat.tool.stat` | +n −n | 表示 | — | 差分があるとき |
 | `pane.chat.tool.heavy` | ≈n | バッジ | ホバー → 結果がそのまま会話に入った量 | 結果が大きいとき |
-| `pane.chat.tool.bg` | 「バックグラウンドで実行中」「…で完了」「…で失敗」「…で停止」 | バッジ | — | バックグラウンドで動かしたコマンド（DEC-178） |
-| `pane.chat.tool.copy` | 「コマンドをコピー」「入力をコピー」「出力をコピー」 | ボタン | 押す → クリップボードへ | 枠にホバー・フォーカスしたとき（DEC-136） |
-| `pane.chat.agent` | サブエージェントの札 | 切替（開閉） | 押す → 依頼・結果を開く | 種類・バックグラウンドなら状態つきの印（「バックグラウンドで実行中」など。DEC-178）・モデル・ツールの回数・ctx・経過 |
+| `pane.chat.tool.bg` | 「バックグラウンドで実行中」「…で完了」「…で失敗」「…で停止」 | バッジ | — | バックグラウンドで動かしたコマンド（DEC-20261212-background-work-wording） |
+| `pane.chat.tool.copy` | 「コマンドをコピー」「入力をコピー」「出力をコピー」 | ボタン | 押す → クリップボードへ | 枠にホバー・フォーカスしたとき（DEC-20261205-copy-chat-code） |
+| `pane.chat.agent` | サブエージェントの札 | 切替（開閉） | 押す → 依頼・結果を開く | 種類・バックグラウンドなら状態つきの印（「バックグラウンドで実行中」など。DEC-20261212-background-work-wording）・モデル・ツールの回数・ctx・経過 |
 | `pane.chat.agent.log` | 「サブエージェントの会話を見る」 | ボタン | 押す → その会話を中に出す（`conversation_agent_read`） | 会話ログがなければ説明の文 |
 | `pane.chat.skill` | スキルの札 | 表示 | スキル名を押す → ライブラリのスキル | |
-| `pane.chat.tray` | いま動いているもの | 表示 | 行を押す → 会話のその呼出へスクロール | 作業中・サブエージェント・バックグラウンドの作業があるとき。応答が終わってもバックグラウンドで動いていれば「応答は完了・バックグラウンドでn件実行中」。行ごとの印は付けない（DEC-178） |
+| `pane.chat.tray` | いま動いているもの | 表示 | 行を押す → 会話のその呼出へスクロール | 作業中・サブエージェント・バックグラウンドの作業があるとき。応答が終わってもバックグラウンドで動いていれば「応答は完了・バックグラウンドでn件実行中」。行ごとの印は付けない（DEC-20261212-background-work-wording） |
 | `pane.chat.jump` | 「↓ 最新へ」 | ボタン | 押す → 最下部へ | 最下部にいないとき |
 | `pane.chat.drop` | 「添付」 | 表示 | ファイルを落とす → 入力欄の添付へ | 稼働中にファイルを持ってきたとき |
-| `pane.chat.file-choose` | 「… の候補（n件）」 | ダイアログ | 候補を押す → 開く | ファイルの参照に候補が複数あるとき（`sessions/fileLink.tsx` › `useFileLink`。作業フォルダにない参照はリンクにしない。DEC-57・76・82） |
+| `pane.chat.file-choose` | 「… の候補（n件）」 | ダイアログ | 候補を押す → 開く | ファイルの参照に候補が複数あるとき（`sessions/fileLink.tsx` › `useFileLink`。作業フォルダにない参照はリンクにしない。DEC-20261127-open-chat-file-refs・DEC-20261128-link-only-existing-files・DEC-20261129-file-viewers） |
 
 ### 承認カード（Approval card） `pane.approval`
 
-承認・質問・計画の確認に、端末へ切り替えずに答えるカードです。入力欄の上に出ます。端末の承認画面も同時に出ていて、先に答えた方が使われます（DEC-101・121）。出た直後の 0.6 秒は押せません（前の確認の続きのクリックが当たらないように）。
+承認・質問・計画の確認に、端末へ切り替えずに答えるカードです。入力欄の上に出ます。端末の承認画面も同時に出ていて、先に答えた方が使われます（DEC-20261130-chat-approvals-questions・DEC-20261202-plan-approval-in-chat）。出た直後の 0.6 秒は押せません（前の確認の続きのクリックが当たらないように）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -233,7 +233,7 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 | データ | `approval_pending`・`approval_answer` |
 | 出る条件 | チャット表示で、答えを待つ確認があるとき。先頭の1件だけを出す |
 | 状態 | 答えを送っている間は「CLIへ渡しています」。`approval_pending` を読めないときは、要約と端末のボタン（`>_`）だけの帯（`pane.approval.fallback`） |
-| 関連 | DEC-101・DEC-121・DEC-129 |
+| 関連 | DEC-20261130-chat-approvals-questions・DEC-20261202-plan-approval-in-chat・DEC-20261204-markdown-comments |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -253,7 +253,7 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 | `pane.approval.send-deny` | 「拒否して止める」／「拒否して伝える」 | ボタン（危険） | 押す → 拒否を送る | 伝える欄に書いたかで文言が変わる |
 | `pane.approval.send-fix` | 「止める」／「伝えて計画を続ける」 | ボタン | 押す → 計画を拒否し、伝えることがあれば渡す | 計画のとき |
 | `pane.approval.back` | 「戻る」 | ボタン | 押す → 伝える欄を閉じる | |
-| `pane.approval.term` | `>_` | ボタン | 押す → 端末表示に切り替える（「今後も許可」などはこちら） | CLI の画面でしか答えられないときは目立つ色。ホバー → 「端末で答える」（DEC-177） |
+| `pane.approval.term` | `>_` | ボタン | 押す → 端末表示に切り替える（「今後も許可」などはこちら） | CLI の画面でしか答えられないときは目立つ色。ホバー → 「端末で答える」（DEC-20261212-merge-status-into-input） |
 | `pane.approval.fallback` | 「承認待ち」「入力待ち」の帯 | 表示 | `>_` を押す → 端末表示 | `approval_pending` を読めないとき |
 
 ### 入力欄（Composer） `pane.composer`
@@ -266,32 +266,32 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 | 部品 | `ui.ComposerAddButton`・`ui.SendButton`・`ui.StopButton`・`ui.Spinner`・`comments/Comments.tsx` › `CommentChips` |
 | データ | `session_send_prompt`・`session_attachment_*`・`session_slash_commands`・`session_subagents`・`prompt_suggestion_get`・`session_mode_get`・`session_mode_set` |
 | 出る条件 | 稼働中のとき。終わったセッションでは出さず、円だけを右下に残す |
-| 状態 | 承認・入力の待ちの間は送れない（送ろうとすると「承認待ち・入力待ちに答えてから送ってください」。書いた文は残る）。コメントとコマンドは一緒に送れない。端末に画面を開くコマンド（/help・/model など）を送ったら端末表示に切り替える。セッションのペインでは、状態行の切替・状態・経過・中断を下の行へまとめ、状態行は出さない（`RunPane` が `ChatBar` を渡す。アシスタントは渡さない。DEC-177） |
-| 関連 | DEC-64・DEC-65・DEC-118・DEC-129・DEC-137・DEC-140・DEC-167・DEC-177・DEC-229 |
+| 状態 | 承認・入力の待ちの間は送れない（送ろうとすると「承認待ち・入力待ちに答えてから送ってください」。書いた文は残る）。コメントとコマンドは一緒に送れない。端末に画面を開くコマンド（/help・/model など）を送ったら端末表示に切り替える。セッションのペインでは、状態行の切替・状態・経過・中断を下の行へまとめ、状態行は出さない（`RunPane` が `ChatBar` を渡す。アシスタントは渡さない。DEC-20261212-merge-status-into-input） |
+| 関連 | DEC-20261128-chat-slash-commands・DEC-20261128-chat-image-input・DEC-20261202-switch-model-and-mode・DEC-20261204-markdown-comments・DEC-20261205-mention-subagents・DEC-20261205-chat-file-attachments・DEC-20261210-context-size-breakdown・DEC-20261212-merge-status-into-input・DEC-20261224-input-history |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `pane.composer.text` | 「メッセージ」 | 入力欄 | Enter → 送信。⇧Enter → 改行。空の欄か文の先頭で ↑ → 前に送った指示を入れる（続けて ↑↓ でたどり、最後は書きかけに戻る。DEC-229）。画像・ファイルを貼り付け → 添付 | 次の指示の候補があれば薄い字で出す |
+| `pane.composer.text` | 「メッセージ」 | 入力欄 | Enter → 送信。⇧Enter → 改行。空の欄か文の先頭で ↑ → 前に送った指示を入れる（続けて ↑↓ でたどり、最後は書きかけに戻る。DEC-20261224-input-history）。画像・ファイルを貼り付け → 添付 | 次の指示の候補があれば薄い字で出す |
 | `pane.composer.slash` | スラッシュコマンドの候補 | 一覧 | 先頭に / を打つ → 候補。↑↓ で選び、Tab で補完、Enter で補完（引数がなければ送信）、Esc で閉じる | 「端末」の札は、端末に画面を開くもの |
-| `pane.composer.mention` | サブエージェントの候補 | 一覧 | @ を打つ → 候補。Tab・Enter → `@agent-<名前>` を入れる（送らない） | `run.features.subagentMentions` が true のとき（今は Claude Code。DEC-137・193） |
+| `pane.composer.mention` | サブエージェントの候補 | 一覧 | @ を打つ → 候補。Tab・Enter → `@agent-<名前>` を入れる（送らない） | `run.features.subagentMentions` が true のとき（今は Claude Code。DEC-20261205-mention-subagents・DEC-20261212-feature-based-ui） |
 | `pane.composer.atts` | 添えるもの | 表示 | — | 画面の文脈（アシスタント）・コメント・添付があるとき |
 | `pane.composer.att` | 添付の札 | 表示 | × を押す → 外す | ホバー → 名前と大きさ |
-| `pane.composer.view` | 吹き出し・`>_` のアイコン | 切替 | 押す・⌃` → 表示を切り替える | セッションのペイン（DEC-177）。状態行の `pane.status.view` と同じ |
-| `pane.composer.state` | 状態の点・状態 | 表示 | ホバー → 状態・取得元・理由・更新時刻 | セッションのペイン。待ちがあればアンバーの点だけ（すぐ上に承認カードか「承認待ち」の帯が出る。文字はホバー・読み上げ。DEC-225）。プロセスの状態も `pane.status.proc` と同じ条件で並べる。幅 440px 以下では点だけ（DEC-177） |
-| `pane.composer.elapsed` | 経過 | 表示 | — | セッションのペイン。幅 560px 以下では隠す（DEC-177） |
-| `pane.composer.add` | 「＋」 | ボタン | 押す → 添付を選ぶ | `run.features.fileAttachments` が true なら画像とファイル（今は Claude Code）、ほかは画像だけ（DEC-193）。1回の上限あり |
-| `pane.composer.suggest` | 「Tabで候補を入力」 | 表示 | Tab → 候補を入力欄に入れる（送らない） | 候補があるとき。材料は直近6件・各1200文字以内、長い発言は冒頭と末尾を残す（DEC-182） |
-| `pane.composer.model` | モデル | 選択／表示 | 選ぶ → `/model <別名>` を送る | モデルを切り替えられるセッション（`session_mode_get` の `modelSwitch`。今は Claude Code だけ）で選択を出す。切り替えられないセッション（Codex など）はモデル名を文字で出す（DEC-177。状態行をまとめたため）。読み込み中・取得の失敗では出さない（DEC-175）。応答中・承認待ちの間は押せない。モデルが分かるまで出さない（DEC-223） |
-| `pane.composer.effort` | effort | 選択 | 選ぶ → `/effort <値>`（low・medium・high・xhigh・max）を送る | `pane.composer.model` と同じ条件（モデルを切り替えられるセッション）。表示はこの画面で送った値、なければ起動時の `--effort`、どちらもなければ「effort 既定」（端末で変えた値は出さない。DEC-223）。応答中・承認待ちの間は押せない（DEC-205） |
-| `pane.composer.mode` | 権限モード | 選択 | 選ぶ → Shift+Tab を送って、着いたことを確かめながら切り替える | 切り替えられる CLI のときだけ出す（DEC-118）。今のモードが分かるまで出さない（DEC-223） |
+| `pane.composer.view` | 吹き出し・`>_` のアイコン | 切替 | 押す・⌃` → 表示を切り替える | セッションのペイン（DEC-20261212-merge-status-into-input）。状態行の `pane.status.view` と同じ |
+| `pane.composer.state` | 状態の点・状態 | 表示 | ホバー → 状態・取得元・理由・更新時刻 | セッションのペイン。待ちがあればアンバーの点だけ（すぐ上に承認カードか「承認待ち」の帯が出る。文字はホバー・読み上げ。DEC-20261223-group-sidebar-sessions）。プロセスの状態も `pane.status.proc` と同じ条件で並べる。幅 440px 以下では点だけ（DEC-20261212-merge-status-into-input） |
+| `pane.composer.elapsed` | 経過 | 表示 | — | セッションのペイン。幅 560px 以下では隠す（DEC-20261212-merge-status-into-input） |
+| `pane.composer.add` | 「＋」 | ボタン | 押す → 添付を選ぶ | `run.features.fileAttachments` が true なら画像とファイル（今は Claude Code）、ほかは画像だけ（DEC-20261212-feature-based-ui）。1回の上限あり |
+| `pane.composer.suggest` | 「Tabで候補を入力」 | 表示 | Tab → 候補を入力欄に入れる（送らない） | 候補があるとき。材料は直近6件・各1200文字以内、長い発言は冒頭と末尾を残す（DEC-20261212-suggestion-long-replies） |
+| `pane.composer.model` | モデル | 選択／表示 | 選ぶ → `/model <別名>` を送る | モデルを切り替えられるセッション（`session_mode_get` の `modelSwitch`。今は Claude Code だけ）で選択を出す。切り替えられないセッション（Codex など）はモデル名を文字で出す（DEC-20261212-merge-status-into-input。状態行をまとめたため）。読み込み中・取得の失敗では出さない（DEC-20261212-model-picker-when-switchable）。応答中・承認待ちの間は押せない。モデルが分かるまで出さない（DEC-20261223-hide-unknown-input-values） |
+| `pane.composer.effort` | effort | 選択 | 選ぶ → `/effort <値>`（low・medium・high・xhigh・max）を送る | `pane.composer.model` と同じ条件（モデルを切り替えられるセッション）。表示はこの画面で送った値、なければ起動時の `--effort`、どちらもなければ「effort 既定」（端末で変えた値は出さない。DEC-20261223-hide-unknown-input-values）。応答中・承認待ちの間は押せない（DEC-20261218-reasoning-effort） |
+| `pane.composer.mode` | 権限モード | 選択 | 選ぶ → Shift+Tab を送って、着いたことを確かめながら切り替える | 切り替えられる CLI のときだけ出す（DEC-20261202-switch-model-and-mode）。今のモードが分かるまで出さない（DEC-20261223-hide-unknown-input-values） |
 | `pane.composer.ctx` | コンテキストの円 | ボタン | 押す → `pane.ctx-pop` | ホバー → 今の量。まだ測れていなければその旨。色は目安で変わる |
 | `pane.composer.send` | 送信 | ボタン | 押す・Enter → 送る | 待ちの間・空のときは押せない。送っている間は「送信中」。応答中・待ちの間に入力が空なら `pane.composer.stop` に替わる |
-| `pane.composer.stop` | 中断（丸に■） | ボタン | 押す → Ctrl-C を送る（CLI 本来の中断） | セッションのペインで、応答中・承認待ち・入力待ちで入力が空のとき。文字を入れると送信に戻る（DEC-177） |
-| `pane.composer.force` | 「強制終了」 | ボタン（危険） | 押す → `pane.force` | セッションのペインで、止めている途中（stopping）のとき（DEC-177） |
+| `pane.composer.stop` | 中断（丸に■） | ボタン | 押す → Ctrl-C を送る（CLI 本来の中断） | セッションのペインで、応答中・承認待ち・入力待ちで入力が空のとき。文字を入れると送信に戻る（DEC-20261212-merge-status-into-input） |
+| `pane.composer.force` | 「強制終了」 | ボタン（危険） | 押す → `pane.force` | セッションのペインで、止めている途中（stopping）のとき（DEC-20261212-merge-status-into-input） |
 
 ### コンテキストの内訳（Context popover） `pane.ctx-pop`
 
-入力欄の円を押すと開く内訳です。今の量は status line（Claude Code）か会話ログ（Codex）の実測で、累積のトークンではありません（DEC-167）。今の中身の帯と、応答ごとの推移のホバーは会話ログの分析です（DEC-172）。
+入力欄の円を押すと開く内訳です。今の量は status line（Claude Code）か会話ログ（Codex）の実測で、累積のトークンではありません（DEC-20261210-context-size-breakdown）。今の中身の帯と、応答ごとの推移のホバーは会話ログの分析です（DEC-20261212-context-trend-analysis）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -302,13 +302,13 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `pane.ctx-pop.now` | 今の量／窓・割合 | 表示 | — | |
-| `pane.ctx-pop.breakdown` | 「今の中身（概算）」の帯と凡例 | 表示 | ホバー → 種類の数え方 | 会話ログを分析できたとき。凡例は多い4つ。DEC-172 |
+| `pane.ctx-pop.breakdown` | 「今の中身（概算）」の帯と凡例 | 表示 | ホバー → 種類の数え方 | 会話ログを分析できたとき。凡例は多い4つ。DEC-20261212-context-trend-analysis |
 | `pane.ctx-pop.spark` | 応答ごとの推移 | グラフ | ホバー → その応答の時刻・量・増え方・依頼・その前に入ったもの（上位3つ、概算）を下の `pane.ctx-pop.step` に出す | 縦の目盛り。点線は圧縮、横線は目安（最大の1.6倍以内のとき）。再開ではこの起動の始まりに縦線 |
-| `pane.ctx-pop.step` | 応答の内訳 | 表示 | — | ホバーしていなければ最後の応答。DEC-172 |
+| `pane.ctx-pop.step` | 応答の内訳 | 表示 | — | ホバーしていなければ最後の応答。DEC-20261212-context-trend-analysis |
 | `pane.ctx-pop.table` | 「起動時」（再開なら「再開時」）「会話の始まり」「起動時に読む指示」「最大」「圧縮」「自動で圧縮する量」「目安（設定）」 | 表示 | — | 取れたものだけ。目安には「あと〜」を添える。会話の始まりは再開のとき、起動時に読む指示は再開でないとき。圧縮はフックと会話ログの多いほう。自動で圧縮する量は Claude Code のとき |
-| `pane.ctx-pop.usage` | 「このセッションの合計（上の量とは別）」：トークン・推定費用 | 表示 | ホバー → 取れない理由・「CLI報告の推定費用。確定請求ではありません」 | セッションのペインのとき（状態行の tok・推定を移した。DEC-177）。取れないときは「—」 |
+| `pane.ctx-pop.usage` | 「このセッションの合計（上の量とは別）」：トークン・推定費用 | 表示 | ホバー → 取れない理由・「CLI報告の推定費用。確定請求ではありません」 | セッションのペインのとき（状態行の tok・推定を移した。DEC-20261212-merge-status-into-input）。取れないときは「—」 |
 | `pane.ctx-pop.subs` | サブエージェントの量 | 表示 | — | サブエージェントがあるとき（上の量には足さない） |
-| `pane.ctx-pop.analysis` | 「分析」 | ボタン | 押す → `pane.ctx-analysis` | DEC-172 |
+| `pane.ctx-pop.analysis` | 「分析」 | ボタン | 押す → `pane.ctx-analysis` | DEC-20261212-context-trend-analysis |
 | `pane.ctx-pop.continue` | 「新しいセッションで続ける」 | ボタン | 押す → `pane.continue` | 目安を超えたら主ボタンの色 |
 
 ### 端末（Terminal） `pane.term`
@@ -329,33 +329,33 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `pane.ended.text` | 「終了（コード n）」／「切断（アプリの再起動前）」 | 表示 | — | lost のときは切断の文 |
-| `pane.ended.resume` | ▶ | ボタン（主） | 押す → 開始ダイアログ（同じ会話・同じ作業フォルダ）。ホバー → 「再開」（DEC-177） | `run.features.resume` が true のとき（能力 resume が false でなく、CLI のセッション ID がある。DEC-193） |
-| `pane.ended.new` | ＋ | ボタン | 押す → 開始ダイアログ（新しい会話）。ホバー → 「新規」（DEC-177） | |
+| `pane.ended.resume` | ▶ | ボタン（主） | 押す → 開始ダイアログ（同じ会話・同じ作業フォルダ）。ホバー → 「再開」（DEC-20261212-merge-status-into-input） | `run.features.resume` が true のとき（能力 resume が false でなく、CLI のセッション ID がある。DEC-20261212-feature-based-ui） |
+| `pane.ended.new` | ＋ | ボタン | 押す → 開始ダイアログ（新しい会話）。ホバー → 「新規」（DEC-20261212-merge-status-into-input） | |
 
 ### 状態行（Status line） `pane.status`
 
-ペインの下端の行です。今の状態と消費が一目で分かるようにします。チャット表示で入力欄が出ているときは出さず、中身を入力欄の下の行（`pane.composer`）と内訳（`pane.ctx-pop.usage`）へまとめます（DEC-177）。
+ペインの下端の行です。今の状態と消費が一目で分かるようにします。チャット表示で入力欄が出ているときは出さず、中身を入力欄の下の行（`pane.composer`）と内訳（`pane.ctx-pop.usage`）へまとめます（DEC-20261212-merge-status-into-input）。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `RunPane.tsx` › `RunPane` の `.statusbar`、ctx のホバーは `ctxTitle` |
 | 部品 | `ui.StatusDot`・`ui.Button` |
-| データ | `run.processState`・`activityState`・`activitySource`・`context`・`usage`・`cliCost`・`startedAt`・`endedAt`・`session_stop`。ctx は入力欄の円と同じ値（`effectiveGauge`：status line の値、なければチャット表示が知らせた会話ログの量。DEC-190） |
+| データ | `run.processState`・`activityState`・`activitySource`・`context`・`usage`・`cliCost`・`startedAt`・`endedAt`・`session_stop`。ctx は入力欄の円と同じ値（`effectiveGauge`：status line の値、なければチャット表示が知らせた会話ログの量。DEC-20261212-same-context-value） |
 | 出る条件 | 端末表示のとき、終わったセッション、チャット表示で会話ログがまだない（端末を出している）とき |
 | 状態 | `compact` のときは CLI・経過を隠し、「推定」の字を省く |
-| 関連 | DEC-38・DEC-119・DEC-144・DEC-145・DEC-148・DEC-177 |
+| 関連 | DEC-20261126-chat-view・DEC-20261202-consistent-workspace-background・DEC-20261205-context-estimate-and-measure・DEC-20261205-context-gauge-warning・DEC-20261205-continue-in-new-session・DEC-20261212-merge-status-into-input |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `pane.status.view` | 吹き出し・`>_` のアイコン | 切替 | 押す・⌃` → 表示を切り替える | ホバー → 「チャット表示」「端末表示」（DEC-177） |
+| `pane.status.view` | 吹き出し・`>_` のアイコン | 切替 | 押す・⌃` → 表示を切り替える | ホバー → 「チャット表示」「端末表示」（DEC-20261212-merge-status-into-input） |
 | `pane.status.state` | 状態の点・状態 | 表示 | ホバー → 取得元・理由・更新時刻 | 待ちがあれば「承認待ち」（アンバー） |
 | `pane.status.proc` | プロセスの状態 | 表示 | — | 稼働中以外で、状態と違う文のとき。シグナルで終わったらその名前 |
 | `pane.status.cli` | CLI・モデル | 表示 | — | `compact` では隠す |
-| `pane.status.ctx` | 「ctx …」 | 表示／ボタン | ホバー → 今の量・起動時・最大・圧縮・目安。目安を超えたら押せる → `pane.continue` | 取れないときは「—」。Codex は、チャット表示で会話ログを一度読むまで「—」（DEC-190） |
+| `pane.status.ctx` | 「ctx …」 | 表示／ボタン | ホバー → 今の量・起動時・最大・圧縮・目安。目安を超えたら押せる → `pane.continue` | 取れないときは「—」。Codex は、チャット表示で会話ログを一度読むまで「—」（DEC-20261212-same-context-value） |
 | `pane.status.tok` | 「tok …」 | 表示 | ホバー → 取れない理由（取れれば OpenTelemetry の実測） | 取れないときは「—」、一部だけなら「一部」 |
 | `pane.status.cost` | 「推定」＋金額（$） | 表示 | ホバー → 「CLI報告の推定費用。確定請求ではありません」 | 取れないときは「—」 |
 | `pane.status.elapsed` | 経過 | 表示 | — | `compact` では隠す |
-| `pane.status.interrupt` | ■ | ボタン | 押す → Ctrl-C を送る（CLI 本来の中断） | 稼働中のとき。ホバー → 「中断（Ctrl-Cを送る）」（DEC-177） |
+| `pane.status.interrupt` | ■ | ボタン | 押す → Ctrl-C を送る（CLI 本来の中断） | 稼働中のとき。ホバー → 「中断（Ctrl-Cを送る）」（DEC-20261212-merge-status-into-input） |
 | `pane.status.force` | 「強制終了」 | ボタン（危険） | 押す → `pane.force` | 止めている途中（stopping）のとき |
 
 ### 強制終了の確認（Force quit） `pane.force`
@@ -366,7 +366,7 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 ### 活動履歴（Activity） `pane.activity`
 
-依頼ごとに、ツールの呼び出し・承認を待った時間・所要時間・応答の1行目を時刻順に並べます。新しい依頼が上です（DEC-42・157）。
+依頼ごとに、ツールの呼び出し・承認を待った時間・所要時間・応答の1行目を時刻順に並べます。新しい依頼が上です（DEC-20261126-activity-history-per-request・DEC-20261206-activity-history-in-menu）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -399,11 +399,11 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 | `pane.details.diagnose` | 受け取った数・ヒント | 表示 | — | `integration_diagnose` が返したとき |
 | `pane.details.tokens` | 「トークン」：入力・キャッシュ読取・キャッシュ書込・出力・入力全体・合計 | 表示 | — | 取れたとき。導出した値は「（導出）」 |
 | `pane.details.cost` | 「推定費用」 | 表示 | ホバー → status line の値で、OpenTelemetry とは合算しない | status line の費用があるとき |
-| `pane.details.context` | 「文脈」：起動時（再開時）・最大・今・圧縮、読まれた指示ファイル、大きかったツールの出力 | 表示 | — | DEC-151 |
+| `pane.details.context` | 「文脈」：起動時（再開時）・最大・今・圧縮、読まれた指示ファイル、大きかったツールの出力 | 表示 | — | DEC-20261205-context-review |
 
 ### コンテキストの分析（Context analysis） `pane.ctx-analysis`
 
-会話ログから、コンテキストがどう増えたかを見る画面です（DEC-172）。量は応答ごとの実測、何が入ったかは文字数からの概算です。
+会話ログから、コンテキストがどう増えたかを見る画面です（DEC-20261212-context-trend-analysis）。量は応答ごとの実測、何が入ったかは文字数からの概算です。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -428,7 +428,7 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 ### 新しいセッションで続ける（Continue in a new session） `pane.continue`
 
-引き継ぎメモを最初のメッセージにして、同じタスク・作業フォルダで新しいセッションを始めます。CLIを変更でき、同じCLIを選んだときだけ元のエージェントを引き継ぎます（DEC-148・183）。
+引き継ぎメモを最初のメッセージにして、同じタスク・作業フォルダで新しいセッションを始めます。CLIを変更でき、同じCLIを選んだときだけ元のエージェントを引き継ぎます（DEC-20261205-continue-in-new-session・DEC-20261212-handoff-between-clis）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -468,7 +468,7 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 ## 右パネル
 
-ワークスペースの右端に、フォーカス中のセッションの変更と Git の操作を出します（「ファイル」に切り替えると作業フォルダのツリー。[05-workspace.md](05-workspace.md) の `ws.side.files`。DEC-221）。ファイルを押すと「変更」ペインに差分だけを出し、一覧を重ねません。同じ会話のタブにある差分ペインを優先して再利用し、別タブにしかない場合はそこへ移ります（DEC-142・181）。同じ一覧と Git の操作は、変更レビューの一覧画面とシェルのペインの右にも出ます（[07-viewers.md](07-viewers.md)）。
+ワークスペースの右端に、フォーカス中のセッションの変更と Git の操作を出します（「ファイル」に切り替えると作業フォルダのツリー。[05-workspace.md](05-workspace.md) の `ws.side.files`。DEC-20261221-workspace-files-tab）。ファイルを押すと「変更」ペインに差分だけを出し、一覧を重ねません。同じ会話のタブにある差分ペインを優先して再利用し、別タブにしかない場合はそこへ移ります（DEC-20261205-right-panel-and-changes-pane・DEC-20261212-changes-list-and-diff）。同じ一覧と Git の操作は、変更レビューの一覧画面とシェルのペインの右にも出ます（[07-viewers.md](07-viewers.md)）。
 
 ### 対象（Target） `pane.side.target`
 
@@ -495,14 +495,14 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 | 部品 | `ui.Button`・`ui.Pill`・`ui.ErrorBox`・`ui.Loading`・`GitBar.tsx` › `ConfirmModal` |
 | データ | `git_changes`・`git_op`（stage・unstage・discard）・`open_in_app` |
 | 状態 | 読み込み中・失敗（再試行）。未コミットの変更がなければ「未コミットの変更なし」。コミット済みの差分は既定で折りたたむ。リポジトリを読めなければアンバーの帯と、件数に一部未取得の表示（全件失敗なら「未コミットの変更を確認できません」） |
-| 関連 | DEC-51・DEC-94・DEC-142・DEC-181 |
+| 関連 | DEC-20261127-editor-pane・DEC-20261130-wording-and-visuals・DEC-20261205-right-panel-and-changes-pane・DEC-20261212-changes-list-and-diff |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `pane.side.changes.count` | 「未コミット n ファイル」／「未コミットの変更なし」 | 表示 | ホバー → 比較基準・リポジトリの数・確認した時刻。件数は未コミットだけ | |
 | `pane.side.changes.refresh` | 更新 | ボタン | 押す → 読み直す | ホバー → 最後に確認した時刻 |
 | `pane.side.changes.repo` | リポジトリの見出し | 表示 | ホバー → 比較基準 | 複数のリポジトリのとき。変更のないものは「変更なし n」にたたむ |
-| `pane.side.changes.stage-all` | 「ステージ n/m」・＋・− | ボタン | ＋ → 全部ステージ。− → 全部ステージを外す | ホバー → 「すべてステージ」「ステージをすべて解除」（DEC-177） |
+| `pane.side.changes.stage-all` | 「ステージ n/m」・＋・− | ボタン | ＋ → 全部ステージ。− → 全部ステージを外す | ホバー → 「すべてステージ」「ステージをすべて解除」（DEC-20261212-merge-status-into-input） |
 | `pane.side.changes.file` | ファイルの行 | 行 | 押す → 「変更」ペインで選んだ差分だけを見る。同じ対象のペインを再利用 | 「大きい」「競合」のバッジ |
 | `pane.side.changes.file.tag` | 状態の札（? ・ステージ済み・未ステージ） | ボタン | 押す → その種類の差分を見る | |
 | `pane.side.changes.file.stage` | ステージ | ボタン | 押す → ステージ | 競合なら「解消したらステージ」 |
@@ -514,14 +514,14 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 ### 本線で試している帯（Main test strip） `pane.main-test`
 
-本線で試している間、チャット・端末のどちらの表示でも見出しのすぐ下に出す帯です。Git の操作バーの帯（`pane.side.git.main-test`）と同じ部品です（DEC-174）。
+本線で試している間、チャット・端末のどちらの表示でも見出しのすぐ下に出す帯です。Git の操作バーの帯（`pane.side.git.main-test`）と同じ部品です（DEC-20261212-shell-beside-chat）。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `mainTest.tsx` › `MainTestNotice`・`useMainTests`・`useMainTestActions`（目印：`.main-test-notice`） |
 | データ | `main_test_repos`（リポジトリごとの状態と本線のシェルの対象 `main:<作業場所>[\|<リポジトリ>]`。`mainTests` の変更で読み直す）・`main_test_start`・`main_test_end` |
 | 状態 | 操作中はボタンを押せない。失敗はトースト。本線の名前はフォルダ名だけを出し、パスはホバー |
-| 関連 | DEC-124・DEC-174 |
+| 関連 | DEC-20261203-try-on-main-clone・DEC-20261212-shell-beside-chat |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -538,14 +538,14 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 | 部品 | `ui.Button`・`ui.Pill`・`ui.Spinner`・`ui.Modal`・`workspace/PaneTools` › `PaneMenu` |
 | データ | `git_repo_state`・`git_op`・`git_log`・`git_branches`・`main_test_status`・`main_test_start`・`main_test_end` |
 | 状態 | 操作中は「…を実行中…」で、ほかは押せない。失敗は赤い文。結果はトースト |
-| 関連 | DEC-124（本線で試す）・DEC-174（帯をチャットにも出す。本線のシェルのペインから見たときは本線のクローンの状態） |
+| 関連 | DEC-20261203-try-on-main-clone（本線で試す）・DEC-20261212-shell-beside-chat（帯をチャットにも出す。本線のシェルのペインから見たときは本線のクローンの状態） |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `pane.side.git.branch` | ブランチ名 ▾ | ボタン | 押す → ブランチのダイアログ | ホバー → 同期の状態・upstream |
-| `pane.side.git.fetch` | 雲に↓のアイコン | ボタン | 押す → `fetch --prune` | origin がないと押せない。ホバー → 「fetch」と最後の取得（DEC-177） |
-| `pane.side.git.pull` | ↓（遅れていれば ↓n） | ボタン | 押す → fast-forward だけの pull | upstream がないと押せない。ホバー → 「pull」（DEC-177） |
-| `pane.side.git.push` | ↑（進んでいれば ↑n） | ボタン | 押す → push（初回は upstream にする）。既定のブランチへは確認 | 進んでいれば主ボタンの色。ホバー → 「push」（DEC-177） |
+| `pane.side.git.fetch` | 雲に↓のアイコン | ボタン | 押す → `fetch --prune` | origin がないと押せない。ホバー → 「fetch」と最後の取得（DEC-20261212-merge-status-into-input） |
+| `pane.side.git.pull` | ↓（遅れていれば ↓n） | ボタン | 押す → fast-forward だけの pull | upstream がないと押せない。ホバー → 「pull」（DEC-20261212-merge-status-into-input） |
+| `pane.side.git.push` | ↑（進んでいれば ↑n） | ボタン | 押す → push（初回は upstream にする）。既定のブランチへは確認 | 進んでいれば主ボタンの色。ホバー → 「push」（DEC-20261212-merge-status-into-input） |
 | `pane.side.git.more` | 「Gitのほかの操作」 | メニュー | 押す → 下の項目 | |
 | `pane.side.git.more.main-test` | 「本線で試す」 | メニュー項目 | 押す → 確認のあと、本線のクローンへ持ち込む | 本線でなく、持ち込み中でないとき |
 | `pane.side.git.more.pull-rebase` | 「pull（rebase）」 | メニュー項目 | 押す → rebase で pull | |
@@ -566,9 +566,9 @@ CLI へ送る文を書く欄です。Enter で送信、⇧Enter で改行しま�
 
 書いていて見つけたものです。直すかどうかは未決です。
 
-- [x] **1. Codex のセッションでも、Claude Code のモデルの選択が出る**（DEC-175 で直した。`modelSwitch` が true のときだけ出す）。`SessionControls` の見出しのコメントと `switchModes.ts` は「Claude Codeのみ」だが、`Composer` はモデルの選択をいつも出す。選択肢は `MODEL_ALIASES`（fable・opus・sonnet）なので、Codex に `/model opus` を送れてしまう。権限モードの選択は `supported` で隠している。
-- [x] **2. 状態行の ctx と入力欄の円が、違う値を見ている**（DEC-190 で直した。`RunPane` が1つの値を作り、状態行と円の両方に使う）。状態行は `run.context`（status line）だけを見る。円は `effectiveGauge` で、status line がなければ会話ログの量（Codex）を使う。Codex では、状態行が「ctx —」なのに円には量が出ることがある。
-- [x] **3. 「消す」の失敗が分からない**（DEC-191 で直した。失敗はトースト）。承認待ちの帯・エラーの帯の「消す」は `attention_dismiss` の失敗を受けない（トーストも出ない）。ダッシュボードの「消す」は失敗をトーストで出す。
-- [x] **4. ボタンに「…」が付いている**（DEC-195 で直した。「拒否」「直してもらう」）。承認カードの「拒否…」「直してもらう…」。docs/20 §3 は「ボタンは短い動詞。…を付けない」。
+- [x] **1. Codex のセッションでも、Claude Code のモデルの選択が出る**（DEC-20261212-model-picker-when-switchable で直した。`modelSwitch` が true のときだけ出す）。`SessionControls` の見出しのコメントと `switchModes.ts` は「Claude Codeのみ」だが、`Composer` はモデルの選択をいつも出す。選択肢は `MODEL_ALIASES`（fable・opus・sonnet）なので、Codex に `/model opus` を送れてしまう。権限モードの選択は `supported` で隠している。
+- [x] **2. 状態行の ctx と入力欄の円が、違う値を見ている**（DEC-20261212-same-context-value で直した。`RunPane` が1つの値を作り、状態行と円の両方に使う）。状態行は `run.context`（status line）だけを見る。円は `effectiveGauge` で、status line がなければ会話ログの量（Codex）を使う。Codex では、状態行が「ctx —」なのに円には量が出ることがある。
+- [x] **3. 「消す」の失敗が分からない**（DEC-20261212-toast-failed-actions で直した。失敗はトースト）。承認待ちの帯・エラーの帯の「消す」は `attention_dismiss` の失敗を受けない（トーストも出ない）。ダッシュボードの「消す」は失敗をトーストで出す。
+- [x] **4. ボタンに「…」が付いている**（DEC-20261213-consistent-terms で直した。「拒否」「直してもらう」）。承認カードの「拒否…」「直してもらう…」。docs/20 §3 は「ボタンは短い動詞。…を付けない」。
 - [ ] **5. 「新しいセッションで続ける」の入口が3つある**。⋯メニュー・状態行の ctx・円の内訳。入口ごとに出る条件が違う（状態行は目安を超えたときだけ押せる）。意図どおりか確かめる。
-- [x] **6. 画面が CLI の名前で機能を分けている**（DEC-193 で直した。Rust が能力から決めた `run.features` で分ける）。終了の帯の「再開」は `adapter === "claude_code"`、入力欄の添付の種類とサブエージェントの候補も `claude` で分けている。CLAUDE.md の「AgentAdapterごとの差分を閉じ込める」「capability を false/unknown に落とす」に照らすと、能力の値で分けるのが筋。
+- [x] **6. 画面が CLI の名前で機能を分けている**（DEC-20261212-feature-based-ui で直した。Rust が能力から決めた `run.features` で分ける）。終了の帯の「再開」は `adapter === "claude_code"`、入力欄の添付の種類とサブエージェントの候補も `claude` で分けている。CLAUDE.md の「AgentAdapterごとの差分を閉じ込める」「capability を false/unknown に落とす」に照らすと、能力の値で分けるのが筋。

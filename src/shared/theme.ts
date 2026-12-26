@@ -1,4 +1,4 @@
-// 配色（DEC-48）とデザイン・背景透過（DEC-66）。
+// 配色（DEC-20261127-light-and-system-theme）とデザイン・背景透過（DEC-20261128-color-themes-and-transparency）。
 // 配色の設定は「システムに合わせる／ダーク／ライト」、デザインは配色テーマ（palettes.json）。
 // 適用はルート要素の data-theme・CSS変数（styles.css）と端末（xterm）。
 // 起動直後のちらつきを防ぐため、最後に使った見た目をこの端末のブラウザ保存に覚え、描画前に当てる。
@@ -10,7 +10,7 @@ export type ThemeMode = "dark" | "light";
 
 export const THEME_LABEL: Record<ThemePref, string> = labels(() => ({ system: tr("システムに合わせる", "Match system"), dark: tr("ダーク", "Dark"), light: tr("ライト", "Light") }));
 const KEY = "yoke.ui.appearance";
-/** DEC-48 のときの保存（配色だけ）。移行のために読む */
+/** DEC-20261127-light-and-system-theme のときの保存（配色だけ）。移行のために読む */
 const OLD_KEY = "yoke.ui.theme";
 
 export interface Appearance {

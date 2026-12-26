@@ -1,4 +1,4 @@
-//! スマホの画面（DEC-230）：端末の登録と解除、端末に許す操作の一覧、変更の知らせ。
+//! スマホの画面（DEC-20261224-phone-remote）：端末の登録と解除、端末に許す操作の一覧、変更の知らせ。
 //!
 //! 端末は承認に答えられる＝Mac でコマンドを実行できる。そのため：
 //! - 使えるのは、人が Mac の画面で合言葉を出し、Mac の画面で許可した端末だけ（鍵はハッシュだけを保存する）
@@ -139,7 +139,7 @@ pub(crate) struct RemoteState {
     used: Mutex<HashMap<String, Instant>>,
     /// 端末に見せた新しい作業の内容（開始はこの中からだけ。1回使うと消える）
     works: Mutex<HashMap<String, WorkShown>>,
-    /// スマホへの通知（DEC-233）
+    /// スマホへの通知（DEC-20261226-phone-alerts）
     pub(crate) push: PushState,
 }
 
@@ -303,8 +303,8 @@ pub(super) fn attention_list(c: &Core, _: &Value) -> Result<Value> {
         .collect())
 }
 
-/// 稼働中のセッションが今していること（DEC-120）と、計画の今・残り（DEC-180）。どちらも取れないものは null。
-/// 計画のファイルの場所・会話ログの版・サブエージェントは渡さない（DEC-232）
+/// 稼働中のセッションが今していること（DEC-20261202-live-activity-in-overview）と、計画の今・残り（DEC-20261212-live-work-plan）。どちらも取れないものは null。
+/// 計画のファイルの場所・会話ログの版・サブエージェントは渡さない（DEC-20261226-phone-fewer-taps）
 fn session_now(c: &Core, _: &Value) -> Result<Value> {
     let now = c.session_now()?;
     Ok(Value::Object(
@@ -467,7 +467,7 @@ fn work_preview(c: &Core, p: &Value) -> Result<Value> {
         "projectId": project_id, "title": req_str(p, "title")?, "objective": objective,
         "agent": p["agent"].as_str(), "launch": true, "showChanges": false,
     });
-    // 既定の作業フォルダがあればそこで、なければ新しい作業フォルダを作る（Mac の「新しい作業」と同じ。DEC-125）
+    // 既定の作業フォルダがあればそこで、なければ新しい作業フォルダを作る（Mac の「新しい作業」と同じ。DEC-20261203-read-only-main-clone）
     if p["home"] == json!(true) {
         let unit = c.project_home_unit(project_id).ok_or_else(|| {
             AppError::conflict(tr!(
@@ -729,7 +729,7 @@ impl Core {
         }))
     }
 
-    /// Tailscale を通してスマホから開けるか（DEC-231）。読むだけで、開くコマンドは人が実行する。
+    /// Tailscale を通してスマホから開けるか（DEC-20261224-phone-over-tailscale）。読むだけで、開くコマンドは人が実行する。
     pub fn remote_tailscale(&self) -> Result<Value> {
         let port = self.remote_port();
         let path_env = probe::launch_path(Path::new("/usr/bin/true"), &self.extra_path_dirs());

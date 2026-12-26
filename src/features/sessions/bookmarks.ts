@@ -1,4 +1,4 @@
-// チャットのブックマーク（DEC-209）：発言に付けた印の読み書きと、別の画面から発言へ飛ぶ合図。
+// チャットのブックマーク（DEC-20261218-chat-bookmarks）：発言に付けた印の読み書きと、別の画面から発言へ飛ぶ合図。
 // 印は yoke の DB にだけ持つ（会話ログは変えない）。会話（yoke のセッション）単位なので、再開した run でも同じ印が出る。
 import { useEffect, useState } from "react";
 import { create } from "zustand";
@@ -60,7 +60,7 @@ export function useBookmarks(filter: { runId: string } | { taskId: string } | nu
   return { list, reload: () => setN((x) => x + 1) };
 }
 
-/** 印を付ける・外す（押した操作なので失敗はトーストに出す。DEC-191） */
+/** 印を付ける・外す（押した操作なので失敗はトーストに出す。DEC-20261212-toast-failed-actions） */
 export function toggleBookmark(runId: string, itemId: string, current: Bookmark | undefined): Promise<unknown> {
   const p = current ? call("bookmark_remove", { id: current.id }) : call("bookmark_add", { runId, itemId });
   return p.catch(toastError);

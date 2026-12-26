@@ -1,4 +1,4 @@
-// スマホの画面（DEC-230）の全体：登録の確認 → 一覧・会話の行き来。
+// スマホの画面（DEC-20261224-phone-remote）の全体：登録の確認 → 一覧・会話の行き来。
 import { useEffect, useState } from "react";
 import { setLang, tr } from "../shared/i18n";
 import { call, IpcError, onDomainChanged } from "../shared/ipc";

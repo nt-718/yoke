@@ -1,4 +1,4 @@
-// Markdownへのコメント（DEC-129）の置き場。送り先ごと（セッションの入力欄・計画の確認カード）に分けて持つ。
+// Markdownへのコメント（DEC-20261204-markdown-comments）の置き場。送り先ごと（セッションの入力欄・計画の確認カード）に分けて持つ。
 // 下書きと同じく、アプリの実行中だけメモリに保持する（画面・ペインを移っても消さない。保存はしない）。
 import { create } from "zustand";
 import { newCommentId, type CommentSource, type LineSide, type MdComment } from "./model";

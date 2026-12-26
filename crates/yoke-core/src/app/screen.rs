@@ -1,7 +1,7 @@
-//! 画面の操作（DEC-86）。yoke-cli（アシスタントなど）から、画面の移動・ペインの表示・ダイアログへの入力までを頼む。
+//! 画面の操作（DEC-20261129-assistant-screen-control）。yoke-cli（アシスタントなど）から、画面の移動・ペインの表示・ダイアログへの入力までを頼む。
 //! 対象の存在はここで確かめ、実際に動かすのは画面（WebView）。画面は結果を返す（人が操作中・ダイアログ表示中なら断る）。
 //! 保存・作成・起動・確認への回答の口は持たない（押すのは人）。
-//! シェル・エディタのペインは開くだけ（DEC-90。runからは確認の後）。入力・終了の口は持たない。
+//! シェル・エディタのペインは開くだけ（DEC-20261129-assistant-open-and-read。runからは確認の後）。入力・終了の口は持たない。
 
 use super::Core;
 use super::control::Caller;
@@ -21,7 +21,7 @@ pub const MAX_SCREEN_OPS_PER_MINUTE: usize = 20;
 const TITLE_MAX: usize = 200;
 const OBJECTIVE_MAX: usize = crate::domain::workspace_unit::MAX_GOAL_CHARS;
 
-/// 開く前に確かめた内容（DEC-90）
+/// 開く前に確かめた内容（DEC-20261129-assistant-open-and-read）
 pub(crate) struct OpenPane {
     pub target: String,
     pub base: std::path::PathBuf,
@@ -318,7 +318,7 @@ impl Core {
         self.screen_request(caller, true, a)
     }
 
-    /// ファイル表示（読み取り専用。DEC-82）。表示できるファイルかは画面と同じ処理で確かめる。
+    /// ファイル表示（読み取り専用。DEC-20261129-file-viewers）。表示できるファイルかは画面と同じ処理で確かめる。
     pub(crate) fn screen_file(&self, caller: &Caller, p: &Value) -> Result<Value> {
         let target = need(p, "target")?;
         let path = need(p, "path")?;

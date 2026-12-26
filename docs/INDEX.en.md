@@ -48,5 +48,5 @@ Detailed specifications and decision records are in Japanese. The [complete docu
 - [Requirements and scope (Japanese)](00-product-and-scope.md)
 - [Data model and ER diagrams (Japanese)](04-data-and-events.md)
 - [Decision records (Japanese)](13-decisions-and-open-questions.md)
-- [Implementation status and verification limits (Japanese)](../IMPLEMENTATION_STATUS.md)
+- [Verification results and limits (Japanese)](11-acceptance-results.md)
 - [Security policy](../SECURITY.md) / [MIT License](../LICENSE)

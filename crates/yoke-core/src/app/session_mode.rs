@@ -1,8 +1,8 @@
 //! チャットからの権限モードの切り替え（Claude Codeのみ）。
-//! 現在のモードは、CLIが知らせたモード（OTLP logs の `permission_mode_changed`。DEC-122）か、
+//! 現在のモードは、CLIが知らせたモード（OTLP logs の `permission_mode_changed`。DEC-20261202-confirm-mode-switch）か、
 //! 会話ログ（トランスクリプト）の最後の `permission-mode` 行・依頼の行の `permissionMode` から知る。
 //! 2.1.332 では、Shift+Tab や計画の承認でモードが変わっても会話ログにすぐには行が書かれない（あとでまとめて書かれる）。
-//! そのため、CLIが知らせたモード（と、計画の承認の hook のモード。DEC-121）を、会話ログにモードの行が増えるまで使う。
+//! そのため、CLIが知らせたモード（と、計画の承認の hook のモード。DEC-20261202-plan-approval-in-chat）を、会話ログにモードの行が増えるまで使う。
 //! 会話ログがまだなければ hook の `permission_mode`、それもなければ起動引数の `--permission-mode` を表示にだけ使う。
 //! 切り替えは Shift+Tab（実行中に切り替える公式の手段はこれだけ）を **1回押すごとに着地を確かめ**、
 //! 目的のモードに着くまで繰り返す（循環に `auto` が入っているかは外から分からないため）。
@@ -99,12 +99,12 @@ impl Core {
         self.emit("sessionMode", Some(run_id));
     }
 
-    /// 計画の承認（ExitPlanMode の実行後の hook）で知ったモード。端末・チャットのどちらで答えても届く（DEC-121）
+    /// 計画の承認（ExitPlanMode の実行後の hook）で知ったモード。端末・チャットのどちらで答えても届く（DEC-20261202-plan-approval-in-chat）
     pub(crate) fn note_plan_exit_mode(&self, run_id: &str, mode: Option<&str>) {
         self.note_live_mode(run_id, mode, None, None);
     }
 
-    /// OTLP logs：権限モードの変化だけを読む（ほかのイベントは捨てる。DEC-122）
+    /// OTLP logs：権限モードの変化だけを読む（ほかのイベントは捨てる。DEC-20261202-confirm-mode-switch）
     pub(crate) fn ingest_otlp_logs(&self, run_id: &str, body: &[u8]) -> Result<()> {
         let changes = otlp::decode_mode_changes(body).map_err(AppError::validation)?;
         // 出典とrunの対応を確かめる（別runのトークンで送られたデータを混ぜない）
@@ -184,7 +184,7 @@ impl Core {
     pub fn session_mode_get(&self, run_id: &str) -> Result<Value> {
         let rm = self.run_mode(run_id)?;
         // modelSwitch：`/model <別名>`（MODEL_ALIASES は Claude Code の別名）で切り替えられるか。
-        // 画面はこの値でモデルの選択を出す（CLIの名前で分けない。DEC-175）
+        // 画面はこの値でモデルの選択を出す（CLIの名前で分けない。DEC-20261212-model-picker-when-switchable）
         if rm.adapter != Adapter::ClaudeCode {
             return Ok(json!({ "supported": false, "modelSwitch": false }));
         }
@@ -209,7 +209,7 @@ impl Core {
             "switchable": blocked.is_none(),
             "blocked": blocked.map(Blocked::code),
             "modes": pm::TARGETS,
-            // 起動の引数で指定した effort（指定がなければ null＝CLI の既定。DEC-223）
+            // 起動の引数で指定した effort（指定がなければ null＝CLI の既定。DEC-20261223-hide-unknown-input-values）
             "effort": launched_effort(&rm.argv),
         }))
     }

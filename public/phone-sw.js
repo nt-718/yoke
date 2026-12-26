@@ -1,4 +1,4 @@
-// スマホの画面の通知を受ける部品（DEC-233）。画面を閉じていても、ブラウザがここを動かす。
+// スマホの画面の通知を受ける部品（DEC-20261226-phone-alerts）。画面を閉じていても、ブラウザがここを動かす。
 // 出すのは、本体が暗号化して送った種類とタスク名だけ。画面のファイルの保存（オフライン）はしない。
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));

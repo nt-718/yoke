@@ -82,7 +82,7 @@ fn check_dir(dir: &Path) -> Result<(Vec<BundleEntry>, skill_check::SkillCheck, S
     Ok((entries, check, hash))
 }
 
-/// セッション単位のプラグインの名前（スキルは `yoke-agent:<名前>` で呼ばれる。DEC-70）
+/// セッション単位のプラグインの名前（スキルは `yoke-agent:<名前>` で呼ばれる。DEC-20261128-agent-skills-per-session）
 pub(crate) const SESSION_PLUGIN_NAME: &str = "yoke-agent";
 
 fn skill_md_template(name: &str, description: &str, body: &str) -> String {
@@ -221,7 +221,7 @@ impl Core {
         Ok(())
     }
 
-    /// 一覧から外す・戻す（ファイルは変えない。DEC-164）。外したものはエージェントへ渡らず、
+    /// 一覧から外す・戻す（ファイルは変えない。DEC-20261208-archive-skills）。外したものはエージェントへ渡らず、
     /// 読み直しでも戻らない。CLIへ配置したコピーがあるあいだは外さない（見えないところで使われ続けないように）。
     pub fn skill_archive(&self, id: &str, archived: bool) -> Result<Value> {
         let s = self.skill_row(id)?;
@@ -355,7 +355,7 @@ impl Core {
 ), params![id, rev, cs, man, now])?;
                         }
                         Some((id, _)) => {
-                            // 人がアーカイブしたもの（DEC-164）は戻さない
+                            // 人がアーカイブしたもの（DEC-20261208-archive-skills）は戻さない
                             tx.execute("UPDATE skills SET archived_at=CASE WHEN user_archived=1 THEN archived_at END, source_id=?2, check_json=?3, compatibility_json=?4 WHERE id=?1", params![id, sid, check_s, compat])?;
                         }
                     }
@@ -1251,7 +1251,7 @@ impl Core {
         Ok(json!({ "applied": true, "enabled": plan["enabled"] }))
     }
 
-    /// エージェントに紐づけたスキルを、そのセッションだけのClaude Codeのプラグイン（`--plugin-dir`）にまとめる（DEC-70）。
+    /// エージェントに紐づけたスキルを、そのセッションだけのClaude Codeのプラグイン（`--plugin-dir`）にまとめる（DEC-20261128-agent-skills-per-session）。
     /// 現在の版をコピーする（symlink・ルート外は含めない）。見つからない・名前が重なるスキルは入れない。
     /// CLIのスキルのフォルダ・設定・リポジトリには書かない。入れたスキルの名前を返す（空ならフォルダを作らない）。
     pub(crate) fn build_session_skill_plugin(
@@ -1262,7 +1262,7 @@ impl Core {
         agent_name: Option<&str>,
     ) -> Result<Vec<String>> {
         let mut names: Vec<String> = vec![];
-        // 必要なときだけ渡す知識（DEC-149）：SKILL.md だけのスキル
+        // 必要なときだけ渡す知識（DEC-20261205-layered-knowledge）：SKILL.md だけのスキル
         for (name, md) in knowledge_skills {
             if names.contains(name) {
                 continue;
@@ -1328,7 +1328,7 @@ impl Core {
         call_id: Option<&str>,
         source: &str,
     ) -> Result<()> {
-        // セッション専用のプラグインのスキルは `yoke-agent:<名前>` で呼ばれる（DEC-70）。名前で照らすときは外す（DEC-152）
+        // セッション専用のプラグインのスキルは `yoke-agent:<名前>` で呼ばれる（DEC-20261128-agent-skills-per-session）。名前で照らすときは外す（DEC-20261205-unused-skill-notice）
         let bare = name
             .strip_prefix(&format!("{SESSION_PLUGIN_NAME}:"))
             .unwrap_or(name);

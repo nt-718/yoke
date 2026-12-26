@@ -1,4 +1,4 @@
-// セッションが従っているもの（DEC-176）：run_guidance の値を、ペインの見出しの下の1行と一覧に直す。純粋関数。
+// セッションが従っているもの（DEC-20261212-show-effective-instructions）：run_guidance の値を、ペインの見出しの下の1行と一覧に直す。純粋関数。
 // 取れないもの（null）と 0件を分ける。null は「—」で、0件は「0」。
 import { tr } from "../../shared/i18n";
 
@@ -7,7 +7,7 @@ export interface Guidance {
   adapter: string;
   /** 作業フォルダで起動したときだけ。text は TASK.md の Current focus（空なら未設定） */
   focus: { file: string; exists: boolean; text: string } | null;
-  /** 作業の計画（DEC-180）。作業フォルダで起動したときだけ。AI と人が書く config/plans/<タスク>.md */
+  /** 作業の計画（DEC-20261212-live-work-plan）。作業フォルダで起動したときだけ。AI と人が書く config/plans/<タスク>.md */
   plan?: { file: string; exists: boolean; now: string[]; next: string[]; done: string[] } | null;
   agent: { id: string | null; name: string; icon?: string | null } | null;
   knowledge: { id: string; title: string | null; layer: string; delivery: string }[];
@@ -24,14 +24,14 @@ export function focusText(g: Guidance): string | null {
   return g.focus.text.trim() || tr("未設定", "Not set");
 }
 
-/** 見出しの下の計画の1行（DEC-180）。label は薄く出す見出し、left は残りの件数 */
+/** 見出しの下の計画の1行（DEC-20261212-live-work-plan）。label は薄く出す見出し、left は残りの件数 */
 export interface PlanLine {
   label: string;
   text: string;
   left: number;
 }
 
-/** 計画の今・残り。まだ何も書かれていなければ null。スマホの画面でも使う（DEC-232） */
+/** 計画の今・残り。まだ何も書かれていなければ null。スマホの画面でも使う（DEC-20261226-phone-fewer-taps） */
 export function planProgress(now: string[], next: string[], done: number): PlanLine | null {
   if (now.length > 0) return { label: tr("今", "Now"), text: now[0], left: next.length };
   if (next.length > 0) return { label: tr("次", "Next"), text: next[0], left: next.length };

@@ -1,4 +1,4 @@
-// 本線で試す（DEC-124）の確認・帯と、チャットのペインのターミナルのボタン（DEC-174）。
+// 本線で試す（DEC-20261203-try-on-main-clone）の確認・帯と、チャットのペインのターミナルのボタン（DEC-20261212-shell-beside-chat）。
 // Git の操作バー（GitBar）とチャットのペイン（RunPane）の両方から使う。
 import { tr } from "../../shared/i18n";
 import { useState } from "react";
@@ -51,7 +51,7 @@ export async function mainTestOp(op: "start" | "end", workspaceId: string, repo:
 /** パスの最後のフォルダ名（帯では短く出し、全体はホバーで出す） */
 const baseName = (p: string) => p.replace(/\/+$/, "").split("/").pop() || p;
 
-/** 本線で試している間の表示（DEC-124）。作業フォルダ・本線のクローンのどちらから見ても出す。onShell があれば本線のシェルへのボタンも出す（DEC-174） */
+/** 本線で試している間の表示（DEC-20261203-try-on-main-clone）。作業フォルダ・本線のクローンのどちらから見ても出す。onShell があれば本線のシェルへのボタンも出す（DEC-20261212-shell-beside-chat） */
 export function MainTestNotice({ m, busy, onStart, onEnd, onShell }: { m: MainTest; busy: boolean; onStart: () => void; onEnd: (forget: boolean) => void; onShell?: () => void }) {
   const a = m.active;
   const repo = m.repo ? `${m.repo}: ` : "";
@@ -124,7 +124,7 @@ export function useMainTestActions(workspaceId: string, reload: () => void) {
 }
 
 /**
- * チャットのペインの見出しのターミナル（DEC-174）。押すと作業フォルダのシェルを右に開く（同じタブにあればそこへ移る）。
+ * チャットのペインの見出しのターミナル（DEC-20261212-shell-beside-chat）。押すと作業フォルダのシェルを右に開く（同じタブにあればそこへ移る）。
  * ▾ には新しいシェルと、作業フォルダ（worktree）なら「本線で試して開く」「本線のシェル」を出す。
  */
 export function TerminalButton({ ctx, runId, tests, actions, onOpen }: { ctx: PaneCtx; runId: string; tests: MainTest[]; actions: ReturnType<typeof useMainTestActions>; /** ▾ を開くとき（本線の状態を読み直す） */ onOpen?: () => void }) {

@@ -8,7 +8,7 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: vi.fn() }));
 const { notifyOnFail, toastError } = await import("./notify");
 const { IpcError, errorMessage } = await import("./ipc");
 
-describe("失敗を知らせる（DEC-191）", () => {
+describe("失敗を知らせる（DEC-20261212-toast-failed-actions）", () => {
   it("errorMessage は message がなくても空や undefined にしない", () => {
     expect(errorMessage(new IpcError({ code: "IO", message: "書けません", retryable: false }))).toBe("書けません");
     expect(errorMessage(new Error("x"))).toBe("x");

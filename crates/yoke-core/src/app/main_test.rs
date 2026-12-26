@@ -1,4 +1,4 @@
-//! 本線で試す（DEC-124）：作業フォルダ（git worktree）の今の状態を本線のクローンへ持ち込み、終わったら元のブランチへ戻す。
+//! 本線で試す（DEC-20261203-try-on-main-clone）：作業フォルダ（git worktree）の今の状態を本線のクローンへ持ち込み、終わったら元のブランチへ戻す。
 //!
 //! - 持ち込む状態は、作業コピーの未コミット・未追跡の変更まで含めたコミット（一時的な index で作る。作業コピーは変えない）。
 //! - 本線は `git checkout --detach <そのコミット>` にする（作業コピーで開いているブランチを本線で開けないため）。
@@ -171,7 +171,7 @@ impl Core {
         }))
     }
 
-    /// 作業場所のリポジトリごとの「本線で試す」状態（DEC-174。ターミナルのメニュー・チャットの帯に使う）。
+    /// 作業場所のリポジトリごとの「本線で試す」状態（DEC-20261212-shell-beside-chat。ターミナルのメニュー・チャットの帯に使う）。
     /// 本線が見つからないリポジトリ（bare・Gitでない）は除く。
     pub fn main_test_repos(&self, workspace_id: &str) -> Result<Value> {
         let keys: Vec<Option<String>> = match self.repo_keys(workspace_id)? {
@@ -189,7 +189,7 @@ impl Core {
         Ok(json!(out))
     }
 
-    /// 本線のクローンのフォルダ（シェルの対象 `main:<作業場所>|<リポジトリ>`。DEC-174）。
+    /// 本線のクローンのフォルダ（シェルの対象 `main:<作業場所>|<リポジトリ>`。DEC-20261212-shell-beside-chat）。
     pub(crate) fn main_clone_dir(&self, id: &str) -> Result<PathBuf> {
         let (ws, repo) = split_main_target(id);
         Ok(self.main_test_places(ws, repo)?.1)

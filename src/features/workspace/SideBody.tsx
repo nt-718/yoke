@@ -1,4 +1,4 @@
-// 右パネルの中身（DEC-221）：「変更」（一覧と Git の操作。DEC-142）と「ファイル」（作業フォルダのツリー）を切り替える。
+// 右パネルの中身（DEC-20261221-workspace-files-tab）：「変更」（一覧と Git の操作。DEC-20261205-right-panel-and-changes-pane）と「ファイル」（作業フォルダのツリー）を切り替える。
 // ファイルを押すと会話の右（ファイルのペイン）に開き、フォーカスは元のセッション・シェルのまま（右パネルを消さない）。
 import { useState, type ReactNode } from "react";
 import { call } from "../../shared/ipc";

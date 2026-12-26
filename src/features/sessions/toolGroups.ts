@@ -1,7 +1,7 @@
-// チャットのツールの札を見やすくする（DEC-203）。
+// チャットのツールの札を見やすくする（DEC-20261215-group-tool-calls）。
 // ・続けて呼んだツール（間の思考を含む）を1行にまとめる
 // ・Bash の札の見出しを、AI が添えた目的の1行（description）にする。ないときは先頭の `cd <作業フォルダ>;` を省く
-// ・Bash 以外は「何をしたか」の1文（action。Rust が入力から作る）を見出しにし、まとめた行には中の目的を出す（DEC-207）
+// ・Bash 以外は「何をしたか」の1文（action。Rust が入力から作る）を見出しにし、まとめた行には中の目的を出す（DEC-20261218-tool-card-headings）
 // 表示だけの判断で、会話ログの中身は変えない。
 
 interface ToolLike {
@@ -94,7 +94,7 @@ export function toolHeadline(t: Pick<ToolLike, "title" | "description" | "action
 }
 
 /**
- * まとめた行の見出し（DEC-207）：中の呼出の目的（Bash の description）を出た順に重ねずに並べる。
+ * まとめた行の見出し（DEC-20261218-tool-card-headings）：中の呼出の目的（Bash の description）を出た順に重ねずに並べる。
  * 目的がひとつもなければ最初の呼出の見出し。ツールがなければ null
  */
 export function groupHeadline(items: GroupableItem[]): string | null {
@@ -105,7 +105,7 @@ export function groupHeadline(items: GroupableItem[]): string | null {
   return toolHeadline(tools[0]);
 }
 
-/** まとめて閉じている項目の、画面に出ていない文（⌘F の検索。DEC-106） */
+/** まとめて閉じている項目の、画面に出ていない文（⌘F の検索。DEC-20261201-chat-terminal-search） */
 export function collapsedText(it: GroupableItem): string | null {
   if (it.kind === "thinking") return it.text;
   const t = it.tool;

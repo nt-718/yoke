@@ -1,4 +1,4 @@
-// スマホの画面の行き来（DEC-232）。画面は URL の # で持ち、「←」と端末の「戻る」が同じ所へ行くようにする。
+// スマホの画面の行き来（DEC-20261226-phone-fewer-taps）。画面は URL の # で持ち、「←」と端末の「戻る」が同じ所へ行くようにする。
 // 一覧から開いたものにはブラウザの履歴の1件ごとに印を付け、「←」では履歴を1つ戻す（一覧を履歴に積み増さない）。
 import { parseRoute, routeHash, type PhoneRoute } from "./model";
 
@@ -29,7 +29,7 @@ export function replaceRoute(r: PhoneRoute) {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
-/** 通知から会話を開く（DEC-233）。一覧からなら先へ進み、ほかの画面からなら置き換える。どちらも「←」で一覧に戻る */
+/** 通知から会話を開く（DEC-20261226-phone-alerts）。一覧からなら先へ進み、ほかの画面からなら置き換える。どちらも「←」で一覧に戻る */
 export function openRun(runId: string) {
   const next: PhoneRoute = { screen: "run", runId };
   if (parseRoute(location.hash).screen === "list") location.hash = routeHash(next);

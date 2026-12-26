@@ -6,7 +6,7 @@ import { UnifiedDiff } from "./ui";
 const render = (text: string, lineNumbers?: boolean) => renderToStaticMarkup(createElement(UnifiedDiff, { text, lineNumbers }));
 const text = "@@ -4,3 +4,3 @@\n same\n-old\n\\ No newline at end of file\n+new\n";
 
-describe("差分の行の番号（DEC-226）", () => {
+describe("差分の行の番号（DEC-20261223-diff-line-comments）", () => {
   it("指定しなければ属性を付けない", () => {
     expect(render(text)).not.toContain("data-l0");
   });

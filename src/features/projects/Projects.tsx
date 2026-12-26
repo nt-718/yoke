@@ -97,7 +97,7 @@ export function ProjectDetail({ id }: { id: string }) {
   const selectProject = useUi((s) => s.selectProject);
   // ファイルを開いて戻ったときに、同じタブへ戻る
   const [tab, setTab] = useViewState<"tasks" | "issues" | "files" | "editor" | "worktrees" | "units" | "context" | "settings">(`project.${id}.tab`, "tasks");
-  // アーカイブしたタスクも出す（DEC-58）
+  // アーカイブしたタスクも出す（DEC-20261127-archive-instead-of-status）
   const [showArchived, setShowArchived] = useState(false);
   const [creatingUnit, setCreatingUnit] = useState(false);
   // タブを押してエディタを開こうとしているプロジェクト
@@ -112,7 +112,7 @@ export function ProjectDetail({ id }: { id: string }) {
   const repos: any[] = proj.repos ?? [];
   const multi = repos.length >= 2;
   const hasFolder = !!(proj.displayPath || proj.gitRoot);
-  // 既定の作業フォルダ（DEC-125）。あれば外部アプリ・変更はそこを対象にする
+  // 既定の作業フォルダ（DEC-20261203-read-only-main-clone）。あれば外部アプリ・変更はそこを対象にする
   const home: any = proj.homeUnit ?? null;
   const openTarget = home ? `unit:${home.id}` : `project:${id}`;
   const newTask = () => {
@@ -122,7 +122,7 @@ export function ProjectDetail({ id }: { id: string }) {
   return (
     <div className={`content ${tab === "editor" ? "content-editor" : ""}`}>
       <PageHead>
-        {/* 名前はタブ（分割時はペインの見出し）に出ているので、見出しは読み上げ用だけにする（DEC-131） */}
+        {/* 名前はタブ（分割時はペインの見出し）に出ているので、見出しは読み上げ用だけにする（DEC-20261204-single-header-row） */}
         <h1 className="sr-only">{proj.displayName}</h1>
         <div className="page-meta">
           {home && (
@@ -188,10 +188,10 @@ export function ProjectDetail({ id }: { id: string }) {
           { id: "issues", label: tr("課題", "Issues") },
           { id: "files", label: tr("ファイル", "Files") },
           { id: "editor", label: editorLive ? <span title={tr("エディタが動いています", "The editor is running")}>{tr("エディタ ●", "Editor ●")}</span> : tr("エディタ", "Editor") },
-          // 作業フォルダは「新しい作業」の方式に一本化（DEC-78）。以前の方式のものが残っていれば別のタブで見せる
+          // 作業フォルダは「新しい作業」の方式に一本化（DEC-20261128-prune-weak-features）。以前の方式のものが残っていれば別のタブで見せる
           ...(repos.length > 0 ? [{ id: "units" as const, label: tr("作業フォルダ", "Working folders") }] : []),
           ...(proj.worktreeCount > 0 ? [{ id: "worktrees" as const, label: tr("旧作業フォルダ", "Old working folders") }] : []),
-          // 指示ファイルの大きさと見直し（DEC-150）
+          // 指示ファイルの大きさと見直し（DEC-20261205-instruction-file-diagnosis）
           { id: "context", label: tr("文脈", "Context") },
           { id: "settings", label: tr("設定", "Settings") },
         ]}
@@ -357,7 +357,7 @@ function ProjectSettings({ proj, onSaved }: { proj: any; onSaved: () => void }) 
   );
 }
 
-/** アーカイブしたプロジェクトを戻す（DEC-199） */
+/** アーカイブしたプロジェクトを戻す（DEC-20261213-archive-projects） */
 function RestoreProject({ id, size, onRestored }: { id: string; size?: "sm"; onRestored: () => void }) {
   const toast = useUi((s) => s.toast);
   const [busy, setBusy] = useState(false);

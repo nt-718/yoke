@@ -1,4 +1,4 @@
-// タブの別ウィンドウ（DEC-210）。タブを別のウィンドウに出し、閉じたらメインへ戻す。
+// タブの別ウィンドウ（DEC-20261218-tab-windows）。タブを別のウィンドウに出し、閉じたらメインへ戻す。
 // 状態の持ち主はメインの画面（保存もメイン）。別ウィンドウは中身が変わるたびに tab_window_sync で送る。
 // 端末の購読は run ごとに1か所なので、移す側は購読を外さずに端末を捨て、受け取る側が付け直す（直近の出力を再送）。
 import { listen } from "@tauri-apps/api/event";
@@ -68,7 +68,7 @@ export function startMainWindow(): () => void {
   setWindowFocuser((runId) => {
     const w = L.windowOfRun(useWorkspace.getState().ws, runId);
     if (!w) return false;
-    // 開いていれば前に出し、その中で run へ移る。ブックマークから来たなら発言へ飛ぶ（DEC-209）
+    // 開いていれば前に出し、その中で run へ移る。ブックマークから来たなら発言へ飛ぶ（DEC-20261218-chat-bookmarks）
     const j = useBookmarkJump.getState().jump;
     const itemId = j && j.runId === runId ? j.itemId : null;
     if (j && itemId) useBookmarkJump.getState().done(j.seq);

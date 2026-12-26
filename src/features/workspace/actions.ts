@@ -62,12 +62,12 @@ export function runWsCommand(cmd: WsCommand) {
       break;
     case "move-tab-left":
     case "move-tab-right":
-      // タブの並べ替え（ドラッグと同じ。DEC-163）
+      // タブの並べ替え（ドラッグと同じ。DEC-20261206-keyboard-only-operation）
       wsApply((ws) => L.moveTab(ws, ws.active ?? "", ws.tabs.findIndex((t) => t.id === ws.active) + (cmd === "move-tab-right" ? 1 : -1)));
       break;
     case "next-page-tab":
     case "prev-page-tab": {
-      // ページの中のタブ（ライブラリ・設定など。DEC-163）。ダイアログ → フォーカスのあるタブの並び → フォーカス中のペイン
+      // ページの中のタブ（ライブラリ・設定など。DEC-20261206-keyboard-only-operation）。ダイアログ → フォーカスのあるタブの並び → フォーカス中のペイン
       const delta = cmd === "next-page-tab" ? 1 : -1;
       const modals = document.querySelectorAll<HTMLElement>('.modal, [role="dialog"]');
       const active = document.activeElement?.closest('.tabs[role="tablist"]')?.parentElement ?? null;
@@ -84,7 +84,7 @@ export function runWsCommand(cmd: WsCommand) {
       void jumpToNextAttention();
       break;
     case "find":
-      // チャット・端末の検索（DEC-106）。ほかの画面では、その画面の検索欄へ
+      // チャット・端末の検索（DEC-20261201-chat-terminal-search）。ほかの画面では、その画面の検索欄へ
       if (document.querySelector(".modal")) break;
       if (!openFind(L.focusedPane(useWorkspace.getState().ws)?.id ?? null)) focusScreenSearch();
       break;
@@ -92,7 +92,7 @@ export function runWsCommand(cmd: WsCommand) {
       void closeEndedPanes();
       break;
     case "reopen-closed":
-      // 最後に閉じたタブ・ペイン（DEC-224）。シェル・エディタは閉じたときに終了しているので戻さない
+      // 最後に閉じたタブ・ペイン（DEC-20261223-reopen-closed-tabs）。シェル・エディタは閉じたときに終了しているので戻さない
       if (!reopenClosed()) ui.toast("info", tr("開き直せるタブはありません（シェルとエディタは、閉じると終了するため戻せません）", "No closed tab to reopen (shells and editors exit when closed, so they can't be restored)"));
       break;
     case "close": {
@@ -101,7 +101,7 @@ export function runWsCommand(cmd: WsCommand) {
       const t = L.activeTab(ws);
       if (t && !modalOpen()) void requestClosePanes(t.id, [t.focus]);
       else if (!modalOpen()) {
-        // 別ウィンドウ（DEC-210）は閉じる（タブがあればメインへ戻る）。メインは隠す
+        // 別ウィンドウ（DEC-20261218-tab-windows）は閉じる（タブがあればメインへ戻る）。メインは隠す
         const win = currentWindowId();
         call(win ? "tab_window_close" : "window_hide", win ? { id: win } : undefined).catch(() => {});
       }
@@ -116,7 +116,7 @@ export function runWsCommand(cmd: WsCommand) {
     }
     case "shell":
     case "editor": {
-      // フォーカス中のペインの作業フォルダでシェル・エディタを右に開く。シェルは同じタブにあればそこへ移る（DEC-174）
+      // フォーカス中のペインの作業フォルダでシェル・エディタを右に開く。シェルは同じタブにあればそこへ移る（DEC-20261212-shell-beside-chat）
       const target = paneTarget(L.focusedPane(useWorkspace.getState().ws));
       if (target) void (cmd === "shell" ? openShellBeside(target) : openEditorFor(target, "row"));
       else {
@@ -177,7 +177,7 @@ export async function closeEndedPanes() {
     const live = new Set(rows.filter((r) => ["starting", "running", "stopping"].includes(r.processState)).map((r) => r.runId));
     const liveShells = new Set(shells.filter((s) => s.live).map((s) => s.id));
     const ended = (p: L.PaneNode) => (!!p.runId && ids.includes(p.runId) && !live.has(p.runId)) || (!!p.shell && shellIds.includes(p.shell.id) && !liveShells.has(p.shell.id));
-    // タブごとに閉じる（⇧⌘T でタブ単位に開き直せるように。DEC-224）
+    // タブごとに閉じる（⇧⌘T でタブ単位に開き直せるように。DEC-20261223-reopen-closed-tabs）
     for (const t of useWorkspace.getState().ws.tabs) {
       const gone = L.panesOf(t.root).filter(ended).map((p) => p.id);
       if (gone.length) closePanes(t.id, gone);
@@ -188,20 +188,20 @@ export async function closeEndedPanes() {
 }
 
 /**
- * 右パネルで選んだ変更ファイルを、セッションの右の「変更」ペインで見せる（DEC-142）。
+ * 右パネルで選んだ変更ファイルを、セッションの右の「変更」ペインで見せる（DEC-20261205-right-panel-and-changes-pane）。
  * 会話と同じタブの「変更」ペインを優先して使う。別タブにしかなければそこへ移る。
  */
 export function showChangeBeside(runId: string, c: { target: string; label: string; projectId: string; projectName: string }, selection: L.ChangeSelection) {
   wsApply((ws) => L.openChangeBeside(ws, runId, { type: "changes", ...c }, selection));
 }
 
-/** 起動したセッションと差分を並べて見せる（DEC-93） */
+/** 起動したセッションと差分を並べて見せる（DEC-20261129-prepare-diff-review） */
 export function showRunWithChanges(runId: string, c: { target: string; label: string; projectId: string; projectName: string }) {
   wsApply((ws) => L.openBeside(ws, runId, { type: "changes", ...c }));
 }
 
 /**
- * アーカイブしたタスクの表示を片付ける（DEC-93）。閉じるのは、終了したセッション・その差分やファイル・タスク詳細だけ。
+ * アーカイブしたタスクの表示を片付ける（DEC-20261129-prepare-diff-review）。閉じるのは、終了したセッション・その差分やファイル・タスク詳細だけ。
  * 稼働中のセッション、シェル・エディタ、未保存のタスクは残す。閉じた数を返す。
  */
 export async function closeTaskPanes(taskId: string, removedUnitId: string | null): Promise<number> {
@@ -224,7 +224,7 @@ export function paneTarget(fp: L.PaneNode | null | undefined): string | null {
   return null;
 }
 
-/** 作業フォルダでユーザーのエディタ（nvim/vim）を開き、ワークスペースに置く（DEC-51）。path は作業フォルダからの相対パス。 */
+/** 作業フォルダでユーザーのエディタ（nvim/vim）を開き、ワークスペースに置く（DEC-20261127-editor-pane）。path は作業フォルダからの相対パス。 */
 export async function openEditorFor(target: string, where: L.OpenWhere = "row", into?: { tabId: string; paneId: string }, path?: string, line?: number) {
   try {
     await openEditorPane(target, where, into, path, line);
@@ -261,7 +261,7 @@ export async function openFileInEditorPane(target: string, path: string, line?: 
   const loc = L.locateShell(useWorkspace.getState().ws, r.shellId);
   if (loc) wsApply((ws) => L.focusPane(ws, loc.tabId, loc.paneId));
   else {
-    // プロジェクトの「エディタ」タブで開いているもの（DEC-92）：ワークスペースのペインへ移す
+    // プロジェクトの「エディタ」タブで開いているもの（DEC-20261129-project-page-editor）：ワークスペースのペインへ移す
     const [s] = await call<any[]>("shell_list", { ids: [r.shellId] });
     if (!s) return r.shellId;
     wsApply((ws) => L.openShell(ws, { id: s.id, target: s.target, label: s.label, tool: "editor" }, where));
@@ -269,7 +269,7 @@ export async function openFileInEditorPane(target: string, path: string, line?: 
   return r.shellId;
 }
 
-/** プロジェクトの「エディタ」タブを見せる（DEC-92）。target はその場所（基準フォルダ・リポジトリ） */
+/** プロジェクトの「エディタ」タブを見せる（DEC-20261129-project-page-editor）。target はその場所（基準フォルダ・リポジトリ） */
 export function showProjectEditor(projectId: string, target: string) {
   const d = useDrafts.getState();
   d.setView(`project.${projectId}.editor.target`, target);
@@ -333,7 +333,7 @@ export async function requestCloseShell(id: string) {
   });
 }
 
-/** 作業フォルダのファイルを読みやすく表示する（DEC-82）。newTab なら必ず新しいタブ、paneId を渡すとそのペインで開く。 */
+/** 作業フォルダのファイルを読みやすく表示する（DEC-20261129-file-viewers）。newTab なら必ず新しいタブ、paneId を渡すとそのペインで開く。 */
 export function openFileView(target: string, path: string, into?: { paneId?: string; back?: string[]; newTab?: boolean }) {
   const back = into?.back?.slice(-L.MAX_FILE_BACK) ?? [];
   const view: Extract<L.ViewRef, { type: "file" }> = { type: "file", target, path, label: baseName(path), projectId: "", projectName: "", ...(back.length ? { back } : {}) };
@@ -350,7 +350,7 @@ export async function openShellFor(target: string, where: L.OpenWhere = "auto", 
 }
 
 /**
- * 作業フォルダのシェルを右に開く（DEC-174：チャットの横でテストなどを動かす）。
+ * 作業フォルダのシェルを右に開く（DEC-20261212-shell-beside-chat：チャットの横でテストなどを動かす）。
  * 開いているタブに同じフォルダで動いているシェルがあれば、新しく開かずそこへ移る。fresh なら必ず新しく開く。
  */
 export async function openShellBeside(target: string, opts: { fresh?: boolean } = {}): Promise<void> {

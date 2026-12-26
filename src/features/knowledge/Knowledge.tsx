@@ -10,7 +10,7 @@ import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, 
 import { ADAPTER, DEPLOY_STATE, KNOWLEDGE_KIND, SCOPE, VERIFICATION, fmtRelative, fmtTime, shortHash } from "../../shared/format";
 import { tr } from "../../shared/i18n";
 
-/** ルールとメモリは別のタブ（DEC-79）。ネイティブ自動メモリはメモリに含める */
+/** ルールとメモリは別のタブ（DEC-20261129-ai-entry-and-library）。ネイティブ自動メモリはメモリに含める */
 export type KnowledgeGroup = "rule" | "memory";
 export function groupOf(kind: string): KnowledgeGroup {
   return kind === "rule" ? "rule" : "memory";
@@ -143,7 +143,7 @@ export function Knowledge({ group, head }: { group: KnowledgeGroup; head: ReactN
   );
 }
 
-// autoApply・delivery・useWhen：常に渡す・渡し方・使う場面（DEC-149）
+// autoApply・delivery・useWhen：常に渡す・渡し方・使う場面（DEC-20261205-layered-knowledge）
 type KForm = { title: string; body: string; kind: string; scopeKind: string; scopeId: string | null; tags: string; verificationStatus: string; sourceReference: string; autoApply: boolean; delivery: string; useWhen: string };
 
 function formOf(d: any): KForm {
@@ -154,7 +154,7 @@ function newForm(projects: any[], kind: KnowledgeGroup): KForm {
   return { title: "", body: "", kind, scopeKind: "project", scopeId: projects[0]?.id ?? null, tags: "", verificationStatus: "draft", sourceReference: "", autoApply: false, delivery: "always", useWhen: "" };
 }
 
-/** 「常に渡す」の範囲の説明（DEC-149） */
+/** 「常に渡す」の範囲の説明（DEC-20261205-layered-knowledge） */
 function alwaysHint(scopeKind: string): string {
   if (scopeKind === "personal") return tr("yoke から起動するすべてのセッションに渡します（エージェントで選ばなくても）", "Passed to every session launched from yoke (even if no agent selects it)");
   if (scopeKind === "task") return tr("このタスクのセッションに渡します", "Passed to this task's sessions");

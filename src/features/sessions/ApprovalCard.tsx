@@ -1,4 +1,4 @@
-// 承認・質問への回答（DEC-101）・計画の承認（DEC-121）：入力欄の上に出し、端末に切り替えずに答える。
+// 承認・質問への回答（DEC-20261130-chat-approvals-questions）・計画の承認（DEC-20261202-plan-approval-in-chat）：入力欄の上に出し、端末に切り替えずに答える。
 // 中身はCLI・モデル由来の信頼しない文字列なので、文字としてだけ表示し、省略しない（長いものはカードの中でスクロール）。
 // 端末の承認画面も同時に出ていて、先に答えた方が使われる。
 import { useEffect, useRef, useState } from "react";
@@ -15,7 +15,7 @@ import { buildCommentMessage } from "../comments/model";
 /** 出た直後の押し間違いを防ぐ（前の確認を押した続きのクリックが、次の確認に当たらないように） */
 const GUARD_MS = 600;
 
-export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p: PendingApproval; more: number; /** 端末表示へ切り替える。スマホの画面には端末がないので渡さない（DEC-230） */ onTerminal?: () => void }) {
+export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p: PendingApproval; more: number; /** 端末表示へ切り替える。スマホの画面には端末がないので渡さない（DEC-20261224-phone-remote） */ onTerminal?: () => void }) {
   const toast = useUi((s) => s.toast);
   const v = p.preview;
   const [ready, setReady] = useState(false);
@@ -30,7 +30,7 @@ export function ApprovalCard({ runId, p, more, onTerminal }: { runId: string; p:
     const t = setTimeout(() => setReady(true), GUARD_MS);
     return () => clearTimeout(t);
   }, []);
-  // 計画へのコメント（DEC-129）：「直してもらう」で、伝える文の前にまとめる
+  // 計画へのコメント（DEC-20261204-markdown-comments）：「直してもらう」で、伝える文の前にまとめる
   const box = planBox(runId, p.id);
   const answer = async (a: Record<string, unknown>) => {
     if (sent) return;

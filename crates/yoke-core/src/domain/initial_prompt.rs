@@ -1,4 +1,4 @@
-//! 起動時の最初のメッセージ（DEC-41）。タスクの依頼文を、CLIの位置引数（`--` の後）として渡す。
+//! 起動時の最初のメッセージ（DEC-20261126-request-as-first-message）。タスクの依頼文を、CLIの位置引数（`--` の後）として渡す。
 //! PTYへのキー入力ではないため、CLIの起動画面・信頼確認と競合しない（受け取るタイミングはCLIが決める）。
 //! 送るかどうかの判定だけを行い、DB・プロセスには触れない。
 
@@ -97,10 +97,10 @@ pub fn looks_like_subcommand(s: &str) -> bool {
         && cs.all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | ':'))
 }
 
-/// 圧縮の後に戻す依頼の上限（文字数。DEC-147）
+/// 圧縮の後に戻す依頼の上限（文字数。DEC-20261205-reinject-first-request）
 pub const RECALL_MAX: usize = 4_000;
 
-/// 圧縮の後に会話へ戻す文（DEC-147）。依頼が空なら None。長い依頼は先頭だけ
+/// 圧縮の後に会話へ戻す文（DEC-20261205-reinject-first-request）。依頼が空なら None。長い依頼は先頭だけ
 pub fn recall_text(task_title: &str, request: &str) -> Option<String> {
     let body = clean_text(request);
     let body = body.trim();

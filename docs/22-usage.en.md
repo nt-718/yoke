@@ -196,7 +196,7 @@ npm run check       # type check, text check, frontend and Rust tests (with fixt
 npm run lint:rust   # rustfmt and clippy (-D warnings)
 ```
 
-To work in a separate worktree, run `npm run worktree:new -- <name>`. It creates `../yoke-<name>` on a new branch from main, shares node_modules, and reuses main's built `target/debug` through an APFS clone (first build about 6 min → under 1 min). Use `--from <worktree>` to copy from another one. `.cargo/config.toml` sets cargo's `MACOSX_DEPLOYMENT_TARGET` to match tauri; change it together with `minimumSystemVersion` in `src-tauri/tauri.conf.json` ([DEC-187](adr/DEC-187.md)).
+To work in a separate worktree, run `npm run worktree:new -- <name>`. It creates `../yoke-<name>` on a new branch from main, shares node_modules, and reuses main's built `target/debug` through an APFS clone (first build about 6 min → under 1 min). Use `--from <worktree>` to copy from another one. `.cargo/config.toml` sets cargo's `MACOSX_DEPLOYMENT_TARGET` to match tauri; change it together with `minimumSystemVersion` in `src-tauri/tauri.conf.json` ([DEC-20261212-reuse-build-cache](adr/DEC-20261212-reuse-build-cache.md)).
 
 User-visible text is written in both languages side by side, and `npm run check:i18n` fails if English is missing. See [docs/19-english-plan.md](19-english-plan.md) (Japanese).
 
@@ -236,7 +236,7 @@ docs/ contracts/ database/ examples/ design/ tools/   Documentation, contracts, 
 
 The specifications, decision records, and code comments in this repository are in Japanese.
 
-- Implementation status: [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md)
+- Verification results (Japanese): [11-acceptance-results.md](11-acceptance-results.md)
 - Decision records (ADR): [docs/adr/](adr/TEMPLATE.md) (list and unverified items: [docs/13-decisions-and-open-questions.md](13-decisions-and-open-questions.md))
 - Specifications: [docs/INDEX.md](INDEX.md)
 - Technical diagrams (Japanese): [architecture and data flows](03-architecture.md), [ER diagrams and observation flow](04-data-and-events.md)

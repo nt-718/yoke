@@ -13,16 +13,16 @@ export interface ShellRef {
   id: string;
   target: string;
   label: string;
-  /** "editor"：ユーザーのnvim/vim（DEC-51）。省略はシェル */
+  /** "editor"：ユーザーのnvim/vim（DEC-20261127-editor-pane）。省略はシェル */
   tool?: "editor";
 }
 /** 端末以外の画面。対象はペインごとに固定し、左ナビの選択には追従しない。 */
 export type ViewRef =
   | { type: "task"; taskId: string; label: string; projectId: string; projectName: string }
   | { type: "changes"; target: string; label: string; projectId: string; projectName: string; selection?: ChangeSelection | null }
-  /** ファイル表示（DEC-82）。path は作業フォルダからの相対。back は文書のリンクをたどる前のファイル */
+  /** ファイル表示（DEC-20261129-file-viewers）。path は作業フォルダからの相対。back は文書のリンクをたどる前のファイル */
   | { type: "file"; target: string; path: string; label: string; projectId: string; projectName: string; back?: string[] }
-  /** ページ（DEC-127）。ワークスペース以外の画面をペインで表示する。id はプロジェクト・タスクの画面のもの */
+  /** ページ（DEC-20261203-pages-in-tabs）。ワークスペース以外の画面をペインで表示する。id はプロジェクト・タスクの画面のもの */
   | { type: "page"; screen: PageScreen; id?: string; label: string; projectId: string; projectName: string };
 /** ペインで開けるページ（ワークスペースの画面そのものは入れない） */
 export const PAGE_SCREENS = ["dashboard", "projects", "project", "task", "usage", "knowledge", "skills", "tools", "playbooks", "profiles", "automations", "settings"] as const;
@@ -85,7 +85,7 @@ export interface Tab {
   zoom: string | null;
 }
 /**
- * ワークスペースの表示（全体の設定。DEC-60）。
+ * ワークスペースの表示（全体の設定。DEC-20261127-workspace-overview-layouts）。
  * tab：アクティブなタブだけを表示（従来） / auto・row・col：開いているタブを同時に並べる一覧表示
  * （auto＝ペイン領域の縦横比に合わせて横・縦・格子、row＝横一列、col＝縦一列）。
  * 一覧表示でも、各タブの中の分割はそのまま。タブは結合しない（tabに戻せば元どおり）。
@@ -100,12 +100,12 @@ export interface Workspace {
   active: string | null;
   /** 省略は tab（保存形式の互換のため任意） */
   arrange?: Arrange;
-  /** 一覧表示の列・行の大きさ（割合）。並びの数が変わったら均等に戻す（DEC-206） */
+  /** 一覧表示の列・行の大きさ（割合）。並びの数が変わったら均等に戻す（DEC-20261218-resize-overview-tabs） */
   overview?: OverviewSizes;
-  /** 別ウィンドウに出したタブ（DEC-210）。ウィンドウを閉じるとメインのタブへ戻る。アプリを開き直したら同じ位置に出し直す */
+  /** 別ウィンドウに出したタブ（DEC-20261218-tab-windows）。ウィンドウを閉じるとメインのタブへ戻る。アプリを開き直したら同じ位置に出し直す */
   windows?: TabWindow[];
 }
-/** 別ウィンドウ（DEC-210）。中のタブ・選んでいるタブ・ウィンドウの位置と大きさ（論理座標） */
+/** 別ウィンドウ（DEC-20261218-tab-windows）。中のタブ・選んでいるタブ・ウィンドウの位置と大きさ（論理座標） */
 export interface TabWindow {
   id: string;
   tabs: Tab[];
@@ -181,7 +181,7 @@ export function visibleTabs(ws: Workspace): Tab[] {
   return ws.tabs.slice(from, from + MAX_OVERVIEW_TABS);
 }
 
-/** 一覧表示の列・行の大きさ（合計1の割合）。保存した数と並びの数が違えば均等にする（DEC-206） */
+/** 一覧表示の列・行の大きさ（合計1の割合）。保存した数と並びの数が違えば均等にする（DEC-20261218-resize-overview-tabs） */
 export function overviewSizes(ws: Workspace, cols: number, rows: number): OverviewSizes {
   return { cols: normSizes(ws.overview?.cols ?? [], cols), rows: normSizes(ws.overview?.rows ?? [], rows) };
 }
@@ -271,7 +271,7 @@ export function openFile(ws: Workspace, view: Extract<ViewRef, { type: "file" }>
 }
 
 /**
- * 右パネルから開いたあと、元のペインへフォーカスを戻す（DEC-221）。右パネルはフォーカス中のセッション・シェルのものなので、
+ * 右パネルから開いたあと、元のペインへフォーカスを戻す（DEC-20261221-workspace-files-tab）。右パネルはフォーカス中のセッション・シェルのものなので、
  * 開いたファイルへ移ると右パネルが消える。開いた先が別のタブ（そのファイルを表示中）なら、そちらを見せたままにする。
  */
 export function refocusAfterOpen(ws: Workspace, from: { tabId: string; paneId: string }): Workspace {
@@ -289,8 +289,8 @@ export function setPaneView(ws: Workspace, tabId: string, paneId: string, view: 
 }
 
 /**
- * ページを開く（DEC-128：全画面をタブで扱う）。where が auto のとき：
- * 同じページが開いていればそこへ移る → into（ページのペインの中で押した操作）→ 空だけのタブにいれば、ほかのタブのページのペイン（DEC-130）→
+ * ページを開く（DEC-20261203-everything-in-tabs：全画面をタブで扱う）。where が auto のとき：
+ * 同じページが開いていればそこへ移る → into（ページのペインの中で押した操作）→ 空だけのタブにいれば、ほかのタブのページのペイン（DEC-20261204-keep-empty-tabs）→
  * フォーカス中のペインがページか空ならそこ →
  * 表示中のタブにページのペインがあればそこ → 新しいタブ。エージェント・シェルのペインはページで置き換えない。
  */
@@ -304,7 +304,7 @@ export function placePage(ws: Workspace, view: ViewRef, where: OpenWhere = "auto
   if (into && findPane(ws, into.paneId)) return setPaneView(ws, into.tabId, into.paneId, view);
   const t = activeTab(ws);
   const fp = focusedPane(ws);
-  // 空だけのタブ（「ワークスペース」の行き先）はページで埋めずに残す。埋めると、次に「ワークスペース」へ移るたびにタブが増える（DEC-130）
+  // 空だけのタブ（「ワークスペース」の行き先）はページで埋めずに残す。埋めると、次に「ワークスペース」へ移るたびにタブが増える（DEC-20261204-keep-empty-tabs）
   if (t && t.root.kind === "pane" && isEmptyPane(t.root)) {
     const i = ws.tabs.indexOf(t);
     // 左隣から探す（空のタブは元いたタブの右にできる）
@@ -332,7 +332,7 @@ export function routeOf(ws: Workspace): { screen: PageScreen | "workspace"; id?:
   return { screen: "workspace" };
 }
 
-/** 「ワークスペース」へ（左メニュー・稼働数）：セッション・シェルのあるタブへ移る。なければ空のタブ。タブが1つもなければ、そのまま（ペンギンの遊び場。DEC-228） */
+/** 「ワークスペース」へ（左メニュー・稼働数）：セッション・シェルのあるタブへ移る。なければ空のタブ。タブが1つもなければ、そのまま（ペンギンの遊び場。DEC-20261224-penguin-playground） */
 export function focusSessions(ws: Workspace): Workspace {
   if (ws.tabs.length === 0) return ws;
   const cur = activeTab(ws);
@@ -373,7 +373,7 @@ export function allShellIds(ws: Workspace): string[] {
   return out;
 }
 
-/** 開いているタブのシェル（エディタは除く）。フォーカス中のペインの次から順に並べる（⌥⌘T で移る先を探す。DEC-174） */
+/** 開いているタブのシェル（エディタは除く）。フォーカス中のペインの次から順に並べる（⌥⌘T で移る先を探す。DEC-20261212-shell-beside-chat） */
 export function tabShellIds(ws: Workspace): string[] {
   const t = activeTab(ws);
   if (!t) return [];
@@ -410,7 +410,7 @@ export function allRunIds(ws: Workspace): string[] {
   return out;
 }
 
-// ---- 別ウィンドウ（DEC-210） ----
+// ---- 別ウィンドウ（DEC-20261218-tab-windows） ----
 
 export const MAX_TAB_WINDOWS = 8;
 
@@ -635,7 +635,7 @@ export function closePane(ws: Workspace, tabId: string, paneId: string): Workspa
   return updateTab(ws, tabId, (t) => ({ ...t, root, focus, zoom }));
 }
 
-// ---- 閉じたタブ・ペインを開き直す（DEC-224） ----
+// ---- 閉じたタブ・ペインを開き直す（DEC-20261223-reopen-closed-tabs） ----
 
 /** 閉じたタブ・ペインの控え。閉じる前のタブの形をそのまま持つ */
 export interface ClosedPanes {
@@ -711,7 +711,7 @@ export function focusPane(ws: Workspace, tabId: string, paneId: string): Workspa
   return { ...updateTab(ws, tabId, (t) => ({ ...t, focus: paneId, zoom })), active: tabId };
 }
 
-/** 表示中のrunを別のrunに差し替える（再開したとき。DEC-107）。選んでいるタブ・ペインは変えない。差し替え先が既に表示中なら何もしない */
+/** 表示中のrunを別のrunに差し替える（再開したとき。DEC-20261201-resume-interrupted-sessions）。選んでいるタブ・ペインは変えない。差し替え先が既に表示中なら何もしない */
 export function replaceRuns(ws: Workspace, to: Record<string, string>): Workspace {
   let next = ws;
   for (const [from, run] of Object.entries(to)) {
@@ -771,14 +771,14 @@ export function openShell(ws: Workspace, shell: ShellRef, where: OpenWhere = "au
   return { ...updateTab(ws, t.id, (x) => ({ ...x, root, focus: n.id, zoom: null })), active: t.id };
 }
 
-/** 会話を開く場所に使えるペイン：ページ、またはタスクの表示（DEC-153・DEC-154） */
+/** 会話を開く場所に使えるペイン：ページ、またはタスクの表示（DEC-20261205-reopen-in-origin-pane・DEC-20261205-resume-in-previous-view） */
 export function isSessionSource(p: PaneNode | null | undefined): boolean {
   return p?.view?.type === "page" || p?.view?.type === "task";
 }
 
 /**
  * ページ内の操作はそのペインに開く。すでに表示中の会話は移動だけにし、明示したタブ・分割は優先する。
- * continues：再開した会話の前のrun（新しい順）。表示中ならそのペインで続ける（同じ会話を2つ並べない。DEC-154）
+ * continues：再開した会話の前のrun（新しい順）。表示中ならそのペインで続ける（同じ会話を2つ並べない。DEC-20261205-resume-in-previous-view）
  */
 export function openRun(ws: Workspace, runId: string, where: OpenWhere = "auto", into?: { tabId: string; paneId: string } | null, continues: string[] = []): Workspace {
   const loc = locateRun(ws, runId);
@@ -831,14 +831,14 @@ export function moveTab(ws: Workspace, tabId: string, toIndex: number): Workspac
   return { ...ws, tabs };
 }
 
-/** タブをすき間へ動かす。gap は gap 番目のタブの前（tabs.length は末尾）。DEC-132 */
+/** タブをすき間へ動かす。gap は gap 番目のタブの前（tabs.length は末尾）。DEC-20261204-drag-pages-to-tabs */
 export function moveTabToGap(ws: Workspace, tabId: string, gap: number): Workspace {
   const from = ws.tabs.findIndex((t) => t.id === tabId);
   if (from < 0) return ws;
   return moveTab(ws, tabId, gap > from ? gap - 1 : gap);
 }
 
-/** 新しいタブで開き、そのタブをすき間へ置く（タブバーのすき間へのドロップ。DEC-132） */
+/** 新しいタブで開き、そのタブをすき間へ置く（タブバーのすき間へのドロップ。DEC-20261204-drag-pages-to-tabs） */
 export function openViewAtGap(ws: Workspace, view: ViewRef, gap: number): Workspace {
   const next = openView(ws, view, "tab");
   const added = next.tabs.find((t) => t.id === next.active);
@@ -849,7 +849,7 @@ export function openViewAtGap(ws: Workspace, view: ViewRef, gap: number): Worksp
 }
 
 /**
- * タブに足す（タブの上へのドロップ。DEC-132）。同じものがそのタブにあればそこへ移る →
+ * タブに足す（タブの上へのドロップ。DEC-20261204-drag-pages-to-tabs）。同じものがそのタブにあればそこへ移る →
  * 空のペイン（フォーカス中を先に）に入れる → タブの右端に分割。ペインが上限なら、そのタブのすぐ右に新しいタブで開く。
  */
 export function addViewToTab(ws: Workspace, view: ViewRef, tabId: string): Workspace {
@@ -976,7 +976,7 @@ export function removePanes(ws: Workspace, shouldRemove: (p: PaneNode) => boolea
 }
 
 /**
- * 会話と差分を並べる（DEC-93）。同じ対象の差分を表示中ならそのペインを使い、その隣に会話を開く。
+ * 会話と差分を並べる（DEC-20261129-prepare-diff-review）。同じ対象の差分を表示中ならそのペインを使い、その隣に会話を開く。
  * 会話を表示中なら、その隣に差分を開く。どちらもなければ新しいタブに並べる。受け先は会話。
  */
 export function openBeside(ws: Workspace, runId: string, view: Extract<ViewRef, { type: "changes" }>): Workspace {
@@ -1012,7 +1012,7 @@ export function openChangeBeside(ws: Workspace, runId: string, view: Extract<Vie
   return focusPane(updateTab(next, diff.tabId, (t) => t.zoom ? { ...t, zoom: null } : t), beside.tabId, beside.paneId);
 }
 
-/** タスクを片付けたときに閉じるペインか（DEC-93）。runIds は終了したrunだけを渡す。シェル・エディタは閉じない */
+/** タスクを片付けたときに閉じるペインか（DEC-20261129-prepare-diff-review）。runIds は終了したrunだけを渡す。シェル・エディタは閉じない */
 export function paneOfTask(p: PaneNode, t: { taskId: string; runIds: string[]; unitId?: string | null }): boolean {
   if (p.shell) return false;
   if (p.runId) return t.runIds.includes(p.runId);
@@ -1126,7 +1126,7 @@ export function deserialize(v: unknown): Workspace {
   const arrange = (v as any).arrange;
   // 旧形式の "manual"（タブ内の並べ替え）はタブ表示として読む
   ws.arrange = ARRANGES.includes(arrange) ? arrange : "tab";
-  // 別ウィンドウ（DEC-210）。メインと同じ run・ペインは二重に持たない（先に読んだメインが優先）
+  // 別ウィンドウ（DEC-20261218-tab-windows）。メインと同じ run・ペインは二重に持たない（先に読んだメインが優先）
   const wins = Array.isArray((v as any).windows) ? (v as any).windows.slice(0, MAX_TAB_WINDOWS) : [];
   const seenWins = new Set<string>();
   for (const w of wins) {

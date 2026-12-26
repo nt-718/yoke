@@ -45,9 +45,9 @@ When changing activity, approval, tool-completion or notification decisions, run
 
 ## Keep documentation current
 
-The HTML documentation is saved in `docs/html/` and tracked in Git. Open [docs/html/en/index.html](docs/html/en/index.html) in a browser, or run `npm run docs:dev` to preview it at `http://127.0.0.1:4174/`. After editing the Markdown sources, run `npm run docs:build` and commit the updated HTML with the sources. `check:docs:site` checks saved HTML, images, and search data against a fresh build without changing files. See the [documentation authoring guide (Japanese)](docs/site/README.md) for page mappings, shared presentation, diagrams, and screenshot dates.
+Read the HTML documentation with `npm run docs:dev` (`http://127.0.0.1:4174/`). `docs/html/` is generated output and is not committed. `check:docs:site` checks that the site builds from the sources and that its references resolve. See the [documentation authoring guide (Japanese)](docs/site/README.md) for page mappings, shared presentation, diagrams, and screenshot dates.
 
-The [documentation index](docs/INDEX.md) leads to the current design. ADRs record reasons and history. Update the current specification when changing behavior. Generate the exact [Tauri argument list](docs/generated/tauri-commands.md) with `npm run docs:generate`; describe payloads and results in the [IPC contract](docs/14-ipc-contract.md).
+The [documentation index](docs/INDEX.md) leads to the current design. ADRs record reasons and history; search them with `npm run decisions -- <words>`. Update the current specification when changing behavior. Generate the exact [Tauri argument list](docs/generated/tauri-commands.md) with `npm run docs:generate`; describe payloads and results in the [IPC contract](docs/14-ipc-contract.md).
 
 For UI changes, run `node tools/check-components.mjs --changed`, update the affected component documents, and regenerate the open findings list with `npm run docs:generate`. User-visible strings use Japanese and English side by side; see the [translation rules](docs/19-english-plan.md).
 
@@ -59,4 +59,4 @@ Use [Issues](https://github.com/nt-718/yoke/issues) for ordinary bugs. Include r
 
 Pull requests should explain the problem, resulting behavior, validation, and remaining limitations. Contributions are distributed under the [MIT License](LICENSE).
 
-This repository's history starts from an exported source snapshot without the earlier private development history. Do not bring commits over from the earlier private repository. Run `npm run check:public` for every change. See [development after publication](docs/21-open-source-release.md#公開後の開発dec-198) (Japanese).
+This repository's history starts from an exported source snapshot without the earlier private development history. Do not bring commits over from the earlier private repository. Run `npm run check:public` for every change. See [development after publication](docs/21-open-source-release.md#公開後の開発dec-20261213-public-repo-as-source) (Japanese).

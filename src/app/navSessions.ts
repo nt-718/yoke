@@ -1,4 +1,4 @@
-// サイドメニューのセッションを状態でまとめる（DEC-225）。状態の分け方はダッシュボードの表と同じ（dashboard/groups.ts）。
+// サイドメニューのセッションを状態でまとめる（DEC-20261223-group-sidebar-sessions）。状態の分け方はダッシュボードの表と同じ（dashboard/groups.ts）。
 import { sessionGroup } from "../features/dashboard/groups";
 
 type Row = Parameters<typeof sessionGroup>[0] & { taskId: string };

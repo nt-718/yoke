@@ -1,5 +1,5 @@
-//! プロジェクトとタスク。プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意、DEC-35。作成・リポジトリの変更は project_repos.rs）。
-//! アーカイブで作業ファイルを消さない（以前の「登録解除」。列は unregistered_at のまま。DEC-199）。
+//! プロジェクトとタスク。プロジェクト＝名前＋リポジトリのリスト＋基準フォルダ（任意、DEC-20261126-project-repository-list。作成・リポジトリの変更は project_repos.rs）。
+//! アーカイブで作業ファイルを消さない（以前の「登録解除」。列は unregistered_at のまま。DEC-20261213-archive-projects）。
 
 use super::{Core, query_json, query_one_json};
 use crate::domain::task_launch::{self, TaskLaunch};
@@ -59,7 +59,7 @@ impl Core {
         let rows = self
             .project_repo_rows(p["id"].as_str().unwrap_or(""))
             .unwrap_or_default();
-        // 既定の作業フォルダ（DEC-125）。片付けたもの・別のプロジェクトへ移したものは出さない
+        // 既定の作業フォルダ（DEC-20261203-read-only-main-clone）。片付けたもの・別のプロジェクトへ移したものは出さない
         let home = self.project_home_unit(p["id"].as_str().unwrap_or(""));
         p["homeUnitId"] = json!(home);
         p["homeUnit"] = match home.as_deref().and_then(|u| self.unit_brief(u)) {
@@ -171,7 +171,7 @@ impl Core {
         self.project_get(id)
     }
 
-    /// アーカイブ（DEC-199）。一覧・起動・ファイルの対象から外すだけで、作業ファイル・Git・タスクの履歴には触れない。
+    /// アーカイブ（DEC-20261213-archive-projects）。一覧・起動・ファイルの対象から外すだけで、作業ファイル・Git・タスクの履歴には触れない。
     /// 稼働中のrunがあれば拒否する。
     pub fn project_archive(&self, id: &str) -> Result<Value> {
         let live: i64 = self.db.with(|c| {
@@ -199,7 +199,7 @@ impl Core {
         Ok(json!({ "id": id, "archived": true, "filesTouched": false }))
     }
 
-    /// アーカイブから戻す（DEC-199）。戻したプロジェクトを返す。アーカイブしていなければそのまま返す。
+    /// アーカイブから戻す（DEC-20261213-archive-projects）。戻したプロジェクトを返す。アーカイブしていなければそのまま返す。
     pub fn project_restore(&self, id: &str) -> Result<Value> {
         let now = now_str();
         let n = self.db.with(|c| Ok(c.execute("UPDATE projects SET unregistered_at=NULL, updated_at=?2, revision=revision+1 WHERE id=?1 AND kind='normal' AND unregistered_at IS NOT NULL", params![id, now])?))?;
@@ -233,7 +233,7 @@ impl Core {
                 return Err(AppError::not_found(tr!("プロジェクトが見つかりません", "Project not found")));
             }
             c.execute(
-                // status 列は使わない（DEC-58）。旧版との互換で 'open' を入れる
+                // status 列は使わない（DEC-20261127-archive-instead-of-status）。旧版との互換で 'open' を入れる
                 "INSERT INTO tasks(id, project_id, title, objective, status, created_at, updated_at) VALUES(?1,?2,?3,?4,'open',?5,?5)",
                 params![id, project_id, title, objective, now],
             )?;
@@ -243,12 +243,12 @@ impl Core {
         self.task_get(&id)
     }
 
-    /// タスクの更新。patch: title・objective・archived（true でアーカイブ、false で戻す。DEC-58）・artifactLinks・
-    /// launch（起動の設定 {profileId, model, permissionMode}。null で既定。DEC-138）・
-    /// playbookId（プレイブックを写す。null で外す。DEC-204）
+    /// タスクの更新。patch: title・objective・archived（true でアーカイブ、false で戻す。DEC-20261127-archive-instead-of-status）・artifactLinks・
+    /// launch（起動の設定 {profileId, model, permissionMode}。null で既定。DEC-20261205-task-agent-model-mode）・
+    /// playbookId（プレイブックを写す。null で外す。DEC-20261216-playbooks）
     pub fn task_update(&self, id: &str, expected_revision: i64, patch: &Value) -> Result<Value> {
         let now = now_str();
-        // プレイブック（DEC-204）：その時点の中身を写す。null で外す。DB の取引の前に読む
+        // プレイブック（DEC-20261216-playbooks）：その時点の中身を写す。null で外す。DB の取引の前に読む
         let playbook: Option<Option<String>> = match patch.get("playbookId") {
             None => None,
             Some(Value::Null) => Some(None),
@@ -311,7 +311,7 @@ impl Core {
                 )?;
             }
             if let Some(l) = patch.get("launch") {
-                // 起動の設定（DEC-138）。null で既定に戻す
+                // 起動の設定（DEC-20261205-task-agent-model-mode）。null で既定に戻す
                 let launch = if l.is_null() {
                     TaskLaunch::default()
                 } else {
@@ -375,7 +375,7 @@ impl Core {
         self.task_get(id)
     }
 
-    /// お気に入りの付け外し（DEC-139）。表示の好みなので版（revision）は上げない（タスク詳細の書きかけと競合させない）。
+    /// お気に入りの付け外し（DEC-20261205-favorite-tasks）。表示の好みなので版（revision）は上げない（タスク詳細の書きかけと競合させない）。
     pub fn task_set_favorite(&self, id: &str, on: bool) -> Result<Value> {
         let n = self.db.with(|c| {
             Ok(if on {
@@ -417,7 +417,7 @@ impl Core {
     }
 
     /// タスクの一覧。filter: projectId・archived（省略時はアーカイブしていないものだけ、true でアーカイブ済みだけ、"all" で両方）・
-    /// awaiting（true で確認待ち＝AIの作業が止まっているもの）・adapter（その CLI で起動したことのあるタスクだけ。DEC-194）
+    /// awaiting（true で確認待ち＝AIの作業が止まっているもの）・adapter（その CLI で起動したことのあるタスクだけ。DEC-20261213-dashboard-filters）
     pub fn task_list(&self, filter: &Value) -> Result<Vec<Value>> {
         let project = filter.get("projectId").and_then(Value::as_str);
         let adapter = filter.get("adapter").and_then(Value::as_str);
@@ -458,15 +458,15 @@ impl Core {
     }
 }
 
-/// 保存した起動の設定（launch_json。query_json が `launch` として読む）を、既定を含めた形にそろえる（DEC-138）。
+/// 保存した起動の設定（launch_json。query_json が `launch` として読む）を、既定を含めた形にそろえる（DEC-20261205-task-agent-model-mode）。
 fn with_launch(t: &mut Value) {
     let l: TaskLaunch = serde_json::from_value(t["launch"].clone()).unwrap_or_default();
     t["launch"] = json!(l);
 }
 
 /// 確認待ちのタスク（SQLの条件。表の別名 t）：セッションがあり、AIの作業が止まっている（最新のrunが終了しているか、応答を終えている）。
-/// ステータスの「レビュー待ち」の代わり（DEC-58）。変更の有無までは見ない（Gitの確認は重いため）
-/// その CLI で起動したことのあるタスク（SQLの条件。表の別名 t、CLI は ?4）。ダッシュボードの CLI の絞り込みを、レビュー待ちにも効かせる（DEC-194）
+/// ステータスの「レビュー待ち」の代わり（DEC-20261127-archive-instead-of-status）。変更の有無までは見ない（Gitの確認は重いため）
+/// その CLI で起動したことのあるタスク（SQLの条件。表の別名 t、CLI は ?4）。ダッシュボードの CLI の絞り込みを、レビュー待ちにも効かせる（DEC-20261213-dashboard-filters）
 pub(crate) const USED_ADAPTER: &str = "EXISTS (SELECT 1 FROM runs r JOIN sessions s ON s.id=r.session_id WHERE s.task_id=t.id AND r.adapter=?4)";
 
 pub(crate) const AWAITING: &str = "EXISTS (SELECT 1 FROM runs r JOIN sessions s ON s.id=r.session_id WHERE s.task_id=t.id)

@@ -1,4 +1,4 @@
-// いまの動き（DEC-120）：稼働中のセッションが今していること（実行中のツール・考え中）。
+// いまの動き（DEC-20261202-live-activity-in-overview）：稼働中のセッションが今していること（実行中のツール・考え中）。
 // Rust の session_now が会話ログの末尾と活動状態から作る。1つの読み取りを、ダッシュボード・サイドメニュー・チャットで共有する。
 // 版（rev）は会話ログの追記を表し、チャットはこれが変わったらすぐ読み直す（端末と同じ時点で表示する）。
 import { useEffect } from "react";
@@ -14,7 +14,7 @@ export type NowStep =
 export interface NowEntry {
   rev: number | null;
   step: NowStep | null;
-  /** 動いているサブエージェント（DEC-166。応答が終わっても裏で動き続けるものを含む） */
+  /** 動いているサブエージェント（DEC-20261210-show-subagents-and-background。応答が終わっても裏で動き続けるものを含む） */
   agents?: AgentRow[];
   /** 裏で動いている、サブエージェント以外の作業 */
   background?: BgRow[];

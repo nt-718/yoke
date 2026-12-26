@@ -1,5 +1,5 @@
 #!/bin/sh
-# yokeのテスト用fixture CLI：PermissionRequestのフックを実行しながら、端末の入力も待つ（DEC-101）。
+# yokeのテスト用fixture CLI：PermissionRequestのフックを実行しながら、端末の入力も待つ（DEC-20261130-chat-approvals-questions）。
 # 実機（Claude Code 2.1.332）と同じく、フックの応答と端末の入力のどちらか先の方で進む。
 # "SessionStart" "UserPromptSubmit" "PreToolUse" "PermissionRequest" "PostToolUse" "Notification" "Stop" "SessionEnd"
 case "$1" in

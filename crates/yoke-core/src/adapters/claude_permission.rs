@@ -1,4 +1,4 @@
-//! Claude CodeのPermissionRequest hook（DEC-101・DEC-121）：表示する内容と、CLIへ返す答えの形。純粋関数。
+//! Claude CodeのPermissionRequest hook（DEC-20261130-chat-approvals-questions・DEC-20261202-plan-approval-in-chat）：表示する内容と、CLIへ返す答えの形。純粋関数。
 //!
 //! - 何を許可するのかを省略しない。長すぎて全部を出せないものは、端末で答えてもらう。
 //! - CLI・モデル由来の文字列は信頼しない。見た目を偽る文字（制御文字・文字の向き・幅0）は見える形にする。
@@ -36,7 +36,7 @@ pub enum Answerable {
     Tool,
     /// 選択肢つきの質問
     Question,
-    /// 計画の承認（ExitPlanMode。DEC-121）
+    /// 計画の承認（ExitPlanMode。DEC-20261202-plan-approval-in-chat）
     Plan,
     /// チャットでは答えられない（端末で答える）
     Terminal,
@@ -223,7 +223,7 @@ pub fn preview(tool: &str, input: &Value) -> Preview {
                 ),
             };
         }
-        // 計画の承認（DEC-121）。本文は入力の `plan`（CLIが計画ファイルから入れる）。
+        // 計画の承認（DEC-20261202-plan-approval-in-chat）。本文は入力の `plan`（CLIが計画ファイルから入れる）。
         // 本文がない（計画ファイルがない）ときの端末の画面は別の形なので、端末で答える
         "ExitPlanMode" => {
             match input

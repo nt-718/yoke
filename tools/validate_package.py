@@ -164,7 +164,7 @@ def check_reference_sql(rows: list[dict]) -> int:
 
 
 def check_build_env() -> str:
-    """cargo の MACOSX_DEPLOYMENT_TARGET が tauri の最小 macOS と同じか（違うと切り替えのたびに作り直しになる。DEC-187）。"""
+    """cargo の MACOSX_DEPLOYMENT_TARGET が tauri の最小 macOS と同じか（違うと切り替えのたびに作り直しになる。DEC-20261212-reuse-build-cache）。"""
     minimum = load_json("src-tauri/tauri.conf.json")["bundle"]["macOS"]["minimumSystemVersion"]
     config = (ROOT / ".cargo/config.toml").read_text(encoding="utf-8")
     found = re.search(r'^MACOSX_DEPLOYMENT_TARGET\s*=\s*"([^"]+)"', config, flags=re.M)

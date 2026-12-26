@@ -33,9 +33,9 @@
 | UsageSeries | 集計単位のカウンタ系列 | scope, metric, model, source, epoch, dimensions |
 | KnowledgeItem | メモリ/ルール等の索引 | kind, scope, source_kind, source_path, content_hash |
 | Skill | スキルの索引とnative状態 | source_kind, directory, revision, compatibility |
-| Tool | AIが使うスクリプト・OpenAPIへの参照（DEC-113） | kind, purpose, usage, source_path, revision |
+| Tool | AIが使うスクリプト・OpenAPIへの参照（DEC-20261202-tools-and-library） | kind, purpose, usage, source_path, revision |
 | Profile | 起動設定 | adapter, model, knowledge_ids, skill_ids, tool_ids, argv |
-| Playbook | 作業の進め方の型（DEC-204） | name, use_when, request, steps（text, skill_id, done_when）, done_when, profile_id |
+| Playbook | 作業の進め方の型（DEC-20261216-playbooks） | name, use_when, request, steps（text, skill_id, done_when）, done_when, profile_id |
 | Deployment | 知識/スキルの反映履歴 | target, revision, state, expected_hash, result_hash |
 | Automation | 自動化の定義 | trigger_json, action_json, next_fire_at |
 | AutomationFiring / AutomationItem | 自動化の実行・確認対象の記録 | automation_id, dedup_key / item_key |
@@ -60,7 +60,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 - `workspace_units` が作業フォルダ全体、`worktrees` がその中の各リポジトリ。runは作業フォルダを使う場合と、単独のworktreeや既存フォルダを使う場合がある。
 - `projects.home_unit_id` は既定の作業フォルダ。所属を表す `workspace_units.project_id` とは別の参照。所属先との一致はユースケース側で扱う。
 - `session_forks` は会話の分岐元。`runs.parent_run_id` はyoke-cli経由の起動元で、意味が異なる。分岐先sessionの削除で分岐記録も削除し、元runの削除では `source_run_id` だけをNULLにする。
-- `chat_bookmarks` はチャットの発言に付けた印（DEC-209）。セッションと会話ログの項目 ID（`item_id`）で持ち、再開した別の run でも同じ発言を指す。`excerpt` は付けた時点の発言の最初の行（一覧の表示用）。同じ発言は1つ（`UNIQUE(session_id, item_id)`）、セッションを消すと一緒に消える。
+- `chat_bookmarks` はチャットの発言に付けた印（DEC-20261218-chat-bookmarks）。セッションと会話ログの項目 ID（`item_id`）で持ち、再開した別の run でも同じ発言を指す。`excerpt` は付けた時点の発言の最初の行（一覧の表示用）。同じ発言は1つ（`UNIQUE(session_id, item_id)`）、セッションを消すと一緒に消える。
 
 ### 観測・使用量・利用枠
 
@@ -82,7 +82,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 知識本文の原本は `source_path` のMarkdown、スキルの原本は `canonical_directory` のファイル群。版履歴は復旧・比較用。ツールは元の場所への参照と用途・呼び方を保存し、本文をDBへ取り込まない。`knowledge_items.scope_id` の参照先は `scope_kind` に応じて変わるため、これもSQLのFKではない。
 
-`playbooks` は作業の進め方の型（DEC-204）。段は `steps_json`（`[{text, skillId?, doneWhen}]`）に持ち、`skillId`・`profile_id` はSQLのFKではない（スキル・エージェントをアーカイブしても残す）。手順の本文は持たない。タスクで選ぶと、その時点の中身（id・名前・版・段とスキル名・終わりの条件）を `tasks.playbook_json` に写し、後の編集は始めた作業に影響しない。最初から入れておく6件は固定の ID（`pbk_default_*`）で、起動時と言語の変更時に入れる。版が1のものだけ今の言語・文に合わせ、版が2以上（編集・アーカイブ済み）は変えない（DEC-212）。
+`playbooks` は作業の進め方の型（DEC-20261216-playbooks）。段は `steps_json`（`[{text, skillId?, doneWhen}]`）に持ち、`skillId`・`profile_id` はSQLのFKではない（スキル・エージェントをアーカイブしても残す）。手順の本文は持たない。タスクで選ぶと、その時点の中身（id・名前・版・段とスキル名・終わりの条件）を `tasks.playbook_json` に写し、後の編集は始めた作業に影響しない。最初から入れておく6件は固定の ID（`pbk_default_*`）で、起動時と言語の変更時に入れる。版が1のものだけ今の言語・文に合わせ、版が2以上（編集・アーカイブ済み）は変えない（DEC-20261219-default-playbooks）。
 
 ### 自動化
 
@@ -109,7 +109,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 | `operation_requests` | `request_id` | 操作名・要求hash・結果を保存し、同じ要求の再実行を防ぐ |
 | `registered_executables` | `id` | CLI実行ファイル・検出版・capability |
 | `control_audit` | `id` | yoke-cliと、登録したスマホからの変更・実行の監査。`caller_run_id`・`caller_device_id` はFKではない |
-| `remote_devices` | `id` | 登録したスマホ（DEC-230）。鍵はSHA-256だけを持つ。解除しても行は残し、監査に名前を出す。`push_json` は通知の送り先と署名の鍵で、オフ・解除で消す（DEC-233） |
+| `remote_devices` | `id` | 登録したスマホ（DEC-20261224-phone-remote）。鍵はSHA-256だけを持つ。解除しても行は残し、監査に名前を出す。`push_json` は通知の送り先と署名の鍵で、オフ・解除で消す（DEC-20261226-phone-alerts） |
 | `proposals` | `id` | アシスタント等からの変更案。対象はJSON、`caller_run_id` はFKではない |
 | `main_tests` | `main_path` | 本線のクローンで試すときの持込元・戻し先・commitを記録 |
 | `settings` | `key` | アプリ設定・内部の保存状態 |
@@ -123,7 +123,7 @@ ProcessState：starting→running→stopping→exited。起動不能はfailed。
 
 ActivityState：unknown / working / awaiting_approval / awaiting_input / response_finished。公式シグナルのない起動直後はunknown。プロセス非稼働時の実効活動状態はunknownで、直前の活動履歴は保持する。
 
-タスクは `archived_at` の有無で管理する（[DEC-58](adr/DEC-58.md)）。旧仕様のTaskStatus（open / ready / in_progress / resolved / pending / closed）は互換用の `status` 列・CHECK制約として残り、新規作成時はopenだが、画面の状態判定には使わない。応答終了・プロセス終了だけでタスクをアーカイブしない。
+タスクは `archived_at` の有無で管理する（[DEC-20261127-archive-instead-of-status](adr/DEC-20261127-archive-instead-of-status.md)）。旧仕様のTaskStatus（open / ready / in_progress / resolved / pending / closed）は互換用の `status` 列・CHECK制約として残り、新規作成時はopenだが、画面の状態判定には使わない。応答終了・プロセス終了だけでタスクをアーカイブしない。
 
 Attention：request ID、種別、発生時刻、scope、状態(open/resolved/dismissed/stale)。dismissedは受信箱の表示だけでnative承認の解決を意味しない。対応するrequest/turnの終了を確認してresolvedにする。
 

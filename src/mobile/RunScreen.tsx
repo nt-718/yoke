@@ -1,4 +1,4 @@
-// スマホの会話（DEC-230・232）：読む・答える・送る・止める。答えたら、次の対応待ちへ進める。
+// スマホの会話（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps）：読む・答える・送る・止める。答えたら、次の対応待ちへ進める。
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tr } from "../shared/i18n";
 import { call, errorMessage, onDomainChanged } from "../shared/ipc";
@@ -309,7 +309,7 @@ function Composer({ runId, busy, onSent, onStop }: { runId: string; busy: boolea
       toast("error", errorMessage(e));
     }
   };
-  // 応答中で入力が空なら、送信の位置に中断を出す（Mac のチャットと同じ。DEC-177）
+  // 応答中で入力が空なら、送信の位置に中断を出す（Mac のチャットと同じ。DEC-20261212-merge-status-into-input）
   const stops = busy && !text.trim();
   const armed = useArmed(stops);
   return (

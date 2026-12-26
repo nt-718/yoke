@@ -1,4 +1,4 @@
--- yoke schema v12. 本線で試す（DEC-124）。作業フォルダの状態を本線のクローンへ一時的に持ち込み、
+-- yoke schema v12. 本線で試す（DEC-20261203-try-on-main-clone）。作業フォルダの状態を本線のクローンへ一時的に持ち込み、
 -- 元のブランチへ戻すための記録。本線のクローン1つにつき1件。
 CREATE TABLE main_tests (
   main_path TEXT PRIMARY KEY,

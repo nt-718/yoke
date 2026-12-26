@@ -275,7 +275,7 @@ impl Core {
         if let Some(l) = &obs.instruction_load {
             let _ = self.record_instruction_load(run_id, l);
         }
-        // 圧縮の回数（DEC-144）。圧縮の後の SessionStart は source=compact
+        // 圧縮の回数（DEC-20261205-context-estimate-and-measure）。圧縮の後の SessionStart は source=compact
         if let activity::HookKind::SessionStart { source } = &obs.kind
             && source.as_deref() == Some("compact")
         {
@@ -305,13 +305,13 @@ impl Core {
             }
         }
         self.note_permission_mode(run_id, obs.permission_mode.as_deref());
-        // 計画の承認でモードが変わった（会話ログにはモードの行が書かれない。DEC-121）
+        // 計画の承認でモードが変わった（会話ログにはモードの行が書かれない。DEC-20261202-plan-approval-in-chat）
         if obs.event == "PostToolUse" && obs.tool_name.as_deref() == Some("ExitPlanMode") {
             self.note_plan_exit_mode(run_id, obs.permission_mode.as_deref());
         }
         self.emit("runs", Some(run_id));
         self.emit("attention", Some(run_id));
-        // 自動化（DEC-45）：応答終了。同じ応答で1回だけ（turn → hookの連番 → 時刻）
+        // 自動化（DEC-20261127-automations）：応答終了。同じ応答で1回だけ（turn → hookの連番 → 時刻）
         if finished {
             let turn_key = obs
                 .prompt_id
@@ -388,7 +388,7 @@ impl Core {
                 json!({ "usedPercentage": used, "windowSize": size, "model": o.model_id });
             if let Some(t) = o.context_tokens {
                 val["usedTokens"] = json!(t);
-                // 起動して最初に測れた量と、最大の量（DEC-144）
+                // 起動して最初に測れた量と、最大の量（DEC-20261205-context-estimate-and-measure）
                 self.db.with(|c| {
                     c.execute(
                         "UPDATE runs SET ctx_first_tokens=COALESCE(ctx_first_tokens, ?2), ctx_peak_tokens=MAX(COALESCE(ctx_peak_tokens, 0), ?2) WHERE id=?1",

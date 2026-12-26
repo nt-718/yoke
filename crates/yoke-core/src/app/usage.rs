@@ -76,7 +76,7 @@ fn is_live(r: &Value) -> bool {
     )
 }
 
-/// ダッシュボードの作業一覧：同じセッションのrun（再開で増える）を1行にまとめる（DEC-99）。
+/// ダッシュボードの作業一覧：同じセッションのrun（再開で増える）を1行にまとめる（DEC-20261130-resumed-runs-one-row）。
 /// 行の順は各セッションが最初に現れた位置。状態・経過・更新・開く対象は最新のrun、
 /// トークン・推定費用は渡されたrun（期間内）の合計、承認待ち・対応待ちは合算する。
 /// runごとのusageは別プロセスの計測（run単位の差分の合計）なので、足しても二重にならない。
@@ -259,7 +259,7 @@ impl Core {
         let model = f.get("model").and_then(Value::as_str);
         let tz_name = r.tz.name();
 
-        // 対応待ちは、件数と一覧を同じ対象（開いている承認・入力）・同じ絞り込み（プロジェクト・CLI）で出す（DEC-188）
+        // 対応待ちは、件数と一覧を同じ対象（開いている承認・入力）・同じ絞り込み（プロジェクト・CLI）で出す（DEC-20261212-dashboard-waiting-consistency）
         let attention_items = self.attention_open_filtered(project, adapter)?;
         let (live, review): (i64, i64) = self.db.with(|c| {
             let live = c.query_row(
@@ -269,8 +269,8 @@ impl Core {
                 |x| x.get(0),
             )?;
             let rev = c.query_row(
-                // 確認待ち（アーカイブしていない、AIの作業が止まっているタスク。DEC-58）
-                // 一覧（task_list の awaiting）と同じく、プロジェクト・CLI で絞る（DEC-194）
+                // 確認待ち（アーカイブしていない、AIの作業が止まっているタスク。DEC-20261127-archive-instead-of-status）
+                // 一覧（task_list の awaiting）と同じく、プロジェクト・CLI で絞る（DEC-20261213-dashboard-filters）
                 &format!("SELECT count(*) FROM tasks t JOIN projects p ON p.id=t.project_id WHERE t.archived_at IS NULL AND {} AND p.unregistered_at IS NULL AND p.kind='normal' AND (?1 IS NULL OR t.project_id=?1) AND (?4 IS NULL OR {})", super::projects::AWAITING, super::projects::USED_ADAPTER),
                 params![project, Option::<&str>::None, Option::<&str>::None, adapter],
                 |x| x.get(0),
@@ -333,7 +333,7 @@ impl Core {
                 .into(),
             ],
         );
-        // 作業一覧はアーカイブしたタスクのセッションを除く（DEC-58）
+        // 作業一覧はアーカイブしたタスクのセッションを除く（DEC-20261127-archive-instead-of-status）
         let mut sessions =
             self.session_list(&json!({ "projectId": project, "hideArchived": true }))?;
         sessions.retain(|s| {
@@ -349,7 +349,7 @@ impl Core {
                 && adapter.is_none_or(|a| s["adapter"] == a)
                 && model.is_none_or(|m| s["modelLabel"] == m)
         });
-        // 再開（同じセッションの新しいrun）を別の行にしない（DEC-99）
+        // 再開（同じセッションの新しいrun）を別の行にしない（DEC-20261130-resumed-runs-one-row）
         let sessions = group_runs_by_session(sessions);
         Ok(json!({
             "range": { "from": r.from.to_string(), "to": r.to.to_string(), "timezone": tz_name, "startUtc": r.start_utc, "endUtc": r.end_utc },

@@ -1,4 +1,4 @@
-// 取り消せない操作の前の確認（DEC-96）。App に ConfirmHost を1つ置き、どこからでも askConfirm で尋ねる。
+// 取り消せない操作の前の確認（DEC-20261130-confirm-destructive-actions）。App に ConfirmHost を1つ置き、どこからでも askConfirm で尋ねる。
 // 元に戻せる操作（タスクのアーカイブ・再配置できるスキルなど）には使わない。確認に慣れて読まずに押すのを避けるため。
 import { useEffect, useRef } from "react";
 import { create } from "zustand";
@@ -82,7 +82,7 @@ export const askTerminate = () =>
  */
 export function stopNeedsConfirm(r: { features?: { resume?: boolean } | null; activityState?: string | null }): boolean {
   const finished = r.activityState === "response_finished";
-  // 再開できるかは CLI の名前ではなく、Rust が能力から決めた値（DEC-193）
+  // 再開できるかは CLI の名前ではなく、Rust が能力から決めた値（DEC-20261212-feature-based-ui）
   const resumable = !!r.features?.resume;
   return !(finished && resumable);
 }

@@ -17,7 +17,7 @@ describe("作成して開始", () => {
   it("連携の警告・プロファイルの警告があれば止める", () => {
     expect(quickLaunchBlockers({ ...ok, integration: { warnings: ["既存のOTel設定"] } }, true)).toEqual(["既存のOTel設定"]);
     expect(quickLaunchBlockers({ ...ok, profileIssues: [{ severity: "warning", message: "不明なフラグ" }] }, true)).toEqual(["不明なフラグ"]);
-    // タスクで選んだ権限モードの注意は止めない。エージェントの引数から来たものは止める（DEC-211）
+    // タスクで選んだ権限モードの注意は止めない。エージェントの引数から来たものは止める（DEC-20261218-auto-mode-without-confirm）
     expect(quickLaunchBlockers({ ...ok, profileIssues: [{ severity: "warning", category: "permission", origin: "task", message: "auto" }] }, true)).toEqual([]);
     expect(quickLaunchBlockers({ ...ok, profileIssues: [{ severity: "warning", category: "permission", message: "auto" }] }, true)).toEqual(["auto"]);
   });
@@ -39,7 +39,7 @@ describe("onMainClone", () => {
   });
 });
 
-describe("再開する会話の前のrun（DEC-154）", () => {
+describe("再開する会話の前のrun（DEC-20261205-resume-in-previous-view）", () => {
   it("同じ会話のrunだけを新しい順に返す", () => {
     const task = {
       sessions: [

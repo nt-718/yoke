@@ -1,4 +1,4 @@
-// 魚とりゲーム（DEC-228）の最高点。この端末だけの遊びの記録なので localStorage に置く。
+// 魚とりゲーム（DEC-20261224-penguin-playground）の最高点。この端末だけの遊びの記録なので localStorage に置く。
 const KEY = "yoke.ui.penguinBest";
 
 export function readBest(): number {

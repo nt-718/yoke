@@ -1,4 +1,4 @@
-// タスクのアーカイブ（DEC-58）。ステータスの代わりに「終わったタスクを一覧から外す」操作だけを持つ。
+// タスクのアーカイブ（DEC-20261127-archive-instead-of-status）。ステータスの代わりに「終わったタスクを一覧から外す」操作だけを持つ。
 // CLIの応答終了・プロセス終了では自動でアーカイブしない（人の判断）。アーカイブしたタスクで起動すると戻る。
 // 作業フォルダ（テーマ）があれば、アーカイブと一緒に片付けることもできる（未コミット・未push・稼働中があれば片付けない）。
 import { useEffect, useState } from "react";
@@ -59,7 +59,7 @@ function ArchiveDialog({ task: t, unitId, onClose, onError }: { task: any; unitI
   const toast = useUi((s) => s.toast);
   const [check, setCheck] = useState<any | null>(null);
   const [removeUnit, setRemoveUnit] = useState(false);
-  // 覚えることをアシスタントに頼む（DEC-80）。利用枠を使うので既定はオフ。入力欄に入れるだけで送信は人
+  // 覚えることをアシスタントに頼む（DEC-20261129-memory-proposals）。利用枠を使うので既定はオフ。入力欄に入れるだけで送信は人
   const [remember, setRemember] = useState(false);
   useEffect(() => {
     if (!unitId) return;

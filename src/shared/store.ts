@@ -46,7 +46,7 @@ export interface Toast {
 
 export type PaletteMode = "goto" | "command";
 
-/** 「新しい作業」に入れておく値（アシスタントの変更案を画面で編集するとき。DEC-67） */
+/** 「新しい作業」に入れておく値（アシスタントの変更案を画面で編集するとき。DEC-20261128-assistant-and-proposals） */
 export interface NewWorkInitial {
   repos: string[];
   title: string;
@@ -54,11 +54,11 @@ export interface NewWorkInitial {
   branch: string;
   base: string;
   issues: string[];
-  /** 画面の操作（DEC-86）で入力した側の名前。人が開いたときはなし */
+  /** 画面の操作（DEC-20261129-assistant-screen-control）で入力した側の名前。人が開いたときはなし */
   by?: string;
 }
 
-/** 起動ダイアログに入れておく値（画面の操作。DEC-86） */
+/** 起動ダイアログに入れておく値（画面の操作。DEC-20261129-assistant-screen-control） */
 export interface LaunchInitial {
   profileId: string | null;
   /** 起動ダイアログの作業場所の値（project／repo:名前／unit:ID／worktreeのID） */
@@ -104,7 +104,7 @@ interface UiState {
   vimKeys: boolean;
   toasts: Toast[];
   fontScale: number;
-  /** タイトルバー（題名と閉じる等のボタン）を隠しているか（DEC-68。設定 windowTitleBarHidden）。隠しているときは上端の領域でウィンドウを動かす */
+  /** タイトルバー（題名と閉じる等のボタン）を隠しているか（DEC-20261128-hide-window-buttons。設定 windowTitleBarHidden）。隠しているときは上端の領域でウィンドウを動かす */
   titleBarHidden: boolean;
   setTitleBarHidden: (v: boolean) => void;
   returnTo: ReturnTo | null;
@@ -115,14 +115,14 @@ interface UiState {
   pendingLaunchInitial: LaunchInitial | null;
   /** 「新しい作業」ダイアログ（null＝閉じている） */
   newWork: { projectId: string | null; initial?: NewWorkInitial } | null;
-  /** initial：課題（DEC-52/79）・アシスタントの変更案（DEC-67）から開くときの値 */
+  /** initial：課題（DEC-20261127-issues-in-app/DEC-20261129-ai-entry-and-library）・アシスタントの変更案（DEC-20261128-assistant-and-proposals）から開くときの値 */
   openNewWork: (projectId?: string | null, initial?: NewWorkInitial) => void;
   /** 自動化の画面で、このタスクを対象にした新しい自動化を開く（1回で消える） */
   newAutomationTaskId: string | null;
   openNewAutomation: (taskId: string) => void;
   takeNewAutomation: () => string | null;
   closeNewWork: () => void;
-  /** from：会話を開く開始元のペイン（省略時はいまの場所から決める）。continues：再開した会話の前のrun（DEC-154） */
+  /** from：会話を開く開始元のペイン（省略時はいまの場所から決める）。continues：再開した会話の前のrun（DEC-20261205-resume-in-previous-view） */
   navigate: (r: Route, from?: { tabId: string; paneId: string } | null, continues?: string[]) => void;
   back: () => void;
   forward: () => void;
@@ -150,7 +150,7 @@ interface UiState {
 export const ALL_PROJECTS = "__all__";
 
 /**
- * 新しい作業を開く。ボタン・⌘N・右クリック・空のペインなど、どの入口もこれを使う（DEC-192）。
+ * 新しい作業を開く。ボタン・⌘N・右クリック・空のペインなど、どの入口もこれを使う（DEC-20261212-new-work-dialog）。
  * 渡すのはサイドメニューで選んでいるプロジェクトだけ。選んでいなければ、ダイアログが書きかけ→稼働中の多いもの→先頭の順で決める。
  */
 export function openNewWorkForSelected() {
@@ -162,7 +162,7 @@ export function openNewWorkForSelected() {
 let toastSeq = 1;
 
 export const useUi = create<UiState>((set, get) => ({
-  // 前回の画面から始める（DEC-77）
+  // 前回の画面から始める（DEC-20261128-stress-free-usability）
   route: readLastRoute(),
   history: [],
   future: [],
@@ -202,11 +202,11 @@ export const useUi = create<UiState>((set, get) => ({
   },
   closeNewWork: () => set({ newWork: null }),
   navigate: (r, from, continues) => {
-    // 全画面をタブで扱う（DEC-128）。ページ・セッションはワークスペースのタブ・ペインに開き、
+    // 全画面をタブで扱う（DEC-20261203-everything-in-tabs）。ページ・セッションはワークスペースのタブ・ペインに開き、
     // route はフォーカス中のペインから決まる（下の useWorkspace.subscribe）。
     const cur = get().route;
     set({ paletteOpen: false });
-    // 最近開いたもの（⌘P の並び。DEC-143）
+    // 最近開いたもの（⌘P の並び。DEC-20261205-quick-open-recents）
     if (r.screen !== "workspace") recordRecent(r);
     if (r.screen === "session") {
       // 表示中ならそこへ。再開は前のrunのペインで続ける。ページ内で開いた会話は、そのページのペインを使う。
@@ -214,7 +214,7 @@ export const useUi = create<UiState>((set, get) => ({
     } else if (r.screen === "workspace") {
       wsApply(L.focusSessions);
     } else if (L.isPageScreen(r.screen)) {
-      // ページのペインの中で押した操作なら、そのペインの中で移る（DEC-127）
+      // ページのペインの中で押した操作なら、そのペインの中で移る（DEC-20261203-pages-in-tabs）
       const view = L.pageView(r.screen, r.id);
       const into = paneNavTarget();
       wsApply((ws) => L.placePage(ws, view, "auto", into));
@@ -276,7 +276,7 @@ export const useUi = create<UiState>((set, get) => ({
   },
 }));
 
-/** タイトルバーを隠しているとき、その要素の空いた部分をウィンドウの移動・ダブルクリックで拡大に使う（DEC-68）。
+/** タイトルバーを隠しているとき、その要素の空いた部分をウィンドウの移動・ダブルクリックで拡大に使う（DEC-20261128-hide-window-buttons）。
  * ボタン・入力欄・タブ等の操作できる要素の上では動かさない（Tauriのドラッグ領域の "deep"）。 */
 export function useDragRegion(): { "data-tauri-drag-region"?: "deep" } {
   const hidden = useUi((s) => s.titleBarHidden);
@@ -292,7 +292,7 @@ function showRoute(r: Route) {
   }
 }
 
-// 今の画面は、フォーカス中のペインのページ（DEC-128）。タブ・ペインを移ったら合わせる（履歴は navigate だけが増やす）
+// 今の画面は、フォーカス中のペインのページ（DEC-20261203-everything-in-tabs）。タブ・ペインを移ったら合わせる（履歴は navigate だけが増やす）
 useWorkspace.subscribe((s, prev) => {
   if (s.ws === prev.ws) return;
   const r: Route = L.routeOf(s.ws);
@@ -300,7 +300,7 @@ useWorkspace.subscribe((s, prev) => {
   if (cur.screen !== r.screen || cur.id !== r.id) useUi.setState({ route: r });
 });
 
-// 画面が変わったら覚える（DEC-77）
+// 画面が変わったら覚える（DEC-20261128-stress-free-usability）
 useUi.subscribe((s, prev) => {
   if (s.route !== prev.route) writeLastRoute(s.route);
 });

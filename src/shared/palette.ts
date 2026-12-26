@@ -1,4 +1,4 @@
-// デザイン（配色テーマ）と背景透過（DEC-66）。純粋関数。
+// デザイン（配色テーマ）と背景透過（DEC-20261128-color-themes-and-transparency）。純粋関数。
 // 配色の元データは palettes.json（Rust側もウィンドウの背景色と設定の検証に同じファイルを読む）。
 // - Iceberg（既定）は styles.css に手で調整した値があるので、CSS変数を上書きしない（builtin）。
 // - ほかの配色は基本の色から部品の色（薄い背景・差分・識別色など）を作って、ルート要素のCSS変数を上書きする。
@@ -173,7 +173,7 @@ export function paletteVars(id: string, mode: ThemeMode): Record<string, string>
     "--proj-5": light(p.cyan, dark ? 0.1 : 0.2),
     "--proj-6": light(p.purple, dark ? 0.1 : 0.2),
     "--proj-7": light(p.green, dark ? 0.1 : 0.2),
-    // 左上のペンギン（DEC-116）の体と荷物。ほかの色は styles.css の値のまま
+    // 左上のペンギン（DEC-20261202-penguin-status-icon）の体と荷物。ほかの色は styles.css の値のまま
     "--ms-coat": mix(p.blue, dark ? p.bg : p.fg, dark ? 0.3 : 0.4),
     "--ms-coat-dark": mix(p.blue, dark ? p.bg : p.fg, dark ? 0.48 : 0.62),
     "--ms-load": p.cyan,

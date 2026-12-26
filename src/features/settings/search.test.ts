@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { matchesQuery, normalizeForSearch, searchTextOf } from "./search";
 
-describe("設定の検索（DEC-159）", () => {
+describe("設定の検索（DEC-20261206-settings-search）", () => {
   it("全角・大文字・空白の違いを吸収する", () => {
     expect(normalizeForSearch("  ＰＡＴＨ　の\n追加 ")).toBe("path の 追加");
     expect(matchesQuery("追加のフォルダ PATH", "path")).toBe(true);

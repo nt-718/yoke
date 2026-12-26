@@ -1,4 +1,4 @@
-// S07 設定：一般（作業フォルダ・モデル・文脈・通知など）・表示・CLI（検出・計測・PATH）・データ・診断。検索で全部のタブから探せる（DEC-159）。
+// S07 設定：一般（作業フォルダ・モデル・文脈・通知など）・表示・CLI（検出・計測・PATH）・データ・診断。検索で全部のタブから探せる（DEC-20261206-settings-search）。
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";
@@ -48,12 +48,12 @@ const settingsTabs = (): { id: SettingsTab; label: string; render: () => ReactNo
 
 export function Settings() {
   const routeTab = useUi((s) => s.route.id) as SettingsTab | undefined;
-  // 開いたときは普段の設定（DEC-77）。見た目は「表示」、CLIの検出・能力・計測・PATHは「CLI」タブ（DEC-159）
+  // 開いたときは普段の設定（DEC-20261128-stress-free-usability）。見た目は「表示」、CLIの検出・能力・計測・PATHは「CLI」タブ（DEC-20261206-settings-search）
   const [tab, setTab] = useState<SettingsTab>(routeTab && SETTINGS_TABS.includes(routeTab) ? routeTab : "general");
   useEffect(() => {
     if (routeTab && SETTINGS_TABS.includes(routeTab)) setTab(routeTab);
   }, [routeTab]);
-  // 検索（DEC-159）：入力中は全部のタブから、当たった欄だけを並べる
+  // 検索（DEC-20261206-settings-search）：入力中は全部のタブから、当たった欄だけを並べる
   const [q, setQ] = useState("");
   const searching = q.trim() !== "";
   const tabs = settingsTabs();
@@ -95,7 +95,7 @@ export function Settings() {
 }
 
 /**
- * 検索の結果（DEC-159）：全部のタブを描いて、当たらない欄（カード）を隠す。欄の中で当たった項目は目立たせる。
+ * 検索の結果（DEC-20261206-settings-search）：全部のタブを描いて、当たらない欄（カード）を隠す。欄の中で当たった項目は目立たせる。
  * 中身は非同期で読み込まれるので、変化のたびに絞り込み直す。
  */
 function SettingsSearchResults({ q, tabs, onOpenTab }: { q: string; tabs: ReturnType<typeof settingsTabs>; onOpenTab: (id: SettingsTab) => void }) {
@@ -403,7 +403,7 @@ function YokeCliSettings({ allowed, allowedOpen }: { allowed: string[]; allowedO
   );
 }
 
-/** キーボード操作（DEC-37）。vim キーはこの端末の表示上の設定なので、保存はこの端末（localStorage）に限る。 */
+/** キーボード操作（DEC-20261126-editor-style-controls）。vim キーはこの端末の表示上の設定なので、保存はこの端末（localStorage）に限る。 */
 function KeyboardSettings({ s, save }: { s: any; save: (patch: any) => Promise<boolean> }) {
   const { vimKeys, setVimKeys, setHelp } = useUi();
   return (
@@ -414,7 +414,7 @@ function KeyboardSettings({ s, save }: { s: any; save: (patch: any) => Promise<b
   );
 }
 
-/** デザイン（配色テーマ）と背景透過（DEC-66）。選ぶとすぐに保存して切り替える */
+/** デザイン（配色テーマ）と背景透過（DEC-20261128-color-themes-and-transparency）。選ぶとすぐに保存して切り替える */
 function AppearanceSettings({ s, setS, save }: { s: any; setS: (v: any) => void; save: (patch: any) => Promise<unknown> }) {
   const toast = useUi((st) => st.toast);
   const mode = resolveTheme(parseThemePref(s.theme), systemPrefersLight());
@@ -536,7 +536,7 @@ function useSettings() {
 
 const num = (v: string) => Number(v.trim());
 
-/** 一般：普段の設定。よく変えるもの（作業フォルダ・モデル・文脈・通知）を先に並べる（DEC-159） */
+/** 一般：普段の設定。よく変えるもの（作業フォルダ・モデル・文脈・通知）を先に並べる（DEC-20261206-settings-search） */
 function GeneralSettings() {
   const toast = useUi((s) => s.toast);
   const { s, save } = useSettings();
@@ -661,7 +661,7 @@ function GeneralSettings() {
   );
 }
 
-/** 表示（DEC-159）：言語・配色・デザイン・表示倍率・端末の文字。普段の設定（一般）から分けた */
+/** 表示（DEC-20261206-settings-search）：言語・配色・デザイン・表示倍率・端末の文字。普段の設定（一般）から分けた */
 function DisplaySettings() {
   const { s, setS, save } = useSettings();
   if (!s) return <Loading />;
@@ -711,7 +711,7 @@ function DisplaySettings() {
   );
 }
 
-/** CLIへの計測の既定（hooks・status line・OpenTelemetry）と追加の PATH（DEC-159 で「一般」から移した） */
+/** CLIへの計測の既定（hooks・status line・OpenTelemetry）と追加の PATH（DEC-20261206-settings-search で「一般」から移した） */
 function CliExtraSettings() {
   const toast = useUi((x) => x.toast);
   const { s, save } = useSettings();
@@ -993,7 +993,7 @@ function DiagSettings() {
   );
 }
 
-/** 課題の取得元（DEC-44/52） */
+/** 課題の取得元（DEC-20261127-start-from-issue/DEC-20261127-issues-in-app） */
 function AiWorkSettings({ s, save }: { s: any; save: (patch: any) => Promise<boolean> }) {
   const toast = useUi((x) => x.toast);
   const src = useQuery(["settings", "agents"], () => call<any>("ai_work_sources"), []);

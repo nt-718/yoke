@@ -1,4 +1,4 @@
-// 新しいセッションで続ける（DEC-148）。会話が長くなったセッションを区切り、引き継ぎメモを最初のメッセージにして
+// 新しいセッションで続ける（DEC-20261205-continue-in-new-session）。会話が長くなったセッションを区切り、引き継ぎメモを最初のメッセージにして
 // 同じ作業フォルダで、CLIを選んで起動する。メモは AI に要約させず、記録（依頼・途中の指示・最後の返答・変更したファイル）から作る。
 import { useEffect, useState } from "react";
 import { call, errorMessage, newRequestId } from "../../shared/ipc";

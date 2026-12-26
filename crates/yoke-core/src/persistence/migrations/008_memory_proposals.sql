@@ -1,4 +1,4 @@
--- yoke schema v8. 変更案の種類に memory（覚えておくこと。DEC-80）を足す。CHECK の変更のため表を作り直す。
+-- yoke schema v8. 変更案の種類に memory（覚えておくこと。DEC-20261129-memory-proposals）を足す。CHECK の変更のため表を作り直す。
 CREATE TABLE proposals_v8 (
   id TEXT PRIMARY KEY,
   kind TEXT NOT NULL CHECK (kind IN ('work', 'launch', 'memory')),

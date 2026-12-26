@@ -1,4 +1,4 @@
-// 遊び場（DEC-228）のドット絵。文字は左上のペンギンと同じ（C・c 体、W 腹、K 目、P くちばし・足）。
+// 遊び場（DEC-20261224-penguin-playground）のドット絵。文字は左上のペンギンと同じ（C・c 体、W 腹、K 目、P くちばし・足）。
 // 遊び場だけの色：R ハート、S・s 魚、G・o 金の魚、B・b 氷、N 音符・星、U 煙、Y・y かまくら、H 入口の影。
 import { penguin } from "../../../app/mascot";
 import type { FxKind, ItemKind, World } from "./world";

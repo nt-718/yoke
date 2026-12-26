@@ -1,4 +1,4 @@
-// チャットの入力欄のスラッシュコマンド補完（DEC-64）。純粋関数。
+// チャットの入力欄のスラッシュコマンド補完（DEC-20261128-chat-slash-commands）。純粋関数。
 // 候補の一覧はyoke（Rust）が作る（session_slash_commands）。ここでは絞り込み・並べ替え・入力への反映だけを行う。
 
 export type SlashKind = "ui" | "output" | "prompt";

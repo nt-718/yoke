@@ -1,4 +1,4 @@
-//! チャットの入力欄で使うスラッシュコマンドの候補（DEC-64）。純粋関数。
+//! チャットの入力欄で使うスラッシュコマンドの候補（DEC-20261128-chat-slash-commands）。純粋関数。
 //!
 //! - 組み込みのコマンドは、インストール済みのCLIで確認した一覧をデータとして持つ
 //!   （Claude Code 2.1.332：本体のコマンド定義の type、Codex 0.148.0：入力欄の補完候補）。
@@ -723,7 +723,7 @@ pub fn needs_terminal<'a>(list: &'a [SlashCommand], text: &str) -> Option<&'a Sl
     ui.then_some(cmd)
 }
 
-/// チャットの入力欄の `@` で指名するサブエージェント（DEC-137）。送るときは `@agent-<name>`。
+/// チャットの入力欄の `@` で指名するサブエージェント（DEC-20261205-mention-subagents）。送るときは `@agent-<name>`。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Subagent {

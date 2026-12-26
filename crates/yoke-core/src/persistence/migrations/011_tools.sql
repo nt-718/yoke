@@ -1,4 +1,4 @@
--- yoke schema v11. ツール（AIが使うスクリプト・OpenAPI。DEC-113）。
+-- yoke schema v11. ツール（AIが使うスクリプト・OpenAPI。DEC-20261202-tools-and-library）。
 -- 原本は元の場所のファイル。ここには名前・用途・呼び方と、ファイルの場所だけを置く（中身は保存しない）。
 CREATE TABLE tools (
   id TEXT PRIMARY KEY,

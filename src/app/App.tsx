@@ -58,7 +58,7 @@ function inNav(nav: string, screen: string): boolean {
   return nav === (NAV_OF[screen] ?? screen);
 }
 
-// ページの名前は PAGE_LABEL（サイドメニュー・タブ・アシスタントと同じ。DEC-195）。ここに足すのはページでない画面だけ
+// ページの名前は PAGE_LABEL（サイドメニュー・タブ・アシスタントと同じ。DEC-20261213-consistent-terms）。ここに足すのはページでない画面だけ
 const SCREEN_LABEL: Record<string, string> = labels(() => ({ ...WL.PAGE_LABEL, newwork: tr("新しい作業", "New work"), launch: tr("開始", "Start"), newproject: tr("新しいプロジェクト", "New project") }));
 
 /** 未保存の下書き（メモリ・スキル・エージェント・タスク・ダイアログの書きかけ）。終了確認とナビの表示に使う。 */
@@ -72,9 +72,9 @@ function useUnsaved(): { label: string; screen: string }[] {
     () => [
       ...Object.values(drafts).map((d) => ({ label: d.label, screen: d.screen })),
       ...Object.values(taskDrafts).filter((d) => d.dirty).map((d) => ({ label: d.title || tr("（無題のタスク）", "(Untitled task)"), screen: "task" })),
-      // 「新しい作業」の書きかけ（閉じても残る。DEC-77）
+      // 「新しい作業」の書きかけ（閉じても残る。DEC-20261128-stress-free-usability）
       ...(hasNewWorkContent(newWork) ? [{ label: newWork!.title.trim() || titleFromObjective(newWork!.objective) || tr("（書きかけ）", "(Draft)"), screen: "newwork" }] : []),
-      // 起動ダイアログ・プロジェクトの作成の書きかけ（DEC-156）
+      // 起動ダイアログ・プロジェクトの作成の書きかけ（DEC-20261206-keep-dialog-drafts）
       ...Object.values(launchDrafts).filter(hasLaunchDraftContent).map((d) => ({ label: d.taskTitle || tr("（無題のタスク）", "(Untitled task)"), screen: "launch" })),
       ...(hasProjectCreateContent(projectDraft) ? [{ label: projectDraft!.name.trim() || tr("（書きかけ）", "(Draft)"), screen: "newproject" }] : []),
     ],
@@ -84,12 +84,12 @@ function useUnsaved(): { label: string; screen: string }[] {
 
 // en：パレットでIMEを切り替えずに探せるよう、英語のキーワードも持つ
 const nav = (): { screen: Route["screen"]; label: string; icon: string; en: string }[] => [
-  // 名前はワークスペースのページの名前（PAGE_LABEL）と同じ（DEC-195）
+  // 名前はワークスペースのページの名前（PAGE_LABEL）と同じ（DEC-20261213-consistent-terms）
   { screen: "dashboard", label: WL.PAGE_LABEL.dashboard, icon: "dashboard", en: "dashboard home" },
   { screen: "workspace", label: tr("ワークスペース", "Workspace"), icon: "workspace", en: "workspace tabs panes terminal" },
   { screen: "projects", label: WL.PAGE_LABEL.projects, icon: "folder", en: "projects repositories" },
   { screen: "usage", label: WL.PAGE_LABEL.usage, icon: "chart", en: "usage tokens cost" },
-  // ルール・スキル・ツール・メモリ・プレイブックは1つの画面のタブ（DEC-79・113・204）。"skills"・"tools"・"playbooks" はその中のタブのルート
+  // ルール・スキル・ツール・メモリ・プレイブックは1つの画面のタブ（DEC-20261129-ai-entry-and-library・DEC-20261202-tools-and-library・DEC-20261216-playbooks）。"skills"・"tools"・"playbooks" はその中のタブのルート
   { screen: "knowledge", label: WL.PAGE_LABEL.knowledge, icon: "book", en: "library rules skills tools memory playbooks knowledge" },
   { screen: "profiles", label: WL.PAGE_LABEL.profiles, icon: "brain", en: "agents profiles roles" },
   { screen: "automations", label: WL.PAGE_LABEL.automations, icon: "automation", en: "automations schedule cron triggers" },
@@ -110,7 +110,7 @@ export function App() {
   const [showcmd, setShowcmd] = useState("");
   const unsaved = useUnsaved();
   const assistantOpen = useAssistant((s) => s.open);
-  // 幅が足りないときは右パネルとどちらか一方だけを出す（DEC-160）。隠す間も中身は残す
+  // 幅が足りないときは右パネルとどちらか一方だけを出す（DEC-20261206-narrow-window-panels）。隠す間も中身は残す
   const assistantSuspended = useSuspendedPanel() === "assistant";
   const assistantWidth = useAssistant((s) => s.width);
   useEffect(() => {
@@ -129,7 +129,7 @@ export function App() {
       .catch(() => {});
   }, [info.data?.mode]);
 
-  // 表示言語（DEC-100）：設定とmacOSの言語から本体が決める。変わると画面全体を描き直す
+  // 表示言語（DEC-20261130-english-support）：設定とmacOSの言語から本体が決める。変わると画面全体を描き直す
   useEffect(() => {
     if (info.data?.lang) setLang(parseLangPref(info.data.lang) === "en" ? "en" : "ja");
   }, [info.data?.lang]);
@@ -141,17 +141,17 @@ export function App() {
     const { screen } = readLastRoute();
     // タブ・分割の配置はモード別に保存している（デモの配置を実データへ持ち込まない）
     useWorkspace.getState().load(info.data.mode, info.data.dataDir);
-    // タブが1つもなければ、最後に開いていたページ（初回はダッシュボード）を開く（DEC-128）。
-    // タブを全部閉じて終わったときは開かず、ペンギンの遊び場から始める（DEC-228）
+    // タブが1つもなければ、最後に開いていたページ（初回はダッシュボード）を開く（DEC-20261203-everything-in-tabs）。
+    // タブを全部閉じて終わったときは開かず、ペンギンの遊び場から始める（DEC-20261224-penguin-playground）
     if (useWorkspace.getState().ws.tabs.length === 0 && WL.isPageScreen(screen)) wsApply((w) => WL.placePage(w, WL.pageView(screen)));
-    // 前回の別ウィンドウ（DEC-210）を同じ位置に開き直す
+    // 前回の別ウィンドウ（DEC-20261218-tab-windows）を同じ位置に開き直す
     reopenWindows();
   }, [info.data?.mode, info.data?.dataDir, setMode]);
 
-  // 別ウィンドウ（DEC-210）からの知らせ（中身の変化・閉じた・位置）を受ける
+  // 別ウィンドウ（DEC-20261218-tab-windows）からの知らせ（中身の変化・閉じた・位置）を受ける
   useEffect(() => startMainWindow(), []);
 
-  // 配色（DEC-48）・デザインと背景透過（DEC-66）：設定がシステムに合わせるなら、macOSの外観の変更にも追従する
+  // 配色（DEC-20261127-light-and-system-theme）・デザインと背景透過（DEC-20261128-color-themes-and-transparency）：設定がシステムに合わせるなら、macOSの外観の変更にも追従する
   const sd = settings.data;
   const look = sd ? JSON.stringify([sd.theme, sd.palette, sd.windowTransparent, sd.windowOpacity, sd.windowBlur, sd.windowTitleBarHidden]) : null;
   useEffect(() => {
@@ -182,7 +182,7 @@ export function App() {
     document.body.style.zoom = String(Number(s.uiScale ?? 1));
   }, [settings.data]);
 
-  // ページのペイン（DEC-127）の外を押したら、ペインの中でのページ移動の対象を外す（ペインの中では、この後でペインが付け直す）
+  // ページのペイン（DEC-20261203-pages-in-tabs）の外を押したら、ペインの中でのページ移動の対象を外す（ペインの中では、この後でペインが付け直す）
   useEffect(() => {
     const h = () => clearPaneNav();
     window.addEventListener("pointerdown", h, true);
@@ -215,11 +215,11 @@ export function App() {
       listen<{ runId: string; reason: string }>("terminal:detached", (e) => markDetached(e.payload.runId, e.payload.reason)),
       listen<{ title: string; body: string }>("app:toast", (e) => toast("info", `${e.payload.title}: ${e.payload.body}`)),
       // ネイティブメニュー（⌘T・⌘D・⌘W・⌘J等）からのワークスペース操作
-      // 別ウィンドウが前のときは、そのウィンドウ宛て（to）なので受けない（DEC-210）
+      // 別ウィンドウが前のときは、そのウィンドウ宛て（to）なので受けない（DEC-20261218-tab-windows）
       listen<{ action: WsCommand; to?: string }>("menu:workspace", (e) => (e.payload.to ?? "main") === "main" && runWsCommand(e.payload.action)),
-      // どこからでも yoke を呼ぶキー（DEC-108）
+      // どこからでも yoke を呼ぶキー（DEC-20261201-global-hotkey）
       listen<{ front: boolean }>("hotkey:pressed", (e) => void onHotkey(e.payload.front)),
-      // yoke-cli の screen・workspace（画面の操作。DEC-86）
+      // yoke-cli の screen・workspace（画面の操作。DEC-20261129-assistant-screen-control）
       listen<ScreenRequest>("control:screen", (e) => handleScreenRequest(e.payload)),
     ];
     const unwatch = watchInput();
@@ -229,7 +229,7 @@ export function App() {
     };
   }, [navigate, toast]);
 
-  // 自動化の実行（DEC-45）を知らせる。起動したセッションはエクスプローラーの作業一覧に出る
+  // 自動化の実行（DEC-20261127-automations）を知らせる。起動したセッションはエクスプローラーの作業一覧に出る
   useEffect(
     () =>
       onDomainChanged((entity, id) => {
@@ -322,7 +322,7 @@ export function App() {
           return;
         }
         if (e.shiftKey && k === "i") {
-          // ⇧⌘I：アシスタント（DEC-67）の表示切替
+          // ⇧⌘I：アシスタント（DEC-20261128-assistant-and-proposals）の表示切替
           e.preventDefault();
           toggleAssistant();
           return;
@@ -397,7 +397,7 @@ export function App() {
           handled = openFocused(e.key === "Enter");
           break;
         case "go":
-          // g m はメモリのタブ（ライブラリは1つの画面。DEC-79）
+          // g m はメモリのタブ（ライブラリは1つの画面。DEC-20261129-ai-entry-and-library）
           navigate(a.screen === "memory" ? { screen: "knowledge", id: "memory" } : { screen: a.screen as Route["screen"] });
           break;
         case "search":
@@ -410,7 +410,7 @@ export function App() {
           ui.setHelp(true);
           break;
         case "hints":
-          // f：画面上の押せる物に記号を出す（DEC-163。⌘L はネイティブメニューから）
+          // f：画面上の押せる物に記号を出す（DEC-20261206-keyboard-only-operation。⌘L はネイティブメニューから）
           toggleHints();
           break;
         case "pending":
@@ -439,7 +439,7 @@ export function App() {
       )}
       <main className="main">
         <InterruptedBar />
-        {/* 全画面をタブで扱う（DEC-128）：ページもエージェントもワークスペースのタブ・ペインに出す */}
+        {/* 全画面をタブで扱う（DEC-20261203-everything-in-tabs）：ページもエージェントもワークスペースのタブ・ペインに出す */}
         <Workspace />
       </main>
       {assistantOpen && <AssistantPanel />}
@@ -467,14 +467,14 @@ export function App() {
 }
 
 
-/** 対応待ち（承認・入力待ち・エラー）の一覧＝ダッシュボードの注意事項へ移動する（受信箱は廃止。DEC-55） */
+/** 対応待ち（承認・入力待ち・エラー）の一覧＝ダッシュボードの注意事項へ移動する（受信箱は廃止。DEC-20261127-less-screen-duplication） */
 function openAttention() {
   useUi.getState().navigate({ screen: "dashboard" });
   scrollToAttention();
 }
 
 /**
- * サイドメニューを隠しているときの細い列（DEC-81）。画面のアイコンと「新しい作業」だけを、開いているときと同じ位置に残す。
+ * サイドメニューを隠しているときの細い列（DEC-20261129-side-menu-collapsed-icons）。画面のアイコンと「新しい作業」だけを、開いているときと同じ位置に残す。
  * タイトルバーを隠しているときは、空いた所でウィンドウを動かせる。
  */
 function NavRail() {
@@ -548,11 +548,11 @@ function SidebarToggle({ rail }: { rail?: boolean }) {
 
 /**
  * 画面の一覧。rail は名前を出さないアイコンだけの表示（名前・キーはツールチップ、未保存はアイコンの角に出す）。
- * 対応待ちの件数はここに出さない（ステータスラインとサイドメニューの「対応待ち」の節にある。DEC-225）
+ * 対応待ちの件数はここに出さない（ステータスラインとサイドメニューの「対応待ち」の節にある。DEC-20261223-group-sidebar-sessions）
  */
 function NavScreens({ rail }: { rail?: boolean }) {
   const { route, navigate } = useUi();
-  // ⌘クリック・中クリック：ワークスペースの新しいタブでページを開く（DEC-127）
+  // ⌘クリック・中クリック：ワークスペースの新しいタブでページを開く（DEC-20261203-pages-in-tabs）
   const go = (screen: Route["screen"]) => (e: React.MouseEvent) => {
     if ((e.metaKey || e.button === 1) && WL.isPageScreen(screen)) {
       e.preventDefault();
@@ -561,7 +561,7 @@ function NavScreens({ rail }: { rail?: boolean }) {
     }
     navigate({ screen });
   };
-  // ワークスペースのタブバーへドラッグして、新しいタブ・そのタブに開く（DEC-132）
+  // ワークスペースのタブバーへドラッグして、新しいタブ・そのタブに開く（DEC-20261204-drag-pages-to-tabs）
   const drag = (screen: Route["screen"]) =>
     WL.isPageScreen(screen)
       ? {
@@ -606,14 +606,14 @@ function NavScreens({ rail }: { rail?: boolean }) {
 
 /**
  * ステータスライン（VS Code のステータスバー相当）。稼働数・対応待ち・入力途中のキーを出す。
- * キーの受け先（NORMAL／INSERT／TERMINAL）の表示は外した（DEC-134。キーの説明は「?」の一覧にある）。
+ * キーの受け先（NORMAL／INSERT／TERMINAL）の表示は外した（DEC-20261205-remove-key-target-indicator。キーの説明は「?」の一覧にある）。
  */
 function StatusLine({ showcmd, openCount, liveCount }: { showcmd: string; openCount: number; liveCount: number }) {
   const { mode, navigate } = useUi();
   const place = usePlace((s) => s.place);
   return (
     <footer className="statusline" aria-label={tr("ステータスライン", "Status line")}>
-      {/* いまの場所（DEC-135）：最後にフォーカスしたセッションのプロジェクト・作業フォルダ・ブランチ。押すとそのセッションへ */}
+      {/* いまの場所（DEC-20261205-show-branch-and-folder）：最後にフォーカスしたセッションのプロジェクト・作業フォルダ・ブランチ。押すとそのセッションへ */}
       {place && (
         <button className="sl-item sl-place" onClick={() => navigate({ screen: "session", id: place.runId })} title={placeTip(place)} aria-label={tr(`いまの場所: ${placeName(place)}${place.branch ? `・${place.branch}` : ""}`, `Current place: ${placeName(place)}${place.branch ? ` · ${place.branch}` : ""}`)}>
           <span className="proj-chip" style={{ background: projectColor(place.projectId) }} aria-hidden="true" />
@@ -633,7 +633,7 @@ function StatusLine({ showcmd, openCount, liveCount }: { showcmd: string; openCo
       <button className="sl-item" onClick={() => navigate({ screen: "workspace" })} title={tr("稼働中のセッション", "Running sessions")}>
         {tr(<>稼働 {liveCount}</>, <>Running {liveCount}</>)}
       </button>
-      {/* 1件だけならその場面（チャットで答えられる）へ、2件以上は一覧へ（DEC-162） */}
+      {/* 1件だけならその場面（チャットで答えられる）へ、2件以上は一覧へ（DEC-20261206-open-single-waiting） */}
       <button className={`sl-item ${openCount > 0 ? "sl-attn" : ""}`} onClick={() => (openCount === 1 ? void jumpToNextAttention() : openAttention())} aria-label={tr(`対応待ち ${openCount}件`, `${openCount} needing attention`)} title={openCount === 1 ? tr("承認・入力待ち：その場面を開く", "Needs approval or input: open it") : tr("承認・入力待ち", "Needs approval or input")}>
         {tr(<>{openCount > 0 ? "! " : ""}対応待ち {openCount}</>, <>{openCount > 0 ? "! " : ""}Attention {openCount}</>)}
       </button>
@@ -648,9 +648,9 @@ function StatusLine({ showcmd, openCount, liveCount }: { showcmd: string; openCo
   );
 }
 
-/** ステータスラインの右端：アシスタント（DEC-67）の表示切替。確認待ちの変更案があれば件数を出す */
+/** ステータスラインの右端：アシスタント（DEC-20261128-assistant-and-proposals）の表示切替。確認待ちの変更案があれば件数を出す */
 function AssistantToggle() {
-  // 幅が足りずに隠しているときは、押すと閉じずに前へ出す（DEC-160）
+  // 幅が足りずに隠しているときは、押すと閉じずに前へ出す（DEC-20261206-narrow-window-panels）
   const isOpen = useAssistant((s) => s.open);
   const suspended = useSuspendedPanel() === "assistant";
   const open = isOpen && !suspended;
@@ -689,13 +689,13 @@ function useCollapsed(): [Set<string>, (id: string) => void] {
   return [set, toggle];
 }
 
-/** サイドメニューのセッションの1行（タスクごとに最新のrun）。★でお気に入り（DEC-139） */
+/** サイドメニューのセッションの1行（タスクごとに最新のrun）。★でお気に入り（DEC-20261205-favorite-tasks） */
 function WorkItem({ s, allMode, on, shown, step, br, entry, warnTokens }: { s: any; allMode: boolean; on: boolean; shown: boolean; step: any; br: { branch?: string | null; branchRecorded?: string | null }; entry?: NowEntry | null; warnTokens: number }) {
   const navigate = useUi((x) => x.navigate);
   const a = effectiveActivity(s.processState, s.activityState);
   const tone = s.openApprovals > 0 ? "amber" : a.tone;
-  // 動いているサブエージェント・バックグラウンドの作業（DEC-166）と、今の会話の量（DEC-167）。
-  // 狭いので文字ではなくアイコンと数で出し、意味はホバーで出す（DEC-178）
+  // 動いているサブエージェント・バックグラウンドの作業（DEC-20261210-show-subagents-and-background）と、今の会話の量（DEC-20261210-context-size-breakdown）。
+  // 狭いので文字ではなくアイコンと数で出し、意味はホバーで出す（DEC-20261212-background-work-wording）
   const counts = runningCounts(entry);
   const busy = counts.agents + counts.background > 0 && (
     <span className="busy-counts">
@@ -727,14 +727,14 @@ function WorkItem({ s, allMode, on, shown, step, br, entry, warnTokens }: { s: a
     >
       <div className="work-item-head">
         <div className="work-item-title ellipsis">
-          {/* ワークスペースに表示中は、行の左の線で示す（記号「*」はやめた。DEC-169）。読み上げには文で伝える */}
+          {/* ワークスペースに表示中は、行の左の線で示す（記号「*」はやめた。DEC-20261210-dashboard-visual-hierarchy）。読み上げには文で伝える */}
           {shown && <span className="sr-only">{tr("ワークスペースに表示中：", "Shown in the workspace: ")}</span>}
           {sessionLabel(s)}
         </div>
         <FavoriteToggle taskId={s.taskId} on={!!s.taskFavoriteAt} />
       </div>
       {s.sessionTitle && <div className="work-item-line ellipsis dim">{s.taskTitle}</div>}
-      {/* 動いている間は、状態の代わりにいまの動きを出す（DEC-120） */}
+      {/* 動いている間は、状態の代わりにいまの動きを出す（DEC-20261202-live-activity-in-overview） */}
       {step && s.openApprovals === 0 ? (
         <div className="work-item-line">
           <StatusDot tone={tone} live /> <NowLine step={step} />
@@ -788,7 +788,7 @@ function Section({ id, title, count, attention, collapsed, onToggle, children }:
   );
 }
 
-/** サイドメニューの右端：ドラッグで幅を変える（ダブルクリックで元の幅、フォーカス中は ←→）。DEC-46 */
+/** サイドメニューの右端：ドラッグで幅を変える（ダブルクリックで元の幅、フォーカス中は ←→）。DEC-20261127-side-menu-icons */
 function SidebarResizer() {
   const width = useUi((s) => s.sidebarWidth);
   const setWidth = useUi((s) => s.setSidebarWidth);
@@ -848,35 +848,35 @@ function SidebarResizer() {
 
 /**
  * サイドメニュー（エクスプローラー）。画面の一覧（見出しなし）と、折りたためる節を並べ、j/k で移動できる。
- * セッションは状態で分ける（対応待ち・お気に入り・稼働中・終了。DEC-225）。
+ * セッションは状態で分ける（対応待ち・お気に入り・稼働中・終了。DEC-20261223-group-sidebar-sessions）。
  */
 function Nav() {
   const { navigate, selectedProjectId, selectProject } = useUi();
   const [collapsed, toggleSection] = useCollapsed();
   const ws = useWorkspace((s) => s.ws);
   const shown = new Set(WL.allRunIds(ws));
-  // ワークスペースで表示中のセッションは、ワークスペースが読んだ今のブランチを出す（DEC-135。見出しと食い違わないように）
+  // ワークスペースで表示中のセッションは、ワークスペースが読んだ今のブランチを出す（DEC-20261205-show-branch-and-folder。見出しと食い違わないように）
   const shownBranch = usePlace((s) => s.branches);
   const now = useNowAll();
   const focusedRun = WL.focusedPane(ws)?.runId ?? null;
   const settingsQ = useQuery(["settings"], () => call<any>("settings_get"), []);
   const warnTokens = Number(settingsQ.data?.contextWarnTokens ?? 200_000);
   const projects = useQuery(["projects"], () => call<any[]>("project_list", {}), []);
-  // 起動時は「すべてのプロジェクト」。選択が空になったときだけ、稼働中のrunが多いプロジェクト（なければ一覧の先頭）を出す（DEC-192）
+  // 起動時は「すべてのプロジェクト」。選択が空になったときだけ、稼働中のrunが多いプロジェクト（なければ一覧の先頭）を出す（DEC-20261212-new-work-dialog）
   const defaultPid = useMemo(() => defaultProjectId(projects.data), [projects.data]);
   // "__all__"：すべてのプロジェクトのセッションを横断して表示する
   const allMode = selectedProjectId === ALL;
   const pid = allMode ? null : (selectedProjectId ?? defaultPid);
   const sessions = useQuery(
     ["runs", "sessions", "tasks"],
-    // アーカイブしたタスクのセッションは出さない（DEC-58）
+    // アーカイブしたタスクのセッションは出さない（DEC-20261127-archive-instead-of-status）
     () => (allMode ? call<any[]>("session_list", { filter: { limit: 60, hideArchived: true } }) : pid ? call<any[]>("session_list", { filter: { projectId: pid, hideArchived: true } }) : Promise.resolve([])),
     [pid, allMode],
   );
   const tasks = useQuery(["tasks"], () => (pid ? call<any[]>("task_list", { filter: { projectId: pid } }) : Promise.resolve([])), [pid]);
-  // お気に入り（DEC-139）：すべてのプロジェクトから、タスクごとに最新のセッション。アーカイブしたものは出さない
+  // お気に入り（DEC-20261205-favorite-tasks）：すべてのプロジェクトから、タスクごとに最新のセッション。アーカイブしたものは出さない
   const favorites = useQuery(["runs", "sessions", "tasks"], () => call<any[]>("session_list", { filter: { favoriteOnly: true, hideArchived: true, limit: 120 } }), []);
-  // 1タスクにつき1行を、状態の節に分ける（DEC-225）
+  // 1タスクにつき1行を、状態の節に分ける（DEC-20261223-group-sidebar-sessions）
   const sections = useMemo(() => navSections<any>(sessions.data ?? [], favorites.data ?? []), [sessions.data, favorites.data]);
   const started = useMemo(() => new Set((sessions.data ?? []).map((s) => s.taskId)), [sessions.data]);
   const noSessions = sections.attention.length + sections.favorites.length + sections.live.length + sections.ended.length === 0;
@@ -964,16 +964,16 @@ interface PaletteItem {
   go?: Route;
   run?: () => void;
   runId?: string;
-  /** お気に入りのタスク（DEC-139）。上に並べる */
+  /** お気に入りのタスク（DEC-20261205-favorite-tasks）。上に並べる */
   fav?: boolean;
-  /** 作業フォルダのファイル（DEC-220） */
+  /** 作業フォルダのファイル（DEC-20261221-quick-open-files） */
   file?: { target: string; path: string };
 }
 
 /**
  * クイックオープン（⌘P・⌘K）とコマンドパレット（⇧⌘P・:・F1）。VS Code と同じく先頭の > でコマンドに切り替わる（: でも可）。
  * fzf風のあいまい一致で並べ、一致した文字を強調する。クイックオープンは、文字を入れるとフォーカス中のペインの
- * 作業フォルダ（なければ選んでいるプロジェクト）のファイルも混ぜる（DEC-220）。
+ * 作業フォルダ（なければ選んでいるプロジェクト）のファイルも混ぜる（DEC-20261221-quick-open-files）。
  */
 function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: () => void }) {
   const { route, navigate, back, forward, toggleSidebar, setHelp, vimKeys, setVimKeys } = useUi();
@@ -984,7 +984,7 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
   const tasks = useQuery([], () => call<any[]>("task_list", { filter: {} }), []);
   const projects = useQuery([], () => call<any[]>("project_list", {}), []);
   const editorName = useEditorLabel();
-  // ファイル（DEC-220）：開いたときの作業フォルダで、文字を入れてから読む（空欄では出さない）
+  // ファイル（DEC-20261221-quick-open-files）：開いたときの作業フォルダで、文字を入れてから読む（空欄では出さない）
   const fileTarget = useMemo(() => quickFileTarget(paneTarget(WL.focusedPane(useWorkspace.getState().ws)), useUi.getState().selectedProjectId), []);
   const [filesWanted, setFilesWanted] = useState(false);
   useEffect(() => {
@@ -1155,7 +1155,7 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
       ...(tasks.data ?? []).map((t) => ({ label: t.title, hint: tr(`タスク・${t.projectName}`, `Task · ${t.projectName}`), go: { screen: "task", id: t.id } as Route, fav: !!t.favoriteAt })),
       ...(projects.data ?? []).map((p) => ({ label: p.displayName, hint: tr("プロジェクト", "Project"), go: { screen: "project", id: p.id } as Route })),
     ];
-    // お気に入り（DEC-139）→ 最近開いたもの（DEC-143）→ 元の順。お気に入りは補足に「★」を付ける
+    // お気に入り（DEC-20261205-favorite-tasks）→ 最近開いたもの（DEC-20261205-quick-open-recents）→ 元の順。お気に入りは補足に「★」を付ける
     return orderByRecent(
       all.map((it) => (it.fav ? { ...it, hint: `★ ${it.hint}` } : it)),
       recent,
@@ -1176,7 +1176,7 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
       const h = fuzzyMatch(q, `${it.label} ${it.hint} ${it.en ?? ""}`);
       if (h) scored.push({ it, hits: [], score: h.score - 1000 });
     }
-    // ファイル（DEC-220）。名前に一致したものは画面・セッションと同じ強さで並べる。新しい順は保つ（安定ソート）
+    // ファイル（DEC-20261221-quick-open-files）。名前に一致したものは画面・セッションと同じ強さで並べる。新しい順は保つ（安定ソート）
     if (mode === "goto") {
       for (const f of files.data?.files ?? []) {
         const m = matchFile(q, f);
@@ -1185,7 +1185,7 @@ function Palette({ initialMode, onClose }: { initialMode: PaletteMode; onClose: 
         scored.push({ it: { label: name, hint: dir ? tr(`ファイル・${dir}`, `File · ${dir}`) : tr("ファイル", "File"), file: { target: f.target, path: f.path } }, hits: m.hits, score: m.score });
       }
     }
-    // 同じ一致の強さなら、お気に入り（DEC-139）→ 最近開いたもの（DEC-143）を上に
+    // 同じ一致の強さなら、お気に入り（DEC-20261205-favorite-tasks）→ 最近開いたもの（DEC-20261205-quick-open-recents）を上に
     const tie = recentTieBreak<PaletteItem>(recent);
     scored.sort((a, b) => b.score - a.score || tie(a.it, b.it));
     return scored.slice(0, 80);

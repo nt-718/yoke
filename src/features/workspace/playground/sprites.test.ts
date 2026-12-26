@@ -4,7 +4,7 @@ import { type Act, createWorld } from "./world";
 
 const ACTS: Act[] = ["stand", "walk", "slide", "air", "held", "eat", "love", "sit", "sleep", "dizzy"];
 
-describe("遊び場のドット絵（DEC-228）", () => {
+describe("遊び場のドット絵（DEC-20261224-penguin-playground）", () => {
   it("どの動作の絵も、行の長さがそろい、知らない色を使わない", () => {
     const w = createWorld(200, 90, 12);
     const all: string[][] = [...Object.values(ITEM_ROWS), ...Object.values(FX_ROWS), SLEEP_MARK, IGLOO];

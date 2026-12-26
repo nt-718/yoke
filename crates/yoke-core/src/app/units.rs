@@ -1,4 +1,4 @@
-//! テーマ（複数リポジトリの作業単位）。DEC-34。
+//! テーマ（複数リポジトリの作業単位）。DEC-20261126-themes。
 //!
 //! プロジェクトのルート（例: `~/dev/main`。それ自体はGitリポジトリではない）の配下にある本線のクローンから、
 //! `<作成先>/<slug>/` に各リポジトリのgit worktreeと config（TASK.md・theme.json・毎回渡るルール）をまとめて作る。
@@ -165,7 +165,7 @@ impl Core {
         }
     }
 
-    /// テーマに使えるプロジェクトのリポジトリ（DEC-35）と基準フォルダ（任意）。
+    /// テーマに使えるプロジェクトのリポジトリ（DEC-20261126-project-repository-list）と基準フォルダ（任意）。
     pub(crate) fn unit_project(
         &self,
         project_id: &str,
@@ -255,7 +255,7 @@ impl Core {
         self.plan_unit(Some(project_id), None, base, found, req)
     }
 
-    /// 新しいプロジェクトと、その作業フォルダをまとめて計画する（DEC-125）。プロジェクトは unit_create で
+    /// 新しいプロジェクトと、その作業フォルダをまとめて計画する（DEC-20261203-read-only-main-clone）。プロジェクトは unit_create で
     /// 作業フォルダができたときだけ作る（途中で失敗したらプロジェクトも残さない）。
     pub fn project_plan(
         &self,
@@ -429,7 +429,7 @@ impl Core {
             targets.push((repo, branch, detached));
         }
 
-        // 同じブランチをこのプロジェクトの作業フォルダですでに開いていれば、その作業フォルダを共有する（DEC-49）。
+        // 同じブランチをこのプロジェクトの作業フォルダですでに開いていれば、その作業フォルダを共有する（DEC-20261127-second-task-same-branch）。
         // 作業フォルダは作らず、タスクだけ作ってそこで起動する。共有は要求したとき（新しい作業）だけ
         let allow_share = req
             .get("allowShare")
@@ -718,7 +718,7 @@ impl Core {
         let g = self.git_or_err()?;
         let plan = take_plan(self, plan_id, "unit")?;
         let project_id = plan["projectId"].as_str().unwrap_or("").to_string();
-        // 新しいプロジェクトの作業フォルダ（DEC-125）：プロジェクトは最後に作業フォルダと同じトランザクションで作る
+        // 新しいプロジェクトの作業フォルダ（DEC-20261203-read-only-main-clone）：プロジェクトは最後に作業フォルダと同じトランザクションで作る
         let new_project = plan.get("newProject").filter(|v| v.is_object()).cloned();
         let make_home = plan["makeHome"].as_bool().unwrap_or(false);
         let base = if new_project.is_some() {
@@ -1162,7 +1162,7 @@ impl Core {
         Ok((PathBuf::from(u), repos))
     }
 
-    /// プロジェクトの画面に出す、作業フォルダの名前・場所・ブランチの要約（DEC-125）。
+    /// プロジェクトの画面に出す、作業フォルダの名前・場所・ブランチの要約（DEC-20261203-read-only-main-clone）。
     pub(crate) fn unit_brief(&self, unit_id: &str) -> Option<Value> {
         let u = self.unit_row(unit_id).ok()?;
         let (_, summary) = self.unit_summary(unit_id)?;
@@ -1197,7 +1197,7 @@ impl Core {
         Some((slug, wu::branch_summary(&items)))
     }
 
-    /// テーマの各リポジトリの、今のブランチの要約（DEC-135）。読めないリポジトリは記録したブランチで数える。
+    /// テーマの各リポジトリの、今のブランチの要約（DEC-20261205-show-branch-and-folder）。読めないリポジトリは記録したブランチで数える。
     /// Git がないときは None（呼び出し側は記録した要約を出す）。
     pub(crate) fn unit_branch_now(&self, unit_id: &str) -> Option<String> {
         let g = self.git.as_ref()?;
@@ -1352,7 +1352,7 @@ impl Core {
             .collect())
     }
 
-    /// 作業フォルダを別のプロジェクトへ移す（登録先を変えるだけ。ファイル・worktree・ブランチは変えない。DEC-125）。
+    /// 作業フォルダを別のプロジェクトへ移す（登録先を変えるだけ。ファイル・worktree・ブランチは変えない。DEC-20261203-read-only-main-clone）。
     /// 動いているセッションがあれば止める。移した先に既定の作業フォルダがなければ、それを既定にする。
     pub fn unit_move(&self, id: &str, project_id: &str) -> Result<Value> {
         let u = self.unit_row(id)?;

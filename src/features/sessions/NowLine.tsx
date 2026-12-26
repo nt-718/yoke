@@ -1,4 +1,4 @@
-// いまの動き（DEC-120）の1行：ツール名と対象（または「考え中」）と経過秒。動きが変わるたびに、ふわっと入れ替える。
+// いまの動き（DEC-20261202-live-activity-in-overview）の1行：ツール名と対象（または「考え中」）と経過秒。動きが変わるたびに、ふわっと入れ替える。
 import { useTick } from "../../shared/useQuery";
 import { fmtSeconds } from "./activityView";
 import { elapsedSec, stepKey, stepText, type NowStep } from "./now";

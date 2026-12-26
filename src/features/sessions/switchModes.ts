@@ -1,8 +1,8 @@
 // チャットの入力欄の下の「モデル」「権限モード」の切り替え（Claude Codeのみ）。純粋関数。
-// どちらを出すかは CLI の名前でなく、session_mode_get が返す能力（modelSwitch・supported）で決める（DEC-175）。
-// モデルは稼働中のCLIへ `/model <別名>` を送る（DEC-64 の送り方）。権限モードは yoke（Rust）が
+// どちらを出すかは CLI の名前でなく、session_mode_get が返す能力（modelSwitch・supported）で決める（DEC-20261212-model-picker-when-switchable）。
+// モデルは稼働中のCLIへ `/model <別名>` を送る（DEC-20261128-chat-slash-commands の送り方）。権限モードは yoke（Rust）が
 // Shift+Tab を1回ずつ送り、着地を確かめながら目的のモードまで進める（session_mode_set / session_mode_get）。
-// 着地は、CLIが知らせるモードの変化（OpenTelemetry のイベント。DEC-122）か、会話ログのモードの行で確かめる。
+// 着地は、CLIが知らせるモードの変化（OpenTelemetry のイベント。DEC-20261202-confirm-mode-switch）か、会話ログのモードの行で確かめる。
 
 import { MODEL_ALIASES } from "../assistant/context";
 import { tr } from "../../shared/i18n";
@@ -16,7 +16,7 @@ export interface ModeInfo {
   switchable?: boolean;
   blocked?: "unknown" | "launchedLoose" | "outOfCycle" | "noSignal" | null;
   modes?: string[];
-  /** 起動の引数で指定した effort（なければ null＝CLI の既定。DEC-223） */
+  /** 起動の引数で指定した effort（なければ null＝CLI の既定。DEC-20261223-hide-unknown-input-values） */
   effort?: string | null;
 }
 
@@ -25,21 +25,21 @@ export function modelCommand(alias: string): string | null {
   return MODEL_ALIASES.includes(alias) ? `/model ${alias}` : null;
 }
 
-/** 選べる effort（Claude Code 2.1.348 の --effort・/effort が受け付ける値。DEC-205） */
+/** 選べる effort（Claude Code 2.1.348 の --effort・/effort が受け付ける値。DEC-20261218-reasoning-effort） */
 export const EFFORT_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
 
-/** 切り替えに使う effort の値（DEC-205。任意の文字列は送らない） */
+/** 切り替えに使う effort の値（DEC-20261218-reasoning-effort。任意の文字列は送らない） */
 export function effortCommand(level: string): string | null {
   return (EFFORT_LEVELS as readonly string[]).includes(level) ? `/effort ${level}` : null;
 }
 
-/** effort の表示：この画面で送った値 → 起動時の指定 → 既定（CLI の今の値は読めない。DEC-223） */
+/** effort の表示：この画面で送った値 → 起動時の指定 → 既定（CLI の今の値は読めない。DEC-20261223-hide-unknown-input-values） */
 export function effortLabel(sent: string | null, launched: string | null | undefined): string {
   const v = sent ?? launched;
   return v ? `effort ${v}` : tr("effort 既定", "effort default");
 }
 
-/** 権限モードを出すか。まだ分からない間は出さない（押せない「不明」を並べない。DEC-223） */
+/** 権限モードを出すか。まだ分からない間は出さない（押せない「不明」を並べない。DEC-20261223-hide-unknown-input-values） */
 export function showsMode(info: ModeInfo | null): boolean {
   return info?.supported === true && !!info.mode;
 }

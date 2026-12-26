@@ -1,4 +1,4 @@
-// 自動で圧縮する量（DEC-146）。エージェントの値：null は設定の既定、0 は CLI の既定。
+// 自動で圧縮する量（DEC-20261205-auto-compact-threshold）。エージェントの値：null は設定の既定、0 は CLI の既定。
 import { fmtTokens } from "../../shared/format";
 import { tr } from "../../shared/i18n";
 

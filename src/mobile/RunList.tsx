@@ -1,4 +1,4 @@
-// スマホの一覧（DEC-230・232・233）：対応待ち・次の指示待ち・作業中・最近終わったもの。
+// スマホの一覧（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps・DEC-20261226-phone-alerts）：対応待ち・次の指示待ち・作業中・最近終わったもの。
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { tr } from "../shared/i18n";
 import { call } from "../shared/ipc";

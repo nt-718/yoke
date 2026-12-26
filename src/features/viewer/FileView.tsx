@@ -1,5 +1,5 @@
-// ファイル表示ペインの中身（DEC-82）。作業フォルダの中のファイルを読み取り専用で見る。
-// Markdown・CSV・PDF・画像・HTML（DEC-87）は整えて、ほかの文字のファイルは行番号を付けてそのまま（DEC-91）。
+// ファイル表示ペインの中身（DEC-20261129-file-viewers）。作業フォルダの中のファイルを読み取り専用で見る。
+// Markdown・CSV・PDF・画像・HTML（DEC-20261129-safe-html-view）は整えて、ほかの文字のファイルは行番号を付けてそのまま（DEC-20261129-view-text-files）。
 // エージェントやエディタが書き換えたら、表示中のものを自動で読み直す。
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { call, errorMessage, IpcError } from "../../shared/ipc";
@@ -123,7 +123,7 @@ export function FileView({ target, path, back, onOpen, openLines, line, onEdit }
         {textual && !(error && !file) && (
           <Button size="sm" variant="ghost" icon="code" title={tr(`編集（${editorName} で開く）`, `Edit (open in ${editorName})`)} onClick={() => (onEdit ? onEdit(path) : void openFileInEditor(target, path))} />
         )}
-        {/* どの種類のファイルでも、Finder でそのファイルを選んだ状態で開ける（DEC-208） */}
+        {/* どの種類のファイルでも、Finder でそのファイルを選んだ状態で開ける（DEC-20261218-reveal-in-finder） */}
         <Button size="sm" variant="ghost" icon="finder" title={tr("Finder で表示", "Show in Finder")} onClick={reveal} />
       </div>
       {error && (

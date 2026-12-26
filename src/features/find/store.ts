@@ -1,4 +1,4 @@
-// ⌘F の検索バー（DEC-106）。チャット・端末がそれぞれ検索できる場所（surface）を登録し、開くのは同時に1つだけ。
+// ⌘F の検索バー（DEC-20261201-chat-terminal-search）。チャット・端末がそれぞれ検索できる場所（surface）を登録し、開くのは同時に1つだけ。
 // 検索の語と指定は覚えておき、次に開いたときに選んだ状態で出す（アプリの実行中だけ）。
 import { useEffect, type RefObject } from "react";
 import { create } from "zustand";

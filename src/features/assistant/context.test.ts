@@ -45,7 +45,7 @@ describe("validModel", () => {
 
 describe("proposals", () => {
   it("反映ボタンの文言", () => {
-    // 起動するものは、新しい作業・開始ダイアログと同じ「開始」（DEC-195）
+    // 起動するものは、新しい作業・開始ダイアログと同じ「開始」（DEC-20261213-consistent-terms）
     expect(applyLabel({ kind: "work", preview: { launch: true } })).toBe("開始");
     expect(applyLabel({ kind: "work", preview: { launch: false } })).toBe("作成");
     expect(applyLabel({ kind: "launch" })).toBe("開始");
@@ -58,7 +58,7 @@ describe("proposals", () => {
   });
 });
 
-describe("アシスタントへの依頼（DEC-79）", () => {
+describe("アシスタントへの依頼（DEC-20261129-ai-entry-and-library）", () => {
   it("課題はキーとURLだけを渡し、題名などの本文は入れない", () => {
     const a = issueAsk({ key: "acme/web#12", url: "https://github.com/acme/web/issues/12" }, "prj_1");
     expect(a).toContain("課題: acme/web#12\nhttps://github.com/acme/web/issues/12");
@@ -75,7 +75,7 @@ describe("アシスタントへの依頼（DEC-79）", () => {
   });
 });
 
-describe("覚えることの依頼（DEC-80）", () => {
+describe("覚えることの依頼（DEC-20261129-memory-proposals）", () => {
   it("IDだけを渡し、セッションがなければ省く", () => {
     const a = memoryAsk({ projectId: "prj_1", taskId: "tsk_1", runId: "run_1" });
     expect(a).toContain("プロジェクト: prj_1\nタスク: tsk_1\nセッション: run_1");
@@ -87,7 +87,7 @@ describe("覚えることの依頼（DEC-80）", () => {
   });
 });
 
-describe("依頼の対象（DEC-93）", () => {
+describe("依頼の対象（DEC-20261129-prepare-diff-review）", () => {
   const names: CtxNames = { runs: { r1: { label: "実装", taskId: "tsk_1", taskTitle: "ログイン", projectId: "prj_1", projectName: "web" } } };
   const changes = (selection?: L.ChangeSelection): L.ViewRef => ({ type: "changes", target: "run:r1", label: "ログイン", projectId: "prj_1", projectName: "web", ...(selection ? { selection } : {}) });
   const line = (ws: L.Workspace, i = 0) => contextLine("ワークスペース", contextTargets({ screen: "workspace" }, ws, names, "ast")[i]?.parts ?? []);
@@ -128,7 +128,7 @@ describe("依頼の対象（DEC-93）", () => {
   });
 });
 
-describe("案をカードで直す（DEC-93）", () => {
+describe("案をカードで直す（DEC-20261129-prepare-diff-review）", () => {
   it("表示していなかった警告・権限の注意だけを返す", () => {
     const note = { severity: "warning", message: "権限を緩めます" };
     expect(newNotes({ warnings: ["a"] }, { warnings: ["a"], agent: { permissionNotes: [note] } })).toEqual(["権限を緩めます"]);

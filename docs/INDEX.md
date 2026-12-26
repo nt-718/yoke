@@ -56,9 +56,10 @@ yokeの管理データはこのMac内に保存します。モデルの実行と�
 | [09-security-and-operations.md](09-security-and-operations.md) | 保存・権限・障害と運用 |
 | [10-implementation-plan.md](10-implementation-plan.md) | 現在の開発・検証の進め方 |
 | [11-acceptance-and-testing.md](11-acceptance-and-testing.md) | 受け入れ条件 |
+| [11-acceptance-results.md](11-acceptance-results.md) | 受け入れ条件ごとの検証結果と、確認した環境 |
 | [12-references.md](12-references.md) | 公式資料と確認範囲 |
-| [13-decisions-and-open-questions.md](13-decisions-and-open-questions.md) | 既定値、実装時の判断（DEC）の一覧、未検証事項 |
-| [adr/](adr/TEMPLATE.md) | 実装時の判断記録（MADR形式、1件1ファイル `DEC-xx.md`。DEC-201） |
+| [13-decisions-and-open-questions.md](13-decisions-and-open-questions.md) | 既定値、実装時の判断（DEC）の書き方と探し方、未検証事項 |
+| [adr/](adr/TEMPLATE.md) | 実装時の判断記録（MADR形式、1件1ファイル `DEC-YYYYMMDD-短い名前.md`。DEC-20261215-madr-records） |
 | [14-ipc-contract.md](14-ipc-contract.md) | Tauriのコマンド契約 |
 | [15-requirements-traceability.md](15-requirements-traceability.md) | 要件と検証の対応 |
 | [15-cli-control-plan.md](15-cli-control-plan.md) | yoke-cli（スクリプト・AIからの操作）の方針 |
@@ -73,7 +74,7 @@ yokeの管理データはこのMac内に保存します。モデルの実行と�
 | [24-lean-verification-plan.md](24-lean-verification-plan.md) | Lean による部分検証の計画（活動状態・承認処理を実装済み）。[検証のREADME](../verification/lean/README.md)にFV-A01〜14の証明・Rustとの比較・CI・対象の境界 |
 | [generated/tauri-commands.md](generated/tauri-commands.md) | 実装から生成するTauriの全引数 |
 | [generated/component-findings.md](generated/component-findings.md) | 未チェック項目から生成する未解決一覧 |
-| [components/](components/INDEX.md) | コンポーネント設計書：全ページの領域・要素の ID・呼び名・コード・状態と点検メモ（DEC-170） |
+| [components/](components/INDEX.md) | コンポーネント設計書：全ページの領域・要素の ID・呼び名・コード・状態と点検メモ（DEC-20261212-component-design-docs） |
 
 参照データ： [イベント契約](../contracts/normalized-event.schema.json)、[SQL](../database/001_reference.sql)、[イベント例](../examples/events.jsonl)、[プロファイル例](../examples/profile.json)、[メモリ例](../examples/memory.json)。
 

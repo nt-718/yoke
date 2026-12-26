@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Field } from "../../shared/ui";
 
-/** 文字の設定。欄を離れる・Enter で保存する（DEC-94：設定は変えたらすぐ保存し、保存ボタンを置かない） */
+/** 文字の設定。欄を離れる・Enter で保存する（DEC-20261130-wording-and-visuals：設定は変えたらすぐ保存し、保存ボタンを置かない） */
 export function TextSetting({ label, hint, note, value, onSave, type = "text", multiline, mono, ...rest }: { label: string; hint?: string; note?: ReactNode; value: string; onSave: (v: string) => unknown; type?: "text" | "number"; multiline?: boolean; mono?: boolean; placeholder?: string; list?: string; min?: number; max?: number }) {
   const [text, setText] = useState(value);
   useEffect(() => setText(value), [value]);

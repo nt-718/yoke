@@ -86,7 +86,7 @@ impl Core {
             instructions: None,
             icon: None,
             summary: None,
-            // エージェントのファイルの取り込みの土台。エージェントなしの起動は呼び出し側で設定の文脈に替える（DEC-179）
+            // エージェントのファイルの取り込みの土台。エージェントなしの起動は呼び出し側で設定の文脈に替える（DEC-20261212-agentless-repo-settings）
             cli_context: crate::domain::profile::CLI_CONTEXT_ALL.into(),
             autocompact_tokens: None,
         }
@@ -103,7 +103,7 @@ impl Core {
 
     /// 起動計画を作る（副作用なし）。返すのは公開してよい情報だけ。
     pub fn session_plan_launch(&self, req: &Value) -> Result<Value> {
-        // 最初のメッセージを依頼文の代わりに渡す（新しいセッションで続ける。DEC-148）
+        // 最初のメッセージを依頼文の代わりに渡す（新しいセッションで続ける。DEC-20261205-continue-in-new-session）
         match req.get("firstMessage") {
             Some(Value::String(m)) if !m.trim().is_empty() => {
                 if m.chars().count() > crate::domain::handoff::MESSAGE_MAX {
@@ -209,7 +209,7 @@ impl Core {
             }
         }
 
-        // タスクの起動の設定（DEC-138）：新しい作業で選んだエージェント・モデル・権限モード。再開（snapshot）には当てない
+        // タスクの起動の設定（DEC-20261205-task-agent-model-mode）：新しい作業で選んだエージェント・モデル・権限モード。再開（snapshot）には当てない
         let tl: TaskLaunch = serde_json::from_value(task["launch"].clone()).unwrap_or_default();
         let profile_id = match req.get("profileId") {
             Some(v) => v.as_str().map(str::to_string),
@@ -237,7 +237,7 @@ impl Core {
                     .and_then(Adapter::parse)
                     .or_else(|| project["defaultAdapter"].as_str().and_then(Adapter::parse))
                     .unwrap_or(Adapter::ClaudeCode);
-                // エージェントなしの起動は設定の文脈で（DEC-179。既定は project）
+                // エージェントなしの起動は設定の文脈で（DEC-20261212-agentless-repo-settings。既定は project）
                 let mut c = self.default_profile_config(a);
                 c.cli_context = self.agentless_cli_context();
                 (None, None, c)
@@ -257,7 +257,7 @@ impl Core {
                 )));
             }
         }
-        // モデルの上書き（アシスタントのモデル選択など。DEC-67）。空ならCLIの既定、キーなし・nullならエージェントの設定のまま
+        // モデルの上書き（アシスタントのモデル選択など。DEC-20261128-assistant-and-proposals）。空ならCLIの既定、キーなし・nullならエージェントの設定のまま
         let model_requested = matches!(req.get("model"), Some(Value::String(_)));
         match req.get("model") {
             None | Some(Value::Null) => {}
@@ -272,8 +272,8 @@ impl Core {
                 )));
             }
         }
-        // タスクのモデル（DEC-138）は、起動時の指定がないときにエージェントのモデルより先に使う
-        // タスクのモデル欄は Claude Code 用（DEC-138）。CLIを切り替えても sonnet 等を Codex へ渡さない。
+        // タスクのモデル（DEC-20261205-task-agent-model-mode）は、起動時の指定がないときにエージェントのモデルより先に使う
+        // タスクのモデル欄は Claude Code 用（DEC-20261205-task-agent-model-mode）。CLIを切り替えても sonnet 等を Codex へ渡さない。
         let task_model =
             if !model_requested && snapshot_cfg.is_none() && cfg.adapter == Adapter::ClaudeCode {
                 tl.model.clone()
@@ -283,7 +283,7 @@ impl Core {
         if let Some(m) = &task_model {
             cfg.model = Some(m.clone());
         }
-        // モデルの出どころ。起動時の指定 > タスク（DEC-138）> エージェント > 設定の既定（DEC-73）> CLIの既定。
+        // モデルの出どころ。起動時の指定 > タスク（DEC-20261205-task-agent-model-mode）> エージェント > 設定の既定（DEC-20261128-default-model）> CLIの既定。
         // 再開（起動時のsnapshot）は元のモデルのまま（設定の既定を後から当てない）
         let model_source = if model_requested {
             if cfg.model.is_some() {
@@ -307,8 +307,8 @@ impl Core {
         } else {
             "cli"
         };
-        // 権限モード（DEC-138）：起動時の指定 > タスク。Claude Code の --permission-mode でエージェントの引数に入れる
-        // 起動時に指定がなければタスクの設定（人が画面で選んだもの。DEC-211）
+        // 権限モード（DEC-20261205-task-agent-model-mode）：起動時の指定 > タスク。Claude Code の --permission-mode でエージェントの引数に入れる
+        // 起動時に指定がなければタスクの設定（人が画面で選んだもの。DEC-20261218-auto-mode-without-confirm）
         let mode_from_task =
             !matches!(req.get("permissionMode"), Some(Value::String(m)) if !m.trim().is_empty());
         let mode = match req.get("permissionMode") {
@@ -351,7 +351,7 @@ impl Core {
                 });
             }
         }
-        // プレイブックの段で参照したスキルを、エージェントのスキルに足す（DEC-204）。再開（snapshot）には足さない
+        // プレイブックの段で参照したスキルを、エージェントのスキルに足す（DEC-20261216-playbooks）。再開（snapshot）には足さない
         if snapshot_cfg.is_none()
             && let Some(pb) = self.task_playbook(task_id)
         {
@@ -401,7 +401,7 @@ impl Core {
             return Err(AppError::validation(e.message.clone()));
         }
         issues.extend(mode_note);
-        // タスクで選んだ権限モード（auto など）の注意には出どころを付ける。「開始」はこれだけでは確認を挟まない（DEC-211）
+        // タスクで選んだ権限モード（auto など）の注意には出どころを付ける。「開始」はこれだけでは確認を挟まない（DEC-20261218-auto-mode-without-confirm）
         if let (Some(m), true) = (&permission_mode, mode_from_task) {
             let mut only = cfg.clone();
             only.extra_argv = vec!["--permission-mode".into(), m.clone()];
@@ -410,7 +410,7 @@ impl Core {
                 i.origin = Some("task".into());
             }
         }
-        // 推論の労力（DEC-205）：起動時の指定 > タスク。Claude Code の --effort。再開（snapshot）には当てない
+        // 推論の労力（DEC-20261218-reasoning-effort）：起動時の指定 > タスク。Claude Code の --effort。再開（snapshot）には当てない
         let effort_req = match req.get("effort") {
             Some(Value::String(e)) if !e.trim().is_empty() => {
                 task_launch::parse(&json!({ "effort": e }))
@@ -456,7 +456,7 @@ impl Core {
         }
 
         // 作業フォルダ
-        // 指定がなければプロジェクトの既定の作業フォルダ（DEC-125）、なければプロジェクト（本線のクローン・基準フォルダ）
+        // 指定がなければプロジェクトの既定の作業フォルダ（DEC-20261203-read-only-main-clone）、なければプロジェクト（本線のクローン・基準フォルダ）
         let ws = req
             .get("workspace")
             .filter(|v| !v.is_null())
@@ -576,8 +576,8 @@ impl Core {
             )));
         }
 
-        // 知識（起動時にそのセッションだけへ渡す。Claude: --append-system-prompt / Codex: -c developer_instructions。DEC-61）
-        // 知識の層（DEC-149）：「常に渡す」にした知識（yoke共通・プロジェクト・タスク）→ エージェントで選んだ知識。
+        // 知識（起動時にそのセッションだけへ渡す。Claude: --append-system-prompt / Codex: -c developer_instructions。DEC-20261127-agent-role-instructions）
+        // 知識の層（DEC-20261205-layered-knowledge）：「常に渡す」にした知識（yoke共通・プロジェクト・タスク）→ エージェントで選んだ知識。
         // 渡し方が「必要なときだけ」なら、Claude Code ではセッション専用のスキルにする（名前と説明だけが文脈に入る）
         let on_demand_ok =
             adapter == Adapter::ClaudeCode && known.contains(probe::CLAUDE_PLUGIN_DIR);
@@ -635,7 +635,7 @@ impl Core {
             });
         }
 
-        // ツール（名前・用途・呼び方・場所だけ。DEC-113）
+        // ツール（名前・用途・呼び方・場所だけ。DEC-20261202-tools-and-library）
         let (tools, tool_notes) = self.tools_for_launch(&cfg.tool_ids)?;
         let (tools_text, _) = self.tools_text_for(&tools)?;
         let tools_chars = tools_text.chars().count();
@@ -652,7 +652,7 @@ impl Core {
             origin: None,
         }));
 
-        // 圧縮の後に戻す依頼（DEC-147）：最初のメッセージ、なければタスクの依頼文
+        // 圧縮の後に戻す依頼（DEC-20261205-reinject-first-request）：最初のメッセージ、なければタスクの依頼文
         let recall_source = prompt
             .map(str::to_string)
             .unwrap_or_else(|| task["objective"].as_str().unwrap_or("").to_string());
@@ -676,7 +676,7 @@ impl Core {
                 cli_version: version.as_deref(),
                 supported_hooks: hook_events.as_ref(),
                 process_env_otel_keys: process_otel_keys(),
-                // 圧縮の後に戻す依頼（DEC-147）。ファイルは起動時に作る
+                // 圧縮の後に戻す依頼（DEC-20261205-reinject-first-request）。ファイルは起動時に作る
                 recall_file: (!recall_source.trim().is_empty())
                     .then_some(Path::new("<run>/after-compact.md")),
             });
@@ -694,7 +694,7 @@ impl Core {
             knowledge.iter().filter(|k| k["layer"] != "agent").count(),
             knowledge.iter().filter(|k| k["layer"] == "agent").count(),
         );
-        // 最初のメッセージ（依頼文を起動時の引数で渡す。DEC-41）。自動化の依頼（DEC-45）はDBの自動化から読む
+        // 最初のメッセージ（依頼文を起動時の引数で渡す。DEC-20261126-request-as-first-message）。自動化の依頼（DEC-20261127-automations）はDBの自動化から読む
         let prompt_automation = req
             .get("promptAutomationId")
             .and_then(Value::as_str)
@@ -715,7 +715,7 @@ impl Core {
             initial_prompt::Decision::Skip(r) => (None, r),
         };
         let prompt_chars = prompt_text.as_ref().map_or(0, |t| t.chars().count());
-        // 自動で圧縮する量（DEC-146）：エージェント > 設定の既定。0 は CLI の既定（渡さない）
+        // 自動で圧縮する量（DEC-20261205-auto-compact-threshold）：エージェント > 設定の既定。0 は CLI の既定（渡さない）
         let autocompact_setting = self
             .setting("autocompactTokens")
             .and_then(|v| v.as_u64())
@@ -732,7 +732,7 @@ impl Core {
                 origin: None,
             });
         }
-        // 作業場所の案内（DEC-124）。対象の run ID は起動時に決まるので、ここでは渡すかどうかだけ
+        // 作業場所の案内（DEC-20261203-try-on-main-clone）。対象の run ID は起動時に決まるので、ここでは渡すかどうかだけ
         let guide_place = self.workspace_place(
             &project_id,
             &cwd,
@@ -765,7 +765,7 @@ impl Core {
             guide_place.is_some(),
             &autocompact_args,
         );
-        // 文脈の見積もり（DEC-144）。CLI が自分で読む指示ファイル＋yoke が足す文
+        // 文脈の見積もり（DEC-20261205-context-estimate-and-measure）。CLI が自分で読む指示ファイル＋yoke が足す文
         let context_applied = adapter == Adapter::ClaudeCode
             && !profile::claude_context_args(&cfg.cli_context).is_empty()
             && known.contains("--setting-sources")
@@ -956,7 +956,7 @@ impl Core {
         let mut knowledge_revs = vec![];
         let mut knowledge_layers = vec![];
         let mut pack = String::new();
-        // 必要なときだけ渡す知識（DEC-149）：（スキル名, SKILL.md）
+        // 必要なときだけ渡す知識（DEC-20261205-layered-knowledge）：（スキル名, SKILL.md）
         let mut knowledge_skills: Vec<(String, String)> = vec![];
         for k in plan["knowledge"].as_array().cloned().unwrap_or_default() {
             let id = k["id"].as_str().unwrap_or("");
@@ -1085,7 +1085,7 @@ impl Core {
             None
         };
         let sys_text = profile::system_text(&cfg, agent_name, &pack, &tools_text);
-        // 作業場所の案内（DEC-124）：役割の指示などの後ろに足す
+        // 作業場所の案内（DEC-20261203-try-on-main-clone）：役割の指示などの後ろに足す
         let guide = self
             .workspace_place(
                 plan["projectId"].as_str().unwrap_or(""),
@@ -1100,7 +1100,7 @@ impl Core {
             (None, Some(g)) => Some(g.clone()),
             (a, None) => a,
         };
-        // 作業の計画（DEC-188）：作業フォルダで起動したら、タスクの計画の雛形を置き（なければ）、従い方を渡す
+        // 作業の計画（DEC-20261212-dashboard-waiting-consistency）：作業フォルダで起動したら、タスクの計画の雛形を置き（なければ）、従い方を渡す
         let plan_guide = match plan["unitId"].as_str() {
             Some(_) if !task_id.is_empty() => {
                 self.ensure_work_plan(&cwd, &task_id);
@@ -1117,7 +1117,7 @@ impl Core {
             let layers = claude::settings_layers(Some(&cwd));
             let known: std::collections::BTreeSet<String> = flags.into_iter().collect();
             let hook_events = self.hook_events_for(&exe_id);
-            // 圧縮の後に戻す依頼（DEC-147）。最初のメッセージ、なければタスクの依頼文
+            // 圧縮の後に戻す依頼（DEC-20261205-reinject-first-request）。最初のメッセージ、なければタスクの依頼文
             let recall_request = match &prompt_text {
                 Some(t) => t.clone(),
                 None => self.db.with(|c| {
@@ -1177,7 +1177,7 @@ impl Core {
                 args.push("--append-system-prompt".into());
                 args.push(t.clone());
             }
-            // CLIが自分で読み込む文脈を絞る（DEC-74）。yokeの --settings（hooks・status line）と --plugin-dir は残る
+            // CLIが自分で読み込む文脈を絞る（DEC-20261128-agent-only-knowledge）。yokeの --settings（hooks・status line）と --plugin-dir は残る
             let context_args = profile::claude_context_args(&cfg.cli_context);
             if !context_args.is_empty()
                 && known.contains("--setting-sources")
@@ -1187,7 +1187,7 @@ impl Core {
                 env_set.push((profile::CLAUDE_DISABLE_AUTO_MEMORY_ENV.into(), "1".into()));
                 context_isolated = true;
             }
-            // エージェントに紐づけたスキルを、このセッションだけのプラグインとして読み込む（DEC-70）
+            // エージェントに紐づけたスキルを、このセッションだけのプラグインとして読み込む（DEC-20261128-agent-skills-per-session）
             if (!cfg.skill_ids.is_empty() || !knowledge_skills.is_empty())
                 && known.contains(probe::CLAUDE_PLUGIN_DIR)
             {
@@ -1209,7 +1209,7 @@ impl Core {
                         "OTEL_EXPORTER_OTLP_ENDPOINT",
                         "OTEL_EXPORTER_OTLP_HEADERS",
                         "OTEL_EXPORTER_OTLP_PROTOCOL",
-                        // yoke へ送るイベントに本文・ツールの詳細を含めない（DEC-122）
+                        // yoke へ送るイベントに本文・ツールの詳細を含めない（DEC-20261202-confirm-mode-switch）
                         "OTEL_LOG_USER_PROMPTS",
                         "OTEL_LOG_TOOL_DETAILS",
                     ]
@@ -1232,7 +1232,7 @@ impl Core {
             args.push("-c".into());
             args.push(profile::codex_instructions_arg(t));
         }
-        // 自動で圧縮する量（DEC-146）。計画で決めた引数をそのまま使う
+        // 自動で圧縮する量（DEC-20261205-auto-compact-threshold）。計画で決めた引数をそのまま使う
         let launch_args: Vec<String> = plan["autocompactArgs"]
             .as_array()
             .map(|a| {
@@ -1250,7 +1250,7 @@ impl Core {
         let extra_dirs = self.extra_path_dirs();
         let mut path_env = probe::launch_path(&exe, &extra_dirs);
         // 起動中のアプリの yoke-cli を先頭に置く（~/.local/bin のリンクがない・古い版を指していても、
-        // run から同じ版の yoke-cli を呼べるように。DEC-67）。フォルダには yoke-cli のリンクだけがある
+        // run から同じ版の yoke-cli を呼べるように。DEC-20261128-assistant-and-proposals）。フォルダには yoke-cli のリンクだけがある
         if let Some(dir) = self
             .bundled_cli_dir()
             .filter(|_| self.control_socket_path().is_some())
@@ -1325,7 +1325,7 @@ impl Core {
                     plan.get("contextEstimate").filter(|v| v.is_object()).map(|v| v.to_string())
                 ],
             )?;
-            // アーカイブしたタスクで起動したら、アーカイブを戻す（作業を再開したため。DEC-58）
+            // アーカイブしたタスクで起動したら、アーカイブを戻す（作業を再開したため。DEC-20261127-archive-instead-of-status）
             tx.execute(
                 "UPDATE tasks SET archived_at=NULL, revision=revision+1, updated_at=?2 WHERE id=?1 AND archived_at IS NOT NULL",
                 params![task_id, now_s],
@@ -1623,7 +1623,7 @@ impl Core {
         })
     }
 
-    /// 開いている承認・入力の要求を、プロジェクト・CLI で絞って返す（ダッシュボードの「対応待ち」の件数と一覧。DEC-188）。
+    /// 開いている承認・入力の要求を、プロジェクト・CLI で絞って返す（ダッシュボードの「対応待ち」の件数と一覧。DEC-20261212-dashboard-waiting-consistency）。
     /// 件数はこの長さを使うので、件数を切り詰める LIMIT は付けない。
     pub fn attention_open_filtered(
         &self,
@@ -1651,14 +1651,14 @@ impl Core {
             .and_then(Value::as_bool)
             .unwrap_or(false);
         let run = filter.get("runId").and_then(Value::as_str);
-        // エージェント（プロファイル）で起動したセッションだけ（エージェントの経歴。DEC-62）
+        // エージェント（プロファイル）で起動したセッションだけ（エージェントの経歴。DEC-20261127-agent-icon-and-bio）
         let agent = filter.get("profileId").and_then(Value::as_str);
-        // アーカイブしたタスクのセッションを除く（サイドメニュー・作業一覧など。DEC-58）
+        // アーカイブしたタスクのセッションを除く（サイドメニュー・作業一覧など。DEC-20261127-archive-instead-of-status）
         let hide_archived = filter
             .get("hideArchived")
             .and_then(Value::as_bool)
             .unwrap_or(false);
-        // お気に入りのタスクのセッションだけ（サイドメニューの「お気に入り」。DEC-139）
+        // お気に入りのタスクのセッションだけ（サイドメニューの「お気に入り」。DEC-20261205-favorite-tasks）
         let favorite_only = filter
             .get("favoriteOnly")
             .and_then(Value::as_bool)
@@ -1673,7 +1673,7 @@ impl Core {
             .and_then(Value::as_i64)
             .unwrap_or(300)
             .clamp(1, 300);
-        // アシスタント（DEC-67）のセッションは、対象を指定したとき・includeAssistant のときだけ含める
+        // アシスタント（DEC-20261128-assistant-and-proposals）のセッションは、対象を指定したとき・includeAssistant のときだけ含める
         let include_assistant = filter
             .get("includeAssistant")
             .and_then(Value::as_bool)
@@ -1726,7 +1726,7 @@ impl Core {
             let rid = r["runId"].as_str().unwrap_or("").to_string();
             r["usage"] = self.run_usage(&rid).unwrap_or(Value::Null);
             r["attached"] = json!(self.supervisor.is_live(&rid));
-            // 画面が使える機能。CLI の名前ではなく、起動時に記録した能力で決める（DEC-193）
+            // 画面が使える機能。CLI の名前ではなく、起動時に記録した能力で決める（DEC-20261212-feature-based-ui）
             let caps = r
                 .as_object_mut()
                 .and_then(|m| m.remove("runCaps"))
@@ -1741,7 +1741,7 @@ impl Core {
                 r["nativeSessionId"].as_str().is_some_and(|s| !s.is_empty()),
             ));
             // ブランチは起動後に変わりうる（エージェントや人が git switch する）。稼働中か、表示中のペインに限って
-            // 今のブランチを読む（DEC-135）。記録と違えば記録を branchRecorded に入れる。
+            // 今のブランチを読む（DEC-20261205-show-branch-and-folder）。記録と違えば記録を branchRecorded に入れる。
             // 既存フォルダで起動したrunは記録がないため、今のブランチだけを出す
             let live = matches!(
                 r["processState"].as_str(),
@@ -1781,7 +1781,7 @@ impl Core {
         Ok(rows)
     }
 
-    /// 1つの run が使える機能（DEC-193）。起動時に記録した能力と会話の ID から決める
+    /// 1つの run が使える機能（DEC-20261212-feature-based-ui）。起動時に記録した能力と会話の ID から決める
     pub(crate) fn run_features_of(
         &self,
         run_id: &str,
@@ -1936,7 +1936,7 @@ impl Core {
             }
             let _ = self.db.with(|c| {
                 let n = c.execute("UPDATE runs SET stop_requested=1, process_state='stopping' WHERE id=?1 AND process_state IN ('starting','running')", [&id])?;
-                // ユーザーが先に停止していたもの（stopping）には付けない（DEC-107）
+                // ユーザーが先に停止していたもの（stopping）には付けない（DEC-20261201-resume-interrupted-sessions）
                 if n > 0 {
                     super::interrupted::mark_interrupted(c, &id, super::interrupted::InterruptedBy::Quit)?;
                 }
@@ -1963,7 +1963,7 @@ impl Core {
             .collect()
     }
 
-    /// 終了すると失われるもの（DEC-85）：稼働中のAIのセッション、未保存のあるエディタ、コマンド実行中のシェル。
+    /// 終了すると失われるもの（DEC-20261129-quit-confirmation）：稼働中のAIのセッション、未保存のあるエディタ、コマンド実行中のシェル。
     /// 状態を確かめられないものは含める。待機中のシェル・未保存のないエディタは含めない。
     /// nvimへ問い合わせるため、応答がないと時間がかかる（メインスレッドから呼ばない）。
     pub fn quit_blockers(&self) -> Vec<Value> {
@@ -2125,7 +2125,7 @@ fn public_argv(
             "<agent skills: {skills}>"
         ));
     }
-    // yoke が足す起動の引数（自動で圧縮する量など。DEC-146）
+    // yoke が足す起動の引数（自動で圧縮する量など。DEC-20261205-auto-compact-threshold）
     v.extend(launch_args.iter().cloned());
     v.extend(cfg.extra_argv.iter().cloned());
     if prompt_chars > 0 {
@@ -2136,9 +2136,9 @@ fn public_argv(
 }
 
 impl Core {
-    /// 作業場所の案内の対象（DEC-124）。設定でオフ・Gitのリポジトリがない場所では None。
+    /// 作業場所の案内の対象（DEC-20261203-try-on-main-clone）。設定でオフ・Gitのリポジトリがない場所では None。
     /// target は yoke-cli に渡す対象（起動時は `run:<ID>`）。
-    /// 作業の計画の雛形を置く（DEC-180。プレイブックの段は DEC-204）。すでにあれば触らない（AI と人が書いたものを上書きしない）。
+    /// 作業の計画の雛形を置く（DEC-20261212-live-work-plan。プレイブックの段は DEC-20261216-playbooks）。すでにあれば触らない（AI と人が書いたものを上書きしない）。
     /// 置けなくても起動は止めない（AI が自分で作れる）。
     fn ensure_work_plan(&self, root: &Path, task_id: &str) {
         let file = root.join(work_plan::file_rel(task_id));
@@ -2157,7 +2157,7 @@ impl Core {
                 .unwrap_or_default())
             })
             .unwrap_or_default();
-        // プレイブックを写したタスクは、段を Next に入れる（DEC-204）
+        // プレイブックを写したタスクは、段を Next に入れる（DEC-20261216-playbooks）
         let seed = self
             .task_playbook(task_id)
             .map(|p| crate::domain::playbook::plan_seed(&p));

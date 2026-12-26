@@ -1,4 +1,4 @@
-//! 自動化（DEC-45）：トリガー（スケジュール・イベント）→アクション。純粋関数のみ。
+//! 自動化（DEC-20261127-automations）：トリガー（スケジュール・イベント）→アクション。純粋関数のみ。
 //! 実行（起動・送信・ステータス変更・通知）と記録は app::automations が行う。
 //! スケジュールの時刻は設定のタイムゾーンのローカル時刻で解釈する（夏時間の欠落・重複を扱う）。
 
@@ -31,7 +31,7 @@ pub enum Trigger {
         #[serde(default)]
         filter: EventFilter,
     },
-    /// GitHub を定期的に確認し、新しく見つかった1件ごとに実行する（DEC-165）
+    /// GitHub を定期的に確認し、新しく見つかった1件ごとに実行する（DEC-20261208-scheduled-tasks-and-pr-checks）
     Github {
         #[serde(default)]
         watch: GithubWatch,
@@ -142,11 +142,11 @@ pub enum Action {
         #[serde(default)]
         message: Option<String>,
     },
-    /// プロジェクトに新しいタスクを作って起動する（DEC-165）。依頼がタスクの依頼文と最初のメッセージになる
+    /// プロジェクトに新しいタスクを作って起動する（DEC-20261208-scheduled-tasks-and-pr-checks）。依頼がタスクの依頼文と最初のメッセージになる
     CreateTask {
         project_id: String,
         prompt: String,
-        /// タスクの起動の設定（エージェント・モデル・権限モード。DEC-138）。空の項目は既定
+        /// タスクの起動の設定（エージェント・モデル・権限モード。DEC-20261205-task-agent-model-mode）。空の項目は既定
         #[serde(default)]
         launch: TaskLaunch,
     },
@@ -535,7 +535,7 @@ pub fn target_task<'a>(action: &'a Action, event_task: Option<&'a str>) -> Optio
         .or(event_task)
 }
 
-// ---- GitHub の確認（DEC-165） ----
+// ---- GitHub の確認（DEC-20261208-scheduled-tasks-and-pr-checks） ----
 
 /// 確認で見つけた1件（レビュー依頼の PR）。タイトル・作成者は外部のデータ
 #[derive(Debug, Clone, PartialEq, Eq)]

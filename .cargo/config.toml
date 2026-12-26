@@ -1,4 +1,4 @@
-# ビルドの環境をtauri CLIとそろえる（DEC-187）。
+# ビルドの環境をtauri CLIとそろえる（DEC-20261212-reuse-build-cache）。
 # tauri dev/build は tauri.conf.json の bundle.macOS.minimumSystemVersion を MACOSX_DEPLOYMENT_TARGET として渡す。
 # 素の cargo（test・clippy・prepare:bridge）がこれを渡さないと、objc2・libsqlite3-sys から tauri・wry・yoke-core まで
 # 切り替えのたびに作り直しになる（1回 約30秒）。値は tauri.conf.json と同じにする（tools/validate_package.py が確かめる）。

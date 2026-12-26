@@ -1,4 +1,4 @@
-//! 指示ファイル（CLAUDE.md・ルール・AGENTS.md）の診断と直し方（DEC-150）。純粋関数。
+//! 指示ファイル（CLAUDE.md・ルール・AGENTS.md）の診断と直し方（DEC-20261205-instruction-file-diagnosis）。純粋関数。
 //!
 //! 見るもの：起動時に毎回入る大きなファイル、同じファイルの中の重複行、ファイルをまたぐ重複行、
 //! 見つからない取り込み（`@path`）、大きな節（見出しの単位）。直し方は yoke が中身から作る
@@ -21,7 +21,7 @@ pub struct FileText {
     pub path: String,
     pub label: String,
     pub text: String,
-    /// everywhere / parent / repo（DEC-144）
+    /// everywhere / parent / repo（DEC-20261205-context-estimate-and-measure）
     pub scope: Option<String>,
 }
 

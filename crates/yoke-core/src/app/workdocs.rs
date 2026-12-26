@@ -1,4 +1,4 @@
-//! 作業の資料（DEC-39）：ネイティブのダイアログで選んだファイルを、テーマの `config/docs/` へコピーし、
+//! 作業の資料（DEC-20261126-new-work）：ネイティブのダイアログで選んだファイルを、テーマの `config/docs/` へコピーし、
 //! 毎回渡るルール（CLAUDE.md が指すファイル）の「仕様（config/docs/）」に1行ずつ載せる。
 //! rendererにはパスを渡さず、選択IDと名前だけを返す（project_pick_folder と同じ方式）。原本は変更しない。
 
@@ -213,7 +213,7 @@ fn rule_lang(text: &str) -> Lang {
 }
 
 /// 純粋な文字列の更新：「（まだありません）」を置き換え、なければ節の末尾（＝ファイル末尾）へ足す。
-/// 作成済みのルールは、アプリの言語を変えた後も、書かれている言語で追記する（見出しを二重に作らない。DEC-100）
+/// 作成済みのルールは、アプリの言語を変えた後も、書かれている言語で追記する（見出しを二重に作らない。DEC-20261130-english-support）
 pub fn docs_section_with(text: &str, rels: &[String]) -> String {
     with_lang(rule_lang(text), || docs_section_in_lang(text, rels))
 }

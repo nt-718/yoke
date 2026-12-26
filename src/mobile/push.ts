@@ -1,4 +1,4 @@
-// スマホへの通知（DEC-233）：この端末で受け取る・やめる。受ける部品は public/phone-sw.js。
+// スマホへの通知（DEC-20261226-phone-alerts）：この端末で受け取る・やめる。受ける部品は public/phone-sw.js。
 import { useEffect, useState } from "react";
 import { call } from "../shared/ipc";
 

@@ -72,7 +72,7 @@ impl Core {
         })
     }
 
-    /// プロジェクトのリポジトリ（DEC-35）を、それぞれのHEADとの差分として扱う。リポジトリが無ければNone。
+    /// プロジェクトのリポジトリ（DEC-20261126-project-repository-list）を、それぞれのHEADとの差分として扱う。リポジトリが無ければNone。
     fn project_scope(&self, project_id: &str, root: Option<PathBuf>) -> Result<Option<Scope>> {
         let repos: Vec<RepoScope> = self
             .project_repo_rows(project_id)?
@@ -113,7 +113,7 @@ impl Core {
         self.scope(target).is_ok()
     }
 
-    /// 作業場所のリポジトリの名前（複数リポジトリのときだけ。1つなら None）。本線で試すの一覧に使う（DEC-174）
+    /// 作業場所のリポジトリの名前（複数リポジトリのときだけ。1つなら None）。本線で試すの一覧に使う（DEC-20261212-shell-beside-chat）
     pub(crate) fn repo_keys(&self, workspace_id: &str) -> Result<Option<Vec<String>>> {
         Ok(match self.scope(workspace_id)? {
             Scope::Single(_) => None,
@@ -170,7 +170,7 @@ impl Core {
                 }))
             }
             "unit" => self.unit_scope(rid),
-            // 本線のクローン（本線で試すのシェルの対象。DEC-174）
+            // 本線のクローン（本線で試すのシェルの対象。DEC-20261212-shell-beside-chat）
             "main" => Ok(Scope::Single(Workspace {
                 root: self.main_clone_dir(rid)?,
                 base_commit: None,
@@ -239,17 +239,17 @@ impl Core {
         }
     }
 
-    /// チャットに出たファイル参照（`src/a.ts`・`a.ts`・絶対パス）を、作業フォルダ内の実在するファイルに解決する（DEC-57）。
+    /// チャットに出たファイル参照（`src/a.ts`・`a.ts`・絶対パス）を、作業フォルダ内の実在するファイルに解決する（DEC-20261127-open-chat-file-refs）。
     /// 返すパスは editor_open_file・open_in_app と同じ基準（Gitならリポジトリ直下、そうでなければ作業フォルダ）からの相対。
     /// `..` を含む参照は候補にしない。作業フォルダの外は、絶対パス・`~/` で書かれた開いてよい場所のファイルだけを
-    /// 実体の絶対パスで返す（`outside: true`。DEC-123）。見つからなければ空（別ブランチにしかないファイル等）。
+    /// 実体の絶対パスで返す（`outside: true`。DEC-20261203-open-outside-files）。見つからなければ空（別ブランチにしかないファイル等）。
     pub fn file_ref_resolve(&self, target: &str, reference: &str) -> Result<Value> {
         let mut listed = HashMap::new();
         let out = self.file_ref_candidates(target, reference, &mut listed)?;
         Ok(json!({ "candidates": out }))
     }
 
-    /// チャットの複数のファイル参照が、作業フォルダ内に見つかるか（DEC-76）。見つかるものだけをリンクにする。
+    /// チャットの複数のファイル参照が、作業フォルダ内に見つかるか（DEC-20261128-link-only-existing-files）。見つかるものだけをリンクにする。
     /// 判定は file_ref_resolve と同じ（git の一覧は1回の呼び出しで使い回す）。上限200件。
     pub fn file_ref_exists(&self, target: &str, references: &[String]) -> Result<Vec<bool>> {
         if references.len() > 200 {
@@ -343,7 +343,7 @@ impl Core {
                 Ok(rel) => out.push(
                     json!({ "path": rel.to_string_lossy(), "display": crate::util::display_path(&c) }),
                 ),
-                // 作業フォルダの外は、絶対パス・`~/` で書かれ、開いてよい場所のものだけ（実体の絶対パスで返す。DEC-123）
+                // 作業フォルダの外は、絶対パス・`~/` で書かれ、開いてよい場所のものだけ（実体の絶対パスで返す。DEC-20261203-open-outside-files）
                 Err(_) if absolute && self.outside_problem(&c).is_none() => out.push(json!({
                     "path": c.to_string_lossy(), "display": crate::util::display_path(&c), "outside": true,
                 })),
@@ -514,7 +514,7 @@ impl Core {
                 crate::util::truncate(&e.to_string(), 200)
             ))
         })?;
-        // 一部だけのステージ・解除・破棄（DEC-50）に使うハンクのID
+        // 一部だけのステージ・解除・破棄（DEC-20261127-git-in-app）に使うハンクのID
         let (hunks, hunk_note): (Vec<Value>, Option<&str>) =
             if matches!(kind, "staged" | "unstaged") && !d.binary && !d.truncated {
                 let fd = crate::domain::git_ops::parse_file_diff(&d.text);

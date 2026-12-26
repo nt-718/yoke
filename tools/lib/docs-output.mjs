@@ -17,18 +17,6 @@ function outputFiles(directory) {
   return files.sort();
 }
 
-export function documentationOutputDifferences(expected, actual) {
-  const expectedFiles = new Set(outputFiles(expected));
-  const actualFiles = new Set(outputFiles(actual));
-  const differences = [];
-  for (const path of expectedFiles) {
-    if (!actualFiles.has(path)) differences.push('Missing: ' + path);
-    else if (!readFileSync(join(expected, path)).equals(readFileSync(join(actual, path)))) differences.push('Changed: ' + path);
-  }
-  for (const path of actualFiles) if (!expectedFiles.has(path)) differences.push('Obsolete: ' + path);
-  return differences;
-}
-
 // This directory contains generated documentation only. Remove obsolete files,
 // without recursively deleting the destination or following symbolic links.
 export function publishDocumentationOutput(expected, actual) {

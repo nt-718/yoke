@@ -1,4 +1,4 @@
-//! 作業の計画（DEC-180）：作業フォルダの `config/plans/<タスクID>.md`。純粋関数。
+//! 作業の計画（DEC-20261212-live-work-plan）：作業フォルダの `config/plans/<タスクID>.md`。純粋関数。
 //!
 //! - AI が最初に「今やっていること（Now）」「残り（Next）」を書き、進めながら更新する。人も書き換えてよい。
 //! - yoke は起動時に雛形を置くだけで、中身は書き換えない。読むのは表示（ペインの見出し・一覧）のため。
@@ -26,7 +26,7 @@ pub fn file_rel(task_id: &str) -> String {
     format!("{DIR}/{safe}.md")
 }
 
-/// 計画の初期値（プレイブックの段と終わりの条件。DEC-204）
+/// 計画の初期値（プレイブックの段と終わりの条件。DEC-20261216-playbooks）
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Seed {
     /// Next の前に置く説明（HTML コメントにする）
@@ -42,7 +42,7 @@ pub fn skeleton(title: &str, objective: &str) -> String {
     skeleton_with(title, objective, None)
 }
 
-/// プレイブックの段を Next に入れた雛形（DEC-204）。seed がなければ `skeleton` と同じ。
+/// プレイブックの段を Next に入れた雛形（DEC-20261216-playbooks）。seed がなければ `skeleton` と同じ。
 pub fn skeleton_with(title: &str, objective: &str, seed: Option<&Seed>) -> String {
     let title = title.trim();
     let goal = objective.trim();

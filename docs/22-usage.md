@@ -228,7 +228,7 @@ npm run check       # 型検査・文言の検査・画面とRustのテスト（
 npm run lint:rust   # rustfmt と clippy（-D warnings）
 ```
 
-作業ごとに worktree を分けるときは `npm run worktree:new -- <名前>` を使います。`../yoke-<名前>` に main から同名の枝を作り、node_modules を共有し、main のビルド済み `target/debug` を APFS のクローンで流用します（初回ビルド約6分 → 1分弱）。写し元を変えるときは `--from <作業ツリー>` を付けます。cargo の `MACOSX_DEPLOYMENT_TARGET` は `.cargo/config.toml` で tauri と揃えています。値を変えるときは `src-tauri/tauri.conf.json` の `minimumSystemVersion` と一緒に変えます（[DEC-187](adr/DEC-187.md)）。
+作業ごとに worktree を分けるときは `npm run worktree:new -- <名前>` を使います。`../yoke-<名前>` に main から同名の枝を作り、node_modules を共有し、main のビルド済み `target/debug` を APFS のクローンで流用します（初回ビルド約6分 → 1分弱）。写し元を変えるときは `--from <作業ツリー>` を付けます。cargo の `MACOSX_DEPLOYMENT_TARGET` は `.cargo/config.toml` で tauri と揃えています。値を変えるときは `src-tauri/tauri.conf.json` の `minimumSystemVersion` と一緒に変えます（[DEC-20261212-reuse-build-cache](adr/DEC-20261212-reuse-build-cache.md)）。
 
 実CLIでの確認（モデル呼出が発生します。一時フォルダで実行）：
 
@@ -268,7 +268,7 @@ docs/ contracts/ database/ examples/ design/ tools/   文書・イベント契�
 
 ## 関連資料
 
-- 実装状況・受け入れ条件の結果：[IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md)
+- 受け入れ条件の結果：[検証結果](11-acceptance-results.md)
 - 判断記録（ADR）：[docs/adr/](adr/TEMPLATE.md)（一覧・未検証事項は [docs/13-decisions-and-open-questions.md](13-decisions-and-open-questions.md)）
 - 仕様（要件・画面・データ契約・受け入れ条件）：[docs/INDEX.md](INDEX.md)
 - 技術図：[アーキテクチャ・データフロー](03-architecture.md)、[ER図・観測データのフロー](04-data-and-events.md)

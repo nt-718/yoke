@@ -1,4 +1,4 @@
-//! 自動化（DEC-45）：保存、スケジューラ（定時・繰り返し）、イベント（応答終了・承認待ち・CLI終了・ステータス変更）、
+//! 自動化（DEC-20261127-automations）：保存、スケジューラ（定時・繰り返し）、イベント（応答終了・承認待ち・CLI終了・ステータス変更）、
 //! アクション（タスクを起動・依頼を送る・ステータスを変える・通知）。判定は domain::automation の純粋関数。
 //!
 //! - 起動は手動と同じ通常の端末セッション（PTY）。承認が要る操作はCLIで止まり、受信箱・通知で知らせる。
@@ -6,7 +6,7 @@
 //! - 同じきっかけでは1回だけ（dedup_key）。1セッション・1時間あたりの上限で、自動化の連鎖を止める。
 //! - 自動化によるステータス変更は、ステータス変更のトリガーに渡さない。
 //! - yokeの実行中だけ動く（ウィンドウを閉じても動く）。起動していなかった間の予定は「見送り」として記録する。
-//! - GitHub の確認（DEC-165）：決めた間隔で gh を読み、新しく見つかった1件ごとに実行する（タスクを作って起動・通知）。
+//! - GitHub の確認（DEC-20261208-scheduled-tasks-and-pr-checks）：決めた間隔で gh を読み、新しく見つかった1件ごとに実行する（タスクを作って起動・通知）。
 
 use super::{Core, Mode, query_json, query_one_json};
 use crate::adapters::{issues, probe};
@@ -61,7 +61,7 @@ struct Fire {
     source_run: Option<String>,
     source_task: Option<String>,
     note: Option<String>,
-    /// GitHub の確認で見つけた1件（DEC-165）
+    /// GitHub の確認で見つけた1件（DEC-20261208-scheduled-tasks-and-pr-checks）
     item: Option<WatchItem>,
 }
 
@@ -70,7 +70,7 @@ type Outcome = (&'static str, String, Option<String>);
 
 const AUTO_COLS: &str = "id, name, enabled, trigger_json, action_json, options_json, trigger_kind, next_fire_at, last_fired_at, poll_json, revision, created_at, updated_at";
 
-/// DBの trigger_kind。GitHub の確認も next_fire_at の時刻で動くので 'schedule'（DEC-165）
+/// DBの trigger_kind。GitHub の確認も next_fire_at の時刻で動くので 'schedule'（DEC-20261208-scheduled-tasks-and-pr-checks）
 fn kind_of(t: &Trigger) -> &'static str {
     match t {
         Trigger::Schedule { .. } | Trigger::Github { .. } => "schedule",
@@ -99,7 +99,7 @@ impl Core {
         .map_err(|_| {
             AppError::validation(tr!("アクションの形式が不正です", "Invalid action format"))
         })?;
-        // タスクの起動の設定はタスク詳細と同じ検証・正規化（DEC-138）
+        // タスクの起動の設定はタスク詳細と同じ検証・正規化（DEC-20261205-task-agent-model-mode）
         if let Action::CreateTask { launch, .. } = &mut action {
             *launch = task_launch::parse(&serde_json::to_value(&*launch)?)
                 .map_err(AppError::validation)?;
@@ -852,8 +852,8 @@ impl Core {
         }
     }
 
-    /// プロジェクトに新しいタスクを作り、そのタスクを起動する（DEC-165）。
-    /// 依頼がタスクの依頼文になり、起動時に最初のメッセージとして送られる（DEC-41）。
+    /// プロジェクトに新しいタスクを作り、そのタスクを起動する（DEC-20261208-scheduled-tasks-and-pr-checks）。
+    /// 依頼がタスクの依頼文になり、起動時に最初のメッセージとして送られる（DEC-20261126-request-as-first-message）。
     fn auto_create_task(
         &self,
         a: &AutoRow,
@@ -918,7 +918,7 @@ impl Core {
         )
     }
 
-    /// GitHub を確認し、新しく見つかった1件（または一覧に戻ってきた1件）ごとに実行する（DEC-165）。
+    /// GitHub を確認し、新しく見つかった1件（または一覧に戻ってきた1件）ごとに実行する（DEC-20261208-scheduled-tasks-and-pr-checks）。
     /// 1時間あたりの上限に達したら残りは次の確認へ回す（見送りとして消費しない）。結果は poll_json に残して返す。
     fn github_poll(&self, a: &AutoRow, now_t: DateTime<Utc>) -> Value {
         let prev: Value = self
@@ -1094,7 +1094,7 @@ impl Core {
         })
     }
 
-    /// タスクで前回使った作業場所（片付けていないテーマ）。なければプロジェクトの既定の作業フォルダ（DEC-125）、
+    /// タスクで前回使った作業場所（片付けていないテーマ）。なければプロジェクトの既定の作業フォルダ（DEC-20261203-read-only-main-clone）、
     /// それもなければプロジェクト
     pub(crate) fn last_workspace_of_task(&self, task_id: &str) -> Result<Value> {
         let unit: Option<String> = self.db.with(|c| {
@@ -1176,7 +1176,7 @@ impl Core {
             }
         }
         let project = self.project_get(task["projectId"].as_str().unwrap_or(""))?;
-        // エージェントはタスクの起動の設定（DEC-138。アーカイブ済みなら使わない）、なければプロジェクトの既定
+        // エージェントはタスクの起動の設定（DEC-20261205-task-agent-model-mode。アーカイブ済みなら使わない）、なければプロジェクトの既定
         let profile = task["launch"]["profileId"]
             .as_str()
             .filter(|p| self.load_profile(p).is_ok())
@@ -1253,7 +1253,7 @@ impl Core {
                 None,
             ));
         }
-        // CLI の名前ではなく、応答の終わりを観測できるか（能力）で決める（DEC-193）
+        // CLI の名前ではなく、応答の終わりを観測できるか（能力）で決める（DEC-20261212-feature-based-ui）
         if !self.run_features_of(run_id)?.send_prompt {
             return Ok((
                 "skipped",
@@ -1286,7 +1286,7 @@ impl Core {
         ))
     }
 
-    /// 依頼を送れない理由（DEC-45）。稼働中で応答の終わりを観測できる（DEC-193）セッションで、応答終了・承認待ち/入力待ちなしのときだけ送れる。
+    /// 依頼を送れない理由（DEC-20261127-automations）。稼働中で応答の終わりを観測できる（DEC-20261212-feature-based-ui）セッションで、応答終了・承認待ち/入力待ちなしのときだけ送れる。
     /// 自動化と yoke-cli の `session send` で共通（承認の代行はしない）。
     pub(crate) fn prompt_block_reason(&self, run_id: &str) -> Result<Option<String>> {
         let ctx = self.run_ctx(run_id)?;
@@ -1345,7 +1345,7 @@ impl Core {
         }
         self.send_text_to_run(run_id, &text)?;
         std::thread::sleep(Duration::from_millis(250));
-        // 貼り付けている間に承認の画面が開いたら、Enterを送らない（DEC-101）
+        // 貼り付けている間に承認の画面が開いたら、Enterを送らない（DEC-20261130-chat-approvals-questions）
         self.ensure_not_waiting_for_answer(run_id)?;
         self.session_input(run_id, b"\r")?;
         Ok(text.chars().count())

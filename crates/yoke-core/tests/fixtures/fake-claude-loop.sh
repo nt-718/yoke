@@ -1,5 +1,5 @@
 #!/bin/sh
-# 自動化（DEC-45）のテスト用fixture CLI。応答終了（Stop）のたびに端末から1行読み、受け取った内容を表示して次の応答を返す。
+# 自動化（DEC-20261127-automations）のテスト用fixture CLI。応答終了（Stop）のたびに端末から1行読み、受け取った内容を表示して次の応答を返す。
 # 実CLIのpayloadを採取したものではない（形は fake-claude.sh と同じ）。
 # 対応イベント（yokeは実行ファイル中の文字列で対応を確認する）:
 # "SessionStart" "UserPromptSubmit" "PreToolUse" "PermissionRequest" "PostToolUse" "Notification" "Stop" "SessionEnd"

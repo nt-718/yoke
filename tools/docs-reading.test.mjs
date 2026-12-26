@@ -11,24 +11,24 @@ import { DecisionGuide, RegionMap, libraryHtml } from './lib/docs-reading.mjs';
 import { validateScreenshotManifest } from './lib/docs-media.mjs';
 
 test('decision reading maps preserve dated status and distinguish amendments from related decisions', () => {
-  const source = '---\nstatus: accepted\ndate: 2026-12-20\namends: [DEC-01]\namended-by: [DEC-03]\nrelated: [DEC-04]\n---\n\n# DEC-02：例\n\n## Context and Problem Statement\n\n当時の背景。\n\n## Decision Outcome\n\n採用した判断。\n\n### Consequences\n\n影響の説明。\n';
-  const page = describePage('docs/adr/DEC-02.md', source);
+  const source = '---\nstatus: accepted\ndate: 2026-12-20\namends: [DEC-20261220-before]\namended-by: [DEC-20261220-after]\nrelated: [DEC-20261220-related]\n---\n\n# DEC-20261220-this：例\n\n## Context and Problem Statement\n\n当時の背景。\n\n## Decision Outcome\n\n採用した判断。\n\n### Consequences\n\n影響の説明。\n';
+  const page = describePage('docs/adr/DEC-20261220-this.md', source);
   assert.equal(page.state, 'accepted');
   assert.equal(page.decision.date, '2026-12-20');
-  assert.deepEqual(page.decision.before, ['DEC-01']);
-  assert.deepEqual(page.decision.after, ['DEC-03']);
+  assert.deepEqual(page.decision.before, ['DEC-20261220-before']);
+  assert.deepEqual(page.decision.after, ['DEC-20261220-after']);
   const dom = new JSDOM(renderToStaticMarkup(h(DecisionGuide, { page, doc: (path) => path })));
   assert.match(dom.window.document.querySelector('.decision-caption').textContent, /記録時/);
-  assert.deepEqual([...dom.window.document.querySelectorAll('.decision-lineage a')].map((node) => node.textContent), ['DEC-01', 'DEC-03']);
-  assert.equal(dom.window.document.querySelector('.decision-related a').textContent, 'DEC-04');
+  assert.deepEqual([...dom.window.document.querySelectorAll('.decision-lineage a')].map((node) => node.textContent), ['DEC-20261220-before', 'DEC-20261220-after']);
+  assert.equal(dom.window.document.querySelector('.decision-related a').textContent, 'DEC-20261220-related');
   assert.equal(dom.window.document.querySelectorAll('.decision-steps a').length, 3);
   assert.match(page.markdown, /当時の背景/);
   dom.window.close();
 });
 
 test('a reading excerpt does not borrow content from the next decision section', () => {
-  const source = '---\nstatus: accepted\ndate: 2026-12-20\n---\n\n# DEC-02：例\n\n## Context and Problem Statement\n\n## Decision Outcome\n\n決定だけの内容。\n';
-  const page = describePage('docs/adr/DEC-02.md', source);
+  const source = '---\nstatus: accepted\ndate: 2026-12-20\n---\n\n# DEC-20261220-this：例\n\n## Context and Problem Statement\n\n## Decision Outcome\n\n決定だけの内容。\n';
+  const page = describePage('docs/adr/DEC-20261220-this.md', source);
   assert.equal(page.decision.steps[0].excerpt, '');
   assert.equal(page.decision.steps[1].excerpt, '決定だけの内容。');
 });

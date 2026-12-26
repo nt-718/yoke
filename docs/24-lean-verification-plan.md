@@ -18,7 +18,7 @@ Lean導入の計画と、実装済みの活動状態・承認処理の検証を�
 
 最初に **run の活動状態の判定を Lean 4 でモデル化・証明し、Rust 実装との対応を差分テストで確認する**。この一巡を完了してから、usage 集計へ広げる。
 
-本計画の成果は、選んだモデルの性質の証明と、実装との対応を確認する仕組み。Rust アプリ全体の正しさを保証するものとして扱わない。計画作成後、ユーザーの指示で初回範囲と承認処理の残りを実装した。実際の定理・比較件数・実行方法と対象の境界は [検証のREADME](../verification/lean/README.md)、判断は [DEC-214](adr/DEC-214.md)・[DEC-216](adr/DEC-216.md)。以下は導入の計画と拡張の条件。
+本計画の成果は、選んだモデルの性質の証明と、実装との対応を確認する仕組み。Rust アプリ全体の正しさを保証するものとして扱わない。計画作成後、ユーザーの指示で初回範囲と承認処理の残りを実装した。実際の定理・比較件数・実行方法と対象の境界は [検証のREADME](../verification/lean/README.md)、判断は [DEC-20261219-lean-verification](adr/DEC-20261219-lean-verification.md)・[DEC-20261219-lean-approvals-and-hooks](adr/DEC-20261219-lean-approvals-and-hooks.md)。以下は導入の計画と拡張の条件。
 
 ## 1. 現状と目的
 
@@ -150,7 +150,7 @@ Lean は着手時に選んだ安定版の正確なバージョンを固定し、
 
 P0 は合計 **5〜9人日程度**を仮置きする。Lean の学習時間を含めた確約ではなく、段階1の結果で見直す。証明が難航した場合は対象を小さく保ち、未完了の FV を明記して見積もりを更新する。
 
-実装時には [ADR の書式](adr/TEMPLATE.md) で、着手時の空き番号に判断を記録する。[受け入れ条件](11-acceptance-and-testing.md)、[要件と検証の対応](15-requirements-traceability.md)、[実装状況](../IMPLEMENTATION_STATUS.md) に、証明済みのモデル・対応確認済みのケース・結合/実機での確認を分けて追記する。
+実装時には [ADR の書式](adr/TEMPLATE.md) で、判断を記録する。[受け入れ条件](11-acceptance-and-testing.md)、[要件と検証の対応](15-requirements-traceability.md)、ADR に、証明済みのモデル・対応確認済みのケース・結合/実機での確認を分けて追記する。
 
 ## 8. P1：usage に広げるときの条件
 

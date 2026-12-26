@@ -1,7 +1,7 @@
 //! テーマ（ワークスペース単位）の純粋なロジック。名前の検証、作成するファイルの本文、
 //! theme.jsonの互換形式、ブランチの要約。ファイル・Gitには触れない。
 //!
-//! 構成は ai-secretary の `secretary theme` に合わせる（DEC-34）。yokeが作ったテーマも
+//! 構成は ai-secretary の `secretary theme` に合わせる（DEC-20261126-themes）。yokeが作ったテーマも
 //! `secretary theme list/remove` で扱え、secretaryが作ったテーマもyokeで読み込める。
 //!
 //! ```text
@@ -418,7 +418,7 @@ pub fn branch_summary(items: &[(String, String)]) -> Option<String> {
     )
 }
 
-/// 画面に出すブランチ（DEC-135）。今のブランチ（`now`）が読めればそれを出し、記録した値と違うときは記録も返す
+/// 画面に出すブランチ（DEC-20261205-show-branch-and-folder）。今のブランチ（`now`）が読めればそれを出し、記録した値と違うときは記録も返す
 /// （ホバーで「作成時」として出す）。読めないとき（未取得・detached・フォルダがない）は記録した値を出す。
 pub fn branch_shown(recorded: Option<&str>, now: Option<&str>) -> (Option<String>, Option<String>) {
     match now {
@@ -586,7 +586,7 @@ mod tests {
         assert!(r.contains("本線のクローン（`/Users/me/dev/main/...`）には触らない"));
         assert!(
             r.contains("`config/plans/`"),
-            "計画が示されたらそちらに従う（DEC-180）"
+            "計画が示されたらそちらに従う（DEC-20261212-live-work-plan）"
         );
         let t = task_text("x", "  E2Eテストのレビュー \n", &["AI-1".into()], "");
         assert!(t.contains("## Goal\n\nE2Eテストのレビュー\n"));

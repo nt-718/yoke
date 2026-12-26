@@ -58,7 +58,7 @@ export function Workspace() {
     },
     [idsKey],
   );
-  // ブランチは CLI の動きがなくても変わる（端末・シェルでの git switch）。見えている間は読み直す（DEC-135）
+  // ブランチは CLI の動きがなくても変わる（端末・シェルでの git switch）。見えている間は読み直す（DEC-20261205-show-branch-and-folder）
   useEffect(() => {
     if (!idsKey) return;
     const t = setInterval(() => {
@@ -129,7 +129,7 @@ export function Workspace() {
 
   const focusedRun = focused?.runId ? data.byId.get(focused.runId) : null;
   const focusedShell = focused?.shell ?? null;
-  // ステータスラインの「いまの場所」（DEC-135）：最後にフォーカスしたセッション（そこから開いたシェルを含む）。
+  // ステータスラインの「いまの場所」（DEC-20261205-show-branch-and-folder）：最後にフォーカスしたセッション（そこから開いたシェルを含む）。
   // ページのタブに移っても残し、そのセッションのペインを閉じたら消す
   const lastRun = useRef<string | null>(null);
   const setPlace = usePlace((s) => s.setPlace);
@@ -143,7 +143,7 @@ export function Workspace() {
     setPlace(r ? placeOf(r) : null, shownBranches(data.byId.values()));
   }, [data, focusedRun?.runId, shellRun, setPlace]);
   const hasSide = !!(focusedRun || focusedShell);
-  // 幅が足りないときは、右パネルとアシスタントの後から開いた方だけを出す（DEC-160）
+  // 幅が足りないときは、右パネルとアシスタントの後から開いた方だけを出す（DEC-20261206-narrow-window-panels）
   const sideSuspended = useSuspendedPanel() === "side";
   const sideShown = sideOpen && hasSide && !sideSuspended;
   useEffect(() => usePanels.getState().setSide(sideOpen && hasSide, sideW), [sideOpen, hasSide, sideW]);
@@ -171,7 +171,7 @@ export function Workspace() {
             data={data}
             sideOpen={sideOpen && !sideSuspended}
             sideSuspended={sideOpen && hasSide && sideSuspended}
-            // 幅が足りずに隠しているときは、押すと閉じずに前へ出す（DEC-160）
+            // 幅が足りずに隠しているときは、押すと閉じずに前へ出す（DEC-20261206-narrow-window-panels）
             onToggleSide={() => (sideOpen && sideSuspended ? usePanels.getState().opened("side") : setSideOpen(!sideOpen))}
           />
           {runs.error && <ErrorBox error={runs.error} onRetry={runs.reload} />}
@@ -210,10 +210,10 @@ function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: 
   const view = focused?.view ?? ps.find((p) => p.view)?.view;
   const main = (ps.find((p) => p.id === t.focus)?.runId && data.byId.get(ps.find((p) => p.id === t.focus)!.runId!)) || rs[0] || null;
   const open = (id: string) => data.attention.filter((a) => a.runId === id && a.state !== "closed");
-  // 承認と入力の待ちは分けて数える。言葉はセッションの帯・ダッシュボードと同じ（DEC-195）
+  // 承認と入力の待ちは分けて数える。言葉はセッションの帯・ダッシュボードと同じ（DEC-20261213-consistent-terms）
   const approvalsOnly = rs.reduce((n, r) => n + open(r.runId).filter((a) => a.kind === "approval").length, 0);
   const inputs = rs.reduce((n, r) => n + open(r.runId).filter((a) => a.kind === "input").length, 0);
-  // 件数のバッジは、画面に出ていないペインの分だけ。出ているペインには承認カードがあるので重ねない（DEC-225）
+  // 件数のバッジは、画面に出ていないペインの分だけ。出ているペインには承認カードがあるので重ねない（DEC-20261223-group-sidebar-sessions）
   const waitingHidden = ps.filter((p) => p.runId && !(shown && (!t.zoom || t.zoom === p.id))).reduce((n, p) => n + open(p.runId!).filter((a) => a.kind === "approval" || a.kind === "input").length, 0);
   const errors = rs.reduce((n, r) => n + open(r.runId).filter((a) => a.kind === "error").length, 0);
   const acts = rs.map((r) => effectiveActivity(r.processState, r.activityState));
@@ -246,7 +246,7 @@ function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: 
   ];
   const tip = tipLines.length ? tipLines.join("\n") : tr("空のタブ", "Empty tab");
   const color = projectColor(showView ? view.projectId : main?.projectId ?? (firstShell ? data.shells.get(firstShell.id)?.projectId : null));
-  // お気に入りのタスク（DEC-139）のセッションは、タブの名前の前に★を出す
+  // お気に入りのタスク（DEC-20261205-favorite-tasks）のセッションは、タブの名前の前に★を出す
   const fav = !showView && !!main?.taskFavoriteAt;
   return { main, count: ps.length, waitingHidden, tone, label, unseen, title, sub, tip, color, fav };
 }
@@ -254,7 +254,7 @@ function tabSummary(t: L.Tab, data: Data, seen: Record<string, string>, active: 
 function TabBar({ ws, data, sideOpen, sideSuspended, onToggleSide }: { ws: L.Workspace; data: Data; sideOpen: boolean; sideSuspended: boolean; onToggleSide: () => void }) {
   const seen = useWorkspace((s) => s.seen);
   const [dragId, setDragId] = useState<string | null>(null);
-  // ドラッグ中の落とす先（DEC-132）。すき間は縦線、タブに足すときはタブを強調する
+  // ドラッグ中の落とす先（DEC-20261204-drag-pages-to-tabs）。すき間は縦線、タブに足すときはタブを強調する
   const [drop, setDrop] = useState<TabDrop | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const winDrag = useDragRegion();
@@ -416,7 +416,7 @@ function ArrangeControl() {
 /**
  * 一覧表示：タブを格子に並べる。セルはタブのIDで固定した平らな並び（CSS grid）にして、
  * 並べ方が変わってもペイン（xterm）を作り直さない。最終行が埋まらないときは最後のセルを横に広げる。
- * 列・行の境目はドラッグで動かせる（DEC-206。ダブルクリックで均等）。
+ * 列・行の境目はドラッグで動かせる（DEC-20261218-resize-overview-tabs。ダブルクリックで均等）。
  */
 function Overview({ tabs, active, arrange, aspect, data }: { tabs: L.Tab[]; active: string | null; arrange: L.Arrange; aspect: number; data: Data }) {
   const ws = useWorkspace((s) => s.ws);
@@ -450,7 +450,7 @@ function Overview({ tabs, active, arrange, aspect, data }: { tabs: L.Tab[]; acti
   );
 }
 
-/** 一覧表示の列・行の境目（DEC-206）。タブの中の分割の境目（Divider）と同じ操作：ドラッグ・ダブルクリックで均等・矢印キー */
+/** 一覧表示の列・行の境目（DEC-20261218-resize-overview-tabs）。タブの中の分割の境目（Divider）と同じ操作：ドラッグ・ダブルクリックで均等・矢印キー */
 function OverviewDivider({ box, axis, index, sizes, other, style }: { box: React.RefObject<HTMLDivElement | null>; axis: "cols" | "rows"; index: number; sizes: number[]; other: number; style: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   const vertical = axis === "cols";
@@ -561,7 +561,7 @@ function Divider({ tabId, split, index }: { tabId: string; split: L.SplitNode; i
       title={tr("ドラッグで大きさを変更（ダブルクリックで均等）", "Drag to resize (double-click to even out)")}
       onPointerDown={onPointerDown}
       onDoubleClick={() => wsApply((w) => L.setSplitSizes(w, tabId, split.id, split.sizes.map(() => 1)))}
-      // キーでも動かせる（DEC-163。ヒントでフォーカスして矢印、Home で均等）
+      // キーでも動かせる（DEC-20261206-keyboard-only-operation。ヒントでフォーカスして矢印、Home で均等）
       onKeyDown={(e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const keys: Record<string, number> = row ? { ArrowLeft: -1, ArrowRight: 1 } : { ArrowUp: -1, ArrowDown: 1 };
@@ -667,7 +667,7 @@ function PanePicker({ ctx, tabRuns }: { ctx: PaneCtx; tabRuns: any[] }) {
     ...tabRuns.map((r): L.ViewRef => ({ type: "changes", target: `run:${r.runId}`, label: r.taskTitle, projectId: r.projectId, projectName: r.projectName })),
     ...(projects.data ?? []).filter((p) => (p.repos ?? []).length > 0 && !p.archivedAt).map((p): L.ViewRef => ({ type: "changes", target: `project:${p.id}`, label: p.displayName, projectId: p.id, projectName: p.displayName })),
   ].filter((v) => matches(`${v.label} ${v.projectName}`)).slice(0, 12);
-  // ページ（DEC-127）：画面の一覧と、各プロジェクトの画面
+  // ページ（DEC-20261203-pages-in-tabs）：画面の一覧と、各プロジェクトの画面
   const pageItems: L.ViewRef[] = (projects.data ?? [])
     .filter((p) => !p.archivedAt)
     .map((p) => L.pageView("project", p.id, p.displayName, p.id, p.displayName))
@@ -807,7 +807,7 @@ function PanePicker({ ctx, tabRuns }: { ctx: PaneCtx; tabRuns: any[] }) {
   );
 }
 
-/** ページ（DEC-127）を開くボタンの並び。空のペイン・タブがないときの画面に出す */
+/** ページ（DEC-20261203-pages-in-tabs）を開くボタンの並び。空のペイン・タブがないときの画面に出す */
 const CHIP_SCREENS: { screen: L.PageScreen; icon: string }[] = [
   { screen: "dashboard", icon: "dashboard" },
   { screen: "projects", icon: "folder" },
@@ -832,7 +832,7 @@ function PageChips({ onPick }: { onPick: (v: L.ViewRef) => void }) {
 
 // ---- タブがないとき ----
 
-/** 上に動いているもの（DEC-169）、中央にペンギンの遊び場（DEC-228）、下に仕事の入口 */
+/** 上に動いているもの（DEC-20261210-dashboard-visual-hierarchy）、中央にペンギンの遊び場（DEC-20261224-penguin-playground）、下に仕事の入口 */
 function EmptyWorkspace() {
   const navigate = useUi((s) => s.navigate);
   const q = useQuery(["runs", "sessions"], () => call<any[]>("session_list", { filter: { liveOnly: true } }), []);
@@ -882,7 +882,7 @@ function EmptyWorkspace() {
   );
 }
 
-/** 稼働中のセッション1件のカード。状態・いまの動き・場所を1枚に。承認待ちは色の地で目立たせる（DEC-169） */
+/** 稼働中のセッション1件のカード。状態・いまの動き・場所を1枚に。承認待ちは色の地で目立たせる（DEC-20261210-dashboard-visual-hierarchy） */
 function RunCard({ s, step, onOpen }: { s: any; step: any; onOpen: () => void }) {
   const a = effectiveActivity(s.processState, s.activityState);
   const waiting = s.openApprovals > 0;

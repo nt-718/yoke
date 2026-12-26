@@ -1,4 +1,4 @@
-// セッションの表示（チャット／端末）の切替（DEC-38）。runごとにこの端末へ保存する。
+// セッションの表示（チャット／端末）の切替（DEC-20261126-chat-view）。runごとにこの端末へ保存する。
 import { create } from "zustand";
 
 export type RunView = "chat" | "term";

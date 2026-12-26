@@ -1,4 +1,4 @@
-// タスク詳細：計画（DEC-180）・プレイブック（DEC-204）・依頼文・アーカイブ（DEC-58）・成果物リンク・関連セッション・ブックマーク（DEC-209）・作業開始。
+// タスク詳細：計画（DEC-20261212-live-work-plan）・プレイブック（DEC-20261216-playbooks）・依頼文・アーカイブ（DEC-20261127-archive-instead-of-status）・成果物リンク・関連セッション・ブックマーク（DEC-20261218-chat-bookmarks）・作業開始。
 import { useEffect, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { notifyOnFail } from "../../shared/notify";
@@ -36,7 +36,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   const lctx = useLaunchContext(edit?.launch ?? EMPTY_LAUNCH, project.data);
   const [launch, setLaunch] = useState<null | { resumeSessionId?: string; unitId?: string; initial?: LaunchInitial }>(null);
   const takePendingLaunch = useUi((s) => s.takePendingLaunch);
-  // 同じタスクを表示したまま頼まれたときも開く（画面の操作。DEC-86）
+  // 同じタスクを表示したまま頼まれたときも開く（画面の操作。DEC-20261129-assistant-screen-control）
   const pendingLaunch = useUi((s) => s.pendingLaunchTaskId === id);
   useEffect(() => {
     // 設定（CLI診断）から「元の作業へ戻る」で戻ったときは、起動ダイアログを開き直す
@@ -78,7 +78,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   return (
     <div className="content">
       <PageHead>
-        {/* 名前はタブ（分割時はペインの見出し）と「タスク名」の欄に出ているので、見出しは読み上げ用だけにする（DEC-131） */}
+        {/* 名前はタブ（分割時はペインの見出し）と「タスク名」の欄に出ているので、見出しは読み上げ用だけにする（DEC-20261204-single-header-row） */}
         <h1 className="sr-only">{t.title}</h1>
         <div className="page-meta">
           <a href="#" onClick={(e) => { e.preventDefault(); navigate({ screen: "project", id: t.projectId }); }}>
@@ -149,7 +149,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
             <Field label={tr("成果物リンク", "Deliverable links")} hint={tr("1行に1つ（http / https）", "One per line (http / https)")}>
               <textarea rows={2} value={edit.links} onChange={(e) => setEdit({ ...edit, links: e.target.value })} />
             </Field>
-            {/* 起動の設定（DEC-138）：「開始」で使う。会話の再開は起動時の設定のまま */}
+            {/* 起動の設定（DEC-20261205-task-agent-model-mode）：「開始」で使う。会話の再開は起動時の設定のまま */}
             <LaunchSelects value={edit.launch ?? EMPTY_LAUNCH} onChange={(launch) => setEdit({ ...edit, launch })} ctx={lctx} />
             <Button
               variant="primary"
@@ -183,7 +183,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   );
 }
 
-/** 作成時に写したプレイブック（DEC-204）。後でプレイブックを直しても、ここは変わらない */
+/** 作成時に写したプレイブック（DEC-20261216-playbooks）。後でプレイブックを直しても、ここは変わらない */
 function TaskPlaybook({ p }: { p: any }) {
   const navigate = useUi((s) => s.navigate);
   const open = () => {
@@ -216,7 +216,7 @@ function TaskPlaybook({ p }: { p: any }) {
   );
 }
 
-/** このタスクの全会話のブックマーク（DEC-209）。押すとその会話を開き、その発言へ飛ぶ。1件もなければ出さない */
+/** このタスクの全会話のブックマーク（DEC-20261218-chat-bookmarks）。押すとその会話を開き、その発言へ飛ぶ。1件もなければ出さない */
 function TaskBookmarks({ taskId }: { taskId: string }) {
   const navigate = useUi((s) => s.navigate);
   const { list } = useBookmarks({ taskId });

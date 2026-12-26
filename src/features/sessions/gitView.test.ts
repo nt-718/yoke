@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { branchChoices, commitBlocker, isProtectedBranch, operationNotice, outputSummary, syncLabel } from "./gitView";
 
-describe("Git操作の表示（DEC-50）", () => {
+describe("Git操作の表示（DEC-20261127-git-in-app）", () => {
   it("upstreamとの差", () => {
     expect(syncLabel({ branch: "main", upstream: "origin/main", ahead: 0, behind: 0 })).toBe("同期済み");
     expect(syncLabel({ branch: "x", upstream: "origin/x", ahead: 2, behind: 1 })).toBe("↑2 ↓1");
