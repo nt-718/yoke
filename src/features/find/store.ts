@@ -44,7 +44,8 @@ export function useFindSurface(key: string, ref: RefObject<HTMLElement | null>, 
 /** いちばん内側の場所を選ぶ（チャットの中の端末など） */
 function innermost(match: (el: HTMLElement) => boolean): string | null {
   let found: { key: string; el: HTMLElement } | null = null;
-  for (const [key, el] of surfaces) if (match(el) && (!found || found.el.contains(el))) found = { key, el };
+  // 上に別のものを重ねて隠している会話（inert）は探さない
+  for (const [key, el] of surfaces) if (!el.closest("[inert]") && match(el) && (!found || found.el.contains(el))) found = { key, el };
   return found?.key ?? null;
 }
 

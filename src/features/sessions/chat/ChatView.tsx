@@ -36,9 +36,10 @@ import { BookmarkMenu } from "./BookmarkMenu";
  * insert：入力欄へ入れる文（送信はしない。入れたら onInserted。DEC-20261129-ai-entry-and-library）
  * wantFocus：入力欄へ移る（アシスタントを開いたとき。移ったら onFocused。DEC-20261129-prepare-diff-review）
  * composerTop：入力欄の上の「添えるもの」の並び（画像の添付と同じ行）に出すチップ（画面の文脈など）
+ * input：入力欄を出すか（既定は出す）。同じ会話が隣のペインにも出ているときに、重ねた側では出さない（DEC-20261226-work-sheet）
  * onContinue・onDetails：入力欄の右下のコンテキストの内訳から「新しいセッションで続ける」「詳細」を開く（DEC-20261210-context-size-breakdown）
  */
-export function ChatView({ run, live, approvals, bar, onTerminal, fallback, prefix, composerTop, insert, onInserted, wantFocus, onFocused, onContinue, onDetails, onFork, gauge: gaugeProp, onConvCtx }: { run: any; live: boolean; approvals: any[]; bar?: ChatBar; onTerminal: () => void; fallback: ReactNode; prefix?: string | null; composerTop?: ReactNode; insert?: string | null; onInserted?: () => void; wantFocus?: boolean; onFocused?: () => void; onContinue?: () => void; onDetails?: () => void; onFork?: (itemId: string) => void; gauge?: CtxGauge | null; onConvCtx?: (c: ConvCtx) => void }) {
+export function ChatView({ run, live, input = true, approvals, bar, onTerminal, fallback, prefix, composerTop, insert, onInserted, wantFocus, onFocused, onContinue, onDetails, onFork, gauge: gaugeProp, onConvCtx }: { run: any; live: boolean; input?: boolean; approvals: any[]; bar?: ChatBar; onTerminal: () => void; fallback: ReactNode; prefix?: string | null; composerTop?: ReactNode; insert?: string | null; onInserted?: () => void; wantFocus?: boolean; onFocused?: () => void; onContinue?: () => void; onDetails?: () => void; onFork?: (itemId: string) => void; gauge?: CtxGauge | null; onConvCtx?: (c: ConvCtx) => void }) {
   const runId: string = run.runId;
   const [conv, setConv] = useState<Conv | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -327,7 +328,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
       )}
       {cards.length === 0 && !pending && <WorkAskBar runId={runId} />}
       {/* 終了したセッションでは入力欄を出さない（再開・新しく起動はペイン下部の帯に出す） */}
-      {live && <Composer runId={runId} items={items} features={run.features ?? null} model={run.modelLabel ?? null} onTerminal={onTerminal} blocked={waiting} working={working} dropRef={dropRef} prefix={prefix ?? null} top={composerTop} insert={conv?.available ? (insert ?? null) : null /* 読み込み中は入れない：この後に端末表示へ替わると、入れた文が見えなくなる */} onInserted={onInserted} wantFocus={wantFocus} onFocused={onFocused} meter={meter} bar={bar} />}
+      {live && input && <Composer runId={runId} items={items} features={run.features ?? null} model={run.modelLabel ?? null} onTerminal={onTerminal} blocked={waiting} working={working} dropRef={dropRef} prefix={prefix ?? null} top={composerTop} insert={conv?.available ? (insert ?? null) : null /* 読み込み中は入れない：この後に端末表示へ替わると、入れた文が見えなくなる */} onInserted={onInserted} wantFocus={wantFocus} onFocused={onFocused} meter={meter} bar={bar} />}
       {/* 終わったセッションでも、量の振り返りは右下に出す */}
       {!live && meter && <div className="chat-meter-row">{meter}</div>}
       {fileLink.chooser}

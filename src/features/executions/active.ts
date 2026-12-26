@@ -156,21 +156,23 @@ export function afterText(steps: { id: string; title: string; state: string; age
 export interface Turn {
   kind: "run" | "task";
   id: string;
+  /** task のとき：まとめ役の会話。決める画面は、そのペインに重ねて出す */
+  parentRunId?: string | null;
 }
 export function sameTurn(a: Turn, b: Turn | null): boolean {
   return a.kind === b?.kind && a.id === b.id;
 }
 export function turns(work: ActiveWork[], attention: any[], live: any[]): Turn[] {
   const out: Turn[] = [];
-  const push = (kind: Turn["kind"], id: string | null | undefined) => {
-    if (id && !out.some((t) => t.kind === kind && t.id === id)) out.push({ kind, id });
+  const push = (kind: Turn["kind"], id: string | null | undefined, more?: Pick<Turn, "parentRunId">) => {
+    if (id && !out.some((t) => t.kind === kind && t.id === id)) out.push({ kind, id, ...more });
   };
   const at = (v: unknown) => String(v ?? "");
   const ask = [
-    ...attention.filter((a) => a.kind === "approval" || a.kind === "input").map((a) => ({ at: at(a.createdAt), kind: "run" as const, id: a.runId })),
-    ...waitingWork(work).map((w) => ({ at: at(w.updatedAt), kind: "task" as const, id: w.taskId })),
+    ...attention.filter((a) => a.kind === "approval" || a.kind === "input").map((a) => ({ at: at(a.createdAt), kind: "run" as const, id: a.runId, more: undefined })),
+    ...waitingWork(work).map((w) => ({ at: at(w.updatedAt), kind: "task" as const, id: w.taskId, more: { parentRunId: w.parentRunId } })),
   ];
-  ask.sort((a, b) => a.at.localeCompare(b.at)).forEach((a) => push(a.kind, a.id));
+  ask.sort((a, b) => a.at.localeCompare(b.at)).forEach((a) => push(a.kind, a.id, a.more));
   attention
     .filter((a) => a.kind === "error")
     .sort((a, b) => at(a.createdAt).localeCompare(at(b.createdAt)))

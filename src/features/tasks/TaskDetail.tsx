@@ -21,6 +21,7 @@ import { LaunchSelects, useLaunchContext } from "../projects/LaunchFields";
 import { FavoriteToggle } from "./FavoriteToggle";
 import { EMPTY_LAUNCH, launchPatch } from "./taskLaunch";
 import { ExecutionPanel, TaskAsk, useExecution } from "../executions/ExecutionPanel";
+import { TalkSheet } from "../executions/WorkSheet";
 import { FINISHED, managedSessions, sessionRoles } from "../executions/model";
 import { TaskPlan } from "../sessions/activity/RunGuidance";
 import { bookmarkLabel, useBookmarkJump, useBookmarks } from "../sessions/chat/bookmarks";
@@ -41,6 +42,8 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   const work = useExecution(id);
   const managed = managedSessions(work.rows);
   const roles = sessionRoles(work.e);
+  // まとめ役・担当の会話は、移らずにこの画面へ重ねて見せる（DEC-20261226-work-sheet）
+  const [talk, setTalk] = useState<string | null>(null);
   const working = work.rows.some((r) => !FINISHED.includes(r.state));
   const [launch, setLaunch] = useState<null | { resumeSessionId?: string; unitId?: string; initial?: LaunchInitial }>(null);
   const takePendingLaunch = useUi((s) => s.takePendingLaunch);
@@ -84,112 +87,115 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   const latestRun: any = [...(t.sessions ?? [])].sort((a: any, b: any) => String(b.startedAt).localeCompare(String(a.startedAt)))[0] ?? null;
   const latestUnit: string | null = latestRun?.unitId ?? null;
   return (
-    <div className="content">
-      <PageHead>
-        {/* 名前はタブ（分割時はペインの見出し）と「タスク名」の欄に出ているので、見出しは読み上げ用だけにする（DEC-20261204-single-header-row） */}
-        <h1 className="sr-only">{t.title}</h1>
-        <div className="page-meta">
-          <a href="#" onClick={(e) => { e.preventDefault(); navigate({ screen: "project", id: t.projectId }); }}>
-            {t.projectName}
-          </a>
-        </div>
-        <TaskArchiveActions taskId={id} task={t} unitId={latestUnit} showTitle={false} size="md" />
-        <FavoriteToggle taskId={id} on={!!t.favoriteAt} className="fav-toggle-md" />
-        <ViewOpenMenu size="md" label={tr("開く", "Open")} view={{ type: "task", taskId: id, label: t.title, projectId: t.projectId, projectName: t.projectName }} from={ctx} />
-        <Button onClick={() => useUi.getState().openNewAutomation(id)} title={tr("このタスクを定時に起動する、応答が終わったら続きを頼む、など", "For example, start this task on a schedule, or send a follow-up when a response finishes")}>
-          {tr("自動化", "Automation")}
-        </Button>
-        <Button variant={working ? "secondary" : "primary"} icon="play" title={working ? tr("任せた作業とは別に、新しい会話を始めます", "Starts a new conversation, separate from the work in progress") : undefined} onClick={() => setLaunch({})}>
-          {tr("開始", "Start")}
-        </Button>
-      </PageHead>
-      {edit.dirty && <div className="notice small"><Pill tone="amber">{tr("未保存", "Unsaved")}</Pill>{edit.baseRevision !== t.revision && <> <Pill tone="red">{tr("別の画面で更新", "Updated elsewhere")}</Pill> <button className="btn btn-sm" title={tr("編集中の内容は消えます", "Your edits will be lost")} onClick={async () => { if (await askDiscard(t.title)) putDraft(draftKey, taskDraft(t)); }}>{tr("読み直す", "Reload")}</button></>}</div>}
-      <TaskAsk x={work} />
-      <div className="grid grid-main-side">
-        <div>
-          <ExecutionPanel x={work} />
-          {/* 任せた作業の会話では、進み具合が計画の代わりになる */}
-          {latestRun?.unitId && !roles.has(latestRun.sessionId) && <TaskPlan runId={latestRun.runId} />}
-          <Card title={tr("セッション", "Sessions")} actions={<span className="dim small">{Object.keys(sessions).length}</span>}>
-            {Object.keys(sessions).length === 0 ? (
-              <Empty title={tr("セッションなし", "No sessions")} />
-            ) : (
-              Object.entries(sessions).map(([sid, runs]) => {
-                const latest = runs[0];
-                const canResume = !managed.has(sid) && !!latest.features?.resume && !runs.some((r) => ["running", "starting", "stopping"].includes(r.processState));
-                return (
-                  <div key={sid} className="attn" style={{ background: "var(--panel-2)" }}>
-                    <div className="row">
-                      <b>{roles.get(sid) ?? ADAPTER[latest.adapter]}</b>
-                      {roles.has(sid) && <span className="dim small">{ADAPTER[latest.adapter]}</span>}
-                      <span className="dim small">{fmtTime(runs[runs.length - 1].startedAt)}{runs.length > 1 ? ` ×${runs.length}` : ""}</span>
-                      <div className="spacer" />
-                      {canResume && (
-                        <Button size="sm" onClick={() => setLaunch({ resumeSessionId: sid })} title={tr("同じ会話を再開して、新しく起動します", "Resumes the same conversation in a new launch")}>
-                          {tr("再開", "Resume")}
-                        </Button>
-                      )}
+    <div className="run-stage">
+      <div className="content" inert={!!talk}>
+        <PageHead>
+          {/* 名前はタブ（分割時はペインの見出し）と「タスク名」の欄に出ているので、見出しは読み上げ用だけにする（DEC-20261204-single-header-row） */}
+          <h1 className="sr-only">{t.title}</h1>
+          <div className="page-meta">
+            <a href="#" onClick={(e) => { e.preventDefault(); navigate({ screen: "project", id: t.projectId }); }}>
+              {t.projectName}
+            </a>
+          </div>
+          <TaskArchiveActions taskId={id} task={t} unitId={latestUnit} showTitle={false} size="md" />
+          <FavoriteToggle taskId={id} on={!!t.favoriteAt} className="fav-toggle-md" />
+          <ViewOpenMenu size="md" label={tr("開く", "Open")} view={{ type: "task", taskId: id, label: t.title, projectId: t.projectId, projectName: t.projectName }} from={ctx} />
+          <Button onClick={() => useUi.getState().openNewAutomation(id)} title={tr("このタスクを定時に起動する、応答が終わったら続きを頼む、など", "For example, start this task on a schedule, or send a follow-up when a response finishes")}>
+            {tr("自動化", "Automation")}
+          </Button>
+          <Button variant={working ? "secondary" : "primary"} icon="play" title={working ? tr("任せた作業とは別に、新しい会話を始めます", "Starts a new conversation, separate from the work in progress") : undefined} onClick={() => setLaunch({})}>
+            {tr("開始", "Start")}
+          </Button>
+        </PageHead>
+        {edit.dirty && <div className="notice small"><Pill tone="amber">{tr("未保存", "Unsaved")}</Pill>{edit.baseRevision !== t.revision && <> <Pill tone="red">{tr("別の画面で更新", "Updated elsewhere")}</Pill> <button className="btn btn-sm" title={tr("編集中の内容は消えます", "Your edits will be lost")} onClick={async () => { if (await askDiscard(t.title)) putDraft(draftKey, taskDraft(t)); }}>{tr("読み直す", "Reload")}</button></>}</div>}
+        <TaskAsk x={work} onTalk={setTalk} />
+        <div className="grid grid-main-side">
+          <div>
+            <ExecutionPanel x={work} onTalk={setTalk} />
+            {/* 任せた作業の会話では、進み具合が計画の代わりになる */}
+            {latestRun?.unitId && !roles.has(latestRun.sessionId) && <TaskPlan runId={latestRun.runId} />}
+            <Card title={tr("セッション", "Sessions")} actions={<span className="dim small">{Object.keys(sessions).length}</span>}>
+              {Object.keys(sessions).length === 0 ? (
+                <Empty title={tr("セッションなし", "No sessions")} />
+              ) : (
+                Object.entries(sessions).map(([sid, runs]) => {
+                  const latest = runs[0];
+                  const canResume = !managed.has(sid) && !!latest.features?.resume && !runs.some((r) => ["running", "starting", "stopping"].includes(r.processState));
+                  return (
+                    <div key={sid} className="attn" style={{ background: "var(--panel-2)" }}>
+                      <div className="row">
+                        <b>{roles.get(sid) ?? ADAPTER[latest.adapter]}</b>
+                        {roles.has(sid) && <span className="dim small">{ADAPTER[latest.adapter]}</span>}
+                        <span className="dim small">{fmtTime(runs[runs.length - 1].startedAt)}{runs.length > 1 ? ` ×${runs.length}` : ""}</span>
+                        <div className="spacer" />
+                        {canResume && (
+                          <Button size="sm" onClick={() => setLaunch({ resumeSessionId: sid })} title={tr("同じ会話を再開して、新しく起動します", "Resumes the same conversation in a new launch")}>
+                            {tr("再開", "Resume")}
+                          </Button>
+                        )}
+                      </div>
+                      {runs.map((r) => {
+                        const a = effectiveActivity(r.processState, r.activityState);
+                        return (
+                          <div key={r.runId} className="row small" style={{ padding: "4px 0", cursor: "pointer" }} onClick={() => navigate({ screen: "session", id: r.runId })}>
+                            <StatusDot tone={r.openApprovals > 0 ? "amber" : a.tone} />
+                            <span>{r.openApprovals > 0 ? tr("承認待ち", "Needs approval") : a.label}</span>
+                            <span className="dim ellipsis" title={r.branch ?? undefined}>{r.unitSlug ?? r.worktreeBranch ?? r.branch ?? ""}</span>
+                            <span className="dim">{fmtDuration(r.startedAt, r.endedAt)}</span>
+                            <div className="spacer" />
+                            <span onClick={(e) => e.stopPropagation()}><ViewOpenMenu label={tr("変更", "Changes")} view={{ type: "changes", target: `run:${r.runId}`, label: t.title, projectId: t.projectId, projectName: t.projectName }} from={ctx} /></span>
+                          </div>
+                        );
+                      })}
                     </div>
-                    {runs.map((r) => {
-                      const a = effectiveActivity(r.processState, r.activityState);
-                      return (
-                        <div key={r.runId} className="row small" style={{ padding: "4px 0", cursor: "pointer" }} onClick={() => navigate({ screen: "session", id: r.runId })}>
-                          <StatusDot tone={r.openApprovals > 0 ? "amber" : a.tone} />
-                          <span>{r.openApprovals > 0 ? tr("承認待ち", "Needs approval") : a.label}</span>
-                          <span className="dim ellipsis" title={r.branch ?? undefined}>{r.unitSlug ?? r.worktreeBranch ?? r.branch ?? ""}</span>
-                          <span className="dim">{fmtDuration(r.startedAt, r.endedAt)}</span>
-                          <div className="spacer" />
-                          <span onClick={(e) => e.stopPropagation()}><ViewOpenMenu label={tr("変更", "Changes")} view={{ type: "changes", target: `run:${r.runId}`, label: t.title, projectId: t.projectId, projectName: t.projectName }} from={ctx} /></span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })
-            )}
-          </Card>
-          <TaskBookmarks taskId={id} />
-        </div>
-        <div>
-          <Card title={tr("タスク", "Task")}>
-            <Field label={tr("タスク名", "Task name")}>
-              <input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
-            </Field>
-            <Field label={tr("頼むこと", "Request")} hint={tr("開始時に最初のメッセージとして送ります", "Sent as the first message when you start")}>
-              <textarea rows={4} value={edit.objective} onChange={(e) => setEdit({ ...edit, objective: e.target.value })} />
-            </Field>
-            <Field label={tr("成果物リンク", "Deliverable links")} hint={tr("1行に1つ（http / https）", "One per line (http / https)")}>
-              <textarea rows={2} value={edit.links} onChange={(e) => setEdit({ ...edit, links: e.target.value })} />
-            </Field>
-            {/* 起動の設定（DEC-20261205-task-agent-model-mode）：「開始」で使う。会話の再開は起動時の設定のまま */}
-            <LaunchSelects value={edit.launch ?? EMPTY_LAUNCH} onChange={(launch) => setEdit({ ...edit, launch })} ctx={lctx} />
-            <Button
-              variant="primary"
-              disabled={saving || !edit.dirty}
-              onClick={() =>
-                save({
-                  title: edit.title,
-                  objective: edit.objective,
-                  artifactLinks: edit.links.split("\n").map((s: string) => s.trim()).filter(Boolean).map((url: string) => ({ url })),
-                  launch: launchPatch(edit.launch ?? EMPTY_LAUNCH, lctx.codex),
+                  );
                 })
-              }
-            >
-              {saving ? tr("保存中…", "Saving…") : tr("保存", "Save")}
-            </Button>
-            {(t.artifactLinks ?? []).length > 0 && (
-              <div className="col" style={{ marginTop: 10 }}>
-                {t.artifactLinks.map((l: any) => (
-                  <a key={l.url} href="#" onClick={(e) => { e.preventDefault(); void notifyOnFail(call("open_external", { url: l.url })); }}>
-                    {l.url}
-                  </a>
-                ))}
-              </div>
-            )}
-          </Card>
-          {t.playbook && work.rows.length === 0 && <TaskPlaybook p={t.playbook} />}
+              )}
+            </Card>
+            <TaskBookmarks taskId={id} />
+          </div>
+          <div>
+            <Card title={tr("タスク", "Task")}>
+              <Field label={tr("タスク名", "Task name")}>
+                <input value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
+              </Field>
+              <Field label={tr("頼むこと", "Request")} hint={tr("開始時に最初のメッセージとして送ります", "Sent as the first message when you start")}>
+                <textarea rows={4} value={edit.objective} onChange={(e) => setEdit({ ...edit, objective: e.target.value })} />
+              </Field>
+              <Field label={tr("成果物リンク", "Deliverable links")} hint={tr("1行に1つ（http / https）", "One per line (http / https)")}>
+                <textarea rows={2} value={edit.links} onChange={(e) => setEdit({ ...edit, links: e.target.value })} />
+              </Field>
+              {/* 起動の設定（DEC-20261205-task-agent-model-mode）：「開始」で使う。会話の再開は起動時の設定のまま */}
+              <LaunchSelects value={edit.launch ?? EMPTY_LAUNCH} onChange={(launch) => setEdit({ ...edit, launch })} ctx={lctx} />
+              <Button
+                variant="primary"
+                disabled={saving || !edit.dirty}
+                onClick={() =>
+                  save({
+                    title: edit.title,
+                    objective: edit.objective,
+                    artifactLinks: edit.links.split("\n").map((s: string) => s.trim()).filter(Boolean).map((url: string) => ({ url })),
+                    launch: launchPatch(edit.launch ?? EMPTY_LAUNCH, lctx.codex),
+                  })
+                }
+              >
+                {saving ? tr("保存中…", "Saving…") : tr("保存", "Save")}
+              </Button>
+              {(t.artifactLinks ?? []).length > 0 && (
+                <div className="col" style={{ marginTop: 10 }}>
+                  {t.artifactLinks.map((l: any) => (
+                    <a key={l.url} href="#" onClick={(e) => { e.preventDefault(); void notifyOnFail(call("open_external", { url: l.url })); }}>
+                      {l.url}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </Card>
+            {t.playbook && work.rows.length === 0 && <TaskPlaybook p={t.playbook} />}
+          </div>
         </div>
       </div>
+      {talk && <TalkSheet key={talk} runId={talk} e={work.e} focused={ctx?.focused ?? true} onClose={() => setTalk(null)} />}
       {launch && <LaunchDialog task={t} resumeSessionId={launch.resumeSessionId} defaultUnitId={launch.unitId} initial={launch.initial} onClose={() => setLaunch(null)} />}
     </div>
   );

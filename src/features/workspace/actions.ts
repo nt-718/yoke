@@ -14,6 +14,7 @@ import { cyclePageTabs, focusScreenSearch } from "../../shared/listnav";
 import { toggleHints } from "../hints/Hints";
 import { currentWindowId } from "./windows";
 import { sameTurn, turns, type ActiveWork, type Turn } from "../executions/active";
+import { closeSheet, openWork, useWorkSheets } from "../executions/sheet";
 
 export type WsCommand =
   | "new-tab"
@@ -129,19 +130,24 @@ export function runWsCommand(cmd: WsCommand) {
   }
 }
 
-/** フォーカス中のペインが、会話か、タスクの画面か */
+/** フォーカス中のペインが、会話か、決める画面（会話に重ねたものか、タスクの画面）か */
 export function focusedTurn(): Turn | null {
   const pane = L.focusedPane(useWorkspace.getState().ws);
+  const sheet = pane?.runId ? useWorkSheets.getState().open[pane.runId] : null;
+  if (sheet) return { kind: "task", id: sheet.taskId };
   if (pane?.runId) return { kind: "run", id: pane.runId };
   const v = pane?.view;
   const task = v?.type === "task" ? v.taskId : v?.type === "page" && v.screen === "task" ? v.id : null;
   return task ? { kind: "task", id: task } : null;
 }
 
-/** 会話ならその会話へ、任せたことの問いなら、決める画面（タスク）へ */
+/** 会話ならその会話へ、任せたことの問いなら、決める画面へ */
 export function openTurn(t: Turn) {
-  if (t.kind === "run") openRunInWorkspace(t.id);
-  else useUi.getState().navigate({ screen: "task", id: t.id });
+  if (t.kind === "run") {
+    // 承認・入力は会話の側で答える。進み具合を重ねていれば閉じて見せる
+    closeSheet(t.id);
+    openRunInWorkspace(t.id);
+  } else openWork({ taskId: t.id, parentRunId: t.parentRunId });
 }
 
 /**

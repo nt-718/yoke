@@ -36,6 +36,7 @@ import { Palette } from "./palette/CommandPalette";
 import { KeyHelp } from "./shortcuts/KeyHelp";
 import { useUnsaved, QuitDialog } from "./window/QuitDialog";
 import { waitingWork } from "../features/executions/active";
+import { openWorkOfTask } from "../features/executions/sheet";
 import { useActiveWork } from "../features/executions/useActive";
 import { useShortcuts } from "./shortcuts/useShortcuts";
 
@@ -148,7 +149,7 @@ export function App() {
     const offs = [
       listen<{ runId: string | null }>("navigate:run", (e) => e.payload.runId && navigate({ screen: "session", id: e.payload.runId })),
       // 通知から：返事を待っているタスクの、決める画面へ（DEC-20261226-hand-off）
-      listen<{ taskId: string | null }>("navigate:task", (e) => e.payload.taskId && navigate({ screen: "task", id: e.payload.taskId })),
+      listen<{ taskId: string | null }>("navigate:task", (e) => e.payload.taskId && void openWorkOfTask(e.payload.taskId)),
       listen<{ blockers: QuitBlocker[] }>("app:quit-requested", (e) => setQuitBlockers(e.payload.blockers)),
       listen("app:mode-changed", () => window.location.reload()),
       listen<{ runId: string; reason: string }>("terminal:detached", (e) => markDetached(e.payload.runId, e.payload.reason)),

@@ -1,6 +1,6 @@
 // 任せた作業の「進み具合」（DEC-20261226-hand-off）：いま・次に声をかけるとき・工程・報告・条件・履歴。
 // 合格と完了は yoke が決める（DEC-20261226-task-orchestration）。決めてもらう画面は AskPanel。
-import { useState, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { call, IpcError, newRequestId } from "../../shared/api/ipc";
 import { useQuery } from "../../shared/api/useQuery";
 import { askConfirm } from "../../shared/confirm";
@@ -8,11 +8,11 @@ import { notifyOnFail, toastError } from "../../shared/notify";
 import { fmtTime } from "../../shared/format";
 import { tr } from "../../shared/i18n";
 import { Button, Card, ErrorBox, Hint, Pill } from "../../shared/ui";
-import { useUi } from "../../app/navigation/store";
 import { doneText, nextText, nowText, stepName, type ActiveWork } from "./active";
 import { ArtifactView, type ArtifactRef } from "./ArtifactView";
 import { AskPanel, Lines } from "./AskPanel";
 import { actorLabel, eventLabel, execState, FINISHED, gateDetail, gateKind, gateOutcome, request, stepMark, stepState, stopped, unmetText } from "./model";
+import { closeSheet, openWork, SheetBack, showSheet, useWorkSheets } from "./sheet";
 import { useActiveWork } from "./useActive";
 import "./executions.css";
 
@@ -26,10 +26,10 @@ export interface ExecutionState {
   pick: (id: string) => void;
 }
 
-/** タスクの、任せた作業。決める画面・進み具合・セッションの呼び名が同じものを使う */
-export function useExecution(taskId: string): ExecutionState {
+/** タスクの、任せた作業。決める画面・進み具合・セッションの呼び名が同じものを使う。execId：はじめに見せる回（既定は新しい回） */
+export function useExecution(taskId: string, execId: string | null = null): ExecutionState {
   const list = useQuery(["executions"], () => call<any[]>("execution_list", { taskId }), [taskId]);
-  const [picked, pick] = useState<string | null>(null);
+  const [picked, pick] = useState(execId);
   const rows = list.data ?? [];
   const id: string | null = rows.some((r) => r.id === picked) ? picked : (rows[0]?.id ?? null);
   const q = useQuery(["executions", "runs", "profiles"], () => (id ? call<any>("execution_get", { id }) : Promise.resolve(null)), [id]);
@@ -47,8 +47,6 @@ export function useExecution(taskId: string): ExecutionState {
 
 /** 止める・続ける・取り消す */
 function useControls(e: any, reload: () => void) {
-  const navigate = useUi((s) => s.navigate);
-  const open = (runId: string) => navigate({ screen: "session", id: runId });
   const act = (cmd: "execution_pause" | "execution_cancel") => notifyOnFail(call(cmd, { request: request(e, newRequestId()) })).then(reload);
   const resume = async () => {
     try {
@@ -62,7 +60,8 @@ function useControls(e: any, reload: () => void) {
         const now = await call<any>("execution_get", { id: e.id });
         r = await call<any>("execution_resume", { request: request(now, newRequestId(), { confirmed: true }) });
       }
-      if (r.launched) open(r.runId);
+      // 起動し直したまとめ役の会話へ移り、進み具合はその上に出し続ける
+      if (r.launched) openWork({ taskId: e.taskId, id: e.id, parentRunId: r.runId }, e.parentRunId ? [e.parentRunId] : []);
     } catch (err) {
       toastError(err);
     } finally {
@@ -73,29 +72,29 @@ function useControls(e: any, reload: () => void) {
     const ok = await askConfirm({ title: tr("任せた作業の取り消し", "Cancel this work"), message: tr("動いている担当を止めます。ここまでの結果と履歴は残りますが、続きからは再開できません", "Stops the workers. Results and history so far are kept, but it can't be resumed"), label: tr("取り消す", "Cancel the work") });
     if (ok) await act("execution_cancel");
   };
-  return { open, resume, cancel, pause: () => act("execution_pause") };
+  return { resume, cancel, pause: () => act("execution_pause") };
 }
 
-/** 決めていただくこと。タスクの画面の一番上に、幅いっぱいで出す */
-export function TaskAsk({ x }: { x: ExecutionState }) {
+/** 決めていただくこと。一番上に、幅いっぱいで出す。onTalk：会話を、この画面に重ねて見せる */
+export function TaskAsk({ x, onTalk }: { x: ExecutionState; onTalk: (runId: string) => void }) {
   const [artifact, setArtifact] = useState<ArtifactRef | null>(null);
   const c = useControls(x.e, x.reload);
   if (x.error) return <ErrorBox error={x.error} onRetry={x.reload} />;
   if (!x.e) return null;
   return (
     <>
-      <AskPanel e={x.e} onChanged={x.reload} onArtifact={setArtifact} onOpen={c.open} onResume={c.resume} />
+      <AskPanel e={x.e} onChanged={x.reload} onArtifact={setArtifact} onOpen={onTalk} onResume={c.resume} />
       {artifact && <ArtifactView execId={x.e.id} a={artifact} onClose={() => setArtifact(null)} />}
     </>
   );
 }
 
-export function ExecutionPanel({ x }: { x: ExecutionState }) {
+export function ExecutionPanel({ x, onTalk }: { x: ExecutionState; onTalk: (runId: string) => void }) {
   if (!x.e) return null;
-  return <Progress key={x.e.id} x={x} />;
+  return <Progress key={x.e.id} x={x} onTalk={onTalk} />;
 }
 
-function Progress({ x }: { x: ExecutionState }) {
+function Progress({ x, onTalk }: { x: ExecutionState; onTalk: (runId: string) => void }) {
   const e = x.e;
   const c = useControls(e, x.reload);
   const [artifact, setArtifact] = useState<ArtifactRef | null>(null);
@@ -145,13 +144,13 @@ function Progress({ x }: { x: ExecutionState }) {
         {w && <Now w={w} />}
         {done && e.stopReason && <div className="notice notice-amber small">{e.stopReason.text ?? e.stopReason.code}</div>}
         {e.report && e.state !== "final_review" && <Report e={e} onAgain={c.resume} />}
-        {total > 0 && <Steps e={e} onArtifact={setArtifact} onOpen={c.open} />}
+        {total > 0 && <Steps e={e} onArtifact={setArtifact} onOpen={onTalk} />}
         <details className="advanced">
           <summary>{tr("進み方をくわしく見る", "See the details")}</summary>
           {e.spec && <Criteria e={e} />}
           <div className="row row-wrap">
             {e.parentRunId && (
-              <Button size="sm" onClick={() => c.open(e.parentRunId)}>
+              <Button size="sm" onClick={() => onTalk(e.parentRunId)}>
                 {tr("まとめ役の会話", "The lead's conversation")}
               </Button>
             )}
@@ -317,15 +316,15 @@ function Events({ id, steps }: { id: string; steps: any[] }) {
   );
 }
 
-/** 会話の見出しから、入っているタスクの進み具合へ移る。任せた作業の会話でなければ出さない */
+/** 会話の見出しから、進み具合をこのペインに重ねて出す（もう一度押すと閉じる）。任せた作業の会話でなければ出さない */
 export function ExecutionLink({ runId }: { runId: string }) {
-  const navigate = useUi((s) => s.navigate);
+  const open = useWorkSheets((s) => !!s.open[runId]);
   const q = useQuery(["executions"], () => call<any>("execution_for_run", { runId }), [runId]);
   const e = q.data;
   if (!e) return null;
   const st = e.stepId ? stepState(e.attemptState === "returned" ? "rework" : e.attemptState) : execState(e.state);
   return (
-    <button className="pane-guide-plan ellipsis" title={tr("タスクの進み具合を開く", "Open the task's progress")} onClick={() => navigate({ screen: "task", id: e.taskId })}>
+    <button className="pane-guide-plan ellipsis" aria-expanded={open} title={open ? tr("進み具合を閉じる", "Close the progress") : tr("進み具合を、このペインで見る", "See the progress in this pane")} onClick={() => (open ? closeSheet(runId) : showSheet(runId, { taskId: e.taskId, execId: e.id }))}>
       {e.stepId ? (e.step ? stepName(e.step) : tr("担当", "Worker")) : tr("まとめ役", "Lead")} <Pill tone={st.tone}>{st.label}</Pill>
     </button>
   );
@@ -333,7 +332,7 @@ export function ExecutionLink({ runId }: { runId: string }) {
 
 /** まとめ役の会話で、返事を待っているとき。ここの入力欄ではなく、決める画面で答える */
 export function WorkAskBar({ runId }: { runId: string }) {
-  const navigate = useUi((s) => s.navigate);
+  const back = useContext(SheetBack);
   const q = useActiveWork();
   const w = q.data?.find((a) => a.waitingFor && a.waitingFor !== "worker" && a.waitingFor !== "lead" && a.parentRunId === runId);
   if (!w) return null;
@@ -343,7 +342,7 @@ export function WorkAskBar({ runId }: { runId: string }) {
       <span className="ellipsis grow" title={w.ask?.title}>
         {w.ask?.title}
       </span>
-      <Button size="sm" variant="amber" onClick={() => navigate({ screen: "task", id: w.taskId })}>
+      <Button size="sm" variant="amber" onClick={() => (back ? back() : showSheet(runId, { taskId: w.taskId, execId: w.id }))}>
         {tr("見て決める", "Look and decide")}
       </Button>
     </div>

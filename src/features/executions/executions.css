@@ -226,3 +226,65 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* 会話のペインに重ねる進み具合（DEC-20261226-work-sheet）。後ろの .run-body は inert にし、重なりの順もその中に閉じる */
+.run-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.run-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.run-stage > [inert] {
+  isolation: isolate;
+}
+/* z-index は付けない：中から開くダイアログ（.modal）を、このペインに閉じ込めないため */
+.pane-sheet-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  padding: 14px 18px 18px;
+  background: var(--backdrop);
+}
+.pane-sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 1080px;
+  border: 1px solid var(--text-3);
+  background: var(--float-bg);
+}
+.pane-sheet:focus {
+  outline: none;
+}
+.pane-sheet-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 3px 6px 3px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-2);
+}
+.pane-sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+}
+@container (max-width: 640px) {
+  .pane-sheet-back {
+    padding: 0;
+  }
+  .pane-sheet {
+    border: 0;
+  }
+}

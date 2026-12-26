@@ -23,7 +23,7 @@
 | 入口 | ホーム・作業一覧・タスク詳細・コマンドパレットからセッションを開く。新しい作業・開始ダイアログで起動する |
 | データ | `session_list` の行（`run`）・`attention`（対応待ち）・`conversation_read`（2秒ごと、終了後は5秒ごと）・`approval_pending`（0.7秒ごと、待ちがある間だけ）・`settings_get`・`useNow`（いまの動き） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S03。DEC-20261126-chat-view・DEC-20261127-less-screen-duplication・DEC-20261128-chat-slash-commands・DEC-20261128-chat-image-input・DEC-20261130-chat-approvals-questions・DEC-20261202-switch-model-and-mode・DEC-20261202-consistent-workspace-background・DEC-20261202-live-activity-in-overview・DEC-20261202-plan-approval-in-chat・DEC-20261204-markdown-comments・DEC-20261205-mention-subagents・DEC-20261205-right-panel-and-changes-pane・DEC-20261205-continue-in-new-session・DEC-20261206-activity-history-in-menu・DEC-20261210-show-subagents-and-background・DEC-20261210-context-size-breakdown・DEC-20261212-shell-beside-chat・DEC-20261212-model-picker-when-switchable・DEC-20261212-show-effective-instructions・DEC-20261212-same-context-value |
+| 要件 | docs/02 S03。DEC-20261126-chat-view・DEC-20261127-less-screen-duplication・DEC-20261128-chat-slash-commands・DEC-20261128-chat-image-input・DEC-20261130-chat-approvals-questions・DEC-20261202-switch-model-and-mode・DEC-20261202-consistent-workspace-background・DEC-20261202-live-activity-in-overview・DEC-20261202-plan-approval-in-chat・DEC-20261204-markdown-comments・DEC-20261205-mention-subagents・DEC-20261205-right-panel-and-changes-pane・DEC-20261205-continue-in-new-session・DEC-20261206-activity-history-in-menu・DEC-20261210-show-subagents-and-background・DEC-20261210-context-size-breakdown・DEC-20261212-shell-beside-chat・DEC-20261212-model-picker-when-switchable・DEC-20261212-show-effective-instructions・DEC-20261212-same-context-value・DEC-20261226-work-sheet |
 
 ## 領域の並び
 
@@ -46,6 +46,7 @@
 │ │   └ コンテキストの内訳 pane.ctx-pop
 │ └ 端末 pane.term
 ├ 終了の帯 pane.ended             … プロセスが終わったとき
+├ 任せた作業 pane.work            … 見出しより下に重ねる。決めていただくこと・進み具合・担当の会話（DEC-20261226-work-sheet）
 └ 状態行 pane.status              … 端末表示・終わったセッション・会話ログがまだないとき（DEC-20261212-merge-status-into-input）
 
 ペインから開くもの：強制終了の確認 pane.force・活動履歴 pane.activity・詳細 pane.details・コンテキストの分析 pane.ctx-analysis・新しいセッションで続ける pane.continue・開始ダイアログ（14-dialogs.md）
@@ -104,7 +105,7 @@
 | --- | --- | --- | --- | --- |
 | `pane.guide.plan` | 「今 …・残り n」 | ボタン | 押す → `pane.guide-list`。ホバー → 全文と計画のファイルのパス | 作業フォルダで起動したとき（DEC-20261212-live-work-plan）。Now が空で残りがあれば「次 …」、全部空なら「計画 まだ」、残りも空で済みがあれば「計画 すべて済み」、ファイルがなければ「計画 ファイルなし」 |
 | `pane.guide.focus` | 「今やること」 | 表示 | ホバー → TASK.md のパスと全文 | 計画がないとき（作業フォルダの TASK.md を読む経路は残す）。空なら「未設定」、ファイルがなければ「TASK.md がありません」 |
-| `pane.guide.managed` | 「まとめ役」／「工程n 担当の名前」＋状態 | ボタン | 押す → タスク詳細の `task.managed` | 任せた作業のまとめ役か担当の会話のとき（`features/executions/ExecutionPanel.tsx` › `ExecutionLink`、`execution_for_run`。DEC-20261226-task-orchestration・DEC-20261226-hand-off） |
+| `pane.guide.managed` | 「まとめ役」／「工程n 担当の名前」＋状態 | ボタン | 押す → このペインに `pane.work` を重ねる。もう一度押す → 閉じる | 任せた作業のまとめ役か担当の会話のとき（`features/executions/ExecutionPanel.tsx` › `ExecutionLink`、`execution_for_run`。DEC-20261226-task-orchestration・DEC-20261226-hand-off） |
 | `pane.guide.open` | 「知識 n・スキル n・指示 n」 | ボタン | 押す → `pane.guide-list` | いつも。取れないものは「—」 |
 
 ### 従っているものの一覧（Guidance list） `pane.guide-list`
@@ -226,7 +227,7 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 
 ### 決めていただくことの帯（Decision strip） `pane.ask-bar`
 
-任せた作業（DEC-20261226-hand-off）で決めてほしいことがあるときに、まとめ役の会話の入力欄の上に出します。ここでは答えず、決める画面（`task.ask`）へ移ります。
+任せた作業（DEC-20261226-hand-off）で決めてほしいことがあるときに、まとめ役の会話の入力欄の上に出します。ここでは答えず、決める画面（`pane.work`）を重ねて出します。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -238,7 +239,32 @@ CLI の会話ログを、チャットの形で出します。CLI は裏の端末
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `pane.ask-bar.text` | 「決めていただくこと」＋問い | 表示 | ホバー → 問いの全文 | |
-| `pane.ask-bar.open` | 「見て決める」 | ボタン | 押す → タスク詳細の `task.ask` | |
+| `pane.ask-bar.open` | 「見て決める」 | ボタン | 押す → このペインに `pane.work` を重ねる。重ねて見ている会話の中なら、進み具合へ戻る | |
+
+### 任せた作業（Handed-off work） `pane.work`
+
+任せた作業の「決めていただくこと」と「進み具合」を、会話のペインに重ねて出します（DEC-20261226-work-sheet）。覆うのは見出しより下だけで、後ろの会話は動き続けます。ほかのペイン・タブ・ショートカットは使えます。中身は 04-task.md の `task.ask`・`task.managed` と同じ部品です。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `src/features/executions/WorkSheet.tsx` › `WorkSheet`・`PaneSheet`・`Talk`。置いているのは `RunPane.tsx`。開く・閉じるは `src/features/executions/sheet.ts` › `openWork`・`showSheet`・`closeSheet`。見た目は `executions.css` の `.pane-sheet` |
+| 部品 | `ui.Button`・`ui.Loading`・`ui.ErrorBox`・`ui.Empty`・`ChatView` |
+| データ | `task.ask`・`task.managed` と同じ。会話は `session_list`・`attention_list`・`conversation_read` |
+| 出る条件 | 見出しの `pane.guide.managed`・`pane.ask-bar`・ホームの「見て決める」「様子を見る」・サイドメニュー・対応待ちからの移動・通知で開いたとき |
+| 状態 | ペインごとに持ち、タブを移っても残る。ペインを閉じると消える（保存しない）。狭いペイン（640px 以下）では余白なしで覆う |
+| 関連 | DEC-20261226-work-sheet・DEC-20261226-hand-off |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `pane.work.title` | タスク名／見ている会話の「まとめ役」「工程n 担当の名前」 | 表示 | — | |
+| `pane.work.task` | 「タスクを開く」 | ボタン（控えめ） | 押す → タスク詳細 | 進み具合のとき |
+| `pane.work.close` | × | ボタン | 押す・外側を押す・Esc → 閉じて、会話の入力欄へ戻る | 入力中の Esc は入力欄から抜けるだけ。ダイアログやメニューが開いていれば、そちらを先に閉じる |
+| `pane.work.asking` | 「後ろの会話が、承認か入力を待っています」・「会話に戻る」 | 帯・ボタン | 押す → 閉じる | 後ろの会話が承認か入力を待っているとき |
+| `pane.work.talk` | まとめ役・担当の会話 | 表示 | 読む・承認や質問に答える・続きを頼む | 工程の「会話」などを押したとき。このペインの会話を選んだときは、重ねたものを閉じる。終わった会話は「終了」などの状態を下に出す |
+| `pane.work.talk.back` | 「← 進み具合」 | ボタン（控えめ） | 押す・Esc → 進み具合へ戻る。見ていた所は残る | 会話のとき |
+| `pane.work.talk.pane` | 「ペインで開く」 | ボタン（控えめ） | 押す → その会話をペインで開く | 会話のとき。端末・変更を見るときに使う |
+| `pane.work.talk.terminal` | 「端末をペインで開く」 | ボタン | 押す → 端末表示にして、ペインで開く | 会話ログがまだないとき（端末は1か所にしか出せない） |
+| `pane.work.talk.beside` | 「この会話は隣のペインにも出ています。続きは、そちらの入力欄から頼めます」 | 表示 | — | 同じ会話が、見えているペインにもあるとき。重ねた側には入力欄を出さない |
 
 ### 承認カード（Approval card） `pane.approval`
 

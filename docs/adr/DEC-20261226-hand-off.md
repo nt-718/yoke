@@ -2,6 +2,7 @@
 status: accepted
 date: 2026-12-26
 amends: [DEC-20261210-dashboard-visual-hierarchy, DEC-20261212-dashboard-waiting-consistency, DEC-20261216-playbooks, DEC-20261226-task-orchestration]
+amended-by: [DEC-20261226-work-sheet]
 related: [DEC-20261126-request-as-first-message, DEC-20261127-yoke-cli-control-socket, DEC-20261130-chat-approvals-questions, DEC-20261206-open-single-waiting, DEC-20261223-group-sidebar-sessions, DEC-20261226-dashboard-attention]
 ---
 

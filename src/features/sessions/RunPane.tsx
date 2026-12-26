@@ -25,6 +25,8 @@ import { wsApply } from "../workspace/store";
 import { ChatView } from "./chat/ChatView";
 import type { ChatBar } from "./chat/model";
 import { useRunViews, viewOf } from "./runView";
+import { useWorkSheets } from "../executions/sheet";
+import { WorkSheet } from "../executions/WorkSheet";
 import { ActivityPanel } from "./activity/ActivityPanel";
 import { RunGuidance } from "./activity/RunGuidance";
 import { openRenameSession } from "./RenameSession";
@@ -95,8 +97,9 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
     requestAnimationFrame(() => reg.focus(r.runId));
   };
   const showChat = () => setView(r.runId, "chat");
+  const sheet = useWorkSheets((s) => !!s.open[r.runId]);
   useEffect(() => {
-    if (!ctx.focused) return;
+    if (!ctx.focused || sheet) return;
     const h = () => (view === "chat" ? showTerminal() : showChat());
     window.addEventListener("yoke:toggle-run-view", h);
     return () => window.removeEventListener("yoke:toggle-run-view", h);
@@ -258,77 +261,83 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
         {/* このセッションが従っているもの：今やること・知識・スキル・指示ファイル（DEC-20261212-show-effective-instructions） */}
         <RunGuidance runId={r.runId} title={sessionLabel(r)} />
       </div>
-      {activeTests.map((m) => (
-        <MainTestNotice
-          key={m.repo ?? ""}
-          m={m}
-          busy={mtActions.busy}
-          onStart={() => mtActions.start(m)}
-          onEnd={(forget) => mtActions.end(m, forget)}
-          onShell={m.isMain ? undefined : () => {
-            wsApply((ws) => L.focusPane(ws, ctx.tabId, ctx.paneId));
-            void openShellBeside(m.shellTarget);
-          }}
-        />
-      ))}
-      {mtActions.modal}
-      {view === "term" &&
-        approvals.map((a) => (
-          <div key={a.id} className="approval approval-compact" role="alert">
-            <Icon name="alert" size={14} />
-            <span className="approval-compact-text ellipsis" title={`${a.summary}\n${fmtRelative(a.createdAt)}${a.weak ? tr("・通知由来（推定）", " · from a notification (estimated)") : ""}`}>
-              <b>{a.kind === "approval" ? tr("承認待ち", "Needs approval") : tr("入力待ち", "Needs input")}</b> {a.summary}
-            </span>
-            <Button size="sm" variant="amber" icon="term" onClick={() => reg.focus(r.runId)} title={tr("端末で答える", "Answer in the terminal")} />
-            <button className="iconbtn" title={tr("消す（承認はされません）", "Dismiss (doesn't approve)")} aria-label={tr("消す", "Dismiss")} onClick={() => notifyOnFail(call("attention_dismiss", { id: a.id }))}>
-              <Icon name="close" size={12} />
-            </button>
-          </div>
-        ))}
-      {errors.map((a) => (
-        <div key={a.id} className="notice notice-amber row pane-notice">
-          <Icon name="alert" /> <span className="grow ellipsis" title={a.summary}>{a.summary}</span>
-          {(a.nativeRequestId === "process:leftover" || a.nativeRequestId === "process:orphan") && (
-            <Button
-              size="sm"
-              variant="danger"
-              onClick={async () => {
-                if (!(await askTerminate())) return;
-                try {
-                  const res = await call<any>("run_terminate_leftovers", { runId: r.runId });
-                  toast("info", tr(`${res.terminated}件に終了を送りました（識別できないものは対象外）`, `Sent terminate to ${plural(res.terminated, "process", "processes")} (unidentified ones were skipped)`));
-                } catch (e) {
-                  toast("error", errorMessage(e));
-                }
+      {/* 任せた作業の会話では、この上に進み具合を重ねる（DEC-20261226-work-sheet）。重ねている間、後ろの会話は動いたまま、操作だけを受けない */}
+      <div className="run-stage">
+        <div className="run-body" inert={sheet}>
+          {activeTests.map((m) => (
+            <MainTestNotice
+              key={m.repo ?? ""}
+              m={m}
+              busy={mtActions.busy}
+              onStart={() => mtActions.start(m)}
+              onEnd={(forget) => mtActions.end(m, forget)}
+              onShell={m.isMain ? undefined : () => {
+                wsApply((ws) => L.focusPane(ws, ctx.tabId, ctx.paneId));
+                void openShellBeside(m.shellTarget);
               }}
-            >
-              {tr("残りを終了", "Terminate remaining")}
-            </Button>
+            />
+          ))}
+          {view === "term" &&
+            approvals.map((a) => (
+              <div key={a.id} className="approval approval-compact" role="alert">
+                <Icon name="alert" size={14} />
+                <span className="approval-compact-text ellipsis" title={`${a.summary}\n${fmtRelative(a.createdAt)}${a.weak ? tr("・通知由来（推定）", " · from a notification (estimated)") : ""}`}>
+                  <b>{a.kind === "approval" ? tr("承認待ち", "Needs approval") : tr("入力待ち", "Needs input")}</b> {a.summary}
+                </span>
+                <Button size="sm" variant="amber" icon="term" onClick={() => reg.focus(r.runId)} title={tr("端末で答える", "Answer in the terminal")} />
+                <button className="iconbtn" title={tr("消す（承認はされません）", "Dismiss (doesn't approve)")} aria-label={tr("消す", "Dismiss")} onClick={() => notifyOnFail(call("attention_dismiss", { id: a.id }))}>
+                  <Icon name="close" size={12} />
+                </button>
+              </div>
+            ))}
+          {errors.map((a) => (
+            <div key={a.id} className="notice notice-amber row pane-notice">
+              <Icon name="alert" /> <span className="grow ellipsis" title={a.summary}>{a.summary}</span>
+              {(a.nativeRequestId === "process:leftover" || a.nativeRequestId === "process:orphan") && (
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={async () => {
+                    if (!(await askTerminate())) return;
+                    try {
+                      const res = await call<any>("run_terminate_leftovers", { runId: r.runId });
+                      toast("info", tr(`${res.terminated}件に終了を送りました（識別できないものは対象外）`, `Sent terminate to ${plural(res.terminated, "process", "processes")} (unidentified ones were skipped)`));
+                    } catch (e) {
+                      toast("error", errorMessage(e));
+                    }
+                  }}
+                >
+                  {tr("残りを終了", "Terminate remaining")}
+                </Button>
+              )}
+              <button className="iconbtn" title={tr("消す", "Dismiss")} aria-label={tr("消す", "Dismiss")} onClick={() => notifyOnFail(call("attention_dismiss", { id: a.id }))}>
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+          ))}
+          {view === "chat" ? (
+            <ChatView run={r} live={live} approvals={approvals} bar={chatBar} onTerminal={showTerminal} fallback={<TerminalView runId={r.runId} live={live} autoFocus={ctx.focused} />} onContinue={() => setContinueOpen(r.adapter)} onDetails={() => setCtxOpen(true)} onFork={setForkItem} gauge={ctxGauge ?? null} onConvCtx={reportConvCtx} />
+          ) : (
+            <TerminalView runId={r.runId} live={live} autoFocus={ctx.focused} />
           )}
-          <button className="iconbtn" title={tr("消す", "Dismiss")} aria-label={tr("消す", "Dismiss")} onClick={() => notifyOnFail(call("attention_dismiss", { id: a.id }))}>
-            <Icon name="close" size={12} />
-          </button>
-        </div>
-      ))}
-      {view === "chat" ? (
-        <ChatView run={r} live={live} approvals={approvals} bar={chatBar} onTerminal={showTerminal} fallback={<TerminalView runId={r.runId} live={live} autoFocus={ctx.focused} />} onContinue={() => setContinueOpen(r.adapter)} onDetails={() => setCtxOpen(true)} onFork={setForkItem} gauge={ctxGauge ?? null} onConvCtx={reportConvCtx} />
-      ) : (
-        <TerminalView runId={r.runId} live={live} autoFocus={ctx.focused} />
-      )}
-      {!live && (
-        <div className="ended-bar" role="status">
-          <span className="grow">
-            {r.processState === "lost"
-              ? tr("切断（アプリの再起動前）", "Lost (before the app restarted)")
-              : `${PROCESS_STATE[r.processState]?.label ?? tr("終了", "Exited")}${r.exitCode !== null && r.exitCode !== undefined ? tr(`（コード ${r.exitCode}）`, ` (code ${r.exitCode})`) : ""}`}
-          </span>
-          {canResume && (
-            <Button size="sm" variant="primary" icon="play" onClick={() => setLaunch({ resumeSessionId: r.sessionId })} title={tr("再開（同じ会話・同じ作業フォルダ）", "Resume (same conversation and working folder)")} />
+          {!live && (
+            <div className="ended-bar" role="status">
+              <span className="grow">
+                {r.processState === "lost"
+                  ? tr("切断（アプリの再起動前）", "Lost (before the app restarted)")
+                  : `${PROCESS_STATE[r.processState]?.label ?? tr("終了", "Exited")}${r.exitCode !== null && r.exitCode !== undefined ? tr(`（コード ${r.exitCode}）`, ` (code ${r.exitCode})`) : ""}`}
+              </span>
+              {canResume && (
+                <Button size="sm" variant="primary" icon="play" onClick={() => setLaunch({ resumeSessionId: r.sessionId })} title={tr("再開（同じ会話・同じ作業フォルダ）", "Resume (same conversation and working folder)")} />
+              )}
+              <Button size="sm" icon="plus" onClick={() => setLaunch({})} title={tr("新規（新しい会話）", "New (a new conversation)")} />
+            </div>
           )}
-          <Button size="sm" icon="plus" onClick={() => setLaunch({})} title={tr("新規（新しい会話）", "New (a new conversation)")} />
+          {!chatBar && statusbar}
         </div>
-      )}
-      {!chatBar && statusbar}
+        <WorkSheet runId={r.runId} title={r.taskTitle} focused={ctx.focused} asking={approvals.length > 0} />
+      </div>
+      {mtActions.modal}
       {confirmForce && (
         <Modal
           title={tr("強制終了しますか？", "Force quit?")}

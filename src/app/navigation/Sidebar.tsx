@@ -22,6 +22,7 @@ import { defaultProjectId } from "../../features/projects/newWorkDraft";
 import { FavoriteToggle } from "../../features/tasks/FavoriteToggle";
 import { inNav, nav, ALL, GO_KEY_OF } from "./screens";
 import { shortText, type ActiveWork } from "../../features/executions/active";
+import { openWork } from "../../features/executions/sheet";
 import { useActiveWork } from "../../features/executions/useActive";
 
 /**
@@ -214,8 +215,8 @@ function WorkItem({ s, work, allMode, on, shown, step, br, entry, warnTokens }: 
     <div
       className={`work-item ${on ? "on" : ""} ${shown ? "shown" : ""}`}
       onClick={(e) => {
-        if (asking && !e.metaKey) {
-          navigate({ screen: "task", id: s.taskId });
+        if (asking && work && !e.metaKey) {
+          openWork(work);
           return;
         }
         // ⌘クリック：フォーカス中のペインの右に分割して開く

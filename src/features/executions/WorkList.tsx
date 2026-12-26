@@ -2,13 +2,12 @@
 import { tr } from "../../shared/i18n";
 import { fmtRelative } from "../../shared/format";
 import { Button, KV } from "../../shared/ui";
-import { useUi } from "../../app/navigation/store";
 import { doneText, nextText, nowText, type ActiveWork } from "./active";
+import { openWork } from "./sheet";
 import "./executions.css";
 
-/** 任せたことの問い1件。おすすめと引き換えまで見せ、決めるのは専用の画面で行う */
+/** 任せたことの問い1件。おすすめと引き換えまで見せ、決めるのはまとめ役の会話に重ねた画面で行う */
 export function WorkAsk({ w }: { w: ActiveWork }) {
-  const navigate = useUi((s) => s.navigate);
   const a = w.ask;
   const facts = (
     [
@@ -28,7 +27,7 @@ export function WorkAsk({ w }: { w: ActiveWork }) {
       </div>
       {facts.length > 0 && <KV items={facts} />}
       <div className="row">
-        <Button variant="primary" onClick={() => navigate({ screen: "task", id: w.taskId })}>
+        <Button variant="primary" onClick={() => openWork(w)}>
           {tr("見て決める", "Look and decide")}
         </Button>
       </div>
@@ -38,7 +37,6 @@ export function WorkAsk({ w }: { w: ActiveWork }) {
 
 /** 進んでいること1件：何をしているかと、次に声をかけるのはいつか */
 export function WorkLine({ w }: { w: ActiveWork }) {
-  const navigate = useUi((s) => s.navigate);
   return (
     <div className="work-line">
       <div>
@@ -47,7 +45,7 @@ export function WorkLine({ w }: { w: ActiveWork }) {
       </div>
       <span className="row">
         {w.stepsTotal ? <span className="dim small nowrap">{doneText(w.stepsDone ?? 0, w.stepsTotal)}</span> : null}
-        <Button size="sm" variant="ghost" onClick={() => navigate({ screen: "task", id: w.taskId })}>
+        <Button size="sm" variant="ghost" onClick={() => openWork(w)}>
           {tr("様子を見る", "Take a look")}
         </Button>
       </span>

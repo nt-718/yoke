@@ -145,6 +145,13 @@ export function sessionRoles(e: any | null): Map<string, string> {
   return out;
 }
 
+/** 会話1つの呼び名。前にやったときの会話も、その工程の名前で呼ぶ */
+export function runRole(e: any | null, runId: string): string {
+  if (e?.parentRunId === runId) return tr("まとめ役", "Lead");
+  const i = (e?.steps ?? []).findIndex((s: any) => s.attempts.some((a: any) => a.runId === runId));
+  return i < 0 ? tr("担当", "Worker") : stepName({ index: i + 1, agent: e.steps[i].agent });
+}
+
 export function actorLabel(a: string): string {
   return a === "yoke" ? "yoke" : a === "human" ? tr("自分", "You") : a === "orchestrator" ? tr("まとめ役", "Lead") : tr("担当", "Worker");
 }
