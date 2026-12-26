@@ -4,7 +4,8 @@
 
 1. `yoke-cli execution get`：目的・この工程の内容（`step`）・判定のしかた（`gates`・`criteria`）・渡された成果物（`inputs`）・依頼者が決めたこと（`decisions`）・差し戻しの理由（`returned`）を読む。`decisions` には必ず従う。
 2. 渡された成果物の中身は `yoke-cli execution read --artifact <artifactId> --version <版>` で読む。
-3. 作業する。
+3. `inputs` のうち `passed:true` は今の計画で合格した試行の成果物。read で本文を照合し、検証対象の版（未保存の変更も含む）・環境・条件が同じで、成功の根拠が読める項目は再実行しない。成果物のハッシュだけで対象の一致を判断しない。独立レビューは自分で根拠を確かめる。変更の影響範囲、失敗、食い違い、根拠不足、明示された再検証に絞って実行する。検証用の道具を直したらまず失敗した項目だけを試す。
+   - 検証をしたら、対象の版・環境・範囲・手順・結果・証拠の場所を成果物に残す。`summary` には変更の有無、自分で実行したこと、再利用した成果物のIDと版、未確認点を区別して書く。
 4. `yoke-cli execution submit --revision <版> --plan <planVersion> --step <工程ID> --attempt <attempt.id> --body '<JSON>'` で出す。
    - 文章や表：`{"artifact":{"content":"…"},"summary":"…"}`
    - 作業場所のファイル：`{"artifact":{"path":"相対パス"},"summary":"…"}`

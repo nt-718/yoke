@@ -84,7 +84,7 @@ impl Core {
             seen = matches!(role, Role::Orchestrator(_)).then_some(e.last_seq);
             human = matches!(role, Role::Human);
             match role {
-                Role::Worker { attempt_id, .. } => worker_view(c, &e, &attempt_id),
+                Role::Worker { attempt_id, .. } => worker_view(c, &e, &attempt_id, &contents),
                 role => {
                     let mut v = full_view(c, &e, &contents)?;
                     if matches!(role, Role::Human) {
@@ -507,6 +507,7 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
         steps.push(o);
     }
     v["spec"] = json!(spec);
+    v["omitted"] = json!(plan.omitted);
     v["decisions"] = json!(decisions(c, e, version, &plan)?);
     v["criteria"] = json!(
         spec.criteria
@@ -652,7 +653,12 @@ fn waiting(
 }
 
 /// 担当に見せるもの：自分の工程・渡された成果物の版・差し戻しの理由・読んでよい資料の目次
-fn worker_view(c: &Connection, e: &Exec, attempt_id: &str) -> Result<Value> {
+fn worker_view(
+    c: &Connection,
+    e: &Exec,
+    attempt_id: &str,
+    contents: &super::judge::Contents,
+) -> Result<Value> {
     let (step_id, version, state, input, assets, number): (
         String,
         i64,
@@ -699,6 +705,7 @@ fn worker_view(c: &Connection, e: &Exec, attempt_id: &str) -> Result<Value> {
         })
         .map(|cr| json!(cr))
         .collect();
+    let steps = steps_now(c, e)?;
     let inputs: Vec<Value> = input["artifacts"]
         .as_array()
         .cloned()
@@ -712,8 +719,15 @@ fn worker_view(c: &Connection, e: &Exec, attempt_id: &str) -> Result<Value> {
                 t["version"].as_i64().unwrap_or(0),
             )?;
             Ok(a.map(|a| {
+                // 旧計画・差し戻し前・提出後に書き換わった成果物は参考用。
+                let passed = e.plan_version == Some(version)
+                    && t["hash"] == a.target.hash
+                    && contents.get(&super::judge::key(&a.target)).is_some_and(Option::is_some)
+                    && steps.get(&a.target.artifact_id).is_some_and(|s| {
+                        s.state == StepState::Passed && s.attempt_id.as_deref() == Some(&a.attempt_id)
+                    });
                 json!({ "artifactId": a.target.artifact_id, "version": a.target.version, "hash": a.target.hash,
-                        "kind": a.kind, "path": a.path, "bytes": a.bytes, "summary": a.summary })
+                        "kind": a.kind, "path": a.path, "bytes": a.bytes, "summary": a.summary, "passed": passed })
             }))
         })
         .collect::<Result<Vec<_>>>()?
@@ -723,7 +737,7 @@ fn worker_view(c: &Connection, e: &Exec, attempt_id: &str) -> Result<Value> {
     let assets: Value = serde_json::from_str(&assets)?;
     let decisions = decisions(c, e, version, &plan)?;
     let active = state == "running" && !e.state.is_terminal() && e.plan_version == Some(version);
-    let now = steps_now(c, e)?.get(&step_id).map(|s| s.state.as_str());
+    let now = steps.get(&step_id).map(|s| s.state.as_str());
     Ok(json!({
         "id": e.id, "role": "worker", "state": e.state.as_str(), "revision": e.revision, "lastSeq": e.last_seq, "planVersion": version,
         "goal": spec.goal, "constraints": spec.constraints, "outOfScope": spec.out_of_scope,

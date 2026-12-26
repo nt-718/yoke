@@ -216,6 +216,7 @@ function Steps({ e, onArtifact, onOpen }: { e: any; onArtifact: (a: ArtifactRef)
         const unmet = m.tone === "now" ? unmetText(s) : "";
         const gates = m.tone === "now" ? s.gates.filter((g: any) => g.check?.type !== "exists" || g.outcome === "failed" || g.outcome === "unavailable") : [];
         const mine = s.gates.some((g: any) => g.kind === "approval");
+        const reused = s.state === "skipped" && s.reason?.reused;
         return (
           <li key={s.id} className={`exec-step exec-step-${m.tone}`}>
             <span className="exec-mark" title={stepState(s.state).label}>
@@ -227,7 +228,12 @@ function Steps({ e, onArtifact, onOpen }: { e: any; onArtifact: (a: ArtifactRef)
                 <span className="grow">
                   {s.title} <span className="dim small">{s.agent?.name ?? ""}</span>
                 </span>
-                {mine && m.tone !== "done" && <span className="ask-you small nowrap">{tr("あなたが決めます", "You decide")}</span>}
+                {mine && m.tone !== "done" && s.state !== "skipped" && <span className="ask-you small nowrap">{tr("あなたが決めます", "You decide")}</span>}
+                {reused && (
+                  <Button size="sm" variant="ghost" onClick={() => onArtifact({ artifactId: reused.artifactId, version: reused.version })}>
+                    {tr("再利用した結果", "Reused result")}
+                  </Button>
+                )}
                 {s.artifact && (
                   <Button size="sm" variant="ghost" title={s.artifact.current ? s.artifact.summary : tr("前にやったときの結果です", "From an earlier try")} onClick={() => onArtifact({ artifactId: s.artifact.artifactId, version: s.artifact.version })}>
                     {tr("結果", "Result")}
@@ -239,6 +245,7 @@ function Steps({ e, onArtifact, onOpen }: { e: any; onArtifact: (a: ArtifactRef)
                   </Button>
                 )}
               </div>
+              {s.state === "skipped" && s.reason?.skipped && <div className="small dim">{s.reason.skipped}</div>}
               {unmet && <div className="small dim">{unmet}</div>}
               {gates.map((g: any) => {
                 const o = gateOutcome(g.outcome);

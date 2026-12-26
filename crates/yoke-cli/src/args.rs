@@ -201,6 +201,10 @@ pub(super) enum ExecutionCmd {
         step: String,
         #[arg(long)]
         reason: String,
+        #[arg(long, requires = "version", help = tr!("検証結果を再利用する前工程の成果物ID", "Upstream deliverable ID whose checks are reused"))]
+        reuse: Option<String>,
+        #[arg(long, requires = "reuse", help = tr!("確認した成果物の版", "Version of the deliverable inspected"))]
+        version: Option<i64>,
     },
     #[command(about = tr!("完了を申告する（親。完了にするかは yoke が判定する）", "Claim completion (parent; yoke decides whether it is complete)"))]
     Complete {

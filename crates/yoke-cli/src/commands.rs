@@ -976,12 +976,14 @@ fn execution(c: ExecutionCmd) -> Result<Value, Fail> {
             plan,
             step,
             reason,
+            reuse,
+            version,
         } => call(
             "execution_skip",
             execution_write(
                 "skip",
                 w,
-                json!({ "planVersion": plan, "stepId": step, "reason": reason }),
+                json!({ "planVersion": plan, "stepId": step, "reason": reason, "reuse": reuse, "version": version }),
             ),
         ),
         ExecutionCmd::Complete {

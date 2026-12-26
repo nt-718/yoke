@@ -168,7 +168,8 @@ impl Core {
                 params![e.id, pv, sv, serde_json::to_string(&plan)?, reason, now_str()],
             )?;
             let changed = current.as_ref().is_some_and(|(s, _)| meaning_changed(s, &spec));
-            if e.policy.confirm_plan || changed {
+            // 初回にプレイブックの範囲を絞るときは、自動確定の設定でも人が判断する。
+            if e.policy.confirm_plan || changed || (current.is_none() && !plan.omitted.is_empty()) {
                 e.as_yoke(|e| e.go(c, ExecEvent::InputNeeded, "plan_waiting", None))?;
             } else {
                 e.as_yoke(|e| confirm(c, e, sv, pv, &plan))?;

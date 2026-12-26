@@ -161,7 +161,18 @@ mod tests {
     /// 指示に書いた JSON の例は、そのまま読める形にする
     #[test]
     fn the_example_in_the_parent_guide_parses() {
-        let p = parent(&[]);
+        for l in [yoke_i18n::Lang::Ja, yoke_i18n::Lang::En] {
+            yoke_i18n::with_lang(l, || {
+                let p = parent(&[]);
+                assert!(p.contains("plan.omitted") && p.contains("--reuse"));
+                assert!(worker(&[]).contains("passed:true"));
+                check_example(&p);
+            });
+        }
+    }
+
+    fn check_example(p: &str) {
+        use super::super::execution::{Base, Plan, Spec, validate};
         let json = p
             .split("```json")
             .nth(1)
@@ -170,9 +181,9 @@ mod tests {
             .next()
             .unwrap();
         let v: serde_json::Value = serde_json::from_str(json).unwrap();
-        serde_json::from_value::<super::super::execution::Spec>(v["spec"].clone()).unwrap();
-        let plan: super::super::execution::Plan =
-            serde_json::from_value(v["plan"].clone()).unwrap();
+        let spec: Spec = serde_json::from_value(v["spec"].clone()).unwrap();
+        let plan: Plan = serde_json::from_value(v["plan"].clone()).unwrap();
+        assert!(validate(&spec, &plan, &Base::default(), None).is_empty());
         assert_eq!(plan.steps[1].gates[0].target.as_deref(), Some("S1"));
     }
 }

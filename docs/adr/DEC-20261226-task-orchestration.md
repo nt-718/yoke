@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-26
 amends: [DEC-20261216-playbooks]
-amended-by: [DEC-20261226-hand-off]
+amended-by: [DEC-20261226-hand-off, DEC-20261226-adaptive-plan]
 related: [DEC-20261127-archive-instead-of-status, DEC-20261127-automations, DEC-20261127-yoke-cli-control-socket, DEC-20261128-assistant-and-proposals, DEC-20261129-memory-proposals, DEC-20261201-resume-interrupted-sessions, DEC-20261205-layered-knowledge, DEC-20261219-default-playbooks]
 ---
 
