@@ -82,6 +82,12 @@ OTLP receiverはHTTP/protobufを正しくdecodeし、scope/attributes/aggregatio
 7. schemaを実versionから生成/確認し、未知レスポンスは安全に無視・診断する。リクエストID/timeout/切断を処理。
 8. nativeの非公開JSONL/SQLiteを、バージョン非依存の正式APIとして扱わない。
 
+### 管理実行での扱い（DEC-20261226-task-orchestration）
+
+- **Claude Code**：起動時の引数で最初のメッセージと追加の指示を渡し、`--allowedTools "Bash(yoke-cli execution:*)"` で管理実行の操作だけを許す。必要なスキルはセッション用のプラグインで渡す。
+- **Codex**：既定では断る。既定のサンドボックス（read-only・workspace-write）の中から、yoke の制御ソケットへつながらない（codex-cli 0.172.0 の `codex sandbox` で確認）。利用者が起動引数で `sandbox_workspace_write.network_access=true` などを選んだときだけ使え、スキルは目次に入れる。
+- 使えない理由は起動の計画で返し、通常の起動はそのまま使える。
+
 ## Codexの詳細連携を追加する場合
 
 `thread/tokenUsage/updated`などは、そのapp-serverが扱う正しいthreadへ紐付けて初めてセッションusageになる。PTYとは無関係に新server/new threadを起動しても、既存PTY会話の監視にはならない。

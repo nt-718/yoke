@@ -1,6 +1,7 @@
 pub(crate) mod agents;
 pub(crate) mod automation;
 pub(crate) mod control;
+pub(crate) mod executions;
 pub(crate) mod knowledge;
 pub(crate) mod library;
 pub(crate) mod projects;

@@ -98,6 +98,10 @@ impl Core {
             json!({ "exitCode": info.exit_code, "signal": info.signal, "expected": expected }),
         );
         self.control_revoke_tokens(run_id);
+        // 管理実行の担当・親なら、未提出・未完了のまま止まったことを記録する
+        if let Err(e) = self.execution_run_ended(run_id) {
+            log::warn!("managed run exit not recorded: {e:?}");
+        }
         self.permission_release_run(run_id);
         // 遅れて届くOTelのflushを受けるため、トークンは少し後に失効
         for e in self.tokens.lock().values_mut() {

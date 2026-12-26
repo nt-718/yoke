@@ -34,6 +34,8 @@ pub(crate) struct YokeParts {
     pub tools_text: String,
     pub tool_count: usize,
     pub guide: Option<String>,
+    /// 管理実行の進め方と資料の目次（DEC-20261226-task-orchestration）
+    pub managed: Option<String>,
     pub prompt: Option<String>,
 }
 
@@ -106,6 +108,14 @@ impl YokeParts {
             push(
                 tr!("作業場所の案内", "Workspace guide").into(),
                 g,
+                None,
+                "yoke",
+            );
+        }
+        if let Some(m) = &self.managed {
+            push(
+                tr!("管理実行の進め方", "Managed task guide").into(),
+                m,
                 None,
                 "yoke",
             );

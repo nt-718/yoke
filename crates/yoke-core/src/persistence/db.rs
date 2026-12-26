@@ -32,6 +32,7 @@ const MIGRATIONS: &[(i64, &str)] = &[
     (22, include_str!("migrations/022_chat_bookmarks.sql")),
     (23, include_str!("migrations/023_remote_devices.sql")),
     (24, include_str!("migrations/024_remote_push.sql")),
+    (25, include_str!("migrations/025_task_executions.sql")),
 ];
 
 pub struct Db {
@@ -237,7 +238,7 @@ mod tests {
     #[test]
     fn migrates_and_has_expected_tables() {
         let db = Db::open_in_memory().unwrap();
-        assert_eq!(db.schema_version().unwrap(), 24);
+        assert_eq!(db.schema_version().unwrap(), 25);
         let n: i64 = db
             .with(|c| Ok(c.query_row("SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'knowledge_fts%'", [], |r| r.get(0))?))
             .unwrap();
@@ -261,7 +262,7 @@ mod tests {
                 INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, created_at) VALUES('p1','memory','pending','human','x','{}','{}','t');").unwrap();
         }
         let db = Db::open(&path, &backups).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 24);
+        assert_eq!(db.schema_version().unwrap(), 25);
         db.with(|c| {
             let n = |sql: &str| c.query_row(sql, [], |r| r.get::<_, i64>(0));
             assert_eq!(
@@ -337,7 +338,7 @@ mod tests {
             c.execute_batch("INSERT INTO proposals(id, kind, status, caller_kind, title, payload_json, preview_json, result_json, revision, created_at) VALUES('p1','work','applied','human','題','{}','{\"a\":1}','{\"taskId\":\"t\"}',3,'t');").unwrap();
         }
         let db = Db::open(&path, &dir.path().join("backups")).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 24);
+        assert_eq!(db.schema_version().unwrap(), 25);
         db.with(|c| {
             let row: (String, String, String, i64) = c.query_row(
                 "SELECT kind, preview_json, result_json, revision FROM proposals WHERE id='p1'",
@@ -384,6 +385,58 @@ mod tests {
         .unwrap();
     }
 
+    /// v25（DEC-20261226-task-orchestration）：v24 のタスク・写し・アーカイブは変わらず、別の実行の証拠・成果物を混ぜられない
+    #[test]
+    fn v24_tasks_stay_and_execution_rows_are_isolated() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v24.sqlite");
+        let pb = r#"{"id":"pb","name":"n","revision":1,"steps":[{"text":"a","doneWhen":""}],"doneWhen":""}"#;
+        {
+            let c = Connection::open(&path).unwrap();
+            for (v, sql) in MIGRATIONS.iter().filter(|(v, _)| *v <= 24) {
+                c.execute_batch(sql).unwrap();
+                c.pragma_update(None, "user_version", v).unwrap();
+            }
+            c.execute_batch("INSERT INTO projects(id, display_name, created_at, updated_at) VALUES('p','p','t','t');").unwrap();
+            c.execute("INSERT INTO tasks(id, project_id, title, status, created_at, updated_at, archived_at, playbook_json) VALUES('t1','p','x','open','t','t','ar',?1)", [pb]).unwrap();
+            c.execute_batch("INSERT INTO control_audit(at, caller_kind, caller_device_id, method, level, target, outcome) VALUES('t','device','d1','session_send','act','runId=r','ok');").unwrap();
+        }
+        let backups = dir.path().join("backups");
+        let db = Db::open(&path, &backups).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 25);
+        assert_eq!(std::fs::read_dir(&backups).unwrap().count(), 1);
+        db.with(|c| {
+            let row: (String, String, i64) = c.query_row("SELECT playbook_json, archived_at, revision FROM tasks", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+            assert_eq!(row, (pb.to_string(), "ar".into(), 1));
+            // 監査は残したまま、断った読み取りも残せるようにする
+            let audit: (i64, String, String) = c.query_row("SELECT id, caller_device_id, target FROM control_audit", [], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+            assert_eq!(audit, (1, "d1".into(), "runId=r".into()));
+            c.execute("INSERT INTO control_audit(at, caller_kind, method, level, outcome) VALUES('t','run','execution_get','read','denied')", [])?;
+            assert_eq!(c.query_row("SELECT count(*) FROM task_executions", [], |r| r.get::<_, i64>(0))?, 0);
+            let exec = |id: &str, state: &str| c.execute("INSERT INTO task_executions(id, task_id, state, request, base_json, policy_json, created_at, updated_at) VALUES(?1,'t1',?2,'r','{}','{}','t','t')", [id, state]);
+            exec("e1", "completed")?;
+            exec("e2", "drafting")?;
+            assert!(exec("e3", "running").is_err(), "終わっていないものは1件まで");
+            for e in ["e1", "e2"] {
+                c.execute("INSERT INTO execution_specs(execution_id, version, state, body_json, created_at) VALUES(?1,1,'confirmed','{}','t')", [e])?;
+                c.execute("INSERT INTO execution_plans(execution_id, version, spec_version, state, body_json, created_at) VALUES(?1,1,1,'confirmed','{}','t')", [e])?;
+                c.execute("INSERT INTO execution_steps(execution_id, plan_version, step_id, state, allowance, updated_at) VALUES(?1,1,'S1','running',5,'t')", [e])?;
+                c.execute("INSERT INTO step_attempts(id, execution_id, plan_version, step_id, number, state, created_at) VALUES('a-'||?1,?1,1,'S1',1,'running','t')", [e])?;
+            }
+            let artifact = |e: &str, a: &str, v: i64| c.execute("INSERT INTO execution_artifacts(execution_id, artifact_id, version, attempt_id, kind, content, hash, bytes, created_at) VALUES(?1,'S1',?3,?2,'text','x','h',1,'t')", rusqlite::params![e, a, v]);
+            artifact("e1", "a-e1", 1)?;
+            assert!(artifact("e2", "a-e1", 1).is_err(), "別の実行の試行の成果物");
+            let evidence = |e: &str, a: &str| c.execute("INSERT INTO gate_evidence(id, execution_id, plan_version, step_id, gate_id, attempt_id, artifact_id, artifact_version, artifact_hash, source, check_rev, verdict, created_at) VALUES('v-'||?1,?1,1,'S1','g',?2,'S1',1,'h','checker',1,'pass','t')", [e, a]);
+            evidence("e1", "a-e1")?;
+            assert!(evidence("e2", "a-e2").is_err(), "別の実行の成果物の証拠");
+            assert!(evidence("e2", "a-e1").is_err());
+            assert!(c.execute("UPDATE execution_steps SET current_attempt_id='a-e1' WHERE execution_id='e2'", []).is_err());
+            assert!(c.execute("INSERT INTO step_attempts(id, execution_id, plan_version, step_id, number, state, created_at) VALUES('b','e1',1,'S1',2,'reserved','t')", []).is_err(), "作業中は1件まで");
+            Ok(())
+        })
+        .unwrap();
+    }
+
     #[test]
     fn v1_database_migrates_to_latest_with_backup_and_keeps_rows() {
         let dir = tempfile::tempdir().unwrap();
@@ -402,7 +455,7 @@ mod tests {
         }
         let backups = dir.path().join("backups");
         let db = Db::open(&path, &backups).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 24);
+        assert_eq!(db.schema_version().unwrap(), 25);
         assert!(
             std::fs::read_dir(&backups).unwrap().any(|e| e
                 .unwrap()

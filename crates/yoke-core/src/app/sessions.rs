@@ -1,11 +1,13 @@
 //! セッション/runの起動計画・起動・入出力・停止・終了処理・再起動後の復旧。
 //! 起動は実行ファイル＋引数配列。ユーザー入力をsh -cへ埋め込まない。
 
+use super::executions::{Attach, Managed, knowledge_asset};
 use super::{Core, Mode, TokenEntry, idempotent, query_json, query_one_json, save_plan, take_plan};
 use crate::adapters::pty::{ExitInfo, LaunchSpec, StopMode, Supervisor};
 use crate::adapters::{claude, probe, procinfo};
 use crate::domain::activity::{self, RunActivity, Signal};
 use crate::domain::event::{EventBuilder, EventScope, EventSource};
+use crate::domain::execution_guide::Asset;
 use crate::domain::initial_prompt;
 use crate::domain::profile::{self, IntegrationSettings, ProfileConfig, ResolvedProfile};
 use crate::domain::task_launch::{self, TaskLaunch};

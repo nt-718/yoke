@@ -72,6 +72,7 @@ yokeの管理データはこのMac内に保存します。モデルの実行と�
 | [22-usage.md](22-usage.md) / [English](22-usage.en.md) | 使い方・キー操作・yoke-cli |
 | [23-ai-dlc-adoption-plan.md](23-ai-dlc-adoption-plan.md) | （計画・未着手）AI-DLC の考え方を取り入れる：プレイブックのひな形・提案・止まる段・計画の印と決めたこと |
 | [24-lean-verification-plan.md](24-lean-verification-plan.md) | Lean による部分検証の計画（活動状態・承認処理を実装済み）。[検証のREADME](../verification/lean/README.md)にFV-A01〜14の証明・Rustとの比較・CI・対象の境界 |
+| [25-task-orchestration.md](25-task-orchestration.md) | （実装済み・実環境の確認が残り）管理実行（タスクの委任と完了判定）の実装手順と状態。役割分担、実装順、次に確かめること |
 | [generated/tauri-commands.md](generated/tauri-commands.md) | 実装から生成するTauriの全引数 |
 | [generated/component-findings.md](generated/component-findings.md) | 未チェック項目から生成する未解決一覧 |
 | [components/](components/INDEX.md) | コンポーネント設計書：全ページの領域・要素の ID・呼び名・コード・状態と点検メモ（DEC-20261212-component-design-docs） |

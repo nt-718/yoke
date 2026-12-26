@@ -2,7 +2,11 @@ use super::*;
 
 impl Core {
     /// 起動計画を作る（副作用なし）。返すのは公開してよい情報だけ。
+    /// `managed`（管理実行の親として始める。DEC-20261226-task-orchestration）は画面からだけ渡せる（ソケットの口は断る）
     pub fn session_plan_launch(&self, req: &Value) -> Result<Value> {
+        if let Some(m) = req.get("managed").filter(|m| m.is_object()) {
+            return self.plan_managed(req, m);
+        }
         // 最初のメッセージを依頼文の代わりに渡す（新しいセッションで続ける。DEC-20261205-continue-in-new-session）
         match req.get("firstMessage") {
             Some(Value::String(m)) if !m.trim().is_empty() => {
@@ -19,9 +23,38 @@ impl Core {
         }
     }
 
+    /// 管理実行の親の計画。最初のメッセージは依頼文（なければタイトル）で、そのまま依頼の原文になる
+    fn plan_managed(&self, req: &Value, m: &Value) -> Result<Value> {
+        if req["resumeSessionId"].is_string() || req["forkSource"].is_object() {
+            return Err(AppError::validation(tr!(
+                "管理実行は、新しいセッションで始めてください",
+                "Start a managed task in a new session"
+            )));
+        }
+        let policy: crate::domain::execution::Policy = serde_json::from_value(m.clone())?;
+        let task = self.task_get(req["taskId"].as_str().unwrap_or(""))?;
+        let request = task["objective"]
+            .as_str()
+            .filter(|o| !o.trim().is_empty())
+            .or(task["title"].as_str())
+            .unwrap_or("")
+            .to_string();
+        self.plan_launch_as(req, Some(&request), Some(&Managed::Parent { policy }))
+    }
+
     /// session_plan_launch の本体。prompt は最初のメッセージの本文（タスクの依頼文の代わり。アシスタントの起動だけが使う）。
     /// 本文は計画に残さず、起動まで手元（メモリ）に置く。
     pub(crate) fn plan_launch(&self, req: &Value, prompt: Option<&str>) -> Result<Value> {
+        self.plan_launch_as(req, prompt, None)
+    }
+
+    /// managed：管理実行の親・担当として起動する計画（DEC-20261226-task-orchestration）。req の値からは決めない
+    pub(crate) fn plan_launch_as(
+        &self,
+        req: &Value,
+        prompt: Option<&str>,
+        managed: Option<&Managed>,
+    ) -> Result<Value> {
         if self.mode == Mode::Demo {
             return Err(AppError::unsupported(tr!(
                 "デモモードではCLIを起動しません。設定から実データモードへ切り替えてください",
@@ -78,6 +111,13 @@ impl Core {
         let mut resume_native: Option<String> = None;
         let mut snapshot_cfg: Option<ProfileConfig> = None;
         if let Some(sid) = resume_session {
+            // 管理実行の続きは、状態と一緒に再開する（会話だけを開き直すと、判定の外で進んでしまう）
+            if managed.is_none() && self.managed_session(sid)?.is_some() {
+                return Err(AppError::conflict(tr!(
+                    "管理実行の途中の会話です。タスクの管理実行から再開してください",
+                    "This conversation belongs to an unfinished managed task. Resume it from the managed task"
+                )));
+            }
             let (adapter, native, snap): (String, Option<String>, String) = self.db.with(|c| {
                 c.query_row("SELECT adapter, native_session_id, profile_snapshot_json FROM sessions WHERE id=?1 AND task_id=?2", params![sid, task_id], |r| {
                     Ok((r.get(0)?, r.get(1)?, r.get(2)?))
@@ -110,7 +150,14 @@ impl Core {
         }
 
         // タスクの起動の設定（DEC-20261205-task-agent-model-mode）：新しい作業で選んだエージェント・モデル・権限モード。再開（snapshot）には当てない
-        let tl: TaskLaunch = serde_json::from_value(task["launch"].clone()).unwrap_or_default();
+        let mut tl: TaskLaunch = serde_json::from_value(task["launch"].clone()).unwrap_or_default();
+        // 工程でエージェントを決めている担当には、タスク（親）のモデル・effort を当てない
+        if let Some(Managed::Worker { step, .. }) = managed
+            && step.profile_id.is_some()
+        {
+            tl.model = None;
+            tl.effort = None;
+        }
         let profile_id = match req.get("profileId") {
             Some(v) => v.as_str().map(str::to_string),
             // 指定がなければタスクのエージェント（アーカイブ・削除されていれば使わない）
@@ -252,10 +299,14 @@ impl Core {
             }
         }
         // プレイブックの段で参照したスキルを、エージェントのスキルに足す（DEC-20261216-playbooks）。再開（snapshot）には足さない
-        if snapshot_cfg.is_none()
-            && let Some(pb) = self.task_playbook(task_id)
-        {
-            for id in pb.skill_ids() {
+        // 管理実行では、担当に自分の工程のスキルだけを足す（親・ほかの工程には渡さない）
+        let step_skills = match managed {
+            None => self.task_playbook(task_id).map(|pb| pb.skill_ids()),
+            Some(Managed::Worker { step, .. }) => Some(step.skill_ids.clone()),
+            Some(_) => None,
+        };
+        if snapshot_cfg.is_none() {
+            for id in step_skills.unwrap_or_default() {
                 if !cfg.skill_ids.contains(&id) {
                     cfg.skill_ids.push(id);
                 }
@@ -295,6 +346,9 @@ impl Core {
             ));
         }
         let known: std::collections::BTreeSet<String> = flags.into_iter().collect();
+        if managed.is_some() {
+            self.managed_supported(adapter, &known, &cfg.extra_argv)?;
+        }
         let mut issues =
             profile::validate(&cfg, if known.is_empty() { None } else { Some(&known) });
         if let Some(e) = issues.iter().find(|i| i.severity == "error") {
@@ -490,6 +544,8 @@ impl Core {
         let mut knowledge_texts: Vec<(String, String)> = vec![];
         let mut knowledge_on_demand: Vec<(String, String)> = vec![];
         let mut on_demand_fallback = 0;
+        // 管理実行：必要なときだけの知識は、どの CLI でも本文に切り替えず、目次だけを渡す
+        let mut assets: Vec<Asset> = vec![];
         for (kid, layer) in &layered {
             let Ok(item) = self.knowledge_get(kid) else {
                 continue;
@@ -498,6 +554,10 @@ impl Core {
             let body = item["body"].as_str().unwrap_or("").trim().to_string();
             let wants_on_demand =
                 item["delivery"] == crate::domain::knowledge_layers::DELIVERY_ON_DEMAND;
+            if wants_on_demand && managed.is_some() {
+                assets.push(knowledge_asset(&item, None));
+                continue;
+            }
             if wants_on_demand && !on_demand_ok {
                 on_demand_fallback += 1;
             }
@@ -534,6 +594,23 @@ impl Core {
                 origin: None,
             });
         }
+
+        if managed.is_some() {
+            let plugin = adapter == Adapter::ClaudeCode && known.contains(probe::CLAUDE_PLUGIN_DIR);
+            self.skill_assets(&cfg.skill_ids, &project_id, task_id, plugin, &mut assets)?;
+        }
+        let managed_guide = managed.map(|m| m.guide(&assets));
+        let managed_args: Vec<String> = if managed.is_some()
+            && adapter == Adapter::ClaudeCode
+            && known.contains("--allowedTools")
+        {
+            vec![
+                "--allowedTools".into(),
+                crate::domain::execution_guide::ALLOWED_TOOL.into(),
+            ]
+        } else {
+            vec![]
+        };
 
         // ツール（名前・用途・呼び方・場所だけ。DEC-20261202-tools-and-library）
         let (tools, tool_notes) = self.tools_for_launch(&cfg.tool_ids)?;
@@ -607,7 +684,8 @@ impl Core {
         let (prompt_text, prompt_reason) = match initial_prompt::decide(&initial_prompt::Input {
             requested: want_prompt,
             objective: &prompt_source,
-            resume: resume_native.is_some(),
+            // 管理実行の再開は、続きを頼むメッセージを一緒に渡す
+            resume: resume_native.is_some() && managed.is_none(),
             caps: &caps,
             extra_argv: &cfg.extra_argv,
         }) {
@@ -632,6 +710,21 @@ impl Core {
                 origin: None,
             });
         }
+        if managed.is_some() && prompt_text.is_none() {
+            return Err(AppError::unsupported(trf!(
+                "管理実行は、最初のメッセージを起動時に渡せる CLI で使えます{}",
+                "A managed task needs a CLI that accepts a first message at launch{}",
+                prompt_reason
+                    .as_ref()
+                    .map(|r| trf!("（{r}）", " ({r})"))
+                    .unwrap_or_default()
+            )));
+        }
+        let launch_args: Vec<String> = autocompact_args
+            .iter()
+            .chain(&managed_args)
+            .cloned()
+            .collect();
         // 作業場所の案内（DEC-20261203-try-on-main-clone）。対象の run ID は起動時に決まるので、ここでは渡すかどうかだけ
         let guide_place = self.workspace_place(
             &project_id,
@@ -662,8 +755,8 @@ impl Core {
                 0
             },
             prompt_chars,
-            guide_place.is_some(),
-            &autocompact_args,
+            guide_place.is_some() || managed_guide.is_some(),
+            &launch_args,
         );
         // 文脈の見積もり（DEC-20261205-context-estimate-and-measure）。CLI が自分で読む指示ファイル＋yoke が足す文
         let context_applied = adapter == Adapter::ClaudeCode
@@ -682,6 +775,7 @@ impl Core {
             tools_text: tools_text.clone(),
             tool_count: tools.len(),
             guide: guide_place.as_ref().map(workspace_guide::text),
+            managed: managed_guide.clone(),
             prompt: prompt_text.clone(),
         };
         let context_estimate = self.context_estimate(
@@ -719,7 +813,8 @@ impl Core {
             "initialPromptAutomationId": prompt_automation,
             "initialPromptGiven": prompt.is_some() && prompt_text.is_some(),
             "contextEstimate": crate::app::context::estimate_summary(&context_estimate),
-            "autocompactArgs": autocompact_args,
+            "autocompactArgs": launch_args,
+            "managed": managed.map(|m| m.json(&assets)),
             "rows": req.get("rows").and_then(Value::as_u64).unwrap_or(40).clamp(5, 500),
             "cols": req.get("cols").and_then(Value::as_u64).unwrap_or(120).clamp(20, 1000),
         });
@@ -759,6 +854,7 @@ impl Core {
             "capabilities": caps,
             "context": context_estimate,
             "autocompact": { "tokens": autocompact_tokens, "source": autocompact_source, "applied": !autocompact_args.is_empty() },
+            "managed": managed.map(|m| json!({ "role": m.role(), "assets": assets })),
         }))
     }
 }

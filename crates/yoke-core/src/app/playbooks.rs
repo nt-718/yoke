@@ -124,7 +124,11 @@ impl Core {
     fn playbook_check(&self, v: &Value) -> Result<playbook::Draft> {
         let d = playbook::validate(v).map_err(AppError::validation)?;
         self.db.with(|c| {
-            if let Some(pid) = &d.profile_id {
+            for pid in d
+                .profile_id
+                .iter()
+                .chain(d.steps.iter().filter_map(|s| s.profile_id.as_ref()))
+            {
                 let n: i64 = c.query_row(
                     "SELECT count(*) FROM profiles WHERE id=?1 AND archived_at IS NULL",
                     [pid],
@@ -245,20 +249,16 @@ impl Core {
             .cloned()
             .unwrap_or_default()
             .into_iter()
-            .map(|s| SnapStep {
-                text: s["text"].as_str().unwrap_or("").to_string(),
-                skill_id: s["skillId"].as_str().map(str::to_string),
-                skill: s["skill"].as_str().map(str::to_string),
-                done_when: s["doneWhen"].as_str().unwrap_or("").to_string(),
-            })
-            .collect();
+            .map(serde_json::from_value::<SnapStep>)
+            .collect::<std::result::Result<_, _>>()?;
         Ok(Snapshot {
             id: id.to_string(),
             name: b["name"].as_str().unwrap_or("").to_string(),
             revision: b["revision"].as_i64().unwrap_or(1),
             steps,
             done_when: b["doneWhen"].as_str().unwrap_or("").to_string(),
-        })
+        }
+        .with_ids())
     }
 
     /// タスクに写したプレイブック（なければ None）

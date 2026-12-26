@@ -3,6 +3,7 @@
 //! - 手順の本文は持たない（スキルに置き、段から参照する）。
 //! - 開始時にタスクへ写し（`Snapshot`）、計画（DEC-20261212-live-work-plan）の Next に段を入れる。後でプレイブックを直しても、始めた作業は変わらない。
 
+use super::gate::{COLUMN_NAME_MAX, COLUMNS_MAX, CheckSpec, Gate, GateKind};
 use super::tool::{clean_text, has_secret};
 use super::work_plan::Seed;
 use serde::{Deserialize, Serialize};
@@ -15,11 +16,15 @@ pub const REQUEST_MAX: usize = 20_000;
 pub const STEPS_MAX: usize = 30;
 pub const STEP_MAX: usize = 300;
 pub const DONE_WHEN_MAX: usize = 2000;
+pub const GATES_MAX: usize = 10;
 
 /// 段1つ
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Step {
+    /// 並べ替えても変わらない ID（管理実行の工程の ID になる。DEC-20261226-task-orchestration）。古い形にはない
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
     /// この段でやること（1行）
     pub text: String,
     /// 参照するスキル（任意）
@@ -28,6 +33,18 @@ pub struct Step {
     /// この段の終わりの条件（任意）
     #[serde(default)]
     pub done_when: String,
+    /// 管理実行で省ける段（省くときは理由を残す）
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
+    /// 管理実行で出す成果物
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub output: String,
+    /// 管理実行の担当（エージェント）
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile_id: Option<String>,
+    /// 管理実行で外せない判定
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gates: Vec<Gate>,
 }
 
 /// 保存する内容（検証済み）
@@ -68,6 +85,93 @@ fn too_long(label: &str, max: usize) -> String {
     )
 }
 
+fn valid_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 32
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+}
+
+/// 使っていない `<prefix>1`・`<prefix>2`… のうち最初のもの
+fn free_id(prefix: &str, used: &[String]) -> String {
+    (1..)
+        .map(|n| format!("{prefix}{n}"))
+        .find(|x| !used.contains(x))
+        .unwrap_or_default()
+}
+
+/// 段の判定。画面の値をそのまま信じず、形・対象・列を確かめる
+fn gates_of(v: &Value, first: bool) -> Result<Vec<Gate>, String> {
+    let raw = match v.get("gates") {
+        None | Some(Value::Null) => return Ok(vec![]),
+        Some(Value::Array(a)) => a,
+        Some(_) => {
+            return Err(tr!("判定は配列で指定してください", "gates must be an array").into());
+        }
+    };
+    if raw.len() > GATES_MAX {
+        return Err(trf!(
+            "1つの段の判定は{GATES_MAX}個までにしてください",
+            "Keep it to {GATES_MAX} gates per step"
+        ));
+    }
+    let bad = || -> String { tr!("判定の形式が不正です", "Invalid gate").into() };
+    let mut used: Vec<String> = raw
+        .iter()
+        .filter_map(|g| g["id"].as_str().map(str::to_string))
+        .filter(|x| !x.is_empty())
+        .collect();
+    let mut out: Vec<Gate> = vec![];
+    for g in raw {
+        let mut g = g.clone();
+        if g["id"].as_str().is_none_or(str::is_empty) {
+            let id = free_id("g", &used);
+            used.push(id.clone());
+            g.as_object_mut()
+                .ok_or_else(bad)?
+                .insert("id".into(), Value::String(id));
+        }
+        let mut g: Gate = serde_json::from_value(g).map_err(|_| bad())?;
+        // プレイブックでは対象・戻り先・条件を選ばせない（開始時に段の並びから決める）
+        (g.target, g.on_fail, g.criteria) = (None, None, vec![]);
+        g.text = one_line(&g.text);
+        if !valid_id(&g.id) || out.iter().any(|x| x.id == g.id) || g.text.chars().count() > STEP_MAX
+        {
+            return Err(bad());
+        }
+        match (g.kind, &mut g.check) {
+            (GateKind::Check, None) => return Err(bad()),
+            (GateKind::Check, Some(CheckSpec::Columns { columns })) => {
+                for c in columns.iter_mut() {
+                    *c = one_line(c);
+                }
+                columns.retain(|c| !c.is_empty());
+                if columns.is_empty()
+                    || columns.len() > COLUMNS_MAX
+                    || columns.iter().any(|c| c.chars().count() > COLUMN_NAME_MAX)
+                {
+                    return Err(tr!(
+                        "検査する列の名前を入れてください",
+                        "Enter the column names to check"
+                    )
+                    .into());
+                }
+            }
+            (GateKind::Check, _) => {}
+            (_, c) => *c = None,
+        }
+        if g.kind == GateKind::Review && first {
+            return Err(tr!(
+                "最初の段はレビューにできません（前の段の成果物をレビューします）",
+                "The first step can't be a review (a review judges the previous step's deliverable)"
+            )
+            .into());
+        }
+        out.push(g);
+    }
+    Ok(out)
+}
+
 /// 画面から受け取った値（name・useWhen・request・steps・doneWhen・profileId）を確かめ、整えて返す。
 pub fn validate(v: &Value) -> Result<Draft, String> {
     if !v.is_object() {
@@ -106,7 +210,12 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
             return Err(tr!("段は配列で指定してください", "steps must be an array").into());
         }
     };
-    let mut steps = vec![];
+    let mut steps: Vec<Step> = vec![];
+    let mut used: Vec<String> = raw_steps
+        .iter()
+        .filter_map(|s| s["id"].as_str().map(str::to_string))
+        .filter(|x| !x.is_empty())
+        .collect();
     for s in &raw_steps {
         let text = one_line(&text_of(s, "text")?);
         let skill_id = Some(text_of(s, "skillId")?.trim().to_string()).filter(|x| !x.is_empty());
@@ -125,10 +234,27 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
         if text.chars().count() > STEP_MAX || done.chars().count() > STEP_MAX {
             return Err(too_long(tr!("段", "step"), STEP_MAX));
         }
+        let mut id = text_of(s, "id")?;
+        if id.is_empty() {
+            id = free_id("s", &used);
+            used.push(id.clone());
+        }
+        if !valid_id(&id) || steps.iter().any(|x| x.id == id) {
+            return Err(tr!("段のIDが不正です", "Invalid step ID").into());
+        }
+        let output = one_line(&text_of(s, "output")?);
+        if output.chars().count() > STEP_MAX {
+            return Err(too_long(tr!("成果物", "deliverable"), STEP_MAX));
+        }
         steps.push(Step {
+            id,
             text,
             skill_id,
             done_when: done,
+            optional: s.get("optional").and_then(Value::as_bool).unwrap_or(false),
+            output,
+            profile_id: Some(text_of(s, "profileId")?.trim().to_string()).filter(|x| !x.is_empty()),
+            gates: gates_of(s, steps.is_empty())?,
         });
     }
     if steps.is_empty() {
@@ -142,11 +268,11 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
     }
     let all = std::iter::once(request.as_str())
         .chain([use_when.as_str(), done_when.as_str()])
-        .chain(
-            steps
-                .iter()
-                .flat_map(|s| [s.text.as_str(), s.done_when.as_str()]),
-        );
+        .chain(steps.iter().flat_map(|s| {
+            [s.text.as_str(), s.done_when.as_str(), s.output.as_str()]
+                .into_iter()
+                .chain(s.gates.iter().map(|g| g.text.as_str()))
+        }));
     if all.into_iter().any(has_secret) {
         return Err(tr!(
             "APIキーなどの秘密の値が含まれています。環境変数の名前（$API_KEY など）で書いてください",
@@ -169,6 +295,9 @@ pub fn validate(v: &Value) -> Result<Draft, String> {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SnapStep {
+    /// 段の ID。古い写しにはないので `Snapshot::with_ids` で補う
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
     pub text: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skill_id: Option<String>,
@@ -176,6 +305,14 @@ pub struct SnapStep {
     pub skill: Option<String>,
     #[serde(default)]
     pub done_when: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub optional: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub output: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub profile_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub gates: Vec<Gate>,
 }
 
 /// タスクへ写したプレイブック（`tasks.playbook_json`）
@@ -191,6 +328,21 @@ pub struct Snapshot {
 }
 
 impl Snapshot {
+    /// ID のない段（古い形）に、順番から ID を付ける。ある ID は変えない
+    pub fn with_ids(mut self) -> Self {
+        let mut used: Vec<String> = self
+            .steps
+            .iter()
+            .map(|s| s.id.clone())
+            .filter(|x| !x.is_empty())
+            .collect();
+        for s in self.steps.iter_mut().filter(|s| s.id.is_empty()) {
+            s.id = free_id("s", &used);
+            used.push(s.id.clone());
+        }
+        self
+    }
+
     /// 段で参照したスキル（順番どおり・重複なし）
     pub fn skill_ids(&self) -> Vec<String> {
         let mut out: Vec<String> = vec![];
@@ -261,6 +413,75 @@ mod tests {
         assert_eq!(d.steps.len(), 2, "空の段は捨てる");
         assert_eq!(d.steps[1].skill_id.as_deref(), Some("skl_1"));
         assert_eq!(d.profile_id, None);
+    }
+
+    /// 段の ID：ないものに付け、あるものは並べ替えても変えない（DEC-20261226-task-orchestration）
+    #[test]
+    fn step_ids_survive_reordering_and_old_forms_get_them() {
+        let d = validate(&base()).unwrap();
+        let ids = |s: &[Step]| s.iter().map(|x| x.id.clone()).collect::<Vec<_>>();
+        assert_eq!(ids(&d.steps), ["s1", "s2"]);
+        let mut v = base();
+        v["steps"] = json!([
+            { "id": "s2", "text": "根本原因を直す" }, { "text": "足した段" }, { "id": "s1", "text": "再現する" }
+        ]);
+        assert_eq!(ids(&validate(&v).unwrap().steps), ["s2", "s3", "s1"]);
+        for bad in ["a b", "../x"] {
+            v["steps"] = json!([{ "id": bad, "text": "x" }]);
+            assert!(validate(&v).is_err());
+        }
+        v["steps"] = json!([{ "id": "a", "text": "x" }, { "id": "a", "text": "y" }]);
+        assert!(validate(&v).is_err(), "重なった ID");
+        // 拡張の項目がない保存済みの JSON も読め、書き戻しても項目が増えない
+        let old = r#"{"id":"pb","name":"n","revision":1,"steps":[{"text":"a","doneWhen":""},{"text":"b","doneWhen":"x"}],"doneWhen":""}"#;
+        let snap: Snapshot = serde_json::from_str(old).unwrap();
+        assert_eq!(serde_json::to_string(&snap).unwrap(), old);
+        let snap = snap.with_ids();
+        assert_eq!(
+            (snap.steps[0].id.as_str(), snap.steps[1].id.as_str()),
+            ("s1", "s2")
+        );
+        let step: Step = serde_json::from_str(r#"{"text":"a","doneWhen":""}"#).unwrap();
+        assert_eq!(
+            serde_json::to_string(&step).unwrap(),
+            r#"{"text":"a","doneWhen":""}"#
+        );
+    }
+
+    #[test]
+    fn gates_are_checked_and_normalized() {
+        let mut v = base();
+        v["steps"] = json!([
+            { "text": "作る", "output": "比較表", "gates": [{ "kind": "check", "check": { "type": "columns", "columns": [" 価格 ", ""] }, "target": "zz" }] },
+            { "text": "見る", "optional": true, "gates": [{ "kind": "review", "text": "出典" }, { "kind": "approval", "check": { "type": "exists" } }] },
+        ]);
+        let d = validate(&v).unwrap();
+        assert_eq!(
+            d.steps[0].gates[0].check,
+            Some(CheckSpec::Columns {
+                columns: vec!["価格".into()]
+            })
+        );
+        assert_eq!(d.steps[0].gates[0].target, None);
+        assert_eq!(
+            (
+                d.steps[1].gates[0].id.as_str(),
+                d.steps[1].gates[1].id.as_str()
+            ),
+            ("g1", "g2")
+        );
+        assert_eq!(d.steps[1].gates[1].check, None);
+        for bad in [
+            json!([{ "kind": "check" }]),
+            json!([{ "kind": "check", "check": { "type": "shell", "command": "rm" } }]),
+            json!([{ "kind": "check", "check": { "type": "columns", "columns": [] } }]),
+            json!([{ "kind": "review" }]),
+            json!([{ "kind": "claim" }]),
+            json!("x"),
+        ] {
+            v["steps"] = json!([{ "text": "作る", "gates": bad }]);
+            assert!(validate(&v).is_err(), "{v}");
+        }
     }
 
     #[test]

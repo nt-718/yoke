@@ -250,6 +250,19 @@ pub static METHODS: &[Method] = &[
     m("issue_sources", Level::Read, issue_sources),
     m("issue_list", Level::Read, issue_list),
     m("issue_get", Level::Read, issue_get),
+    // 管理実行（DEC-20261226-task-orchestration）。親と担当の run だけ。開始・停止・承認は画面だけ
+    m("execution_get", Level::Read, execution_get),
+    m("execution_wait", Level::Read, execution_wait),
+    m("execution_read", Level::Read, execution_read),
+    m("execution_propose", Level::Write, execution_propose),
+    m("execution_skip", Level::Write, execution_skip),
+    m("execution_delegate", Level::Act, execution_delegate),
+    m("execution_submit", Level::Write, execution_submit),
+    m(
+        "execution_request_completion",
+        Level::Write,
+        execution_request_completion,
+    ),
     // 変更案（DEC-20261128-assistant-and-proposals）。作るところまで。反映・却下は画面で人が行う（ソケットに口はない）
     m("work_propose", Level::Write, work_propose),
     m("launch_propose", Level::Write, launch_propose),
@@ -401,6 +414,8 @@ mod screen;
 use screen::*;
 mod proposals;
 use proposals::*;
+mod executions;
+use executions::*;
 mod describe;
 mod preview;
 mod runs;
@@ -411,6 +426,8 @@ pub(crate) fn audit_target(p: &Value) -> Option<String> {
         "sessionId",
         "planId",
         "deploymentId",
+        "executionId",
+        "stepId",
         "skill",
         "tool",
         "path",
@@ -521,8 +538,18 @@ impl Core {
             ))
         })?;
         let caller = self.control_caller(token)?;
+        if let Err(e) = self.managed_method_gate(&caller, m.name) {
+            let r = Err(e);
+            self.control_audit(&caller, m, params, &r);
+            return r;
+        }
         if m.level == Level::Read {
-            return (m.call)(self, &caller, params);
+            let r = (m.call)(self, &caller, params);
+            // 管理実行の読み取りは、断ったものも監査に残す（ほかの run の実行を読もうとしたなど）
+            if m.name.starts_with("execution_") && r.is_err() {
+                self.control_audit(&caller, m, params, &r);
+            }
+            return r;
         }
         let r = self
             .control_gate(m, &caller, params)
@@ -603,7 +630,15 @@ impl Core {
         }
         // 確認に出す前に内容を検証する（不正なものは確認を出さずに断る）
         let preview = self.act_preview(m.name, caller, params)?;
-        let always = ALWAYS_CONFIRM.contains(&m.name) || preview.loosens();
+        if m.name == "execution_delegate"
+            && self.delegate_skips_confirm(run_id, params, &preview)?
+        {
+            return Ok(());
+        }
+        let always = ALWAYS_CONFIRM.contains(&m.name)
+            || preview.loosens()
+            // 計画の版・工程・エージェントが確認中に変わっていないかを、必ず比べる
+            || m.name == "execution_delegate";
         let (agent_id, _) = self.run_agent(run_id)?;
         if !always
             && agent_id.as_deref().is_some_and(|a| {
@@ -625,7 +660,7 @@ impl Core {
         Ok(())
     }
 
-    fn launch_plan_json(&self, id: &str) -> Option<Value> {
+    pub(crate) fn launch_plan_json(&self, id: &str) -> Option<Value> {
         self.db
             .with(|c| {
                 Ok(
@@ -664,7 +699,7 @@ impl Core {
             "id": id, "runId": run_id, "runLabel": label, "taskTitle": ctx.task_title,
             "agentId": agent_id, "agentName": agent_name,
             "method": m.name, "summary": self.describe_act(m.name, params),
-            "usesCliQuota": matches!(m.name, "session_launch" | "session_resume" | "session_resume_interrupted" | "session_send"),
+            "usesCliQuota": matches!(m.name, "session_launch" | "session_resume" | "session_resume_interrupted" | "session_send" | "execution_delegate"),
             "note": quota_note(), "createdAt": now_str(), "timeoutSec": CONFIRM_TIMEOUT.as_secs(),
             "diff": preview.diff, "warnings": preview.warnings, "rememberable": rememberable,
             "details": preview.details,
@@ -847,7 +882,8 @@ mod tests {
                 "session_resume_interrupted",
                 "context_fix_apply",
                 "session_send",
-                "session_stop"
+                "session_stop",
+                "execution_delegate"
             ]
         );
     }

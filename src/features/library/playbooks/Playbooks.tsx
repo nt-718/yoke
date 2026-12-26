@@ -11,7 +11,8 @@ import { notifyOnFail, toastError } from "../../../shared/notify";
 import { Button, Card, Empty, ErrorBox, Field, Loading, Pill } from "../../../shared/ui";
 import { PageHead } from "../../../app/window/PageHead";
 import { fmtRelative } from "../../../shared/format";
-import { EMPTY_PLAYBOOK, formOf, samePlaybook, type PForm, type PStep } from "./model";
+import { EMPTY_PLAYBOOK, EMPTY_STEP, formOf, samePlaybook, type PForm, type PStep } from "./model";
+import { StepManaged } from "./StepManaged";
 
 const NEW = "new";
 
@@ -172,6 +173,7 @@ function PlaybookEditor({ b, onCreated }: { b: any | null; onCreated?: (id: stri
                     {s.skillId && !skillOptions.some((k) => k.id === s.skillId) && <option value={s.skillId}>{tr("（見つかりません）", "(not found)")}</option>}
                   </select>
                 </div>
+                <StepManaged s={s} first={i === 0} agents={agents.data ?? []} onChange={(patch) => setStep(i, patch)} />
               </div>
               <div className="playbook-step-ops">
                 <Button size="sm" variant="ghost" title={tr("上へ", "Move up")} disabled={i === 0} onClick={() => move(i, -1)}>
@@ -186,7 +188,7 @@ function PlaybookEditor({ b, onCreated }: { b: any | null; onCreated?: (id: stri
               </div>
             </div>
           ))}
-          <Button size="sm" icon="plus" disabled={form.steps.length >= 30} onClick={() => set({ steps: [...form.steps, { text: "", skillId: "", doneWhen: "" }] })}>
+          <Button size="sm" icon="plus" disabled={form.steps.length >= 30} onClick={() => set({ steps: [...form.steps, EMPTY_STEP] })}>
             {tr("段を足す", "Add step")}
           </Button>
         </div>

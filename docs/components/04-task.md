@@ -31,6 +31,7 @@
 タスク詳細
 ├ 見出し行 task.head           … プロジェクト・アーカイブ・★・開く・自動化・開始
 ├ 未保存の帯 task.unsaved
+├ 左：管理実行 task.managed      … 確認待ち・報告・工程・受け入れ条件・履歴（管理実行で始めたタスク）
 ├ 左：計画 task.plan            … 今・残り・済み（作業フォルダで動いたタスク）
 ├ 左：セッション task.sessions
 ├ 左：ブックマーク task.bookmarks … このタスクの全会話の印を付けた発言
@@ -68,6 +69,46 @@
 | `task.unsaved.conflict` | 「別の画面で更新」 | バッジ | — | 読んだあとに別の所で保存されたとき |
 | `task.unsaved.reload` | 「読み直す」 | ボタン | 押す → 確認のあと、書きかけを捨てて読み直す | 同上 |
 
+### 管理実行（Managed task） `task.managed`
+
+このタスクの管理実行です（DEC-20261226-task-orchestration）。合格と完了は yoke が判定し、人は計画・成果物・完了の承認と、一時停止・再開・取り消しだけをします。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `features/executions/ExecutionPanel.tsx` › `ExecutionPanel`・`Execution`・`Report`・`Steps`・`Criteria`・`History`。確認待ちは `features/executions/Waiting.tsx` › `Waiting`・`Decide`・`Proposal`。成果物は `features/executions/ArtifactView.tsx` › `ArtifactView`・`ArtifactBody`。言葉と要求は `features/executions/model.ts`。見た目は `executions.css` |
+| 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button`・`ui.Modal`（wide）・`ui.Tabs`・`ui.LineDiffView`・`ui.ErrorBox`・`ui.Loading`・`askConfirm` |
+| データ | `execution_list`・`execution_get`・`execution_events`・`execution_artifact`・`execution_pause`・`execution_resume`・`execution_cancel`・`execution_decide`（entity `executions`・`runs` の通知で再取得） |
+| 出る条件 | 管理実行が1回以上あるとき |
+| 状態 | 読めなければ失敗の枠と「再試行」。画面が古ければ操作は競合になり、トーストを出して読み直す。止まった理由はアンバーの帯 |
+| 関連 | DEC-20261226-task-orchestration |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `task.managed.pick` | 「管理実行の回」 | 選択 | 選ぶ → その回を出す | 2回以上あるとき。既定は新しい回 |
+| `task.managed.state` | 状態（計画中・確認待ち・着手前・進行中・完了の承認待ち・停止中・完了・取り消し・失敗） | バッジ | — | |
+| `task.managed.parent` | 「親の会話」 | ボタン | 押す → 親のセッション | 親が起動したとき |
+| `task.managed.pause` | 「一時停止」 | ボタン | 押す → 新しい工程を始めない（動いている担当は止めない） | 終わっておらず、止まっていないとき |
+| `task.managed.resume` | 「再開」 | ボタン（主） | 押す → 止まったところから続ける。確かめる点があれば「再開の確認」を出す。親を起動し直したら、その会話へ移る | 停止中のとき |
+| `task.managed.cancel` | 「取り消す」 | ボタン（控えめ） | 押す → 確認のあと、担当を止めて終える（成果物と履歴は残る。再開はできない） | 終わっていないとき |
+| `task.managed.questions` | 親からの質問・「開いて答える」 | 表示・ボタン | 押す → 親の会話 | 計画に未解決の質問があるとき |
+| `task.managed.worker` | 「担当が提出しないまま応答を終えました」／承認待ち・入力待ち・「担当を開く」 | 表示・ボタン | 押す → 担当の会話 | 担当が止まっているとき |
+| `task.managed.plan` | 確定を待つ仕様と計画 | 表示 | — | 目的・対象外・制約・前提・受け入れ条件・工程・判定。2版目からは理由と「前の計画から」の変更 |
+| `task.managed.gate` | 承認を待つ成果物（工程・見るところ・条件・中身・前の版との差分） | 表示 | 「内容」と「v n からの差分」を切り替える | 承認の判定が残っているとき |
+| `task.managed.final` | 完了の承認（全工程の成果物の版） | 表示 | 成果物を押す → `task.managed.artifact` | 「完了を承認」を選んで始め、ほかの条件がそろったとき |
+| `task.managed.return` | 「差し戻し先」 | 選択 | 合格済みの工程を選ぶ。成果物の組が変わると選択と理由を消す | 完了の承認待ち。承認には選択不要 |
+| `task.managed.reason` | 「差し戻す理由」 | 入力欄 | 書く | 計画・成果物・完了の承認で共通 |
+| `task.managed.reject` | 「差し戻す」 | ボタン | 押す → 理由を付けて戻す（親か、その工程のやり直しへ） | 理由が空のときと、完了の差し戻しで工程を選んでいないときは押せない |
+| `task.managed.approve` | 「承認」 | ボタン（主） | 押す → 画面で見ている版と内容だけを承認する | 成果物が変わったか読めないときは押せず、ホバーに理由 |
+| `task.managed.report` | 「報告」／「親の申告（判定前）」・制約・成果物 | 表示 | 成果物を押す → `task.managed.artifact` | 親が完了を申告したとき。完了するまでは「親の申告（判定前）」 |
+| `task.managed.report.again` | 「もう一度報告」 | ボタン（控えめ） | 押す → 親の会話にもう一度報告を頼む | 完了したとき |
+| `task.managed.step` | 工程の行（ID・名前・「省略可」・差し戻しの理由・状態・試行の回数） | 行 | — | |
+| `task.managed.step.gate` | 判定の行（結果・種類・見るもの・理由） | 表示 | ホバー → 検査の内訳 | |
+| `task.managed.step.artifact` | 成果物の版（v n） | ボタン | 押す → `task.managed.artifact`。ホバー → 要約か「前の試行の成果物です」 | 成果物があるとき |
+| `task.managed.step.worker` | 「担当」 | ボタン（控えめ） | 押す → 最新の試行の担当のセッション | 担当が起動したとき |
+| `task.managed.criteria` | 「受け入れ条件」 n/m | 切替（開閉） | 開く → 目的・条件・条件ごとの判定 | 最終確認の間は開いておく |
+| `task.managed.history` | 「履歴」 | 切替（開閉） | 開く → 時刻・主体・工程・出来事・理由コード | |
+| `task.managed.artifact` | 「成果物 … v n」 | ダイアログ | 「内容」と前の版との差分を切り替える | 文字のまま出す（Markdown や HTML として動かさない）。ファイルは今の中身を読み直し、提出の後に変わっていれば理由を出す |
+
 ### 計画（Plan） `task.plan`
 
 このタスクの計画です（DEC-20261212-live-work-plan）。最新のセッションの作業フォルダにある `config/plans/<タスクID>.md` を、AI と人が書きます。yoke は読むだけで、10秒ごとに読み直します。
@@ -101,7 +142,7 @@
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `task.sessions.group` | 会話のまとまり（CLI・始めた時刻・×回数） | 表示 | — | |
-| `task.sessions.resume` | 「再開」 | ボタン | 押す → 開始ダイアログ（同じ会話を再開） | `features.resume` が true で（DEC-20261212-feature-based-ui）、動いていないとき |
+| `task.sessions.resume` | 「再開」 | ボタン | 押す → 開始ダイアログ（同じ会話を再開） | `features.resume` が true で（DEC-20261212-feature-based-ui）、動いていないとき。終わっていない管理実行の会話には出さない（再開は `task.managed.resume`。DEC-20261226-task-orchestration） |
 | `task.sessions.run` | 起動の行（状態・作業フォルダかブランチ・経過） | 行 | 押す → そのセッション | 待ちがあれば「承認待ち」 |
 | `task.sessions.run.changes` | 「変更」 ▾ | ボタン | 押す → 変更レビューを開く | |
 

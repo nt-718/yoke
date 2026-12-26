@@ -1,6 +1,6 @@
 // S06 スキル：一覧・詳細（概要（利用状態・配置先）/編集/プレビュー/補助ファイル/履歴/互換性/利用履歴）。構造チェックは実行しない。
 import { labels, tr } from "../../../shared/i18n";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { call, errorMessage } from "../../../shared/api/ipc";
 import { useQuery } from "../../../shared/api/useQuery";
 import { useUi } from "../../../app/navigation/store";
@@ -9,6 +9,7 @@ import { useDrafts, useViewState } from "../../../shared/drafts";
 import { AVAIL_TONE, availSummary } from "./availability";
 import { Button, Card, Empty, ErrorBox, Field, Hint, KV, LineDiffView, Loading, MarkdownFile, Modal, Pill, Tabs } from "../../../shared/ui";
 import { LibraryActions } from "../LibraryActions";
+import { SkillRefPicker } from "./SkillRefPicker";
 import { PageHead } from "../../../app/window/PageHead";
 import { ADAPTER, DEPLOY_STATE, fmtRelative, fmtTime, shortHash } from "../../../shared/format";
 import { fileKindOf } from "../../viewer/model";
@@ -136,6 +137,7 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
   const draft = useDrafts((st) => st.drafts[draftKey]);
   const putDraft = useDrafts((st) => st.put);
   const dropDraft = useDrafts((st) => st.drop);
+  const mdRef = useRef<HTMLTextAreaElement>(null);
   const [file, setFile] = useState<any>(null);
   const [deploy, setDeploy] = useState<string | null>(null);
   const [toggle, setToggle] = useState<{ adapter: string; enabled: boolean } | null>(null);
@@ -301,7 +303,8 @@ function SkillDetail({ id, onSelect }: { id: string; onSelect: (id: string) => v
               {tr("別の場所で更新", "Updated elsewhere")}
             </div>
           )}
-          <textarea className="editor" rows={22} value={md} disabled={!editable} onChange={(e) => setMd(e.target.value)} />
+          <SkillRefPicker area={mdRef} value={md} onChange={setMd} disabled={!editable} />
+          <textarea ref={mdRef} className="editor" rows={22} value={md} disabled={!editable} onChange={(e) => setMd(e.target.value)} />
           {editable && (
             <div className="row" style={{ marginTop: 8 }}>
               <Button
@@ -660,6 +663,7 @@ function CreateSkill({ onClose, onCreated }: { onClose: () => void; onCreated: (
   const [name, setName] = useState("");
   const [desc, setDesc] = useState("");
   const [body, setBody] = useState("");
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   return (
     <Modal
       title={tr("新しいスキル", "New skill")}
@@ -680,8 +684,9 @@ function CreateSkill({ onClose, onCreated }: { onClose: () => void; onCreated: (
         <input value={desc} onChange={(e) => setDesc(e.target.value)} />
       </Field>
       <Field label={tr("本文", "Body")}>
-        <textarea rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
+        <textarea ref={bodyRef} rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
       </Field>
+      <SkillRefPicker area={bodyRef} value={body} onChange={setBody} />
     </Modal>
   );
 }

@@ -1,0 +1,126 @@
+erDiagram
+    runs o|..o{ task_executions : parent_run_id
+    sessions o|..o{ task_executions : parent_session_id
+    tasks ||..o{ task_executions : task_id
+    task_executions ||--o{ execution_specs : execution_id
+    execution_specs ||--o{ execution_plans : execution_id
+    execution_specs ||..o{ execution_plans : spec_version
+    execution_plans ||--o{ execution_steps : execution_id
+    step_attempts o|..o{ execution_steps : current_attempt_id
+    execution_plans ||--o{ execution_steps : plan_version
+    execution_steps ||..o{ step_attempts : execution_id
+    execution_steps ||..o{ step_attempts : plan_version
+    execution_steps ||..o{ step_attempts : step_id
+    runs o|..o{ step_attempts : run_id
+    step_attempts ||--o{ execution_artifacts : execution_id
+    step_attempts ||..o{ execution_artifacts : attempt_id
+    execution_steps ||..o{ gate_evidence : execution_id
+    execution_artifacts ||..o{ gate_evidence : artifact_id
+    execution_artifacts ||..o{ gate_evidence : artifact_version
+    step_attempts ||..o{ gate_evidence : attempt_id
+    execution_steps ||..o{ gate_evidence : plan_version
+    execution_steps ||..o{ gate_evidence : step_id
+    runs o|..o{ gate_evidence : run_id
+    execution_steps ||..o{ gate_decisions : execution_id
+    gate_evidence o|..o{ gate_decisions : evidence_id
+    execution_steps ||..o{ gate_decisions : plan_version
+    execution_steps ||..o{ gate_decisions : step_id
+    task_executions ||--o{ execution_events : execution_id
+
+    tasks {
+        TEXT id PK
+    }
+    sessions {
+        TEXT id PK
+    }
+    runs {
+        TEXT id PK
+    }
+    task_executions {
+        TEXT id PK
+        TEXT task_id FK
+        TEXT state
+        TEXT stop_reason "nullable"
+        TEXT parent_session_id FK "nullable"
+        TEXT parent_run_id FK "nullable"
+        INTEGER spec_version "nullable"
+        INTEGER plan_version "nullable"
+        TEXT final_digest "nullable"
+        INTEGER revision
+        INTEGER last_seq
+    }
+    execution_specs {
+        TEXT execution_id PK, FK
+        INTEGER version PK
+        TEXT state
+        TEXT body_json
+    }
+    execution_plans {
+        TEXT execution_id PK, FK
+        INTEGER version PK
+        INTEGER spec_version FK
+        TEXT state
+        TEXT body_json
+        TEXT decided_by "nullable"
+    }
+    execution_steps {
+        TEXT execution_id PK, FK
+        INTEGER plan_version PK, FK
+        TEXT step_id PK
+        TEXT state
+        TEXT current_attempt_id FK "nullable"
+        INTEGER allowance
+    }
+    step_attempts {
+        TEXT id PK
+        TEXT execution_id FK
+        INTEGER plan_version FK
+        TEXT step_id FK
+        INTEGER number
+        TEXT state
+        TEXT run_id FK "nullable"
+        TEXT input_json
+        TEXT assets_json
+    }
+    execution_artifacts {
+        TEXT execution_id PK, FK
+        TEXT artifact_id PK
+        INTEGER version PK
+        TEXT attempt_id FK
+        TEXT kind
+        TEXT path "nullable"
+        TEXT hash
+    }
+    gate_evidence {
+        TEXT id PK
+        TEXT execution_id FK
+        INTEGER plan_version FK
+        TEXT step_id FK
+        TEXT gate_id
+        TEXT attempt_id FK
+        TEXT artifact_id FK
+        INTEGER artifact_version FK
+        TEXT artifact_hash
+        TEXT source
+        TEXT run_id FK "nullable"
+        TEXT verdict
+    }
+    gate_decisions {
+        INTEGER id PK
+        TEXT execution_id FK
+        INTEGER plan_version FK
+        TEXT step_id FK
+        TEXT gate_id
+        TEXT evidence_id FK "nullable"
+        TEXT phase
+        TEXT outcome
+    }
+    execution_events {
+        TEXT execution_id PK, FK
+        INTEGER seq PK
+        TEXT actor
+        TEXT run_id "nullable"
+        TEXT kind
+        TEXT request_id "nullable"
+        TEXT request_hash "nullable"
+    }

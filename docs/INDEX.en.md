@@ -49,4 +49,5 @@ Detailed specifications and decision records are in Japanese. The [complete docu
 - [Data model and ER diagrams (Japanese)](04-data-and-events.md)
 - [Decision records (Japanese)](13-decisions-and-open-questions.md)
 - [Verification results and limits (Japanese)](11-acceptance-results.md)
+- [Managed tasks: delegation and completion checks (implemented; real-model checks remain, Japanese)](25-task-orchestration.md)
 - [Security policy](../SECURITY.md) / [MIT License](../LICENSE)

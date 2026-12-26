@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-16
 amends: [DEC-20261202-tools-and-library]
-amended-by: [DEC-20261219-default-playbooks]
+amended-by: [DEC-20261219-default-playbooks, DEC-20261226-task-orchestration]
 related: [DEC-20261128-agent-skills-per-session, DEC-20261129-memory-proposals, DEC-20261205-task-agent-model-mode, DEC-20261205-layered-knowledge, DEC-20261212-live-work-plan, DEC-20261212-unify-new-work]
 ---
 

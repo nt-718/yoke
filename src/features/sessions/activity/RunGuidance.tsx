@@ -7,6 +7,7 @@ import { call } from "../../../shared/api/ipc";
 import { useQuery } from "../../../shared/api/useQuery";
 import { Card, KV, Modal, Pill } from "../../../shared/ui";
 import { tr } from "../../../shared/i18n";
+import { ExecutionLink } from "../../executions/ExecutionPanel";
 import { layerLabel } from "../../context/knowledgeSummary";
 import { countsLabel, focusText, planLine, type Guidance } from "./guidance";
 
@@ -38,6 +39,7 @@ export function RunGuidance({ runId, title }: { runId: string; title: string }) 
             <span className="dim">{tr("今やること", "Current focus")}</span> {focus}
           </span>
         )}
+        <ExecutionLink runId={runId} />
         <button className="pane-guide-open" onClick={() => setOpen(true)} title={tr("このセッションが従っているものを見る", "See what this session follows")}>
           {countsLabel(g)}
         </button>

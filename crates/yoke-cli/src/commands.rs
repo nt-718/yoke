@@ -681,6 +681,7 @@ pub(super) fn execute(cmd: Cmd) -> Result<(Value, Printer), Fail> {
                 (wait_proposal(&id, timeout)?, print_proposal)
             }
         }
+        Cmd::Execution(c) => (execution(c)?, print_pretty),
         Cmd::Proposal(c) => match c {
             ProposalCmd::List {
                 status,
@@ -903,3 +904,112 @@ use workspace::*;
 
 mod library;
 use library::*;
+
+fn json_body(b: ExecutionBody) -> Result<Value, Fail> {
+    let text = match (b.body, b.file) {
+        (Some(t), _) => t,
+        (None, Some(f)) => read_text(&f)?,
+        _ => String::new(),
+    };
+    serde_json::from_str::<Value>(&text)
+        .ok()
+        .filter(Value::is_object)
+        .ok_or_else(|| {
+            Fail::Local(
+                tr!(
+                    "内容は JSON のオブジェクトで書いてください",
+                    "The content must be a JSON object"
+                )
+                .into(),
+            )
+        })
+}
+
+/// 更新の要求。request を省くと操作と版から作る（1つの版で通る更新は1つなので、再実行は同じ要求になる）
+fn execution_write(op: &str, w: ExecutionWrite, mut p: Value) -> Value {
+    p["requestId"] = json!(
+        w.request
+            .unwrap_or_else(|| format!("cli-{op}-r{}", w.revision))
+    );
+    p["expectedRevision"] = json!(w.revision);
+    if let Some(id) = w.id {
+        p["executionId"] = json!(id);
+    }
+    p
+}
+
+fn execution(c: ExecutionCmd) -> Result<Value, Fail> {
+    match c {
+        ExecutionCmd::Get { id } => call("execution_get", json!({ "executionId": id })),
+        ExecutionCmd::Wait { after, timeout, id } => {
+            let timeout = timeout.clamp(1, 600);
+            Ok(client::call(
+                "execution_wait",
+                json!({ "executionId": id, "afterSeq": after, "timeoutSec": timeout }),
+                Duration::from_secs(timeout + 15),
+            )?)
+        }
+        ExecutionCmd::Read {
+            asset,
+            artifact,
+            version,
+            id,
+        } => call(
+            "execution_read",
+            json!({ "executionId": id, "assetId": asset, "artifactId": artifact, "version": version }),
+        ),
+        ExecutionCmd::Propose { w, body } => {
+            let b = json_body(body)?;
+            let p = json!({ "spec": b["spec"], "plan": b["plan"], "reason": b["reason"] });
+            call("execution_propose", execution_write("propose", w, p))
+        }
+        ExecutionCmd::Delegate { w, plan, step } => call(
+            "execution_delegate",
+            execution_write(
+                "delegate",
+                w,
+                json!({ "planVersion": plan, "stepId": step }),
+            ),
+        ),
+        ExecutionCmd::Skip {
+            w,
+            plan,
+            step,
+            reason,
+        } => call(
+            "execution_skip",
+            execution_write(
+                "skip",
+                w,
+                json!({ "planVersion": plan, "stepId": step, "reason": reason }),
+            ),
+        ),
+        ExecutionCmd::Complete {
+            w,
+            plan,
+            summary,
+            limitations,
+        } => call(
+            "execution_request_completion",
+            execution_write(
+                "complete",
+                w,
+                json!({ "planVersion": plan, "summary": summary, "limitations": limitations }),
+            ),
+        ),
+        ExecutionCmd::Submit {
+            w,
+            plan,
+            step,
+            attempt,
+            body,
+        } => {
+            let b = json_body(body)?;
+            let p = json!({
+                "planVersion": plan, "stepId": step, "attemptId": attempt,
+                "artifact": b["artifact"], "summary": b["summary"], "reviews": b["reviews"]
+            });
+            call("execution_submit", execution_write("submit", w, p))
+        }
+    }
+}

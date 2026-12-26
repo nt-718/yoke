@@ -125,6 +125,17 @@ yoke creates a new working folder for each piece of work, so Claude Code asks wh
 
 an agent decides who does the work, meaning how it works and talks. Press **Create**, pick one of the **Example behaviors** (Craftsperson, Teacher, Tough reviewer, or Sounding board), edit it, and save. New agents also read the project's `CLAUDE.md` and skills (**Context to load** is **Repository settings too**), along with the repository's permissions and hooks. Keep project rules in `CLAUDE.md`, how-tos in `.claude/skills`, and rules only you should see in the library with **Always pass** on. Existing agents keep their settings. If you start with an agent set to **Only what you select**, yoke tells you that it doesn't read the project's `CLAUDE.md` or skills.
 
+### Managed tasks
+
+turn on **Managed task** in **New work** and a parent AI plans the work, then starts a worker AI for each step. yoke judges whether each step passes and whether the whole task is complete; an AI saying it's done isn't enough. It's off by default and uses more of your quota than a normal start.
+
+1. Write your request, and choose a playbook if you want one. Decide where you step in with **Review the plan**, **Approve completion**, and **Confirm each worker**.
+2. Follow progress under **Managed task** in the task details. Anything that needs you also appears under **Managed tasks needing you** on the dashboard.
+3. Approve a result, or send it back with a reason. At the final review, choose the step to redo under **Return to** before sending it back. An approval covers only the version you're looking at.
+4. If it stops, press **Resume** to continue from where it stopped.
+
+You can set gates in advance under **Managed task** in each playbook step. Managed tasks work with Claude Code. Codex can't reach yoke from its default sandbox, so use a normal start.
+
 ### Playbooks
 
 a playbook describes how a piece of work proceeds: its steps, when each one is done, and when the whole work is done. Six are included from the start (Bug fix, New feature, Small change, Refactoring, Security fix, and Prototype). Edit them freely and archive the ones you don't use under **Library** → **Playbooks**, or create your own there. Choose one in **New work** to copy it to the task; its steps go into the plan's “Next” the first time the task starts in a working folder. Later edits to the playbook don't affect work already started.

@@ -47,7 +47,7 @@ impl Core {
                         r.process_state, r.activity_state, r.activity_reason, r.activity_source, r.activity_updated_at, r.stop_requested,
                         r.started_at, r.ended_at, r.exit_code, r.exit_signal, r.failure_message, r.model_label, r.integration_json,
                         r.ctx_first_tokens, r.ctx_peak_tokens, r.ctx_compactions, r.ctx_estimate_json,
-                        r.parent_run_id,
+                        r.parent_run_id, EXISTS(SELECT 1 FROM step_attempts a WHERE a.run_id=r.id) AS managed_worker,
                         (SELECT COALESCE(ps.title, pt.title) FROM runs pr JOIN sessions ps ON ps.id=pr.session_id JOIN tasks pt ON pt.id=ps.task_id WHERE pr.id=r.parent_run_id) AS parent_label,
                         s.native_session_id, s.task_id, s.account_id, s.title AS session_title, t.title AS task_title, t.objective AS task_objective, t.archived_at AS task_archived_at, t.favorite_at AS task_favorite_at,
                         sf.source_run_id AS forked_from_run_id, sf.source_item_id AS forked_from_item_id,

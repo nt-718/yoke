@@ -555,6 +555,8 @@ mod cli_screen;
 mod cli_sessions;
 mod context;
 mod continuation;
+mod execution_runs;
+mod executions;
 mod files;
 mod git_operations;
 mod knowledge;

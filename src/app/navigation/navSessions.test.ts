@@ -17,6 +17,13 @@ describe("サイドメニューのセッション（DEC-20261223-group-sidebar-s
     expect(ids(onePerTask([row("new", "t1", "wait"), row("old", "t1", "wait")]))).toEqual(["new"]);
   });
 
+  it("管理実行の担当が動いていても、動いている親を出す。担当が対応待ちなら担当を出す", () => {
+    const worker = (state: "wait" | "live") => ({ ...row("worker", "t1", state), managedWorker: 1 });
+    expect(ids(onePerTask([worker("live"), row("parent", "t1", "live")]))).toEqual(["parent"]);
+    expect(ids(onePerTask([worker("wait"), row("parent", "t1", "live")]))).toEqual(["worker"]);
+    expect(ids(onePerTask([worker("live"), row("parent", "t1", "ended")]))).toEqual(["worker"]);
+  });
+
   it("対応待ち・稼働中・終了に分け、節の中の並びは保つ", () => {
     const s = navSections([row("a", "t1", "ended"), row("b", "t2", "live"), row("c", "t3", "wait"), row("d", "t4", "live")], []);
     expect(ids(s.attention)).toEqual(["c"]);

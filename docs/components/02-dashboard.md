@@ -36,6 +36,7 @@
 ├ 件数カード dash.metrics       … 対応待ち・レビュー待ち・稼働中
 ├ 左の列
 │ ├ 対応待ち dash.attention
+│ ├ 管理実行の確認待ち dash.managed
 │ ├ レビュー待ち dash.review
 │ └ セッション dash.sessions     … 期間はここにある
 └ 右の列
@@ -152,6 +153,25 @@
 | `dash.attention.item.source` | プロジェクト・CLI | 表示 | — | 通知から推定したものは「（通知由来・推定）」を付ける |
 | `dash.attention.item.dismiss` | × | ボタン（控えめ） | 押す → `attention_dismiss`。CLI 側の承認の状態は変わらない。失敗はトースト | ホバー → 「消す」（DEC-20261212-merge-status-into-input） |
 | `dash.attention.item.open` | 「開いて答える」 | ボタン（主） | 押す → そのセッション | |
+
+### 管理実行の確認待ち（Managed tasks needing you） `dash.managed`
+
+人の判断を待っている管理実行の一覧です。計画・成果物・完了の承認と、親への質問・一時停止を、CLI の権限の確認（`dash.attention`）と分けて出します（DEC-20261226-task-orchestration）。判断するのはタスク詳細の `task.managed` です。
+
+| 項目 | 内容 |
+| --- | --- |
+| コード | `features/executions/WaitingList.tsx` › `WaitingList`。言葉は `features/executions/model.ts` › `waitingLabel` |
+| 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button`・`ui.ErrorBox` |
+| データ | `executions_waiting`（entity `executions`・`tasks` の通知で再取得） |
+| 出る条件 | 1件以上のとき。プロジェクトの絞り込みだけが効く |
+| 状態 | 読めなければ失敗の枠と「再試行」 |
+| 関連 | DEC-20261226-task-orchestration |
+
+| ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
+| --- | --- | --- | --- | --- |
+| `dash.managed.title` | 「管理実行の確認待ち」 | 表示 | ホバー → CLI の権限の確認とは別であること | 右に件数 |
+| `dash.managed.item` | 確認待ちの1件（待っているもの・タスク名・プロジェクト・止まった理由） | カード | 押す → タスク詳細 | |
+| `dash.managed.item.open` | 「開く」 | ボタン（主） | 押す → タスク詳細 | |
 
 ### レビュー待ち（Needs review） `dash.review`
 

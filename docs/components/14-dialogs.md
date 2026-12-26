@@ -45,7 +45,7 @@
 | --- | --- |
 | コード | `NewWork.tsx` › `NewWork`（目印：`.newwork-summary`）。書きかけは `newWorkStore.ts`、名前の自動生成は `newWorkDraft.ts` |
 | 部品 | `ui.Modal`（wide）・`ui.Field`・`ui.Hint`・`ui.Pill`・`ui.Button`・`projects/ProjectRepos` › `StartFromFolder` |
-| データ | `project_list`・`project_get`・`playbook_list`・`project_repo_branches`・`docs_pick_files`・`unit_plan`・`unit_create`・`unit_attach_docs`・`unit_attach_issues`・`task_create`・`task_update`・`session_plan_launch`・`session_launch` |
+| データ | `project_list`・`project_get`・`playbook_list`・`project_repo_branches`・`docs_pick_files`・`unit_plan`・`unit_create`・`unit_attach_docs`・`unit_attach_issues`・`task_create`・`task_update`・`session_plan_launch`・`session_launch`・`execution_start`（管理実行のとき。`executions/start.ts` › `startPlan`） |
 | 状態 | 計画に問題があれば、下の行に理由をアンバーで出して作れない。確認が要る点があれば「続けて作成」「続けて開始」になる。作成中は「作成中…」、入力・両方の実行ボタン・閉じる操作を止める。プロジェクトの取得失敗は表示し、切替中は前の作業場所で作らない |
 | 関連 | DEC-20261126-new-work・DEC-20261126-request-as-first-message・DEC-20261127-start-from-issue・DEC-20261128-stress-free-usability・DEC-20261129-ai-entry-and-library・DEC-20261205-task-agent-model-mode・DEC-20261212-unify-new-work・DEC-20261212-new-work-dialog・DEC-20261216-playbooks |
 
@@ -66,6 +66,7 @@
 | `dlg.new-work.branch` | 「ブランチ」 | 入力欄 | 書く | 新しいフォルダのとき。空なら自動。あれば「既存」のバッジ |
 | `dlg.new-work.base` | 「分岐元」 | 選択 | 選ぶ | 新しいフォルダ・ブランチのとき。既定が分からなければ「分岐元を選んでください」 |
 | `dlg.new-work.details` | 「詳細」：「作業フォルダ名」・「origin から取得」 | 切替（開閉）・入力欄 | 開いて書く | |
+| `dlg.new-work.managed` | 「管理実行」：「計画を確認」「完了を承認」「担当の起動を毎回確認」 | 切替 | 入れる → 親のAIが計画し、工程ごとに担当のAIを起動する形で始める。中の3つは確認の入れ方 | 既定はオフ（通常の起動）。オンにした直後は3つともオフ。リポジトリのないプロジェクトは登録したフォルダで始める。`features/executions/ManagedFields.tsx` › `ManagedFields`（DEC-20261226-task-orchestration） |
 | `dlg.new-work.review` | 「起動内容を確認」 | 切替 | 入れる → 「開始」で開始ダイアログを出す | |
 | `dlg.new-work.agent` | エージェント・モデル・権限モード・effort | 選択・入力 | モデルは候補外の名前も入力できる（`LaunchSelects`。04-task.md の `task.form.*` と同じ） | |
 | `dlg.new-work.plan` | 計画（作成先・リポジトリごとのブランチ・方法） | 表示 | — | 同じブランチを開いている作業フォルダがあれば「共有」 |
@@ -81,7 +82,7 @@
 | --- | --- |
 | コード | `LaunchDialog.tsx` › `LaunchDialog`・`CliSetup`・`LaunchPreview`・`InitialPromptNotice`・`integrationSummary`。文脈の見積もりは `context/ContextEstimate.tsx` |
 | 部品 | `ui.Modal`・`ui.Field`・`ui.Toggle`・`ui.KV`・`ui.Pill`・`ui.Button` |
-| データ | `agent_list`・`profile_list`・`worktree_list`・`project_get`・`unit_list`・`settings_get`・`task_get`・`session_plan_launch`・`session_launch`・`agent_register_manual` |
+| データ | `agent_list`・`profile_list`・`worktree_list`・`project_get`・`unit_list`・`settings_get`・`task_get`・`session_plan_launch`・`session_launch`・`execution_start`（管理実行のとき）・`agent_register_manual` |
 | 状態 | 見出しは「開始」か「再開」。検出中は「検出中…」。起動中は「起動中…」。CLI がないと開始できない |
 | 関連 | DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance・DEC-20261126-request-text-handoff・DEC-20261126-request-as-first-message・DEC-20261201-resume-interrupted-sessions・DEC-20261205-task-agent-model-mode |
 
@@ -93,6 +94,7 @@
 | `dlg.launch.policy` | 「エージェントの設定」：「前回と同じ」「今の設定」 | 選択 | 選ぶ → 再開のとき、前回の設定を使うか今のものを使うか | 再開のとき |
 | `dlg.launch.unit` | 「作業フォルダ」 | 選択 | 選ぶ。「＋ 新規」→ 新しく作る。「本線のクローン」も選べる | 既定のものに「・既定」。下にリポジトリごとのブランチ |
 | `dlg.launch.main-notice` | 「本線のクローンで作業します…」・「作業フォルダを作成」 | 表示・ボタン | 押す → 新しい作業フォルダ | 本線のクローンを選んだとき |
+| `dlg.launch.managed` | 「管理実行」 | 切替 | `dlg.new-work.managed` と同じ | 再開のときは出さない。オンの間は「頼むことを送る」を外せない（DEC-20261226-task-orchestration） |
 | `dlg.launch.send` | 「頼むことを送る」 | 切替 | 入れる → 最初のメッセージとして送る | 既定はオン。再開では送らない（DEC-20261126-request-as-first-message） |
 | `dlg.launch.request` | 頼むこと | 表示・入力欄 | ホバー → タスク詳細で編集できること。空なら書ける | |
 | `dlg.launch.integ` | 連携（詳細）：「承認待ち・応答終了」「コンテキスト・利用枠」「トークン・推定費用」「計測を yoke へ送る」 | 切替 | 入れる・外す。「計測」のホバー → この起動だけに使うこと、最初の値は設定の「CLI」の既定、エージェントを選ぶとエージェントの計測を使うこと | エージェントを選ばないときだけ。要約を「オン」「オフ」か欄の名前の並び（「／」区切り）で出す。仕組みの名前（hooks など）は欄の補足だけ（DEC-20261213-consistent-terms） |
@@ -120,6 +122,7 @@
 | `dlg.launch.preview.main` | 「作業フォルダ」「リポジトリ」「比較基準」「名前」「エージェント」「モデル」「権限モード」「effort」「役割の指示」「自動で圧縮」「会話」 | 表示 | — | 取れたものだけ |
 | `dlg.launch.preview.prompt` | 「頼むこと」：送る（n文字）／送らない理由 | 表示 | — | |
 | `dlg.launch.preview.knowledge` | 「知識」「ツール」 | 表示 | — | 選んでいるとき |
+| `dlg.launch.preview.managed` | 「必要なとき読む資料」 | 表示 | — | 管理実行で、目次に載せる資料があるとき（DEC-20261226-task-orchestration） |
 | `dlg.launch.preview.details` | 「詳細」：「実行ファイル」「引数」・「連携」・「能力の解決」 | 切替（開閉） | 押す → 開く | 圧縮の後に依頼を戻すなら「圧縮の後に依頼を戻す」のバッジ |
 
 ### セッションの名前（Rename session） `dlg.rename`
