@@ -3,7 +3,7 @@
 //! 反映（Deployment）は別操作で、managed blockだけを書き換える。生成だけで読込済みにしない。
 
 use super::{Core, query_json, query_one_json, save_plan, take_plan};
-use crate::adapters::fsx::{self, Expected, WriteError};
+use crate::adapters::filesystem::{self, Expected, WriteError};
 use crate::adapters::{claude, codex};
 use crate::domain::knowledge_layers as layers;
 use crate::domain::managed_block;
@@ -125,7 +125,7 @@ impl Core {
             })?
             .ok_or_else(|| AppError::not_found(tr!("項目が見つかりません", "Item not found")))?;
         let path = self.item_path(&item);
-        match fsx::read_snapshot(&path) {
+        match filesystem::read_snapshot(&path) {
             Ok(Some(s)) => {
                 item["body"] = json!(String::from_utf8_lossy(&s.bytes).to_string());
                 item["fileHash"] = json!(s.hash);
@@ -163,7 +163,7 @@ impl Core {
             )));
         }
         let body = req.get("body").and_then(Value::as_str);
-        if body.is_some_and(|b| b.len() > fsx::MAX_TEXT_FILE as usize) {
+        if body.is_some_and(|b| b.len() > filesystem::MAX_TEXT_FILE as usize) {
             return Err(AppError::validation(tr!(
                 "本文が大きすぎます",
                 "The body is too large"
@@ -248,7 +248,8 @@ impl Core {
                 let body = body.unwrap_or("");
                 let id = new_id("kn");
                 let path = self.paths.knowledge.join(format!("{id}.md"));
-                let hash = match fsx::atomic_write(&path, body.as_bytes(), &Expected::Absent) {
+                let hash = match filesystem::atomic_write(&path, body.as_bytes(), &Expected::Absent)
+                {
                     Ok(h) => h,
                     Err(WriteError::Conflict { .. }) => {
                         return Err(AppError::conflict(tr!(
@@ -260,7 +261,7 @@ impl Core {
                 };
                 let mtime = std::fs::metadata(&path)
                     .ok()
-                    .and_then(|m| fsx::mtime_str(&m));
+                    .and_then(|m| filesystem::mtime_str(&m));
                 self.db.tx(|tx| {
                     tx.execute(
                         "INSERT INTO knowledge_items(id, kind, title, scope_kind, scope_id, source_kind, source_path, source_reference, verification_status, tags_json, content_hash, file_mtime, revision, created_at, updated_at, auto_apply, delivery, use_when)
@@ -319,7 +320,7 @@ impl Core {
                             )?;
                             Ok(())
                         })?;
-                    match fsx::atomic_write(
+                    match filesystem::atomic_write(
                         &path,
                         b.as_bytes(),
                         &Expected::Hash(expected.to_string()),
@@ -342,7 +343,7 @@ impl Core {
                 }
                 let mtime = std::fs::metadata(&path)
                     .ok()
-                    .and_then(|m| fsx::mtime_str(&m));
+                    .and_then(|m| filesystem::mtime_str(&m));
                 let body_for_rev = new_body
                     .clone()
                     .or_else(|| item["body"].as_str().map(str::to_string))
@@ -394,7 +395,7 @@ impl Core {
             Ok(v)
         })?;
         for (id, path, new_hash) in rows {
-            let cur = fsx::current_hash(Path::new(&path)).ok().flatten();
+            let cur = filesystem::current_hash(Path::new(&path)).ok().flatten();
             self.mark_journal(
                 &id,
                 if cur.as_deref() == Some(new_hash.as_str()) {
@@ -480,7 +481,7 @@ impl Core {
                 "Choose a file"
             )));
         }
-        let snap = fsx::read_snapshot(&canonical)
+        let snap = filesystem::read_snapshot(&canonical)
             .map_err(|e| AppError::io(trf!("読めません: {e}", "Can't read: {e}")))?
             .ok_or_else(|| {
                 AppError::not_found(tr!("ファイルが見つかりません", "File not found"))
@@ -641,11 +642,11 @@ impl Core {
                     continue;
                 }
             };
-            let cur_mtime = fsx::mtime_str(&meta);
+            let cur_mtime = filesystem::mtime_str(&meta);
             if cur_mtime == mtime {
                 continue;
             }
-            let Ok(Some(snap)) = fsx::read_snapshot(p) else {
+            let Ok(Some(snap)) = filesystem::read_snapshot(p) else {
                 continue;
             };
             if snap.hash == hash {
@@ -737,7 +738,7 @@ impl Core {
             .unwrap_or("project");
         let project_id = req.get("projectId").and_then(Value::as_str);
         let target = self.knowledge_target(adapter, target_kind, project_id)?;
-        let snap = fsx::read_snapshot(&target).map_err(|e| {
+        let snap = filesystem::read_snapshot(&target).map_err(|e| {
             AppError::io(trf!(
                 "反映先を読めません: {e}",
                 "Can't read the target: {e}"
@@ -827,7 +828,7 @@ impl Core {
                 "The target folder doesn't exist"
             )));
         }
-        let result_hash = match fsx::atomic_write(&target, content.as_bytes(), &expected) {
+        let result_hash = match filesystem::atomic_write(&target, content.as_bytes(), &expected) {
             Ok(h) => h,
             Err(WriteError::Conflict { current_hash }) => return Err(conflict_err(current_hash)),
             Err(WriteError::Io(e)) => {
@@ -887,7 +888,7 @@ impl Core {
             if d["artifactKind"] == "knowledge"
                 && matches!(d["state"].as_str(), Some("deployed" | "read_confirmed"))
                 && let Some(p) = d["targetPath"].as_str()
-                && let Ok(Some(s)) = fsx::read_snapshot(Path::new(p))
+                && let Ok(Some(s)) = filesystem::read_snapshot(Path::new(p))
             {
                 let text = String::from_utf8_lossy(&s.bytes);
                 let present =
@@ -930,7 +931,9 @@ impl Core {
                 .ok()
                 .map(|x| x.to_string_lossy().to_string())
                 .unwrap_or_else(|| p.clone());
-            let cur = fsx::current_hash(Path::new(&canonical)).ok().flatten();
+            let cur = filesystem::current_hash(Path::new(&canonical))
+                .ok()
+                .flatten();
             let Some(cur) = cur else { continue };
             self.db.with(|c| {
                 c.execute(

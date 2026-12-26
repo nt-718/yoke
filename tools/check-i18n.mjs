@@ -154,8 +154,8 @@ export function scanRust(file, src) {
         // スラッシュコマンドの表（定数）：tr_b(名前, 日本語, 英語, …)
         if (top.arg === 2) add("english", t);
       } else add("untranslated", t);
-    } else if (t.t === "doc" && JA.test(t.v) && file === "crates/yoke-cli/src/main.rs") {
-      // clap の定義がある main.rs の /// は --help に出る。内部の関数の説明は // で書く
+    } else if (t.t === "doc" && JA.test(t.v) && /^crates\/yoke-cli\/src\/args(?:\.rs|\/)/.test(file)) {
+      // clap の定義がある args.rs・args/ 配下 の /// は --help に出る。内部の関数の説明は // で書く
       add("untranslated", t);
     }
   }

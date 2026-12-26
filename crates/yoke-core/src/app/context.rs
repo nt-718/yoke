@@ -496,7 +496,7 @@ impl Core {
                 ))
             })?;
         let path = PathBuf::from(&f.path);
-        let snap = crate::adapters::fsx::read_snapshot(&path)?.ok_or_else(|| {
+        let snap = crate::adapters::filesystem::read_snapshot(&path)?.ok_or_else(|| {
             crate::error::AppError::not_found(tr!("ファイルが見つかりません", "File not found"))
         })?;
         let text = String::from_utf8_lossy(&snap.bytes).to_string();
@@ -552,11 +552,11 @@ impl Core {
 
     /// 直す。原本の hash が計画のときと同じときだけ書き、元の中身を instruction-history に残す
     pub fn context_fix_apply(&self, plan_id: &str) -> Result<Value> {
-        use crate::adapters::fsx::{self, Expected, WriteError};
+        use crate::adapters::filesystem::{self, Expected, WriteError};
         let plan = super::take_plan(self, plan_id, "context_fix")?;
         let path = PathBuf::from(plan["path"].as_str().unwrap_or(""));
         let expected = plan["expectedHash"].as_str().unwrap_or("").to_string();
-        let snap = fsx::read_snapshot(&path)?.ok_or_else(|| {
+        let snap = filesystem::read_snapshot(&path)?.ok_or_else(|| {
             crate::error::AppError::not_found(tr!("ファイルが見つかりません", "File not found"))
         })?;
         if snap.hash != expected {
@@ -575,7 +575,7 @@ impl Core {
             crate::util::now().format("%Y%m%dT%H%M%S"),
             &expected[..8]
         ));
-        fsx::write_private(&backup, &snap.bytes)?;
+        filesystem::write_private(&backup, &snap.bytes)?;
         // 移す節は先に知識へ（ファイルを書けなければアーカイブして戻す）
         let mut created: Option<Value> = None;
         if let Some(k) = plan["knowledge"].as_object() {
@@ -588,7 +588,7 @@ impl Core {
             created = Some(item);
         }
         let new_text = plan["newText"].as_str().unwrap_or("");
-        match fsx::atomic_write(&path, new_text.as_bytes(), &Expected::Hash(expected)) {
+        match filesystem::atomic_write(&path, new_text.as_bytes(), &Expected::Hash(expected)) {
             Ok(_) => {}
             Err(e) => {
                 if let Some(item) = &created {

@@ -167,7 +167,7 @@ impl Core {
         }
         // symlinkのフォルダをたどっても、項目のパスは指定どおりの道筋で返す
         let prefix = match dir.filter(|d| !d.is_empty()) {
-            Some(d) => crate::adapters::fsx::safe_relative(d)
+            Some(d) => crate::adapters::filesystem::safe_relative(d)
                 .and_then(|p| p.to_str().map(str::to_string))
                 .unwrap_or_default(),
             None => relative(&root, &path).unwrap_or_default(),

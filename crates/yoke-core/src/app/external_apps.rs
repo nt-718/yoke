@@ -2,8 +2,8 @@
 //! 相対パスだけを受け取り、実際のパスはDBの登録情報から解決する。任意のパス・任意のアプリは開かない。
 
 use super::Core;
-use crate::adapters::extapps::{self, AppKind, KnownApp, OpenCommand};
-use crate::adapters::fsx;
+use crate::adapters::external_apps::{self, AppKind, KnownApp, OpenCommand};
+use crate::adapters::filesystem;
 use crate::adapters::probe;
 use crate::error::{AppError, Result};
 use serde_json::{Value, json};
@@ -12,16 +12,16 @@ use yoke_i18n::{tr, trf};
 
 impl Core {
     fn app_dirs(&self) -> Vec<PathBuf> {
-        extapps::search_dirs(Some(&probe::home()))
+        external_apps::search_dirs(Some(&probe::home()))
     }
 
     /// 許可リストのアプリと導入状況、既定の選択。
     pub fn external_apps(&self) -> Result<Value> {
         let dirs = self.app_dirs();
-        let apps: Vec<Value> = extapps::KNOWN_APPS
+        let apps: Vec<Value> = external_apps::KNOWN_APPS
             .iter()
             .map(|a| {
-                json!({ "id": a.id, "label": a.label(), "kind": a.kind.as_str(), "available": extapps::available(a, &dirs) })
+                json!({ "id": a.id, "label": a.label(), "kind": a.kind.as_str(), "available": external_apps::available(a, &dirs) })
             })
             .collect();
         Ok(json!({
@@ -36,18 +36,18 @@ impl Core {
         let key = match kind {
             AppKind::Editor => "defaultEditor",
             AppKind::Terminal => "defaultTerminalApp",
-            AppKind::Finder => return extapps::find("finder"),
-            AppKind::Default => return extapps::find("default"),
+            AppKind::Finder => return external_apps::find("finder"),
+            AppKind::Default => return external_apps::find("default"),
         };
         let chosen = self
             .setting(key)
             .and_then(|v| v.as_str().map(str::to_string))
-            .and_then(|id| extapps::find(&id))
-            .filter(|a| a.kind == kind && extapps::available(a, dirs));
+            .and_then(|id| external_apps::find(&id))
+            .filter(|a| a.kind == kind && external_apps::available(a, dirs));
         chosen.or_else(|| {
-            extapps::KNOWN_APPS
+            external_apps::KNOWN_APPS
                 .iter()
-                .find(|a| a.kind == kind && extapps::available(a, dirs))
+                .find(|a| a.kind == kind && external_apps::available(a, dirs))
         })
     }
 
@@ -101,7 +101,7 @@ impl Core {
     /// 作業フォルダ内のファイル。relはgitの変更一覧と同じくリポジトリ直下（Gitでなければ作業フォルダ）からの相対パス。
     /// 存在しないもの・作業フォルダの外（`..`・symlinkでの脱出）は拒否する。
     pub(crate) fn file_in_base(&self, base: &std::path::Path, rel: &str) -> Result<PathBuf> {
-        let rel = fsx::safe_relative(rel).ok_or_else(|| {
+        let rel = filesystem::safe_relative(rel).ok_or_else(|| {
             AppError::validation(tr!("相対パスが不正です", "Invalid relative path"))
         })?;
         let root = self
@@ -116,7 +116,7 @@ impl Core {
                 "The file doesn't exist (it may have been deleted)"
             )));
         }
-        if !fsx::is_within(&root, &p) {
+        if !filesystem::is_within(&root, &p) {
             return Err(AppError::validation(tr!(
                 "作業フォルダの外は開けません",
                 "Can't open anything outside the working folder"
@@ -186,7 +186,7 @@ impl Core {
     ) -> Result<(OpenCommand, &'static KnownApp, PathBuf)> {
         let dirs = self.app_dirs();
         let app = match app_id.filter(|s| !s.is_empty()) {
-            Some(id) => extapps::find(id).ok_or_else(|| {
+            Some(id) => external_apps::find(id).ok_or_else(|| {
                 AppError::validation(trf!("未対応のアプリです: {id}", "Unsupported app: {id}"))
             })?,
             None => {
@@ -225,7 +225,7 @@ impl Core {
                 )));
             }
         }
-        let app_path = extapps::resolve(app, &dirs);
+        let app_path = external_apps::resolve(app, &dirs);
         if !matches!(app.kind, AppKind::Finder | AppKind::Default) && app_path.is_none() {
             return Err(AppError::unsupported(trf!(
                 "{} が見つかりません（/Applications または ~/Applications に導入してください）",
@@ -236,12 +236,13 @@ impl Core {
         // Finderで `.app` などのパッケージを開くと実行されるため、開かずに選択表示にする
         let package = path.extension().is_some() || path.join("Contents").exists();
         let as_dir = path.is_dir() && !(app.kind == AppKind::Finder && package);
-        let cmd = extapps::build(app, app_path.as_deref(), &path, as_dir).ok_or_else(|| {
-            AppError::validation(tr!(
-                "開く対象を決められません",
-                "Can't determine what to open"
-            ))
-        })?;
+        let cmd =
+            external_apps::build(app, app_path.as_deref(), &path, as_dir).ok_or_else(|| {
+                AppError::validation(tr!(
+                    "開く対象を決められません",
+                    "Can't determine what to open"
+                ))
+            })?;
         Ok((cmd, app, path))
     }
 
@@ -253,7 +254,7 @@ impl Core {
         rel_path: Option<&str>,
     ) -> Result<Value> {
         let (cmd, app, path) = self.plan_open_in_app(target, app_id, kind_hint, rel_path)?;
-        extapps::launch(&cmd).map_err(|e| {
+        external_apps::launch(&cmd).map_err(|e| {
             AppError::process(trf!(
                 "{} を起動できませんでした: {}",
                 "Couldn't start {}: {}",

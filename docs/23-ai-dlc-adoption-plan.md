@@ -86,7 +86,7 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 | 画面（計画） | `src/features/sessions/activity/RunGuidance.tsx`（`RunGuidance`・`TaskPlan`・`PlanList`）、`guidance.ts`（`planLine`） | ペインの見出し `pane.guide.plan`、タスク画面のカード `task.plan` |
 | 画面（プレイブック） | `src/features/library/playbooks/Playbooks.tsx`・`model.ts` | 一覧・編集（`lib.p.*`）。「新しい作業」へ入れる値は `applyPlaybook` |
 | 画面（新しい作業） | `src/features/projects/NewWork.tsx` | `dlg.new-work.playbook` の選択 |
-| yoke-cli | `crates/yoke-cli/src/main.rs`（`playbook_cmd`） | `playbook list / get`（読むだけ） |
+| yoke-cli | `crates/yoke-cli/src/commands/library.rs`（`playbook_cmd`） | `playbook list / get`（読むだけ） |
 
 ## 4. 仕様
 

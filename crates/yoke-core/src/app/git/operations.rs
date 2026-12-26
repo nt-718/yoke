@@ -334,7 +334,7 @@ impl Core {
                 let mut trashed = vec![];
                 for p in untracked {
                     let full = top.join(p);
-                    if !crate::adapters::fsx::is_within(&top, &full) {
+                    if !crate::adapters::filesystem::is_within(&top, &full) {
                         return Err(AppError::validation(tr!(
                             "作業フォルダの外は扱えません",
                             "Can't work outside the working folder"

@@ -825,10 +825,10 @@ pub fn parse_status_v2(out: &[u8]) -> Vec<StatusEntry> {
 
 /// 未追跡ファイルの内容を差分形式で返す（ルート内のみ、サイズ上限、binary判定）。
 pub fn untracked_as_diff(root: &Path, rel: &str) -> std::io::Result<DiffText> {
-    let rel_path = crate::adapters::fsx::safe_relative(rel)
+    let rel_path = crate::adapters::filesystem::safe_relative(rel)
         .ok_or_else(|| std::io::Error::other("invalid path"))?;
     let full = root.join(&rel_path);
-    if !crate::adapters::fsx::is_within(root, &full) {
+    if !crate::adapters::filesystem::is_within(root, &full) {
         return Err(std::io::Error::other("outside root"));
     }
     let meta = std::fs::metadata(&full)?;

@@ -3,7 +3,7 @@
 //! rendererにはパスを渡さず、選択IDと名前だけを返す（project_pick_folder と同じ方式）。原本は変更しない。
 
 use super::Core;
-use crate::adapters::fsx::{self, Expected};
+use crate::adapters::filesystem::{self, Expected};
 use crate::error::{AppError, Result};
 use crate::util::{display_path, new_id, sha256_hex};
 use serde_json::{Value, json};
@@ -183,7 +183,7 @@ pub(crate) fn unique_name(dir: &Path, name: &str) -> PathBuf {
 pub(crate) fn add_docs_to_rule(rule: &Path, rels: &[String]) -> std::result::Result<(), String> {
     let text = std::fs::read_to_string(rule).map_err(|e| e.to_string())?;
     let next = docs_section_with(&text, rels);
-    fsx::atomic_write(
+    filesystem::atomic_write(
         rule,
         next.as_bytes(),
         &Expected::Hash(sha256_hex(text.as_bytes())),

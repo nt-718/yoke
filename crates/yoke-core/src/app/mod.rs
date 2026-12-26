@@ -14,16 +14,15 @@ pub mod control;
 pub mod conversation;
 pub mod demo;
 pub mod editors;
-pub mod extapps;
+pub mod external_apps;
 pub mod file_view;
-pub mod gitops;
-pub mod gitsvc;
+pub mod git;
 pub mod interrupted;
 pub mod issue_sources;
 pub mod issues_view;
 pub mod knowledge;
 pub mod main_test;
-pub mod maint;
+mod maintenance;
 pub mod observe;
 pub mod playbooks;
 pub mod profiles;
@@ -534,12 +533,12 @@ impl Core {
                 "defaultEditor" | "defaultTerminalApp" => {
                     let id = v.as_str().unwrap_or("");
                     let want = if k == "defaultEditor" {
-                        crate::adapters::extapps::AppKind::Editor
+                        crate::adapters::external_apps::AppKind::Editor
                     } else {
-                        crate::adapters::extapps::AppKind::Terminal
+                        crate::adapters::external_apps::AppKind::Terminal
                     };
                     if !id.is_empty()
-                        && !crate::adapters::extapps::find(id).is_some_and(|a| a.kind == want)
+                        && !crate::adapters::external_apps::find(id).is_some_and(|a| a.kind == want)
                     {
                         return Err(AppError::validation(trf!(
                             "{k} に指定できないアプリです",

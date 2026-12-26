@@ -62,12 +62,12 @@ src/
 src-tauri/src/                Tauriコマンド・Channel・通知・メニュー
 crates/
   yoke-core/src/
-    app/                      Coreとユースケース
+    app/                      Coreとユースケース。sessions/・git/・maintenance/・control/ に機能別の処理
     domain/                   純粋な状態判定・集計・設定のモデル
     adapters/                 PTY・CLI・Git・ファイル・受信口
     persistence/              SQLite接続・migrations/（実DBの定義）
   yoke-bridge/src/             hooks / status lineの転送ヘルパー
-  yoke-cli/src/                起動中のアプリを操作するCLI
+  yoke-cli/src/                起動中のアプリを操作するCLI。args.rs で引数を定義し、commands/ で実行、display/ で表示
   yoke-i18n/src/               表示言語・文言のマクロ
 docs/                         仕様・設計・ADR
 contracts/                    正規化イベントのJSON Schema
@@ -87,7 +87,7 @@ CLIごとの差は `adapters/claude.rs`・`adapters/codex.rs` 等に置き、セ
 
 図は起動成功時の経路。起動に失敗したrunは `failed` と理由を保存する。`requestId` は `operation_requests` で重複実行を防ぐ。ペインを閉じる・出力購読を解除する操作ではCLIを停止せず、停止は別コマンドで行う。
 
-実装： [起動計画・起動・入出力](../crates/yoke-core/src/app/sessions.rs)、[Supervisor](../crates/yoke-core/src/adapters/pty.rs)、[画面側の端末保持](../src/features/terminal/registry.ts)。
+実装： [起動計画](../crates/yoke-core/src/app/sessions/plan.rs)・[起動](../crates/yoke-core/src/app/sessions/launch.rs)・[入出力](../crates/yoke-core/src/app/sessions/io.rs)、[Supervisor](../crates/yoke-core/src/adapters/pty.rs)、[画面側の端末保持](../src/features/terminal/registry.ts)。
 
 ## 表示と保存のデータフロー図
 
