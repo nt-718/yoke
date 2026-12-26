@@ -290,7 +290,7 @@ export function NewWork({ projectId: initialProject, initial, onClose }: { proje
         </div>
       )}
       {(playbooks.data ?? []).length > 0 && (
-        <Field label={tr("プレイブック", "Playbook")} hint={tr("段が計画の「残り」に入ります。頼むことが空ならひな形を、エージェントが既定ならプレイブックのものを入れます", "Its steps go into the plan's “Next”. Fills the request template if the request is empty, and its agent if the agent is the default")}>
+        <Field label={tr("プレイブック", "Playbook")} hint={tr("工程が計画の「残り」に入ります。頼むことが空ならひな形を、エージェントが既定ならプレイブックのものを入れます", "Its steps go into the plan's “Next”. Fills the request template if the request is empty, and its agent if the agent is the default")}>
           <select value={playbook ? playbook.id : ""} onChange={(e) => setF((cur) => applyPlaybook({ ...cur, playbookId: e.target.value }, (playbooks.data ?? []).find((b) => b.id === e.target.value) ?? null))}>
             <option value="">{tr("使わない", "None")}</option>
             {(playbooks.data ?? []).map((b) => (

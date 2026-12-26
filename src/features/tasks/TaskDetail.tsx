@@ -20,8 +20,8 @@ import { tr } from "../../shared/i18n";
 import { LaunchSelects, useLaunchContext } from "../projects/LaunchFields";
 import { FavoriteToggle } from "./FavoriteToggle";
 import { EMPTY_LAUNCH, launchPatch } from "./taskLaunch";
-import { ExecutionPanel } from "../executions/ExecutionPanel";
-import { managedSessions } from "../executions/model";
+import { ExecutionPanel, TaskAsk, useExecution } from "../executions/ExecutionPanel";
+import { FINISHED, managedSessions, sessionRoles } from "../executions/model";
 import { TaskPlan } from "../sessions/activity/RunGuidance";
 import { bookmarkLabel, useBookmarkJump, useBookmarks } from "../sessions/chat/bookmarks";
 
@@ -37,8 +37,11 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
   const project = useQuery(["projects"], () => (q.data?.projectId ? call<any>("project_get", { id: q.data.projectId }) : Promise.resolve(null)), [q.data?.projectId]);
   // 以前の書きかけ（launch がない）は既定として扱う
   const lctx = useLaunchContext(edit?.launch ?? EMPTY_LAUNCH, project.data);
-  const executions = useQuery(["executions"], () => call<any[]>("execution_list", { taskId: id }), [id]);
-  const managed = managedSessions(executions.data);
+  // 任せた作業（DEC-20261226-hand-off）：決める画面を一番上に、進み具合をその下に出す
+  const work = useExecution(id);
+  const managed = managedSessions(work.rows);
+  const roles = sessionRoles(work.e);
+  const working = work.rows.some((r) => !FINISHED.includes(r.state));
   const [launch, setLaunch] = useState<null | { resumeSessionId?: string; unitId?: string; initial?: LaunchInitial }>(null);
   const takePendingLaunch = useUi((s) => s.takePendingLaunch);
   // 同じタスクを表示したまま頼まれたときも開く（画面の操作。DEC-20261129-assistant-screen-control）
@@ -96,15 +99,17 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
         <Button onClick={() => useUi.getState().openNewAutomation(id)} title={tr("このタスクを定時に起動する、応答が終わったら続きを頼む、など", "For example, start this task on a schedule, or send a follow-up when a response finishes")}>
           {tr("自動化", "Automation")}
         </Button>
-        <Button variant="primary" icon="play" onClick={() => setLaunch({})}>
+        <Button variant={working ? "secondary" : "primary"} icon="play" title={working ? tr("任せた作業とは別に、新しい会話を始めます", "Starts a new conversation, separate from the work in progress") : undefined} onClick={() => setLaunch({})}>
           {tr("開始", "Start")}
         </Button>
       </PageHead>
       {edit.dirty && <div className="notice small"><Pill tone="amber">{tr("未保存", "Unsaved")}</Pill>{edit.baseRevision !== t.revision && <> <Pill tone="red">{tr("別の画面で更新", "Updated elsewhere")}</Pill> <button className="btn btn-sm" title={tr("編集中の内容は消えます", "Your edits will be lost")} onClick={async () => { if (await askDiscard(t.title)) putDraft(draftKey, taskDraft(t)); }}>{tr("読み直す", "Reload")}</button></>}</div>}
+      <TaskAsk x={work} />
       <div className="grid grid-main-side">
         <div>
-          <ExecutionPanel taskId={id} />
-          {latestRun?.unitId && <TaskPlan runId={latestRun.runId} />}
+          <ExecutionPanel x={work} />
+          {/* 任せた作業の会話では、進み具合が計画の代わりになる */}
+          {latestRun?.unitId && !roles.has(latestRun.sessionId) && <TaskPlan runId={latestRun.runId} />}
           <Card title={tr("セッション", "Sessions")} actions={<span className="dim small">{Object.keys(sessions).length}</span>}>
             {Object.keys(sessions).length === 0 ? (
               <Empty title={tr("セッションなし", "No sessions")} />
@@ -115,7 +120,8 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
                 return (
                   <div key={sid} className="attn" style={{ background: "var(--panel-2)" }}>
                     <div className="row">
-                      <b>{ADAPTER[latest.adapter]}</b>
+                      <b>{roles.get(sid) ?? ADAPTER[latest.adapter]}</b>
+                      {roles.has(sid) && <span className="dim small">{ADAPTER[latest.adapter]}</span>}
                       <span className="dim small">{fmtTime(runs[runs.length - 1].startedAt)}{runs.length > 1 ? ` ×${runs.length}` : ""}</span>
                       <div className="spacer" />
                       {canResume && (
@@ -181,7 +187,7 @@ export function TaskDetail({ id, paneId, ctx }: { id: string; paneId?: string; c
               </div>
             )}
           </Card>
-          {t.playbook && <TaskPlaybook p={t.playbook} />}
+          {t.playbook && work.rows.length === 0 && <TaskPlaybook p={t.playbook} />}
         </div>
       </div>
       {launch && <LaunchDialog task={t} resumeSessionId={launch.resumeSessionId} defaultUnitId={launch.unitId} initial={launch.initial} onClose={() => setLaunch(null)} />}
@@ -206,7 +212,7 @@ function TaskPlaybook({ p }: { p: any }) {
       }
     >
       <div className="dim small" style={{ marginBottom: 6 }}>
-        {tr(`作成時の段（r${p.revision}）。初めて作業フォルダで起動したときに、計画の「残り」に入ります`, `Steps when created (r${p.revision}). They go into the plan's “Next” on the first launch in a working folder`)}
+        {tr(`作成時の工程（r${p.revision}）。初めて作業フォルダで起動したときに、計画の「残り」に入ります`, `Steps when created (r${p.revision}). They go into the plan's “Next” on the first launch in a working folder`)}
       </div>
       <ol className="small" style={{ margin: 0, paddingLeft: 20 }}>
         {(p.steps ?? []).map((s: any, i: number) => (

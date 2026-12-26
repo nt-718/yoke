@@ -20,7 +20,7 @@
 | --- | --- |
 | ルート | すべて |
 | コード | `src/app/App.tsx` › `App`。`app/navigation/Sidebar.tsx` › `Nav`・`NavRail`・`WorkItem`。キー操作は `app/shortcuts/useShortcuts.ts`。ほかに `app/ContextMenu.tsx`・`app/Penguin.tsx`・`features/hints/Hints.tsx`・`features/workspace/InterruptedBar.tsx`。キーは `shared/keymap.ts` |
-| 入口 | アプリの起動。前回のタブを戻す。タブがなければ、最後の画面がページならそのページ、タブを全部閉じて終わっていれば遊び場（`ws.play`）、初回はダッシュボード（DEC-20261203-everything-in-tabs・DEC-20261224-penguin-playground） |
+| 入口 | アプリの起動。前回のタブを戻す。タブがなければ、最後の画面がページならそのページ、タブを全部閉じて終わっていれば遊び場（`ws.play`）、初回はホーム（DEC-20261203-everything-in-tabs・DEC-20261224-penguin-playground） |
 | データ | `project_list`・`session_list`（選んだプロジェクト・お気に入り）・`task_list`・`attention_list`・`proposal_list`・`interrupted_list`・`settings_get`。画面の状態は `useUi`（`app/navigation/store.ts`） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 共通レイアウト。DEC-20261127-side-menu-icons・DEC-20261127-less-screen-duplication・DEC-20261128-assistant-and-proposals・DEC-20261129-side-menu-collapsed-icons・DEC-20261129-quit-confirmation・DEC-20261201-resume-interrupted-sessions・DEC-20261202-penguin-status-icon・DEC-20261203-everything-in-tabs・DEC-20261205-remove-key-target-indicator・DEC-20261205-show-branch-and-folder・DEC-20261205-favorite-tasks・DEC-20261205-quick-open-recents・DEC-20261206-narrow-window-panels・DEC-20261206-open-single-waiting・DEC-20261206-keyboard-only-operation・DEC-20261210-dashboard-visual-hierarchy |
@@ -67,14 +67,14 @@
 | `app.nav.mascot` | ペンギン | 表示 | ホバー → 全体の状態（作業中・承認・入力待ち・応答終了・状態不明・稼働なし）と稼働数 | 飾り。動きで状態を見せる。視差効果を減らす設定では動かさない（DEC-20261202-penguin-status-icon） |
 | `app.nav.back` | 戻る | ボタン | 押す・⌘[・マウスの戻る → 前の画面 | 戻れないときは押せない。ホバー → 戻る先の画面名 |
 | `app.nav.forward` | 進む | ボタン | 押す・⌘]・マウスの進む → 次の画面 | 同上 |
-| `app.nav.screens` | 画面の一覧（ダッシュボード・ワークスペース・プロジェクト・使用量・ライブラリ・エージェント・自動化・設定） | ボタン | 押す・⌃⌘1〜8・g＋文字 → その画面。⌘クリック・中ボタン・タブ列へドラッグ → 新しいタブに開く | 今の画面を強調 |
+| `app.nav.screens` | 画面の一覧（ホーム・ワークスペース・プロジェクト・使用量・ライブラリ・エージェント・自動化・設定） | ボタン | 押す・⌃⌘1〜8・g＋文字 → その画面。⌘クリック・中ボタン・タブ列へドラッグ → 新しいタブに開く | 今の画面を強調 |
 | `app.nav.screens.unsaved` | 「未保存」 | バッジ | ホバー → 画面を移っても残っていること | その画面に未保存の編集があるとき |
 | `app.nav.project` | 「すべてのプロジェクト」／プロジェクト名 | 選択 | 起動時は「すべてのプロジェクト」。選ぶ → 下の節を、そのプロジェクトのものにする | プロジェクトが1つ以上 |
-| `app.nav.section` | 「対応待ち」「お気に入り」「稼働中」「終了」「未着手のタスク」＋件数 | 切替（開閉） | 押す → 折りたたむ／開く（この端末に保存） | それぞれ1件以上のとき。分け方はダッシュボードの表と同じ。対応待ちの見出しはアンバー。お気に入りも、待っている間は「対応待ち」に出す（DEC-20261223-group-sidebar-sessions）。未着手のタスクはプロジェクトを選んだときに6件まで |
-| `app.nav.item` | セッションの行 | 行 | 押す・Enter → そのセッションへ。⌘クリック → 右に分割して開く | タスクごとに最新のセッション（待っているセッションがあればそれ。DEC-20261223-group-sidebar-sessions）。管理実行の担当が動いていても、動いている親があれば親を出す（DEC-20261226-task-orchestration）。ワークスペースに表示中なら左に線 |
+| `app.nav.section` | 「対応待ち」「お気に入り」「稼働中」「終了」「未着手のタスク」＋件数 | 切替（開閉） | 押す → 折りたたむ／開く（この端末に保存） | それぞれ1件以上のとき。分け方はホームの表と同じ。対応待ちの見出しはアンバー。お気に入りも、待っている間は「対応待ち」に出す（DEC-20261223-group-sidebar-sessions）。未着手のタスクはプロジェクトを選んだときに6件まで |
+| `app.nav.item` | セッションの行 | 行 | 押す・Enter → そのセッションへ。⌘クリック → 右に分割して開く | タスクごとに最新のセッション（待っているセッションがあればそれ。DEC-20261223-group-sidebar-sessions）。任せた作業は、担当が動いていても、動いているまとめ役があればそれを出し、作業全体の状態で「対応待ち」「稼働中」に分ける（`navSessions.ts` › `rowGroup`。DEC-20261226-task-orchestration・DEC-20261226-hand-off）。ワークスペースに表示中なら左に線 |
 | `app.nav.item.title` | セッション名・タスク名 | 表示 | — | セッションに名前があれば2行目にタスク名 |
 | `app.nav.item.fav` | ★ | ボタン | 押す → お気に入りに入れる／外す | DEC-20261205-favorite-tasks |
-| `app.nav.item.state` | 状態の点・状態・CLI | 表示 | — | 動いている間は状態の代わりにいまの動き |
+| `app.nav.item.state` | 状態の点・状態・CLI | 表示 | — | 動いている間は状態の代わりにいまの動き。任せた作業のまとめ役は「2/6 デザイナーが作業中」「あなたの返事を待っています」など（DEC-20261226-hand-off） |
 | `app.nav.item.busy` | 人のアイコン＋n・回る矢印＋n | バッジ | ホバー → 実行中のサブエージェント・バックグラウンドの作業の数 | 動いているとき。両方あれば両方（DEC-20261212-background-work-wording） |
 | `app.nav.item.ctx` | 会話の量の細い線 | 表示 | ホバー → 今の会話の量 | 稼働中で、量が分かるとき。色は目安で変わる |
 | `app.nav.item.place` | プロジェクト・ブランチ | 表示 | ホバー → プロジェクト・作業フォルダ・ブランチ・作成時のブランチ | 「すべてのプロジェクト」のとき・お気に入りの行か、ブランチが分かるとき |
@@ -126,7 +126,7 @@ yoke の終了・クラッシュで止まったセッションを、まとめて
 | `app.status.place` | いまの場所（色・名前・ブランチ） | ボタン | 押す → そのセッションへ | 最後にフォーカスしたセッションがあるとき。ホバー → 詳しい場所 |
 | `app.status.demo` | 「DEMO」 | 表示 | ホバー → デモ用の架空データであること | デモのとき |
 | `app.status.live` | 「稼働 n」 | ボタン | 押す → ワークスペース | |
-| `app.status.attention` | 「対応待ち n」 | ボタン | 1件なら押す → その場面を開く。2件以上 → ダッシュボードの対応待ち | 1件以上で「!」と強調。全プロジェクトの件数はここだけに出す（DEC-20261223-group-sidebar-sessions） |
+| `app.status.attention` | 「対応待ち n」 | ボタン | 1件なら押す → その場面（会話か、任せた作業の決める画面 `task.ask`）を開く。2件以上 → ホームの対応待ち | 1件以上で「!」と強調。件数は、承認・入力の要求と、任せた作業の問いの合計（DEC-20261226-hand-off）。全プロジェクトの件数はここだけに出す（DEC-20261223-group-sidebar-sessions） |
 | `app.status.showcmd` | 入力途中のキー | 表示 | — | g などを打った直後の1.5秒 |
 | `app.status.assistant` | 「アシスタント n」 | 切替 | 押す・⇧⌘I → アシスタントを開閉。幅が足りずに隠れていれば、右パネルの代わりに出す | 確認待ちの変更案があれば件数と強調 |
 
@@ -207,7 +207,7 @@ WebView の標準のメニュー（再読み込みだけ）の代わりに、ワ
 | `app.context.new-work` | 「新しい作業」 | メニュー項目 | 押す → 新しい作業のダイアログ（選んでいるプロジェクトで。DEC-20261212-new-work-dialog） | |
 | `app.context.open-file` | 「ファイルを開く」 | メニュー項目 | 押す → プロジェクトのルートでファイルを選ぶ | |
 | `app.context.ws` | 「新しいタブ」「右に分割」「下に分割」 | メニュー項目 | 押す → その操作 | |
-| `app.context.attention` | 「次の対応待ちへ」 | メニュー項目 | 押す → 次の対応待ちのセッション | |
+| `app.context.attention` | 「次の対応待ちへ」 | メニュー項目 | 押す → 次の対応待ち（会話か、任せた作業の決める画面） | |
 | `app.context.palette` | 「コマンドパレット」 | メニュー項目 | 押す → コマンドパレット | |
 | `app.context.reload` | 「再読み込み」 | メニュー項目 | 押す → 画面を読み直す | |
 
@@ -261,7 +261,7 @@ WebView の標準のメニュー（再読み込みだけ）の代わりに、ワ
 | j・k・↓↑／gg・G／Enter・o・l | 一覧の次・前／先頭・末尾／開く |
 | / | 画面の検索欄（なければクイックオープン） |
 | Esc | 入力欄から抜ける・入力途中のキーを取り消す |
-| g d・g w・g p・g u・g r・g s・g t・g m・g b・g f・g a・g , | ダッシュボード・ワークスペース・プロジェクト・使用量・ルール・スキル・ツール・メモリ・プレイブック・エージェント・自動化・設定（`shared/keymap.ts` › `GO_KEYS`） |
+| g d・g w・g p・g u・g r・g s・g t・g m・g b・g f・g a・g , | ホーム・ワークスペース・プロジェクト・使用量・ルール・スキル・ツール・メモリ・プレイブック・エージェント・自動化・設定（`shared/keymap.ts` › `GO_KEYS`） |
 
 ⌘T・⇧⌘T・⌘D・⌘W・⌘J・⌘L・⇧⌘↩・⇧⌘[ ]・⌥⌘[ ] は macOS のメニューのショートカットです（`App.tsx` では扱いません）。
 

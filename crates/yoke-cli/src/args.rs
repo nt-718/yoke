@@ -49,7 +49,7 @@ pub(super) enum Cmd {
     #[command(about = tr!("ツール（AIが使うスクリプト・OpenAPI。ファイルを参照するだけで、写さない・実行しない）", "Tools (scripts and OpenAPI definitions AI uses; files are referenced only, never copied or run)"))]
     #[command(subcommand)]
     Tool(ToolCmd),
-    #[command(about = tr!("プレイブック（作業の進め方の型：段・終わりの条件。読むだけ。作成・変更は画面で）", "Playbooks (how a piece of work proceeds: steps and done-when conditions. Read only; create and edit them in the app)"))]
+    #[command(about = tr!("プレイブック（作業の進め方の型：工程・終わりの条件。読むだけ。作成・変更は画面で）", "Playbooks (how a piece of work proceeds: steps and done-when conditions. Read only; create and edit them in the app)"))]
     #[command(subcommand)]
     Playbook(PlaybookCmd),
     #[command(about = tr!("チャットのブックマーク（発言に付けた印。DEC-20261218-chat-bookmarks）", "Chat bookmarks (marks on messages. DEC-20261218-chat-bookmarks)"))]
@@ -106,7 +106,7 @@ pub(super) enum Cmd {
     #[command(about = tr!("変更案の一覧・取得・決まるまで待つ", "List, get, and wait for proposals"))]
     #[command(subcommand)]
     Proposal(ProposalCmd),
-    #[command(about = tr!("管理実行（yoke が起動した親・担当のセッションからだけ使う。結果は JSON）", "Managed tasks (only from parent and worker sessions started by yoke; prints JSON)"))]
+    #[command(about = tr!("任された作業（yoke が起動したまとめ役・担当のセッションからだけ使う。結果は JSON）", "Handed-off work (only from lead and worker sessions started by yoke; prints JSON)"))]
     #[command(subcommand)]
     Execution(ExecutionCmd),
 }
@@ -117,7 +117,7 @@ pub(super) struct ExecutionWrite {
     #[arg(help = tr!("get で読んだ revision", "The revision read with get"))]
     #[arg(long)]
     pub(super) revision: i64,
-    #[arg(help = tr!("管理実行の ID（省略時はこのセッションのもの）", "Managed task ID (defaults to this session's)"))]
+    #[arg(help = tr!("任された作業の ID（省略時はこのセッションのもの）", "Handed-off work ID (defaults to this session's)"))]
     #[arg(long)]
     pub(super) id: Option<String>,
     #[arg(help = tr!("要求の ID（省略時は操作と版から作る。同じコマンドの再実行は二重に実行されない）", "Request ID (derived from the operation and revision by default, so rerunning the same command isn't applied twice)"))]
@@ -141,7 +141,7 @@ pub(super) struct ExecutionBody {
 pub(super) enum ExecutionCmd {
     #[command(about = tr!("今の状態と、次にできること（担当には自分の工程だけ）", "The current state and what can be done next (workers see only their step)"))]
     Get {
-        #[arg(help = tr!("管理実行の ID（省略時はこのセッションのもの）", "Managed task ID (defaults to this session's)"))]
+        #[arg(help = tr!("任された作業の ID（省略時はこのセッションのもの）", "Handed-off work ID (defaults to this session's)"))]
         id: Option<String>,
     },
     #[command(about = tr!("状態が変わるまで待つ", "Wait until the state changes"))]
@@ -972,14 +972,14 @@ pub(super) enum BookmarkCmd {
 #[derive(Subcommand)]
 pub(super) enum PlaybookCmd {
     List {
-        #[arg(help = tr!("名前・使う場面・段で探す", "Search by name, use-when text, or steps"))]
+        #[arg(help = tr!("名前・使う場面・工程で探す", "Search by name, use-when text, or steps"))]
         #[arg(long)]
         query: Option<String>,
         #[arg(help = tr!("アーカイブしたものも出す", "Include archived ones"))]
         #[arg(long)]
         archived: bool,
     },
-    #[command(about = tr!("詳細（段と終わりの条件）。プレイブックはIDか名前で指す", "Details (steps and done-when conditions). Refer to playbooks by ID or name"))]
+    #[command(about = tr!("詳細（工程と終わりの条件）。プレイブックはIDか名前で指す", "Details (steps and done-when conditions). Refer to playbooks by ID or name"))]
     Get { playbook: String },
 }
 

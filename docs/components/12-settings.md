@@ -20,7 +20,7 @@
 | --- | --- |
 | ルート | `{ screen: "settings" }`・`{ screen: "settings", id: "cli" }` など（id はタブ） |
 | コード | `src/features/settings/Settings.tsx` › `Settings`・`SettingsSearchResults`・`ReturnBanner`・`GeneralSettings`・`KeyboardSettings`・`ExternalAppSettings`・`AiWorkSettings`・`DisplaySettings`・`AppearanceSettings`・`CliSettings`・`CliExtraSettings`・`YokeCliSettings`・`DataSettings`・`DiagSettings`・`useSettings`。キーの欄は `HotkeyField.tsx`、スマホのカードは `PhoneSettings.tsx` › `PhoneSettings`。文字の欄は `src/features/settings/TextSetting.tsx` › `TextSetting` |
-| 入口 | サイドメニューの「設定」・⌘,・g ,・ダッシュボードと開始ダイアログの「設定」（CLI のタブ） |
+| 入口 | サイドメニューの「設定」・⌘,・g ,・ホームと開始ダイアログの「設定」（CLI のタブ） |
 | データ | `settings_get`・`settings_update`・`agent_list`・`agent_detect`・`agent_select`・`agent_register_manual`・`external_apps`・バックアップ・保持期間・診断・受信の IPC |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 S07・docs/09。DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance・DEC-20261127-side-menu-icons・DEC-20261127-issues-in-app・DEC-20261129-side-menu-collapsed-icons・DEC-20261130-restore-archived-agents・DEC-20261205-context-gauge-warning・DEC-20261205-reinject-first-request・DEC-20261206-settings-search |

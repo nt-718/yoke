@@ -16,7 +16,7 @@
 
 ## 1. 何に使うか
 
-- **呼び名をそろえる**：人や AI に頼むとき、「`dash.metrics.review`（件数カードの「レビュー待ち」）」のように、どの部品のことかを一意に指せるようにする。
+- **呼び名をそろえる**：人や AI に頼むとき、「`dash.head.review`（ホームの見出しの「レビュー待ち」）」のように、どの部品のことかを一意に指せるようにする。
 - **コードと対応させる**：部品がどのファイル・どの関数・どの共有部品・どの IPC でできているかを引けるようにする。
 - **抜け漏れを点検する**：要素ごとに、出る条件と状態（読み込み中・失敗・空・未取得）を書く。書いていて見つけた穴や不揃いは、各ページの「点検メモ」に残す。
 
@@ -40,7 +40,7 @@
 
 ## 3. ID の付け方
 
-- 形は `<ページ>.<領域>.<要素>` とし、英小文字で書く。単語の区切りはハイフン。例：`dash.metrics.attention`。
+- 形は `<ページ>.<領域>.<要素>` とし、英小文字で書く。単語の区切りはハイフン。例：`dash.head.title`。
 - ページの頭文字は §5 の表で決める。
 - 繰り返す行・カードは1つとして書く（`dash.sessions.row`）。行の中の要素には4段目を付ける（`dash.sessions.row.tokens`）。
 - 同じ共有部品が複数の所に出るときは、使う所ごとに ID を付ける。「部品」の欄から共有部品（`ui.*`）へつなぐ。
@@ -103,7 +103,7 @@
 | --- | --- | --- | --- | --- |
 | [00-shared.md](00-shared.md) | 共有部品・確認ダイアログ・権限の注意 | `ui` | `src/shared/ui/index.ts`・`confirm.tsx`・`PermissionNotes.tsx` | — |
 | [01-app-shell.md](01-app-shell.md) | アプリの枠（サイドメニュー・細い列・途切れたセッションの帯・ステータスライン・パレット・キー一覧・ヒント・右クリックメニュー・終了の確認・トースト） | `app` | `src/app/*`・`features/hints`・`workspace/InterruptedBar.tsx` | 共通レイアウト |
-| [02-dashboard.md](02-dashboard.md) | ダッシュボード | `dash` | `features/dashboard` | S01 |
+| [02-dashboard.md](02-dashboard.md) | ホーム | `dash` | `features/dashboard` | S01 |
 | [03-projects.md](03-projects.md) | プロジェクト（一覧・詳細の各タブ・新しいプロジェクト・作業フォルダ） | `proj` | `features/projects`（Projects・ProjectRepos・UnitPanel・WorktreePanel・IssuesPanel・ProjectFiles・ProjectEditor）・`context/ContextPanel.tsx` | S02 |
 | [04-task.md](04-task.md) | タスク詳細・アーカイブ | `task` | `TaskDetail.tsx`・`TaskArchive.tsx`・`LaunchFields.tsx`・`FavoriteToggle.tsx` | S02 |
 | [05-workspace.md](05-workspace.md) | ワークスペース（タブ列・並べ方・分割・ペインの共通操作・空のペイン・タブがないとき・右パネルの枠・閉じる前の確認・開く場所のメニュー） | `ws` | `features/workspace` | S03 |

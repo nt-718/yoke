@@ -88,6 +88,10 @@ def worker(v):
                 "verdict": "pass" if ok else "fail", "reason": "1行目の出典を見た"} for g in review]}
     else:
         body = {"summary": "表を作った", "artifact": {"content": BAD if n == 1 else GOOD}}
+    # 依頼者が決める工程は、問いをそろえて出す（.fixture/ask.json があればその中身）
+    if any(g["kind"] == "approval" and g["stepId"] == step for g in v["gates"]):
+        f = ".fixture/ask.json"
+        body["ask"] = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {"title": "この表でよいですか", "recommend": "このまま進める"}
     cli("submit", "--revision", v["revision"], "--plan", v["planVersion"], "--step", step, "--attempt", att, "--body", json.dumps(body, ensure_ascii=False))
 
 
@@ -109,6 +113,8 @@ def parent():
             p = json.load(open(".fixture/plan.json", encoding="utf-8"))
             cli("propose", "--revision", rev, "--body", json.dumps(p, ensure_ascii=False))
         elif "delegate" in acts:
+            if os.path.exists(".fixture/stall"):
+                return  # 頼めるのに、頼まずに応答を終える
             r = cli("delegate", "--revision", rev, "--plan", plan, "--step", acts["delegate"]["stepId"])
             if not r.get("accepted"):
                 return

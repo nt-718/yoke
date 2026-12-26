@@ -303,8 +303,8 @@ impl Core {
                 // 進行中のまま見えなくしない（DEC-20261226-task-orchestration）
                 if a && super::executions::open_execution(tx, id)?.is_some() {
                     return Err(AppError::conflict(tr!(
-                        "管理実行が終わっていません。取り消してからアーカイブしてください",
-                        "The managed task hasn't finished. Cancel it before archiving"
+                        "任せた作業が終わっていません。取り消してからアーカイブしてください",
+                        "The handed-off work hasn't finished. Cancel it before archiving"
                     )));
                 }
                 // すでに同じ状態なら日時を変えない

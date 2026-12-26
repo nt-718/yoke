@@ -13,6 +13,7 @@ import { openFind } from "../find/store";
 import { cyclePageTabs, focusScreenSearch } from "../../shared/listnav";
 import { toggleHints } from "../hints/Hints";
 import { currentWindowId } from "./windows";
+import { sameTurn, turns, type ActiveWork, type Turn } from "../executions/active";
 
 export type WsCommand =
   | "new-tab"
@@ -128,36 +129,40 @@ export function runWsCommand(cmd: WsCommand) {
   }
 }
 
+/** フォーカス中のペインが、会話か、タスクの画面か */
+export function focusedTurn(): Turn | null {
+  const pane = L.focusedPane(useWorkspace.getState().ws);
+  if (pane?.runId) return { kind: "run", id: pane.runId };
+  const v = pane?.view;
+  const task = v?.type === "task" ? v.taskId : v?.type === "page" && v.screen === "task" ? v.id : null;
+  return task ? { kind: "task", id: task } : null;
+}
+
+/** 会話ならその会話へ、任せたことの問いなら、決める画面（タスク）へ */
+export function openTurn(t: Turn) {
+  if (t.kind === "run") openRunInWorkspace(t.id);
+  else useUi.getState().navigate({ screen: "task", id: t.id });
+}
+
 /**
- * 人の対応が必要なセッションへ順に移動する。
- * 優先順：承認待ち・入力待ち（古い順）→ エラー → 応答終了（次の指示待ち、古い順）。
+ * あなたの番のものへ順に移動する。
+ * 優先順：承認待ち・入力待ち・任せたことの問い（古い順）→ エラー → 応答終了（次の指示待ち、古い順）。
  */
 export async function jumpToNextAttention() {
   const ui = useUi.getState();
   try {
-    const [att, live] = await Promise.all([
+    const [att, live, work] = await Promise.all([
       call<any[]>("attention_list", { includeClosed: false }),
       call<any[]>("session_list", { filter: { liveOnly: true } }),
+      call<ActiveWork[]>("executions_active"),
     ]);
-    const order: string[] = [];
-    const push = (id: string | null | undefined) => {
-      if (id && !order.includes(id)) order.push(id);
-    };
-    const byTime = (a: any, b: any) => String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? ""));
-    att.filter((a) => a.kind === "approval" || a.kind === "input").sort(byTime).forEach((a) => push(a.runId));
-    att.filter((a) => a.kind === "error").sort(byTime).forEach((a) => push(a.runId));
-    live
-      .filter((s) => s.activityState === "response_finished")
-      .sort((a, b) => String(a.activityUpdatedAt ?? "").localeCompare(String(b.activityUpdatedAt ?? "")))
-      .forEach((s) => push(s.runId));
+    const order = turns(work, att, live);
     if (order.length === 0) {
-      ui.toast("info", tr("対応待ちのセッションはありません", "No sessions need attention"));
+      ui.toast("info", tr("あなたの対応を待っているものはありません", "Nothing needs your attention"));
       return;
     }
-    const cur = L.focusedPane(useWorkspace.getState().ws)?.runId ?? null;
-    const at = cur ? order.indexOf(cur) : -1;
-    const next = order[(at + 1) % order.length];
-    openRunInWorkspace(next);
+    const cur = focusedTurn();
+    openTurn(order[(order.findIndex((t) => sameTurn(t, cur)) + 1) % order.length]);
   } catch (e) {
     ui.toast("error", errorMessage(e));
   }

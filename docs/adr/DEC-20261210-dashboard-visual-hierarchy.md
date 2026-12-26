@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-10
 amends: [DEC-20261126-terminal-style-ui, DEC-20261127-less-screen-duplication]
-amended-by: [DEC-20261224-penguin-playground]
+amended-by: [DEC-20261224-penguin-playground, DEC-20261226-hand-off]
 related: [DEC-20261202-live-activity-in-overview, DEC-20261203-pages-in-tabs, DEC-20261205-context-review]
 ---
 

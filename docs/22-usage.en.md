@@ -23,7 +23,7 @@ Development uses `.dev-data/` inside this checkout, separate from the installed 
 
 ### 1. Choose a working folder
 
-On first launch the dashboard only offers **Choose folder**. Select a repository folder. No fictional usage or sessions appear in this initial state.
+On first launch, Home only offers **Choose folder**. Select a repository folder. No fictional usage or sessions appear in this initial state.
 
 ### 2. Write a request
 
@@ -49,15 +49,17 @@ yoke is available in English and Japanese. By default it follows macOS: Japanese
 
 Text that yoke gives to AIs or writes to files (headings of role instructions and selected knowledge, TASK.md, rules, issue copies, the bundled agent template and skill) uses the language in effect when it is created. Existing files aren't rewritten, and records such as past activity stay in the language they were written in.
 
-## Choose your next action on the dashboard
+## Choose your next action on Home
 
-![Dashboard: 1. Ready for review, 2. Needs attention, 3. Sessions](screenshots/01-dashboard.png)
+![Home as of 2026-11-30: 1. Ready for review, 2. Needs attention, 3. Sessions](screenshots/01-dashboard.png)
 
 1. **Ready for review**: open tasks whose response or session has ended and inspect the changes.
 2. **Needs attention**: go to a conversation waiting for approval or input, read the request, and respond.
 3. **Sessions**: see the CLIs, states, and observed usage of work running in parallel.
 
-This Japanese screenshot uses fictional demo data captured on 2026-11-30. A fresh installation shows the folder chooser instead. Details that a CLI cannot provide remain unknown.
+The sentence at the top says how many things need your decision. Questions from handed-off work appear there with a recommendation and a reason, and work that needs nothing from you is listed under **Handed off**.
+
+This Japanese screenshot uses fictional demo data captured on 2026-11-30, before the sentence and **Handed off** were added. A fresh installation shows the folder chooser instead. Details that a CLI cannot provide remain unknown.
 
 ## Workspace
 
@@ -125,16 +127,18 @@ yoke creates a new working folder for each piece of work, so Claude Code asks wh
 
 an agent decides who does the work, meaning how it works and talks. Press **Create**, pick one of the **Example behaviors** (Craftsperson, Teacher, Tough reviewer, or Sounding board), edit it, and save. New agents also read the project's `CLAUDE.md` and skills (**Context to load** is **Repository settings too**), along with the repository's permissions and hooks. Keep project rules in `CLAUDE.md`, how-tos in `.claude/skills`, and rules only you should see in the library with **Always pass** on. Existing agents keep their settings. If you start with an agent set to **Only what you select**, yoke tells you that it doesn't read the project's `CLAUDE.md` or skills.
 
-### Managed tasks
+### Hand off
 
-turn on **Managed task** in **New work** and a parent AI plans the work, then starts a worker AI for each step. yoke judges whether each step passes and whether the whole task is complete; an AI saying it's done isn't enough. It's off by default and uses more of your quota than a normal start.
+Turn on **Hand off** in **New work** and a lead AI plans the work and gives each step to a worker AI. You're only asked when it's something only you can decide. yoke judges whether each step passes and whether the whole task is complete; an AI saying it's done isn't enough. It's off by default and uses more of your quota than a normal start.
 
-1. Write your request, and choose a playbook if you want one. Decide where you step in with **Review the plan**, **Approve completion**, and **Confirm each worker**.
-2. Follow progress under **Managed task** in the task details. Anything that needs you also appears under **Managed tasks needing you** on the dashboard.
-3. Approve a result, or send it back with a reason. At the final review, choose the step to redo under **Return to** before sending it back. An approval covers only the version you're looking at.
-4. If it stops, press **Resume** to continue from where it stopped.
+1. Write your request, and choose a playbook if you want one. Turn on **See the plan first**, **Check before it's done**, or **Confirm each worker** only if you want a closer look.
+2. When something needs your decision, it shows in the **Attention** count, on **Home**, and in a notification. Press **Look and decide** to see the question, the recommendation, the reason, the trade-off, and any pictures to compare on one screen.
+3. Pick your answers and press **Go ahead**. Anything you write in **Anything to add** is passed on to the next worker word for word. To have it redone, write what to change and press **Ask for changes**.
+4. Follow along under **Handed off** on Home or **Progress** in the task. You're told if the work stops; press **Continue** or **Ask it to continue** to pick up where it left off.
 
-You can set gates in advance under **Managed task** in each playbook step. Managed tasks work with Claude Code. Codex can't reach yoke from its default sandbox, so use a normal start.
+The AI is told to ask each time before merging to main, pushing, publishing, deleting, or sending anything out, unless you asked for it. This is an instruction to the AI; yoke doesn't block those actions. To block them for certain, use the CLI's permission settings.
+
+Set each step's worker and checks in advance under **When handed off** in a playbook step. This works with Claude Code. Codex can't reach yoke from its default sandbox, so use a normal start.
 
 ### Playbooks
 
@@ -150,7 +154,7 @@ hover over a message and press the bookmark button; the bookmark at the top righ
 
 ## Review and put work away
 
-Tasks do not have a status field. Tasks whose response or session has ended appear under **Ready for review** on the dashboard.
+Tasks do not have a status field. Tasks whose response or session has ended appear under **Needs review** on Home.
 
 1. Open **Changes** in the task or right panel and check the diff and its comparison base.
 2. Continue the conversation if more work is needed.

@@ -66,7 +66,7 @@
 | `dlg.new-work.branch` | 「ブランチ」 | 入力欄 | 書く | 新しいフォルダのとき。空なら自動。あれば「既存」のバッジ |
 | `dlg.new-work.base` | 「分岐元」 | 選択 | 選ぶ | 新しいフォルダ・ブランチのとき。既定が分からなければ「分岐元を選んでください」 |
 | `dlg.new-work.details` | 「詳細」：「作業フォルダ名」・「origin から取得」 | 切替（開閉）・入力欄 | 開いて書く | |
-| `dlg.new-work.managed` | 「管理実行」：「計画を確認」「完了を承認」「担当の起動を毎回確認」 | 切替 | 入れる → 親のAIが計画し、工程ごとに担当のAIを起動する形で始める。中の3つは確認の入れ方 | 既定はオフ（通常の起動）。オンにした直後は3つともオフ。リポジトリのないプロジェクトは登録したフォルダで始める。`features/executions/ManagedFields.tsx` › `ManagedFields`（DEC-20261226-task-orchestration） |
+| `dlg.new-work.managed` | 「任せる」：「始める前に進め方を見る」「できあがりを見てから完了」「担当に頼むたびに確認」 | 切替 | 入れる → まとめ役のAIが計画し、工程ごとに担当のAIを起動する形で始める。中の3つは確認の入れ方 | 既定はオフ（通常の起動）。オンにした直後は3つともオフ。リポジトリのないプロジェクトは登録したフォルダで始める。`features/executions/ManagedFields.tsx` › `ManagedFields`（DEC-20261226-task-orchestration・DEC-20261226-hand-off）。そのつど聞く操作（main へのマージ・push・公開・削除・外への送信）を下に1行で出す |
 | `dlg.new-work.review` | 「起動内容を確認」 | 切替 | 入れる → 「開始」で開始ダイアログを出す | |
 | `dlg.new-work.agent` | エージェント・モデル・権限モード・effort | 選択・入力 | モデルは候補外の名前も入力できる（`LaunchSelects`。04-task.md の `task.form.*` と同じ） | |
 | `dlg.new-work.plan` | 計画（作成先・リポジトリごとのブランチ・方法） | 表示 | — | 同じブランチを開いている作業フォルダがあれば「共有」 |
@@ -94,7 +94,7 @@
 | `dlg.launch.policy` | 「エージェントの設定」：「前回と同じ」「今の設定」 | 選択 | 選ぶ → 再開のとき、前回の設定を使うか今のものを使うか | 再開のとき |
 | `dlg.launch.unit` | 「作業フォルダ」 | 選択 | 選ぶ。「＋ 新規」→ 新しく作る。「本線のクローン」も選べる | 既定のものに「・既定」。下にリポジトリごとのブランチ |
 | `dlg.launch.main-notice` | 「本線のクローンで作業します…」・「作業フォルダを作成」 | 表示・ボタン | 押す → 新しい作業フォルダ | 本線のクローンを選んだとき |
-| `dlg.launch.managed` | 「管理実行」 | 切替 | `dlg.new-work.managed` と同じ | 再開のときは出さない。オンの間は「頼むことを送る」を外せない（DEC-20261226-task-orchestration） |
+| `dlg.launch.managed` | 「任せる」 | 切替 | `dlg.new-work.managed` と同じ | 再開のときは出さない。オンの間は「頼むことを送る」を外せない（DEC-20261226-task-orchestration） |
 | `dlg.launch.send` | 「頼むことを送る」 | 切替 | 入れる → 最初のメッセージとして送る | 既定はオン。再開では送らない（DEC-20261126-request-as-first-message） |
 | `dlg.launch.request` | 頼むこと | 表示・入力欄 | ホバー → タスク詳細で編集できること。空なら書ける | |
 | `dlg.launch.integ` | 連携（詳細）：「承認待ち・応答終了」「コンテキスト・利用枠」「トークン・推定費用」「計測を yoke へ送る」 | 切替 | 入れる・外す。「計測」のホバー → この起動だけに使うこと、最初の値は設定の「CLI」の既定、エージェントを選ぶとエージェントの計測を使うこと | エージェントを選ばないときだけ。要約を「オン」「オフ」か欄の名前の並び（「／」区切り）で出す。仕組みの名前（hooks など）は欄の補足だけ（DEC-20261213-consistent-terms） |
@@ -122,7 +122,7 @@
 | `dlg.launch.preview.main` | 「作業フォルダ」「リポジトリ」「比較基準」「名前」「エージェント」「モデル」「権限モード」「effort」「役割の指示」「自動で圧縮」「会話」 | 表示 | — | 取れたものだけ |
 | `dlg.launch.preview.prompt` | 「頼むこと」：送る（n文字）／送らない理由 | 表示 | — | |
 | `dlg.launch.preview.knowledge` | 「知識」「ツール」 | 表示 | — | 選んでいるとき |
-| `dlg.launch.preview.managed` | 「必要なとき読む資料」 | 表示 | — | 管理実行で、目次に載せる資料があるとき（DEC-20261226-task-orchestration） |
+| `dlg.launch.preview.managed` | 「必要なとき読む資料」 | 表示 | — | 任せるときで、目次に載せる資料があるとき（DEC-20261226-task-orchestration） |
 | `dlg.launch.preview.details` | 「詳細」：「実行ファイル」「引数」・「連携」・「能力の解決」 | 切替（開閉） | 押す → 開く | 圧縮の後に依頼を戻すなら「圧縮の後に依頼を戻す」のバッジ |
 
 ### セッションの名前（Rename session） `dlg.rename`

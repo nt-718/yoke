@@ -67,7 +67,22 @@ impl UiSink for TauriSink {
         );
     }
     fn os_notify(&self, title: &str, body: &str, run_id: Option<&str>) {
-        notify::send(&self.app, title, body, run_id);
+        notify::send(
+            &self.app,
+            title,
+            body,
+            "navigate:run",
+            json!({ "runId": run_id }),
+        );
+    }
+    fn os_notify_task(&self, title: &str, body: &str, task_id: &str) {
+        notify::send(
+            &self.app,
+            title,
+            body,
+            "navigate:task",
+            json!({ "taskId": task_id }),
+        );
     }
     fn terminal_detached(&self, run_id: &str, reason: &str) {
         let _ = self.app.emit(
@@ -503,7 +518,7 @@ pub fn run() {
             commands::library::playbook_save,
             commands::library::playbook_archive,
             commands::executions::execution_list,
-            commands::executions::executions_waiting,
+            commands::executions::executions_active,
             commands::executions::execution_get,
             commands::executions::execution_for_run,
             commands::executions::execution_events,

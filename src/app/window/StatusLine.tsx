@@ -39,8 +39,8 @@ export function StatusLine({ showcmd, openCount, liveCount }: { showcmd: string;
       <button className="sl-item" onClick={() => navigate({ screen: "workspace" })} title={tr("稼働中のセッション", "Running sessions")}>
         {tr(<>稼働 {liveCount}</>, <>Running {liveCount}</>)}
       </button>
-      {/* 1件だけならその場面（チャットで答えられる）へ、2件以上は一覧へ（DEC-20261206-open-single-waiting） */}
-      <button className={`sl-item ${openCount > 0 ? "sl-attn" : ""}`} onClick={() => (openCount === 1 ? void jumpToNextAttention() : openAttention())} aria-label={tr(`対応待ち ${openCount}件`, `${openCount} needing attention`)} title={openCount === 1 ? tr("承認・入力待ち：その場面を開く", "Needs approval or input: open it") : tr("承認・入力待ち", "Needs approval or input")}>
+      {/* 1件だけならその場面（チャットか、任せたことを決める画面）へ、2件以上は一覧へ（DEC-20261206-open-single-waiting） */}
+      <button className={`sl-item ${openCount > 0 ? "sl-attn" : ""}`} onClick={() => (openCount === 1 ? void jumpToNextAttention() : openAttention())} aria-label={tr(`対応待ち ${openCount}件`, `${openCount} needing attention`)} title={openCount === 1 ? tr("あなたの返事を待っています：その場面を開く", "Waiting for your answer: open it") : tr("あなたの返事を待っているもの", "Waiting for your answer")}>
         {tr(<>{openCount > 0 ? "! " : ""}対応待ち {openCount}</>, <>{openCount > 0 ? "! " : ""}Attention {openCount}</>)}
       </button>
       <div className="spacer" />

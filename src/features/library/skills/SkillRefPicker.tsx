@@ -27,7 +27,7 @@ export function SkillRefPicker({ area, value, onChange, disabled }: { area: RefO
       value=""
       disabled={disabled}
       aria-label={tr("参照を挿入", "Insert reference")}
-      title={tr("カーソルの位置に、知識を読む手順を入れます。本文は写しません。管理実行では、その手順になったときだけ読みます", "Inserts a step that reads a knowledge item at the cursor. The body isn't copied. In a managed task it's read only when that step is reached")}
+      title={tr("カーソルの位置に、知識を読む手順を入れます。本文は写しません。任せた作業では、その手順になったときだけ読みます", "Inserts a step that reads a knowledge item at the cursor. The body isn't copied. In handed-off work it's read only when that step is reached")}
       onChange={(e) => pick(e.target.value)}
     >
       <option value="">{tr("＋ 参照を挿入", "+ Insert reference")}</option>

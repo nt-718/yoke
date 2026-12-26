@@ -1,11 +1,12 @@
 //! 工程の委任（予約・起動の記録）・提出・承認・省略・完了の申告。
 
 use super::judge::{
-    Contents, NewEvidence, add_evidence, artifact_at, artifacts, attempts_of, facts, fill,
-    read_inside, record, send_back, settle, steps_now,
+    Contents, NewEvidence, add_evidence, artifact_at, artifacts, attempts_of, facts, file_inside,
+    fill, read_inside, record, send_back, settle, steps_now,
 };
 use super::{Caller, Ev, Exec, Reply, Req, Role, only, problem, refused, stale, str_of};
 use crate::app::Core;
+use crate::domain::ask::Ask;
 use crate::domain::execution::{
     Actor, ExecEvent, ExecState, Facts, Plan, Refusal, StepEvent, StepState, Unmet, can_delegate,
     completion, evaluate_step,
@@ -102,6 +103,27 @@ fn reviews_of(p: &Value) -> Result<Vec<Review>> {
             })
         })
         .collect()
+}
+
+/// 人に決めてもらうこと。書いていなければ None、形が違えば直すところを返す
+fn ask_of(p: &Value) -> Result<Option<Ask>> {
+    let v = &p["ask"];
+    if v.is_null() {
+        return Ok(None);
+    }
+    if has_secret(&v.to_string()) {
+        return Err(secret());
+    }
+    let ask: Ask = serde_json::from_value(v.clone()).map_err(|e| {
+        AppError::validation(trf!(
+            "ask の形が違います：{e}",
+            "ask has the wrong shape: {e}"
+        ))
+    })?;
+    match ask.problem() {
+        Some(why) => Err(AppError::validation(why)),
+        None => Ok(Some(ask)),
+    }
 }
 
 /// 今の成果物の組のハッシュ。最終の承認はこれに結び付く
@@ -247,6 +269,25 @@ impl Core {
         let plan_version = p["planVersion"].as_i64();
         let summary = text_field(p, "summary", SUMMARY_MAX)?;
         let reviews = reviews_of(p)?;
+        let mut ask = ask_of(p)?;
+        if let Some(a) = ask.as_mut().filter(|a| !a.open.is_empty()) {
+            let cwd = self.attempt_cwd(who, &req.id, &attempt_id)?;
+            let cwd = std::path::Path::new(&cwd);
+            // 画面のファイル表示は、リポジトリの直下からのパスで開く。担当は作業場所からのパスで書くので、ここでそろえる
+            let root = self.file_root(cwd);
+            for o in &mut a.open {
+                let Some(real) = file_inside(cwd, &o.path) else {
+                    return Err(AppError::validation(trf!(
+                        "ask.open のファイルが作業場所にありません：{}",
+                        "This ask.open file isn't in the working folder: {}",
+                        o.path
+                    )));
+                };
+                if let Some(rel) = real.strip_prefix(&root).ok().and_then(|p| p.to_str()) {
+                    o.path = rel.to_string();
+                }
+            }
+        }
         let made = self.read_submission(who, &req.id, &attempt_id, p, &reviews, &summary)?;
         let v = self.exec_request(&req, who, "submit", |c, e, role| {
             only(role, Actor::Worker)?;
@@ -297,17 +338,30 @@ impl Core {
                     )),
                 }
             }
+            // 人の承認を求める工程は、決めてほしいことをそろえて出す。画面・通知は、これをそのまま使う
+            let asks = step.gates.iter().any(|g| g.kind == GateKind::Approval);
+            if asks && ask.is_none() {
+                problems.push(problem(
+                    "ASK_MISSING",
+                    &step_id,
+                    tr!(
+                        "この工程は依頼者が決めます。--body に ask（title・recommend・why・tradeoff・unverified・questions・open）を付けて、もう一度出してください",
+                        "The requester decides this step. Add ask (title, recommend, why, tradeoff, unverified, questions, open) to --body and submit again"
+                    ),
+                ));
+            }
             if !problems.is_empty() {
                 return Ok(refused(problems));
             }
+            let ask = ask.as_ref().filter(|_| asks).map(serde_json::to_string).transpose()?;
             let version: i64 = c.query_row(
                 "SELECT coalesce(max(version),0)+1 FROM execution_artifacts WHERE execution_id=?1 AND artifact_id=?2",
                 [&e.id, &step_id],
                 |r| r.get(0),
             )?;
             c.execute(
-                "INSERT INTO execution_artifacts(execution_id, artifact_id, version, attempt_id, kind, content, root, path, hash, bytes, summary, created_at) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
-                params![e.id, step_id, version, attempt_id, made.kind, made.content, made.root, made.path, made.hash, made.bytes, summary, now_str()],
+                "INSERT INTO execution_artifacts(execution_id, artifact_id, version, attempt_id, kind, content, root, path, hash, bytes, summary, created_at, ask_json) VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)",
+                params![e.id, step_id, version, attempt_id, made.kind, made.content, made.root, made.path, made.hash, made.bytes, summary, now_str(), ask],
             )?;
             for (r, t) in &targets {
                 add_evidence(c, e, NewEvidence {
@@ -334,6 +388,27 @@ impl Core {
         Ok(v)
     }
 
+    /// 自分の試行の run の作業場所。パスの起点を引数で受け取らない
+    fn attempt_cwd(&self, who: &Caller, exec_id: &str, attempt_id: &str) -> Result<String> {
+        let Caller::Run(run) = who else {
+            return Err(stale());
+        };
+        let cwd: Option<String> = self.db.with(|c| {
+            Ok(c.query_row(
+                "SELECT r.cwd FROM step_attempts a JOIN runs r ON r.id=a.run_id WHERE a.id=?1 AND a.execution_id=?2 AND r.id=?3",
+                [attempt_id, exec_id, run],
+                |r| r.get(0),
+            )
+            .optional()?)
+        })?;
+        cwd.ok_or_else(|| {
+            AppError::denied(tr!(
+                "ほかの担当の試行には提出できません",
+                "You can't submit to another worker's attempt"
+            ))
+        })
+    }
+
     /// 提出された成果物を読む。ファイルは、その担当の作業場所の中のものだけ
     fn read_submission(
         &self,
@@ -346,24 +421,7 @@ impl Core {
     ) -> Result<Submitted> {
         let a = &p["artifact"];
         if let Some(path) = a["path"].as_str() {
-            let Caller::Run(run) = who else {
-                return Err(stale());
-            };
-            // 自分の試行の run の作業場所だけを使う（パスの起点を引数で受け取らない）
-            let cwd: Option<String> = self.db.with(|c| {
-                Ok(c.query_row(
-                    "SELECT r.cwd FROM step_attempts a JOIN runs r ON r.id=a.run_id WHERE a.id=?1 AND a.execution_id=?2 AND r.id=?3",
-                    [attempt_id, exec_id, run],
-                    |r| r.get(0),
-                )
-                .optional()?)
-            })?;
-            let cwd = cwd.ok_or_else(|| {
-                AppError::denied(tr!(
-                    "ほかの担当の試行には提出できません",
-                    "You can't submit to another worker's attempt"
-                ))
-            })?;
+            let cwd = self.attempt_cwd(who, exec_id, attempt_id)?;
             let bytes = read_inside(std::path::Path::new(&cwd), path).ok_or_else(|| {
                 AppError::validation(tr!(
                     "ファイルを読めません（作業場所の中の相対パスで、5MB までの普通のファイルにしてください）",
@@ -494,7 +552,7 @@ impl Core {
             )));
         }
         let v = match p["target"].as_str() {
-            Some("plan") => self.decide_plan(&req, p, approve),
+            Some("plan") => self.decide_plan(&req, p, approve, &reason),
             Some("gate") => self.decide_gate(&req, p, approve, &reason),
             Some("final") => self.decide_final(&req, p, approve, &reason),
             _ => Err(AppError::validation(tr!(
@@ -522,7 +580,24 @@ impl Core {
                 .filter(|s| s.state == StepState::AwaitingApproval)
                 .and_then(|s| s.attempt_id.clone())
                 .ok_or_else(stale)?;
-            let art = artifacts(c, &e.id)?.remove(g.target_or(&step_id)).ok_or_else(stale)?;
+            let mut arts = artifacts(c, &e.id)?;
+            // 質問は承認を求めた工程が出したもの。画面からは選んだ番号だけを受け取り、言葉はここで付ける
+            let ask: Ask = arts
+                .get(&step_id)
+                .filter(|a| a.attempt_id == attempt)
+                .and_then(|a| a.ask.clone())
+                .and_then(|v| serde_json::from_value(v).ok())
+                .unwrap_or_default();
+            let choices: Vec<Option<usize>> = p["answers"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|v| v.as_u64().map(|n| n as usize))
+                .collect();
+            let said = ask.reply(&choices, reason, approve).map_err(|q| {
+                AppError::validation(trf!("「{q}」の答えを選んでください", "Choose an answer for “{q}”"))
+            })?;
+            let art = arts.remove(g.target_or(&step_id)).ok_or_else(stale)?;
             // 画面で見た版・内容と同じで、今も読めるものだけを承認できる
             if p["artifactVersion"].as_i64() != Some(art.target.version) || p["artifactHash"].as_str() != Some(&art.target.hash) {
                 return Err(stale());
@@ -541,7 +616,7 @@ impl Core {
                 check: None,
                 verdict: if approve { Verdict::Pass } else { Verdict::Fail },
                 reason: "",
-                detail: &if reason.is_empty() { vec![] } else { vec![reason.to_string()] },
+                detail: &said,
             })?;
             e.as_yoke(|e| e.step_go(c, &step_id, StepEvent::Check, None))?;
             settle(c, e, &plan, &step_id, &contents)?;

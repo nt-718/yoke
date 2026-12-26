@@ -20,7 +20,7 @@
 | --- | --- |
 | ルート | `{ screen: "projects" }`・`{ screen: "project", id }` |
 | コード | `src/features/projects/Projects.tsx` › `Projects`・`ProjectDetail`・`ProjectSettings`。`ProjectRepos.tsx` › `StartFromFolder`・`CreateProject`・`ProjectRepoSettings`。`UnitPanel.tsx` › `UnitPanel`・`CreateUnit`・`UnitPlanView`・`MoveUnit`・`RemoveUnit`。`WorktreePanel.tsx`・`IssuesPanel.tsx`・`ProjectFiles.tsx`・`ProjectEditor.tsx`・`context/ContextPanel.tsx` |
-| 入口 | サイドメニューの「プロジェクト」・g p・クイックオープン・ダッシュボードの「プロジェクトを作成」 |
+| 入口 | サイドメニューの「プロジェクト」・g p・クイックオープン・ホームの「プロジェクトを作成」 |
 | データ | `project_list`・`project_get`・`task_list`・`project_sources`・`project_plan`・`project_create`・`project_update`・`project_archive`・`project_restore`・`project_set_base`・`project_add_repos`・`project_remove_repo`・`unit_*`・`project_set_home`・`context_check`・`shell_list` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
 | 要件 | docs/02 S02。DEC-20261127-start-from-issue・DEC-20261127-issues-in-app・DEC-20261127-archive-instead-of-status・DEC-20261128-prune-weak-features・DEC-20261129-project-files-tab・DEC-20261129-view-text-files・DEC-20261129-project-page-editor・DEC-20261203-read-only-main-clone・DEC-20261204-single-header-row・DEC-20261205-instruction-file-diagnosis・DEC-20261213-archive-projects |
@@ -288,7 +288,7 @@ CLI が自分で読む指示ファイルの大きさと、見直しの候補で�
 | `proj.create.from` | 「分岐元」 | 入力欄 | 書く | 空なら既定のブランチ |
 | `proj.create.fetch` | 「origin から取得」 | 切替 | 入れる → 先に fetch | |
 | `proj.create.review` | 「確認」 | ボタン（主） | 押す → 計画を出す | 押している間は「取得中…」「確認中…」 |
-| `proj.create.create` | 「作成」 | ボタン（主） | 押す → 作る。作ったあと新しい作業のダイアログ（ダッシュボードから）か詳細へ | 押している間は「作成中…」 |
+| `proj.create.create` | 「作成」 | ボタン（主） | 押す → 作る。作ったあと新しい作業のダイアログ（ホームから）か詳細へ | 押している間は「作成中…」 |
 
 ### 新しい作業フォルダ（Create working folder） `proj.create-unit`
 

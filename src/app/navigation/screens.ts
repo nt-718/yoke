@@ -26,7 +26,7 @@ export const nav = (): { screen: Route["screen"]; label: string; icon: string; e
 
 export { ALL_PROJECTS as ALL } from "./store";
 
-/** 対応待ち（承認・入力待ち・エラー）の一覧＝ダッシュボードの注意事項へ移動する（受信箱は廃止。DEC-20261127-less-screen-duplication） */
+/** 対応待ち（任せたことの問い・承認・入力待ち）の一覧＝ホームの「決めていただくこと」へ移動する（受信箱は廃止。DEC-20261127-less-screen-duplication） */
 export function openAttention() {
   useUi.getState().navigate({ screen: "dashboard" });
   scrollToAttention();

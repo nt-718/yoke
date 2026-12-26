@@ -106,8 +106,8 @@ impl Core {
         )?;
         if open {
             return Err(AppError::conflict(tr!(
-                "このタスクでは、すでに管理実行が進んでいます",
-                "This task already has a managed run in progress"
+                "このタスクは、すでに任せています",
+                "This task is already handed off"
             )));
         }
         let snapshot: Option<Snapshot> = playbook

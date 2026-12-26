@@ -25,6 +25,7 @@ import { type Item, type Conv, type ChatBar } from "./model";
 import { Composer } from "./composer/Composer";
 import { renderEntries } from "./ToolGroup";
 import { ChatItem } from "./ChatItem";
+import { WorkAskBar } from "../../executions/ExecutionPanel";
 import { BookmarkMenu } from "./BookmarkMenu";
 
 // 会話表示（DEC-20261126-chat-view）：CLIの会話ログを、Cursor・Codexデスクトップのようなチャット形式で表示する。
@@ -220,16 +221,17 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
   const warnTokens = Number(settings.data?.contextWarnTokens ?? 200_000);
   // 会話ログがまだない（最初の入力の前・フォルダの信頼の確認中など）は端末を出す
+  const pending = approvals[0];
   if (conv && !conv.available) {
     return (
       <div className="chat chat-fallback">
         <div className="chat-note">{conv.reason || tr("会話なし", "No conversation")}</div>
         {fallback}
+        {!pending && <WorkAskBar runId={runId} />}
         {bar?.status}
       </div>
     );
   }
-  const pending = approvals[0];
   const working = live && run.activityState === "working" && !waiting;
   const runningAgents: AgentRow[] = live ? (nowEntry?.agents ?? []) : [];
   const runningBg = live ? (nowEntry?.background ?? []) : [];
@@ -323,6 +325,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
           <Button size="sm" variant="amber" icon="term" onClick={onTerminal} title={tr("端末で答える", "Answer in the terminal")} />
         </div>
       )}
+      {cards.length === 0 && !pending && <WorkAskBar runId={runId} />}
       {/* 終了したセッションでは入力欄を出さない（再開・新しく起動はペイン下部の帯に出す） */}
       {live && <Composer runId={runId} items={items} features={run.features ?? null} model={run.modelLabel ?? null} onTerminal={onTerminal} blocked={waiting} working={working} dropRef={dropRef} prefix={prefix ?? null} top={composerTop} insert={conv?.available ? (insert ?? null) : null /* 読み込み中は入れない：この後に端末表示へ替わると、入れた文が見えなくなる */} onInserted={onInserted} wantFocus={wantFocus} onFocused={onFocused} meter={meter} bar={bar} />}
       {/* 終わったセッションでも、量の振り返りは右下に出す */}

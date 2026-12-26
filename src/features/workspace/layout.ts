@@ -32,7 +32,7 @@ export function isPageScreen(s: string): s is PageScreen {
 }
 /** ページの名前（タブ・ペインの見出しで、名前が分からないときに使う） */
 export const PAGE_LABEL: Record<PageScreen, string> = labels(() => ({
-  dashboard: tr("ダッシュボード", "Dashboard"),
+  dashboard: tr("ホーム", "Home"),
   projects: tr("プロジェクト", "Projects"),
   project: tr("プロジェクト", "Project"),
   task: tr("タスク", "Task"),

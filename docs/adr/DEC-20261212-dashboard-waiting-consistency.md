@@ -2,7 +2,7 @@
 status: accepted
 date: 2026-12-12
 amends: [DEC-20261127-less-screen-duplication]
-amended-by: [DEC-20261213-oss-release-docs]
+amended-by: [DEC-20261213-oss-release-docs, DEC-20261226-hand-off]
 ---
 
 # DEC-20261212-dashboard-waiting-consistency：ダッシュボードの「対応待ち」は、件数と一覧を同じ対象・同じ絞り込みで出す

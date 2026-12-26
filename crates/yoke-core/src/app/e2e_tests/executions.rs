@@ -8,6 +8,7 @@ use crate::domain::gate::Reason;
 /// 比較表を作る（C1：列の検査）→ 別の担当が出典を確かめる（C2：レビュー）
 struct Fix {
     c: Arc<Core>,
+    sink: Arc<RecSink>,
     root: PathBuf,
     exec: String,
     task: String,
@@ -46,7 +47,7 @@ fn plan_body() -> (Value, Value) {
 
 fn fix(policy: Policy) -> Fix {
     let dir = tempfile::tempdir().unwrap().keep();
-    let (c, _) = core(&dir.join("data"));
+    let (c, sink) = core(&dir.join("data"));
     let root = dir.join("work");
     std::fs::create_dir_all(&root).unwrap();
     let p = c.project_register(&root).unwrap();
@@ -73,6 +74,7 @@ fn fix(policy: Policy) -> Fix {
         .unwrap();
     Fix {
         c,
+        sink,
         root,
         exec,
         task,
@@ -174,7 +176,10 @@ impl Fix {
             run,
             "S2",
             attempt,
-            json!({ "reviews": [{ "gateId": "g2", "artifactId": "S1", "version": version, "verdict": verdict, "reason": "1行目の出典を確かめた" }] }),
+            json!({
+                "reviews": [{ "gateId": "g2", "artifactId": "S1", "version": version, "verdict": verdict, "reason": "1行目の出典を確かめた" }],
+                "ask": { "title": "この表でよいですか" }
+            }),
         )
     }
     fn complete(&self) -> Value {
@@ -483,6 +488,24 @@ fn execution_plan_needs_verification_and_questions_wait_for_answers() {
             .to_string()
             .contains("QUESTION_DROPPED")
     );
+    // 返事を送って、まとめ役が読んでいる間は数えない。直さずに応答を終えたら、また数える
+    let doing = |a: crate::domain::types::ActivityState| {
+        f.c.activity.lock().insert(
+            PARENT.into(),
+            crate::domain::activity::RunActivity {
+                process: crate::domain::types::ProcessState::Running,
+                activity: a,
+                ..Default::default()
+            },
+        );
+        f.c.executions_waiting().unwrap().len()
+    };
+    use crate::domain::types::ActivityState as A;
+    assert_eq!(doing(A::Working), 1, "返事の前は、作業中でも待つ");
+    f.c.execution_answered(PARENT);
+    assert_eq!(doing(A::Working), 0);
+    assert_eq!(f.get()["waiting"], json!([]));
+    assert_eq!(doing(A::ResponseFinished), 1);
     let mut answered = spec.clone();
     answered["answers"] = json!([{ "question": "通貨は？", "answer": "円" }]);
     let v = f.propose(&answered, &plan);
@@ -503,8 +526,16 @@ fn execution_plan_needs_verification_and_questions_wait_for_answers() {
     );
     f.propose(&answered, &plan);
     let w = f.get()["waiting"][0].clone();
-    f.c.execution_decide(&f.req(json!({ "target": "plan", "decision": "approve", "specVersion": w["specVersion"], "planVersion": w["planVersion"] }))).unwrap();
+    f.c.execution_decide(&f.req(json!({ "target": "plan", "decision": "approve", "specVersion": w["specVersion"], "planVersion": w["planVersion"], "reason": " 表は短く " }))).unwrap();
     assert_eq!(f.state(), "ready");
+    // 承認に添えた一言は、まとめ役にも担当にも届く
+    let said = json!([{ "stepId": null, "title": "進め方", "said": ["表は短く"] }]);
+    assert_eq!(f.get()["decisions"], said);
+    f.delegate("S1", "r1");
+    let v =
+        f.c.execution_get(&Caller::Run("r1".into()), &f.exec)
+            .unwrap();
+    assert_eq!(v["decisions"], said);
 }
 
 #[test]
@@ -583,6 +614,133 @@ fn execution_replans_without_weakening_and_restarts_judgement() {
     f.review("r5", &b, 3, "pass").unwrap();
     gate("approve", 3).unwrap();
     assert_eq!(f.complete()["completed"], true);
+}
+
+/// 決めてもらうことは、そろえて出させ、画面・通知・一覧に同じものを出し、返事を次の担当へ言葉のまま渡す（DEC-20261226-hand-off）
+#[test]
+fn execution_ask_reaches_the_person_and_the_reply_reaches_the_next_worker() {
+    let f = fix(Policy::default());
+    f.c.update_settings(&json!({ "notificationsEnabled": true }))
+        .unwrap();
+    let (spec, mut plan) = plan_body();
+    plan["steps"].as_array_mut().unwrap().extend([
+        json!({ "id": "S3", "title": "案を選んでもらう", "needs": ["S2"], "gates": [{ "id": "g3", "kind": "approval", "text": "この見た目でよいか" }] }),
+        json!({ "id": "S4", "title": "選ばれた案で作る", "needs": ["S3"], "gates": [{ "id": "g4", "kind": "check", "check": { "type": "exists" } }] }),
+    ]);
+    let v = f.propose(&spec, &plan);
+    assert_eq!(v["confirmed"], true, "{v}");
+    let active = || f.c.executions_active().unwrap()[0].clone();
+    assert_eq!(
+        (
+            active()["waitingFor"].clone(),
+            active()["nextAsk"]["index"].clone()
+        ),
+        (Value::Null, json!(3)),
+        "次に決めてもらう工程が先に分かる"
+    );
+    let a = f.delegate("S1", "r1");
+    f.table("r1", &a, GOOD);
+    let b = f.delegate("S2", "r2");
+    f.review("r2", &b, 1, "pass").unwrap();
+
+    let d = f.delegate("S3", "r3");
+    std::fs::write(f.root.join("demo.html"), "<p>案A</p>").unwrap();
+    let ask = json!({
+        "title": "案Aで作ってよいですか", "recommend": "案A", "tradeoff": "1クリック増えます",
+        "questions": [{ "text": "2クリックでもよいですか", "options": ["よい", "1クリックのまま"], "recommended": "よい" }],
+        "open": [{ "label": "デモ", "path": "demo.html" }]
+    });
+    let give = |ask: Value| {
+        f.submit(
+            "r3",
+            "S3",
+            &d,
+            json!({ "artifact": { "content": "デモを作った" }, "ask": ask }),
+        )
+    };
+    // そろっていなければ受け付けず、同じ担当が出し直せる
+    assert_eq!(
+        give(Value::Null).unwrap()["problems"][0]["code"],
+        "ASK_MISSING"
+    );
+    let mut outside = ask.clone();
+    outside["open"][0]["path"] = json!("../data/yoke.sqlite");
+    assert!(give(outside).unwrap_err().message.contains("yoke.sqlite"));
+    let mut typo = ask.clone();
+    typo["recommendation"] = json!("案A");
+    assert!(give(typo).unwrap_err().message.contains("recommendation"));
+    assert_eq!(give(ask.clone()).unwrap()["accepted"], true);
+
+    // 一覧・画面・通知・アシスタントに、同じ問いが出る
+    let row = active();
+    assert_eq!(
+        (
+            &row["waitingFor"],
+            &row["ask"]["title"],
+            &row["stepsDone"],
+            &row["step"]["index"]
+        ),
+        (&json!("gate"), &ask["title"], &json!(2), &json!(3))
+    );
+    let w = f.get()["waiting"][0].clone();
+    assert_eq!(
+        (&w["ask"]["runId"], &w["ask"]["open"][0]["path"]),
+        (&json!("r3"), &json!("demo.html"))
+    );
+    let notes = f.sink.notes.lock().clone();
+    assert!(
+        notes
+            .iter()
+            .any(|(_, body, _)| body == "比較表：案Aで作ってよいですか"),
+        "{notes:?}"
+    );
+
+    // 答えを選ばずには進めない
+    let decide = |answers: Value| {
+        f.c.execution_decide(&f.req(json!({
+            "target": "gate", "decision": "approve", "stepId": "S3", "gateId": "g3", "artifactVersion": 1,
+            "artifactHash": w["artifactHash"], "answers": answers, "reason": "余白を広く"
+        })))
+    };
+    assert!(
+        decide(json!([]))
+            .unwrap_err()
+            .message
+            .contains("2クリックでもよいですか")
+    );
+    decide(json!([1])).unwrap();
+    assert_eq!(active()["waitingFor"], Value::Null);
+
+    f.delegate("S4", "r4");
+    let v =
+        f.c.execution_get(&Caller::Run("r4".into()), &f.exec)
+            .unwrap();
+    assert_eq!(
+        v["decisions"],
+        json!([{ "stepId": "S3", "title": "案を選んでもらう", "said": ["2クリックでもよいですか → 1クリックのまま", "余白を広く"] }])
+    );
+}
+
+/// 自分で止めたものは「対応待ち」に数えない。結果を出さずに止まった担当は数える
+#[test]
+fn execution_waiting_counts_only_what_the_person_must_answer() {
+    let f = fix(Policy::default());
+    let (spec, plan) = plan_body();
+    f.propose(&spec, &plan);
+    f.delegate("S1", "r1");
+    assert!(f.c.executions_waiting().unwrap().is_empty());
+    f.c.db
+        .with(|c| {
+            Ok(c.execute(
+                "UPDATE runs SET activity_state='response_finished' WHERE id='r1'",
+                [],
+            )?)
+        })
+        .unwrap();
+    assert_eq!(f.c.executions_waiting().unwrap()[0]["waitingFor"], "worker");
+    f.c.execution_pause(&f.req(json!({}))).unwrap();
+    assert!(f.c.executions_waiting().unwrap().is_empty());
+    assert_eq!(f.c.executions_active().unwrap()[0]["state"], "paused");
 }
 
 #[test]
