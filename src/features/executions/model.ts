@@ -138,8 +138,7 @@ export function sessionRoles(e: any | null): Map<string, string> {
   const out = new Map<string, string>();
   if (!e) return out;
   for (const r of e.runs ?? []) {
-    const i = e.steps.findIndex((s: any) => s.id === r.stepId);
-    out.set(r.sessionId, i < 0 ? tr("担当", "Worker") : stepName({ index: i + 1, agent: e.steps[i].agent }));
+    out.set(r.sessionId, runRole(e, r.id));
   }
   if (e.parentSessionId) out.set(e.parentSessionId, tr("まとめ役", "Lead"));
   return out;
@@ -148,8 +147,13 @@ export function sessionRoles(e: any | null): Map<string, string> {
 /** 会話1つの呼び名。前にやったときの会話も、その工程の名前で呼ぶ */
 export function runRole(e: any | null, runId: string): string {
   if (e?.parentRunId === runId) return tr("まとめ役", "Lead");
-  const i = (e?.steps ?? []).findIndex((s: any) => s.attempts.some((a: any) => a.runId === runId));
-  return i < 0 ? tr("担当", "Worker") : stepName({ index: i + 1, agent: e.steps[i].agent });
+  const steps: any[] = e?.steps ?? [];
+  const indices = steps.flatMap((s, i) => s.attempts?.some((a: any) => a.runId === runId) ? [i + 1] : []);
+  if (!indices.length) return tr("担当", "Worker");
+  const first = indices[0], last = indices[indices.length - 1];
+  const agent = steps[first - 1].agent;
+  if (first === last) return stepName({ index: first, agent });
+  return tr(`工程${first}〜${last} ${agent?.name || "担当"}`, `Steps ${first}–${last} ${agent?.name || "worker"}`);
 }
 
 export function actorLabel(a: string): string {
@@ -168,6 +172,7 @@ export function eventLabel(kind: string): string {
     plan_rejected: tr("計画の差し戻し", "Plan sent back"),
     decide_plan: tr("計画の判断", "Plan decision"),
     delegate: tr("担当に依頼", "Given to a worker"),
+    handoff: tr("次の担当へ引き継ぎ", "Handed back for reassignment"),
     read: tr("資料の読み取り", "Reference read"),
     submit: tr("提出", "Submitted"),
     checked: tr("検査", "Checked"),

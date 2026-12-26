@@ -105,7 +105,7 @@
 | --- | --- | --- | --- | --- |
 | `pane.guide.plan` | 「今 …・残り n」 | ボタン | 押す → `pane.guide-list`。ホバー → 全文と計画のファイルのパス | 作業フォルダで起動したとき（DEC-20261212-live-work-plan）。Now が空で残りがあれば「次 …」、全部空なら「計画 まだ」、残りも空で済みがあれば「計画 すべて済み」、ファイルがなければ「計画 ファイルなし」 |
 | `pane.guide.focus` | 「今やること」 | 表示 | ホバー → TASK.md のパスと全文 | 計画がないとき（作業フォルダの TASK.md を読む経路は残す）。空なら「未設定」、ファイルがなければ「TASK.md がありません」 |
-| `pane.guide.managed` | 「まとめ役」／「工程n 担当の名前」＋状態 | ボタン | 押す → このペインに `pane.work` を重ねる。もう一度押す → 閉じる | 任せた作業のまとめ役か担当の会話のとき（`features/executions/ExecutionPanel.tsx` › `ExecutionLink`、`execution_for_run`。DEC-20261226-task-orchestration・DEC-20261226-hand-off） |
+| `pane.guide.managed` | 「まとめ役」／「工程n 担当の名前」＋状態 | ボタン | 押す → このペインに `pane.work` を重ねる。もう一度押す → 閉じる | 任せた作業のまとめ役か担当の会話のとき。同じ会話で続けるときは最新の工程を表示。会話一覧では担当した工程の範囲を表示（`features/executions/ExecutionPanel.tsx` › `ExecutionLink`、`execution_for_run`。DEC-20261226-task-orchestration・DEC-20261226-hand-off） |
 | `pane.guide.open` | 「知識 n・スキル n・指示 n」 | ボタン | 押す → `pane.guide-list` | いつも。取れないものは「—」 |
 
 ### 従っているものの一覧（Guidance list） `pane.guide-list`

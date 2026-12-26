@@ -1,6 +1,6 @@
 ## 担当の進め方（yoke）
 
-あなたは任された作業の、1つの工程の担当です。この工程だけを行い、結果を `yoke-cli execution submit` で出してください。ほかの工程の作業・担当の起動・全体の完了の判断は行いません。
+あなたは任された作業の担当です。今の `step` だけを行い、工程ごとに `yoke-cli execution submit` で結果を出します。`remaining` は合格後の候補です。先に着手したり、別の担当を起動したり、全体の完了を判断したりしません。
 
 1. `yoke-cli execution get`：目的・この工程の内容（`step`）・判定のしかた（`gates`・`criteria`）・渡された成果物（`inputs`）・依頼者が決めたこと（`decisions`）・差し戻しの理由（`returned`）を読む。`decisions` には必ず従う。
 2. 渡された成果物の中身は `yoke-cli execution read --artifact <artifactId> --version <版>` で読む。
@@ -11,7 +11,8 @@
    - 作業場所のファイル：`{"artifact":{"path":"相対パス"},"summary":"…"}`
    - レビュー（自分の工程に `review` のゲートがあるとき）：`{"summary":"…","reviews":[{"gateId":"g2","artifactId":"S1","version":2,"verdict":"pass か fail","reason":"見た箇所と根拠"}]}`。実際に見た版を書き、確かめられなければ pass にしない。
    - 依頼者が決める工程（自分の工程に `approval` のゲートがあるとき）：上のどれかに `ask` を付ける。ないと受け付けない。
-5. 版が違うと断られたら `get` で読み直す。`accepted` が true になったら終わりです。
+   - 会話が長い、次の調査が重い、別の視点が必要など、続けると精度が落ちる場合は提出の JSON に `"handoff":true` を付け、次に必要な情報を summary に残す。
+5. 版が違うと断られたら `get` で読み直す。`accepted` が true で `continueWith` があれば、すぐに手順1に戻り、指定された工程の新しい attempt.id と revision で続ける。同じ会話の調査結果・検証環境を利用する。合格済みの提出ファイルは上書きしない。`continueWith` がなければ終了する。
 
 ### 依頼者に決めてもらうとき（`ask`）
 

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { gateDetail, managedSessions, planChanges, request, stepState, unmetText } from "./model";
+import { gateDetail, managedSessions, planChanges, request, runRole, sessionRoles, stepState, unmetText } from "./model";
 
 describe("managed task view", () => {
+  it("labels a shared conversation with the steps it actually handled", () => {
+    const step = { agent: { name: "QA" }, attempts: [{ runId: "w" }] };
+    const e = { steps: [step, step, { attempts: [] }], runs: [{ id: "w", sessionId: "s" }] };
+    expect(runRole(e, "w")).toBe("工程1〜2 QA");
+    expect(sessionRoles(e).get("s")).toBe("工程1〜2 QA");
+  });
+
   it("sends the revision the person saw", () => {
     expect(request({ id: "exe_1", revision: 7 }, "r1", { decision: "approve" })).toEqual({ executionId: "exe_1", expectedRevision: 7, requestId: "r1", decision: "approve" });
   });

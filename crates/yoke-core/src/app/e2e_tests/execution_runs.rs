@@ -115,6 +115,47 @@ impl Fix {
 }
 
 #[test]
+fn managed_execution_groups_steps_in_one_live_worker_with_separate_checks() {
+    let tmp = tempfile::tempdir().unwrap();
+    let f = fix(tmp.path());
+    let skill =
+        f.c.skill_create("second-step", "後の工程だけで使う", "表の列を確かめる")
+            .unwrap()["id"]
+            .clone();
+    let plan = json!({
+        "spec":{"goal":"比較表を作る","criteria":[{"id":"columns","text":"項目列がある"}]},
+        "plan":{"steps":[
+            {"id":"A","title":"比較表","gates":[{"id":"a","kind":"check","check":{"type":"exists"}}]},
+            {"id":"B","title":"単位をそろえる","needs":["A"],"skillIds":[skill],"gates":[{"id":"b","kind":"check","check":{"type":"exists"}}]},
+            {"id":"C","title":"最終の表","needs":["B"],"gates":[{"id":"c","kind":"check","criteria":["columns"],"check":{"type":"columns","columns":["項目"]}}]}
+        ]}
+    });
+    std::fs::write(f.dir.join(".fixture/plan.json"), plan.to_string()).unwrap();
+    std::fs::write(f.dir.join(".fixture/group"), "").unwrap();
+    let (exec, parent) = f.start(json!({"autoDelegate":false}));
+    let preview = f.confirm(true).to_string();
+    assert!(
+        preview.contains("単位をそろえる") && preview.contains("最終の表"),
+        "{preview}"
+    );
+    let v = f.reached(&exec, "completed");
+    let run = v["steps"][0]["attempts"][0]["runId"].as_str().unwrap();
+    for s in v["steps"].as_array().unwrap() {
+        assert_eq!(s["attempts"][0]["runId"], run);
+        assert_eq!(s["state"], "passed");
+        assert_eq!(s["gates"][0]["outcome"], "passed");
+    }
+    assert_eq!(v["report"]["artifacts"].as_array().unwrap().len(), 3);
+    assert_eq!(v["runs"].as_array().unwrap().len(), 1);
+    assert_eq!(v["runs"][0]["stepId"], "C");
+    assert_eq!(f.c.execution_for_run(run).unwrap()["stepId"], "C");
+    assert!(f.logs().iter().any(|l| l.contains("second-step")));
+    assert!(wait_until(20, || f.c.supervisor.live_runs() == vec![parent.clone()]));
+    f.c.session_stop(&parent, crate::adapters::pty::StopMode::Graceful)
+        .unwrap();
+}
+
+#[test]
 fn managed_execution_runs_from_request_to_report_without_switching_tabs() {
     let tmp = tempfile::tempdir().unwrap();
     let f = fix(tmp.path());

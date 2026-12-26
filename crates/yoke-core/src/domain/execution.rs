@@ -16,6 +16,8 @@ use yoke_i18n::tr;
 pub const TEXT_MAX: usize = 4000;
 pub const LIST_MAX: usize = 50;
 pub const STEPS_MAX: usize = 40;
+/// 1つの会話に任せる工程の上限。途中で担当を替えることもできる。
+pub const WORKER_STEPS_MAX: usize = 3;
 /// 1つの工程のやり直しの上限。達したら保留にし、人が再開すると同じ数だけ足す
 pub const ATTEMPTS_MAX: i64 = 5;
 /// 計画の版の上限
@@ -1116,6 +1118,48 @@ pub fn can_delegate(
     Ok(())
 }
 
+/// 同じ会話で続けられる候補。承認・独立レビュー・任意工程・やり直しの境で切る。
+/// 先頭から何件を選ぶかは、確定した計画を変えずに委任ごとに決められる。
+pub fn follow_ups(plan: &Plan, id: &str, steps: &BTreeMap<String, StepNow>) -> Vec<String> {
+    let mut ids = Vec::new();
+    let Some(start) = plan.steps.iter().position(|s| s.id == id) else {
+        return ids;
+    };
+    let first = &plan.steps[start];
+    let mut previous = first;
+    for (i, s) in plan.steps[start..]
+        .iter()
+        .take(WORKER_STEPS_MAX)
+        .enumerate()
+    {
+        if !s.required
+            || s.profile_id != first.profile_id
+            || s.gates.iter().any(|g| g.kind != GateKind::Check)
+            || steps
+                .get(&s.id)
+                .is_some_and(|x| x.state != StepState::Pending)
+        {
+            break;
+        }
+        if i > 0 {
+            if !s.needs.contains(&previous.id)
+                || !s.needs.iter().all(|n| {
+                    n == id
+                        || ids.contains(n)
+                        || steps.get(n).is_some_and(|x| {
+                            matches!(x.state, StepState::Passed | StepState::Skipped)
+                        })
+                })
+            {
+                break;
+            }
+            ids.push(s.id.clone());
+        }
+        previous = s;
+    }
+    ids
+}
+
 /// 判定対象や戻り先は、それを使う工程を先に省くまで必要。
 pub fn skip_blocker<'a>(
     plan: &'a Plan,
@@ -1155,7 +1199,14 @@ pub fn next_actions(
                 .steps
                 .iter()
                 .filter(|s| can_delegate(plan, &s.id, steps, 0, 1).is_ok())
-                .map(|s| json!({ "action": "delegate", "stepId": s.id }))
+                .map(|s| {
+                    let mut action = json!({ "action": "delegate", "stepId": s.id });
+                    let ids = follow_ups(plan, &s.id, steps);
+                    if !ids.is_empty() {
+                        action["canContinueWith"] = json!(ids);
+                    }
+                    action
+                })
                 .collect();
             let st = |s: &PlanStep| steps.get(&s.id).map_or(StepState::Pending, |x| x.state);
             let waiting = plan.steps.iter().any(|s| {

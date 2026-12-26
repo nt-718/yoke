@@ -440,6 +440,43 @@ fn playbook_steps_conditions_and_gates_are_mandatory() {
 }
 
 #[test]
+fn follow_ups_stop_at_workload_and_role_boundaries() {
+    let check = || vec![gate("check", GateKind::Check, &[])];
+    let mut plan = Plan {
+        steps: vec![
+            step("A", &[], check()),
+            step("B", &["A"], check()),
+            step("C", &["B"], check()),
+            step("D", &["C"], check()),
+        ],
+        ..Default::default()
+    };
+    let candidates = |p: &Plan| follow_ups(p, "A", &BTreeMap::new());
+    assert_eq!(candidates(&plan), ["B", "C"]);
+    plan.steps[2].profile_id = Some("qa".into());
+    assert_eq!(candidates(&plan), ["B"]);
+    plan.steps[1].required = false;
+    assert!(candidates(&plan).is_empty());
+    plan.steps[1].required = true;
+    plan.steps[1].needs.clear();
+    assert!(candidates(&plan).is_empty());
+    plan.steps[1].needs.push("A".into());
+    for kind in [GateKind::Review, GateKind::Approval] {
+        plan.steps[1].gates[0].kind = kind;
+        assert!(candidates(&plan).is_empty());
+    }
+    plan.steps[1].gates = check();
+    let steps = BTreeMap::from([(
+        "A".into(),
+        StepNow {
+            state: StepState::Rework,
+            attempt_id: None,
+        },
+    )]);
+    assert!(follow_ups(&plan, "A", &steps).is_empty());
+}
+
+#[test]
 fn scope_keeps_overall_criteria_approvals_and_reviews_of_retained_work() {
     let (mut spec, mut plan) = example();
     let mut base = Base {

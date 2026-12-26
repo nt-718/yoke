@@ -11,7 +11,7 @@ export function ManagedFields({ value, onChange }: { value: ManagedPolicy | null
         checked={!!value}
         onChange={(on) => onChange(on ? DEFAULT_POLICY : null)}
         label={tr("任せる", "Hand off")}
-        hint={tr("まとめ役のAIが進め方を決め、工程ごとに担当のAIへ頼みます。声をかけるのは、あなたにしか決められないときだけです。通常より多くの利用枠を使います", "A lead AI plans the work and gives each step to a worker AI. You're only asked when it's something only you can decide. Uses more of your quota than a normal start")}
+        hint={tr("まとめ役のAIが進め方を決め、関連する工程は同じ担当にまとめて頼めます。結果は工程ごとに確かめます。通常より多くの利用枠を使います", "A lead AI plans the work and can give related steps to one worker. Each result is checked separately. Uses more of your quota than a normal start")}
       />
       {value && (
         <>

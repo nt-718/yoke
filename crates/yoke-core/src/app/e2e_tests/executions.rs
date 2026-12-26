@@ -122,7 +122,10 @@ impl Fix {
     }
     /// 予約して、起動した run を結び付ける
     fn delegate(&self, step: &str, run: &str) -> String {
-        let p = self.req(json!({}));
+        self.delegate_then(step, run, &[])
+    }
+    fn delegate_then(&self, step: &str, run: &str, then: &[&str]) -> String {
+        let p = self.req(json!({"then":then}));
         let r = Req::parse("delegate", &p).unwrap();
         let res = self
             .c
@@ -198,6 +201,108 @@ impl Fix {
 }
 
 use crate::app::executions::Req;
+
+fn grouped() -> Fix {
+    let f = fix(Policy::default());
+    let (spec, mut plan) = plan_body();
+    plan["steps"][1]["needs"] = json!(["B"]);
+    plan["steps"].as_array_mut().unwrap().insert(1,json!({
+        "id":"B","title":"整える","needs":["S1"],"gates":[{"id":"c","kind":"check","check":{"type":"exists"}}]
+    }));
+    let base = json!({"steps":plan["steps"],"criteria":spec["criteria"]});
+    f.c.db
+        .with(|c| {
+            c.execute(
+                "UPDATE task_executions SET base_json=?1 WHERE id=?2",
+                rusqlite::params![base.to_string(), f.exec],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(f.propose(&spec, &plan)["confirmed"], true);
+    assert_eq!(f.get()["nextActions"][0]["canContinueWith"], json!(["B"]));
+    f
+}
+
+#[test]
+fn execution_group_preserves_gates_and_retries_only_current_attempt() {
+    let f = grouped();
+    let p = f.req(json!({"stepId":"S1","then":["B","S2"]}));
+    assert!(f.c.delegate_prepare(PARENT, &p).is_err());
+    assert!(
+        f.c.execution_reserve(
+            &Req::parse("delegate", &p).unwrap(),
+            &parent(),
+            "S1",
+            1,
+            &json!([])
+        )
+        .is_err()
+    );
+    let a = f.delegate_then("S1", "w", &["B"]);
+    let who = Caller::Run("w".into());
+    let p = f.req(json!({"stepId":"S1","attemptId":a,"artifact":{"content":GOOD}}));
+    for _ in 0..2 {
+        let v = f.c.execution_submit(&who, &p).unwrap();
+        assert_eq!(v["continueWith"], "B");
+    }
+    assert_eq!(f.step("B")["attemptsUsed"], 1);
+    assert!(
+        f.submit("w", "S1", &a, json!({"artifact":{"content":GOOD}}))
+            .is_err()
+    );
+    assert_eq!(
+        f.c.executions_active().unwrap()[0]["workerRunIds"],
+        json!(["w"])
+    );
+    f.c.execution_run_ended("w").unwrap();
+    assert_eq!(f.step("S1")["state"], "passed");
+    assert_eq!(f.step("B")["state"], "held");
+    assert_eq!(f.step("S2")["state"], "pending");
+}
+
+#[test]
+fn execution_group_stops_on_failure_or_high_load_or_worker_request() {
+    for mode in ["failed", "tokens", "percent", "compact", "handoff"] {
+        let f = grouped();
+        let a = f.delegate_then("S1", "w", &["B"]);
+        f.c.db.with(|c| {
+            match mode {
+                "tokens" => {c.execute("UPDATE runs SET ctx_peak_tokens=200000 WHERE id='w'", [])?;}
+                "percent" => {c.execute("INSERT INTO run_gauges(run_id,kind,value_json,source,observed_at) VALUES('w','context',?1,'statusline','t')",[json!({"usedPercentage":70}).to_string()])?;}
+                "compact" => {c.execute("UPDATE runs SET ctx_compactions=1 WHERE id='w'", [])?;}
+                _ => {}
+            }
+            Ok(())
+        }).unwrap();
+        let body = if mode == "failed" { BAD } else { GOOD };
+        let v = f
+            .submit(
+                "w",
+                "S1",
+                &a,
+                json!({"artifact":{"content":body},"handoff":mode=="handoff"}),
+            )
+            .unwrap();
+        assert!(v["continueWith"].is_null(), "{mode}");
+        assert_eq!(f.step("B")["attemptsUsed"], 0);
+        if mode == "failed" {
+            assert_eq!(f.step("S1")["state"], "rework");
+        } else {
+            assert_eq!(f.step("S1")["state"], "passed");
+            let v = f.get();
+            assert_eq!(v["nextActions"][0]["stepId"], "B");
+            let reason = if mode == "handoff" {
+                "WORKER_HANDOFF"
+            } else {
+                "CONTEXT_LIMIT"
+            };
+            assert_eq!(v["nextActions"][0]["handoffReason"], reason);
+            assert!(f.events().iter().any(|ev| ev["kind"] == "handoff"));
+            f.delegate("B", "new");
+        }
+    }
+}
 
 #[test]
 fn execution_reworks_with_new_evidence_and_only_then_completes() {

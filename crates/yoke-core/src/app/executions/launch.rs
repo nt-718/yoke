@@ -123,6 +123,7 @@ pub(crate) fn knowledge_asset(item: &Value, from_skill: Option<&str>) -> Asset {
 /// 委任の準備（確認の画面と実行の両方で使う。何も変えない）
 pub(crate) struct Prepared {
     pub step: PlanStep,
+    pub following: Vec<PlanStep>,
     pub plan_version: i64,
     pub preview: Value,
 }
@@ -393,7 +394,8 @@ impl Core {
     pub(crate) fn delegate_prepare(&self, run_id: &str, p: &Value) -> Result<Prepared> {
         let id = str_of(p, "executionId")?;
         let step_id = str_of(p, "stepId")?;
-        let (task_id, session, step, version, number) = self.db.with(|c| {
+        let req = Req::parse("delegate", p)?;
+        let (task_id, session, step, following, version, number) = self.db.with(|c| {
             let e = Exec::load(c, &id)?;
             if !matches!(
                 e.role(c, &Caller::Run(run_id.into()))?,
@@ -407,17 +409,31 @@ impl Core {
             if e.plan_version.is_none() || e.plan_version != p["planVersion"].as_i64() {
                 return Err(stale());
             }
-            let step = e.plan(c)?.step(&step_id).cloned().ok_or_else(|| {
+            let plan = e.plan(c)?;
+            let mut step = plan.step(&step_id).cloned().ok_or_else(|| {
                 AppError::not_found(tr!(
                     "その工程は計画にありません",
                     "The step isn't in the plan"
                 ))
             })?;
+            let steps = super::judge::steps_now(c, &e)?;
+            req.check_follow_ups(&plan, &step_id, &steps)?;
+            let mut following = vec![];
+            for id in &req.then {
+                let next = plan.step(id).ok_or_else(stale)?;
+                for k in &next.skill_ids {
+                    if !step.skill_ids.contains(k) {
+                        step.skill_ids.push(k.clone());
+                    }
+                }
+                following.push(next.clone());
+            }
             let (n, _) = super::judge::attempts_of(c, &e, &step_id)?;
             Ok((
                 e.task_id,
                 e.parent_session_id.unwrap_or_default(),
                 step,
+                following,
                 e.plan_version.unwrap_or(0),
                 n + 1,
             ))
@@ -452,6 +468,7 @@ impl Core {
         let preview = self.plan_launch_as(&req, Some(&prompt), Some(&managed))?;
         Ok(Prepared {
             step,
+            following,
             plan_version: version,
             preview,
         })

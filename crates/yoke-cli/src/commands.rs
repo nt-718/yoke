@@ -963,12 +963,17 @@ fn execution(c: ExecutionCmd) -> Result<Value, Fail> {
             let p = json!({ "spec": b["spec"], "plan": b["plan"], "reason": b["reason"] });
             call("execution_propose", execution_write("propose", w, p))
         }
-        ExecutionCmd::Delegate { w, plan, step } => call(
+        ExecutionCmd::Delegate {
+            w,
+            plan,
+            step,
+            then,
+        } => call(
             "execution_delegate",
             execution_write(
                 "delegate",
                 w,
-                json!({ "planVersion": plan, "stepId": step }),
+                json!({ "planVersion": plan, "stepId": step, "then": then }),
             ),
         ),
         ExecutionCmd::Skip {
@@ -1009,7 +1014,8 @@ fn execution(c: ExecutionCmd) -> Result<Value, Fail> {
             let b = json_body(body)?;
             let p = json!({
                 "planVersion": plan, "stepId": step, "attemptId": attempt,
-                "artifact": b["artifact"], "summary": b["summary"], "reviews": b["reviews"], "ask": b["ask"]
+                "artifact": b["artifact"], "summary": b["summary"], "reviews": b["reviews"], "ask": b["ask"],
+                "handoff": b["handoff"]
             });
             call("execution_submit", execution_write("submit", w, p))
         }

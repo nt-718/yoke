@@ -165,7 +165,17 @@ mod tests {
             yoke_i18n::with_lang(l, || {
                 let p = parent(&[]);
                 assert!(p.contains("plan.omitted") && p.contains("--reuse"));
-                assert!(worker(&[]).contains("passed:true"));
+                assert!(
+                    p.contains("canContinueWith")
+                        && p.contains("--then")
+                        && p.contains("handoffReason")
+                );
+                let w = worker(&[]);
+                assert!(
+                    w.contains("passed:true")
+                        && w.contains("continueWith")
+                        && w.contains("handoff")
+                );
                 check_example(&p);
             });
         }
