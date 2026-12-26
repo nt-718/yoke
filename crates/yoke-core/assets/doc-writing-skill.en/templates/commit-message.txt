@@ -1,0 +1,7 @@
+<What is true after this change, in one line>
+
+<Why it was needed. Reasons or limits the diff doesn't show> <!-- Optional -->
+
+- <A change users can see> <!-- Optional: when there are several -->
+
+<Required lines, such as Co-Authored-By> <!-- Optional -->

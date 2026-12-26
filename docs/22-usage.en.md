@@ -129,6 +129,10 @@ an agent decides who does the work, meaning how it works and talks. Press **Crea
 
 a playbook describes how a piece of work proceeds: its steps, when each one is done, and when the whole work is done. Six are included from the start (Bug fix, New feature, Small change, Refactoring, Security fix, and Prototype). Edit them freely and archive the ones you don't use under **Library** → **Playbooks**, or create your own there. Choose one in **New work** to copy it to the task; its steps go into the plan's “Next” the first time the task starts in a working folder. Later edits to the playbook don't affect work already started.
 
+### The included writing skill
+
+a skill named `doc-writing` is included from the start. It has formats for pull request descriptions, review comments, issues, commit messages, decision records, READMEs, and other development documents. To use it, link it to an agent (Claude Code), choose it in a playbook step, or deploy it to a CLI. Edit it to match how you write, or archive it if you don't need it. Updating yoke doesn't change a skill you've edited.
+
 ### Bookmarks and effort
 
 hover over a message and press the bookmark button; the bookmark at the top right of the chat and the task page's **Bookmarks** card take you back to it. Choose **effort** in a task's launch settings (passed to Claude Code as `--effort`) or below the chat input (sends `/effort`; it shows the value sent from there or set at launch, otherwise “default”). Codex has no effort setting.

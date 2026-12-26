@@ -720,3 +720,98 @@ fn instruction_files_are_checked_and_fixed_with_history() {
     );
     c.shutdown();
 }
+
+/// 最初から入っているスキル（DEC-20261226-default-doc-skill）：エージェントに渡せる。直した・アーカイブしたものは開き直しても戻らない
+#[test]
+fn default_skill_is_present_and_keeps_user_changes() {
+    const ID: &str = "skl_default_doc_writing";
+    let tmp = tempfile::tempdir().unwrap();
+    let root = tmp.path().join("data");
+    let bundle = root.join("skills").join(ID);
+    let reopen = |c: Arc<Core>| {
+        c.shutdown();
+        drop(c);
+        core(&root).0
+    };
+    let en = |c: &Core| yoke_i18n::with_lang(yoke_i18n::Lang::En, || c.sync_default_skills());
+    let skill_md = |c: &Core| -> String {
+        c.skill_get(ID).unwrap()["skillMd"]
+            .as_str()
+            .unwrap()
+            .to_string()
+    };
+
+    let (c, _) = core(&root);
+    let s = c.skill_get(ID).unwrap();
+    assert_eq!(s["name"], "doc-writing");
+    assert_eq!(s["sourceKind"], "managed");
+    assert_eq!(s["revision"], 1);
+    assert_eq!(s["inSync"], true);
+    assert_eq!(s["files"].as_array().unwrap().len(), 27);
+    let ja = skill_md(&c);
+
+    // エージェントに紐づけたときのプラグインに、補助ファイルごと入る
+    let plugin = tmp.path().join("plugin");
+    assert_eq!(
+        c.build_session_skill_plugin(&plugin, &[ID.into()], &[], None)
+            .unwrap(),
+        ["doc-writing"]
+    );
+    for f in ["templates/pull-request.md", "scripts/check_draft.py"] {
+        assert!(plugin.join("skills/doc-writing").join(f).is_file(), "{f}");
+    }
+
+    // 言語：直していなければ追従する。中身が同じなら書かない
+    en(&c).unwrap();
+    assert_ne!(skill_md(&c), ja);
+    let after = c.skill_get(ID).unwrap();
+    assert_eq!(after["revision"], 1);
+    assert_eq!(after["inSync"], true);
+    en(&c).unwrap();
+    assert_eq!(c.skill_get(ID).unwrap()["updatedAt"], after["updatedAt"]);
+
+    // 置き換えの途中で止まってフォルダがなくても、次の起動で戻る
+    std::fs::remove_dir_all(bundle.join("rev-1")).unwrap();
+    let c = reopen(c);
+    assert_eq!(skill_md(&c), ja);
+    assert_eq!(
+        std::fs::read_dir(&bundle).unwrap().count(),
+        1,
+        "書き出しの途中のフォルダを残さない"
+    );
+
+    // アーカイブしたものは戻らず、中身も変わらない
+    c.skill_archive(ID, true).unwrap();
+    let c = reopen(c);
+    en(&c).unwrap();
+    assert!(!c.skill_get(ID).unwrap()["archivedAt"].is_null());
+    assert_eq!(skill_md(&c), ja);
+    c.skill_archive(ID, false).unwrap();
+
+    // yoke の外で直したファイルは上書きしない
+    let file = bundle.join("rev-1/templates/pull-request.md");
+    let original = std::fs::read(&file).unwrap();
+    std::fs::write(&file, "自分の型\n").unwrap();
+    en(&c).unwrap();
+    assert_eq!(std::fs::read_to_string(&file).unwrap(), "自分の型\n");
+    std::fs::write(&file, original).unwrap();
+
+    // 画面で直したもの（版が2）は、開き直しても言語を変えても残る
+    let hash = c.skill_get(ID).unwrap()["skillMdHash"].clone();
+    let mine = ja.replace("# 開発文書を書く", "# 自分の書き方");
+    c.skill_save_file(ID, "SKILL.md", &mine, hash.as_str())
+        .unwrap();
+    let c = reopen(c);
+    en(&c).unwrap();
+    let s = c.skill_get(ID).unwrap();
+    assert_eq!(s["revision"], 2);
+    assert_eq!(s["skillMd"], mine);
+    assert_eq!(
+        c.skill_list(&json!({ "includeArchived": true, "q": "doc-writing" }))
+            .unwrap()
+            .len(),
+        1,
+        "増えない"
+    );
+    c.shutdown();
+}

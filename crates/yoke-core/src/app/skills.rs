@@ -6,6 +6,7 @@ use crate::adapters::filesystem::{self, BundleEntry, Expected, WriteError};
 use crate::adapters::{claude, codex};
 use crate::domain::skill_availability::{self, AvailabilityInput};
 use crate::domain::skill_check::{self, BundleFile};
+use crate::domain::skill_presets;
 use crate::domain::textdiff::line_diff;
 use crate::domain::types::*;
 use crate::error::{AppError, ErrorCode, Result};
@@ -667,6 +668,93 @@ impl Core {
         })?;
         self.emit("skills", Some(&id));
         self.skill_get(&id)
+    }
+
+    /// 最初から入れておくスキル（DEC-20261226-default-doc-skill）を、固定のIDで入れる。起動時と、言語を変えたときに呼ぶ。
+    /// 一度も直していないもの（版が1で、ファイルも入れたときのまま）は今の言語・中身に合わせ、
+    /// 直したもの・アーカイブしたものは触らない。
+    pub(crate) fn sync_default_skills(&self) -> Result<()> {
+        for p in skill_presets::presets() {
+            self.sync_default_skill(&p)?;
+        }
+        Ok(())
+    }
+
+    fn sync_default_skill(&self, p: &skill_presets::Preset) -> Result<()> {
+        let row: Option<(i64, Option<String>, bool)> = self.db.with(|c| {
+            Ok(c.query_row(
+                "SELECT revision, content_hash, archived_at IS NOT NULL FROM skills WHERE id=?1",
+                [p.id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .optional()?)
+        })?;
+        if matches!(row, Some((rev, _, archived)) if rev != 1 || archived) {
+            return Ok(());
+        }
+        let base = self.paths.skills.join(p.id);
+        let rev_dir = base.join("rev-1");
+        let on_disk = match rev_dir.exists() {
+            true => Some(filesystem::bundle_hash(&filesystem::walk_bundle(
+                &rev_dir,
+                MAX_BUNDLE_FILES,
+            )?)),
+            false => None,
+        };
+        let stored = row.as_ref().and_then(|(_, h, _)| h.clone());
+        // 今の中身を隣に書き出して比べる（.yoke- で始まる名前はスキルの走査に入らない）
+        let staged = base.join(format!(".yoke-default-{}", new_id("tmp")));
+        let result = (|| -> Result<()> {
+            for (rel, text) in p.files {
+                filesystem::write_private(&staged.join(rel), text.as_bytes())?;
+            }
+            let next =
+                filesystem::bundle_hash(&filesystem::walk_bundle(&staged, MAX_BUNDLE_FILES)?);
+            let in_place = on_disk.as_deref() == Some(next.as_str());
+            if in_place && stored.as_deref() == Some(next.as_str()) {
+                return Ok(());
+            }
+            // yoke の外でファイルを直してあれば、上書きしない
+            if row.is_some() && on_disk.is_some() && !in_place && on_disk != stored {
+                return Ok(());
+            }
+            if !in_place {
+                if on_disk.is_some() {
+                    std::fs::remove_dir_all(&rev_dir)?;
+                }
+                std::fs::rename(&staged, &rev_dir)?;
+            }
+            let (entries, check, hash) = check_dir(&rev_dir)?;
+            let name = check.name.clone().unwrap_or_default();
+            let description = check.description.clone().unwrap_or_default();
+            let compat = serde_json::to_string(&check.compatibility)?;
+            let check = serde_json::to_string(&check)?;
+            let manifest = manifest(&entries).to_string();
+            let now = now_str();
+            self.db.tx(|tx| {
+                tx.execute(
+                    "INSERT INTO skills(id, name, description, source_kind, canonical_directory, revision, content_hash, compatibility_json, check_json, read_only, updated_at)
+                     VALUES(?1,?2,?3,'managed',?4,1,?5,?6,?7,0,?8)
+                     ON CONFLICT(id) DO UPDATE SET name=excluded.name, description=excluded.description, content_hash=excluded.content_hash,
+                        compatibility_json=excluded.compatibility_json, check_json=excluded.check_json, updated_at=excluded.updated_at",
+                    params![p.id, name, description, base.to_string_lossy(), hash, compat, check, now],
+                )?;
+                tx.execute(
+                    "INSERT INTO skill_revisions(skill_id, revision, bundle_root, manifest_json, note, created_at) VALUES(?1,1,?2,?3,?4,?5)
+                     ON CONFLICT(skill_id, revision) DO UPDATE SET bundle_root=excluded.bundle_root, manifest_json=excluded.manifest_json, note=excluded.note, created_at=excluded.created_at",
+                    params![p.id, rev_dir.to_string_lossy(), manifest, tr!("最初から入っているスキル", "Included with yoke"), now],
+                )?;
+                // 配置してあるコピーは、編集したときと同じく古い版として扱う（配置し直すまで書き換えない）
+                tx.execute("UPDATE deployments SET state='outdated', updated_at=?2 WHERE artifact_kind='skill' AND artifact_id=?1 AND state='deployed'", params![p.id, now])?;
+                Ok(())
+            })?;
+            self.emit("skills", Some(p.id));
+            Ok(())
+        })();
+        if staged.exists() {
+            let _ = std::fs::remove_dir_all(&staged);
+        }
+        result
     }
 
     pub fn skill_create(&self, name: &str, description: &str, body: &str) -> Result<Value> {
