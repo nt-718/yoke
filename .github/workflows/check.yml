@@ -91,6 +91,10 @@ jobs:
       - run: npm run check:i18n
       - run: npm run check:components
       - run: npm run test:web
-      - run: npm run test:rust
+      - name: Rust tests with inherited Claude Code settings
+        env:
+          CLAUDE_CODE_ENABLE_TELEMETRY: "1"
+          CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1"
+        run: npm run test:rust
       - run: npm run lint:rust
       - run: npm run build

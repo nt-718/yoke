@@ -25,8 +25,11 @@ fn isolated_env() -> &'static PathBuf {
         unsafe {
             std::env::set_var("CLAUDE_CONFIG_DIR", dir.join("claude"));
             std::env::set_var("CODEX_HOME", dir.join("codex"));
-            for (k, _) in std::env::vars() {
-                if k.starts_with("OTEL_") {
+            // 親のClaude Codeの設定で計測が競合したり、fixtureのメモリ設定が変わったりしないようにする。
+            std::env::remove_var("CLAUDE_CODE_ENABLE_TELEMETRY");
+            std::env::remove_var(crate::domain::profile::CLAUDE_DISABLE_AUTO_MEMORY_ENV);
+            for (k, _) in std::env::vars_os() {
+                if k.as_encoded_bytes().starts_with(b"OTEL_") {
                     std::env::remove_var(k);
                 }
             }
