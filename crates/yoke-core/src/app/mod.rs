@@ -281,6 +281,9 @@ impl Core {
         if let Err(e) = core.sync_default_playbooks() {
             log::warn!("default playbooks failed: {e:?}");
         }
+        if let Err(e) = core.sync_default_skills() {
+            log::warn!("default skills failed: {e:?}");
+        }
         // v2以前のプロジェクトのリポジトリを登録フォルダから補う（失敗しても起動は続ける）
         if let Err(e) = core.backfill_project_repos() {
             log::warn!("project repos backfill failed: {e:?}");
@@ -709,10 +712,13 @@ impl Core {
         }
         // 画面・メニューが新しい言語で読み直せるよう、通知の前に切り替える
         self.apply_language();
-        if obj.contains_key("language")
-            && let Err(e) = self.sync_default_playbooks()
-        {
-            log::warn!("default playbooks failed: {e:?}");
+        if obj.contains_key("language") {
+            if let Err(e) = self.sync_default_playbooks() {
+                log::warn!("default playbooks failed: {e:?}");
+            }
+            if let Err(e) = self.sync_default_skills() {
+                log::warn!("default skills failed: {e:?}");
+            }
         }
         if obj
             .keys()

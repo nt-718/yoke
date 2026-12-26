@@ -165,7 +165,7 @@
 | `lib.s.filter.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたものも出す | DEC-20261208-archive-skills |
 | `lib.s.filter.folder` | 「フォルダ」 | 表示 | — | 登録したフォルダ。なければ「なし」 |
 | `lib.s.list.search` | 「検索」 | 入力欄 | 書く → 絞る | |
-| `lib.s.list.item` | スキルの行 | 行 | 押す → 右に詳細 | 「未保存」「原本なし」「アーカイブ済み」「外部で変更」など |
+| `lib.s.list.item` | スキルの行 | 行 | 押す → 右に詳細 | 「未保存」「原本なし」「アーカイブ済み」「外部で変更」など。`doc-writing` は最初から入っている（DEC-20261226-default-doc-skill） |
 
 ### スキル：詳細（Detail） `lib.s.detail`
 

@@ -84,6 +84,8 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 `playbooks` は作業の進め方の型（DEC-20261216-playbooks）。段は `steps_json`（`[{text, skillId?, doneWhen}]`）に持ち、`skillId`・`profile_id` はSQLのFKではない（スキル・エージェントをアーカイブしても残す）。手順の本文は持たない。タスクで選ぶと、その時点の中身（id・名前・版・段とスキル名・終わりの条件）を `tasks.playbook_json` に写し、後の編集は始めた作業に影響しない。最初から入れておく6件は固定の ID（`pbk_default_*`）で、起動時と言語の変更時に入れる。版が1のものだけ今の言語・文に合わせ、版が2以上（編集・アーカイブ済み）は変えない（DEC-20261219-default-playbooks）。
 
+最初から入れておくスキル（`doc-writing`）も固定の ID（`skl_default_doc_writing`、`source_kind` は `managed`）で、同じときに入れる。版が1で、アーカイブしておらず、ファイルも入れたときのままのものだけを、版を変えずに今の言語・中身へ置き換える（DEC-20261226-default-doc-skill）。
+
 ### 自動化
 
 ![er-automation](diagrams/er-automation.svg)

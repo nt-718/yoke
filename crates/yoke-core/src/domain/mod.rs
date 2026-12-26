@@ -33,6 +33,7 @@ pub mod remote;
 pub mod run_features;
 pub mod skill_availability;
 pub mod skill_check;
+pub mod skill_presets;
 pub mod slash_command;
 pub mod subagent;
 pub mod tailscale;
