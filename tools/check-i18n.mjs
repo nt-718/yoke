@@ -1,4 +1,4 @@
-// 英語対応の検査（DEC-100、docs/19-english-plan.md）。
+// 英語対応の検査（DEC-20261130-english-support、docs/19-english-plan.md）。
 //  1. 画面・本体・yoke-cli に残っている、英語のない日本語の文言を数える。前回（i18n-baseline.json）より増えたら失敗する。
 //  2. tr / tr! / trf! / tr_raw! の英語側に日本語が混ざっていたら失敗する。
 //  3. TypeScript のモジュールの最上位で tr を呼んでいたら失敗する（言語を切り替えても変わらないため）。

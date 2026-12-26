@@ -1,4 +1,4 @@
-//! CLI が起動時に自分で読み込む指示ファイルを探す（読むだけ。DEC-144）。
+//! CLI が起動時に自分で読み込む指示ファイルを探す（読むだけ。DEC-20261205-context-estimate-and-measure）。
 //!
 //! Claude Code 2.1.335 で確かめた読み込み方（偽 API と InstructionsLoaded フック、モデルは呼ばない）：
 //! - 作業フォルダから上のすべてのフォルダの `CLAUDE.md`・`.claude/CLAUDE.md`・`CLAUDE.local.md`・
@@ -27,7 +27,7 @@ pub struct ClaudeScan<'a> {
     pub home: Option<&'a Path>,
     /// `CLAUDE_CONFIG_DIR` か `~/.claude`
     pub config_dir: &'a Path,
-    /// selected / project / all（DEC-74）
+    /// selected / project / all（DEC-20261128-agent-only-knowledge）
     pub cli_context: &'a str,
     /// 管理者の CLAUDE.md（macOS は /Library/Application Support/ClaudeCode/CLAUDE.md）
     pub managed: &'a Path,

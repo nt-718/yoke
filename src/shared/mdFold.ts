@@ -1,7 +1,7 @@
-// チャットの返答の Markdown を見出しごとにたたむ（DEC-141）。
+// チャットの返答の Markdown を見出しごとにたたむ（DEC-20261205-collapsible-replies）。
 // 解析結果（mdast）の一番上の階層で、見出しから「次の同じか上の階層の見出し」の手前までを1つの節にまとめ、
 // <details class="md-fold"> として描く（コードブロックの中の # を見出しと間違えない）。下の階層の見出しは入れ子の節にする。
-// <details> にするのは、⌘F の検索（DEC-106）が閉じた中を「隠れた文」として扱い、見つけたら開けるため。
+// <details> にするのは、⌘F の検索（DEC-20261201-chat-terminal-search）が閉じた中を「隠れた文」として扱い、見つけたら開けるため。
 
 interface MdNode {
   type: string;

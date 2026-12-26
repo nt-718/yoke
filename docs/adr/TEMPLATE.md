@@ -6,16 +6,16 @@ related: [DEC-ww]
 ---
 
 <!--
-MADR 4.0 の形。見出しは英語、本文は日本語で書く。書き方は docs/13-decisions-and-open-questions.md の「判断記録の書き方」。
+MADR 4.0 の形。ファイル名と題名の ID は DEC-YYYYMMDD-短い名前（date と同じ日付）。見出しは英語、本文は日本語で書く。書き方は docs/13-decisions-and-open-questions.md の「判断記録の書き方」。
 front matter：
-- status：proposed／accepted／rejected／deprecated／superseded by DEC-yy のどれか
+- status：proposed／accepted／rejected／deprecated／superseded by DEC の ID のどれか
 - amends：この判断が一部を変える前の判断（なければ行ごと消す）。変えた前の判断には amended-by に自分の番号を足す
 - amended-by：後でこの判断の一部を変えた判断（後の判断を書くときに足す）
 - related：関係する判断（なければ行ごと消す）
 （任意）と書いた節は、書くことがなければ節ごと消す。この注記も消す。
 -->
 
-# DEC-xx：判断の題名
+# DEC-YYYYMMDD-name：判断の題名
 
 ## Context and Problem Statement
 

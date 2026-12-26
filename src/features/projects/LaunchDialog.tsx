@@ -36,23 +36,23 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
   const project = useQuery(["projects"], () => call<any>("project_get", { id: task.projectId }), [task.projectId]);
   const projRepos: any[] = project.data?.repos ?? [];
   const isContainer = projRepos.length >= 2;
-  // テーマは「新しい作業」で単一リポジトリのプロジェクトにも作れる（DEC-39）ため、プロジェクトの種類によらず読む
+  // テーマは「新しい作業」で単一リポジトリのプロジェクトにも作れる（DEC-20261126-new-work）ため、プロジェクトの種類によらず読む
   const units = useQuery(["units"], () => call<any>("unit_list", { projectId: task.projectId }).catch(() => null), [task.projectId]);
   const singleUnits: any[] = isContainer ? [] : (units.data?.units ?? []).filter((u: any) => u.exists);
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
   const [adapter, setAdapter] = useState<string>("claude_code");
-  // 初期値はタスクの起動の設定のエージェント（DEC-138。会話の再開は除く）
+  // 初期値はタスクの起動の設定のエージェント（DEC-20261205-task-agent-model-mode。会話の再開は除く）
   const [profileId, setProfileId] = useState<string>(initial?.profileId ?? (resumeSessionId ? "" : (task.launch?.profileId ?? "")));
   // 起動するエージェント（セッション）の名前。任意。タブ・ペイン・一覧に表示する（起動後も変更可）。
   // エージェント定義を選んだら、名前を手で変えていない限りその名前を入れる
-  // 閉じても書きかけを残し、次に開いたときに戻す（DEC-156。会話の再開は依頼文を送らないので対象外）
+  // 閉じても書きかけを残し、次に開いたときに戻す（DEC-20261206-keep-dialog-drafts。会話の再開は依頼文を送らないので対象外）
   const [kept] = useState(() => (resumeSessionId ? undefined : useDialogDrafts.getState().launch[task.id]));
   const [sessionName, setSessionName] = useState(kept?.sessionName ?? "");
   const nameTouched = useRef(kept?.sessionName != null);
   const [ws, setWs] = useState<string>(initial?.workspace ?? "project");
   const [integ, setInteg] = useState<any>(null);
   const [allowOtel, setAllowOtel] = useState(false);
-  // 依頼文を最初のメッセージとして起動時の引数で渡す（DEC-41）。再開は同じ会話の続きなので送らない
+  // 依頼文を最初のメッセージとして起動時の引数で渡す（DEC-20261126-request-as-first-message）。再開は同じ会話の続きなので送らない
   const [sendPrompt, setSendPrompt] = useState(!resumeSessionId);
   const savedObjective: string = task.objective ?? "";
   const hasObjective = savedObjective.trim() !== "";
@@ -76,7 +76,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
   const [newUnit, setNewUnit] = useState(false);
   // 前回このタスクで使ったテーマを既定にする（ユーザーが選び直していなければ）
   const wsTouched = useRef(!!initial?.workspace);
-  // なければプロジェクトの既定の作業フォルダ（DEC-125）。会話の再開は前回のフォルダに結び付くので使わない
+  // なければプロジェクトの既定の作業フォルダ（DEC-20261203-read-only-main-clone）。会話の再開は前回のフォルダに結び付くので使わない
   const lastUnit: string | undefined = defaultUnitId ?? (task.sessions ?? []).find((r: any) => r.unitId)?.unitId ?? (resumeSessionId ? undefined : units.data?.homeUnitId ?? undefined);
   useEffect(() => {
     if (wsTouched.current || !lastUnit) return;
@@ -93,7 +93,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
   const [profilePolicy, setProfilePolicy] = useState<"snapshot" | "current">("snapshot");
   const integration = integ ?? settings.data?.defaultIntegration ?? { activityEvents: true, statusline: true, telemetry: true, statuslineMode: "wrap" };
   const profile = (profiles.data ?? []).find((p) => p.id === profileId);
-  // 選んだ状態で開いたとき（DEC-86）も、エージェントの名前を入れる
+  // 選んだ状態で開いたとき（DEC-20261129-assistant-screen-control）も、エージェントの名前を入れる
   useEffect(() => {
     if (initial?.profileId && profile?.id === initial.profileId && !nameTouched.current) setSessionName(profile.name.slice(0, SESSION_NAME_MAX));
   }, [profile?.id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -150,7 +150,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
     }
   };
   /**
-   * 「起動」（DEC-77）：計画して、確認が要る点がなければそのまま起動する。あれば起動内容を見せて止まる。
+   * 「起動」（DEC-20261128-stress-free-usability）：計画して、確認が要る点がなければそのまま起動する。あれば起動内容を見せて止まる。
    * 起動内容を先に見たいときは「起動内容を確認」（従来の2段階）。
    */
   const startNow = async () => {
@@ -175,7 +175,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
       if (!resumeSessionId) useDialogDrafts.getState().clearLaunch(task.id);
       onClose();
       // 再開元が会話のペインなら呼び出し側、ページなら開始元のペインに開く。
-      // 再開した会話の前のrunを表示中なら、そのペインで続ける（DEC-154）
+      // 再開した会話の前のrunを表示中なら、そのペインで続ける（DEC-20261205-resume-in-previous-view）
       if (onLaunched) onLaunched(r.runId);
       else navigate({ screen: "session", id: r.runId }, sourcePane, resumeSessionId ? previousRuns(task, resumeSessionId) : undefined);
     } catch (e) {
@@ -273,7 +273,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
               </>
             )}
             {resumeSessionId && (
-              // 再開は前回と同じ設定が既定。変えたいときだけ開く（DEC-78）
+              // 再開は前回と同じ設定が既定。変えたいときだけ開く（DEC-20261128-prune-weak-features）
               <details className="advanced" style={{ marginBottom: 10 }}>
                 <summary>{tr("エージェントの設定", "Agent settings")}</summary>
                 <select value={profilePolicy} onChange={(e) => { setProfilePolicy(e.target.value as any); reset(); }} aria-label={tr("エージェントの設定", "Agent settings")}>
@@ -314,7 +314,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
                       </option>
                     ))}
                     <option value="project">{tr("本線のクローン", "Main clone")}</option>
-                    {/* 以前の方式で作った作業フォルダ（DEC-78：新しくは作らない。残っているものは使える） */}
+                    {/* 以前の方式で作った作業フォルダ（DEC-20261128-prune-weak-features：新しくは作らない。残っているものは使える） */}
                     {(worktrees.data ?? []).filter((w) => w.exists).map((w) => (
                       <option key={w.id} value={w.id}>
                         {tr(<>{w.branch}（旧）</>, <>{w.branch} (old)</>)}
@@ -334,7 +334,7 @@ export function LaunchDialog({ task, resumeSessionId, defaultUnitId, initial, on
                 </div>
               ) : null;
             })()}
-            {/* 本線のクローン（それを含む基準フォルダも）で始めるときは、作業フォルダを勧める（DEC-124） */}
+            {/* 本線のクローン（それを含む基準フォルダも）で始めるときは、作業フォルダを勧める（DEC-20261203-try-on-main-clone） */}
             {!resumeSessionId && onMainClone(ws, projRepos.length) && (
               <div className="notice notice-amber small row" style={{ marginTop: -4, alignItems: "center", gap: 8 }}>
                 <span className="grow">{tr("本線のクローンで作業します。変更するなら作業フォルダへ", "Works in the main clone. Use a working folder for changes")}</span>
@@ -405,7 +405,7 @@ function InitialPromptNotice({ ip }: { ip?: { requested: boolean; send: boolean;
 }
 
 function integrationSummary(i: any): string {
-  // 一部だけのときは、欄と同じ名前で並べる（仕組みの名前は出さない。DEC-195）
+  // 一部だけのときは、欄と同じ名前で並べる（仕組みの名前は出さない。DEC-20261213-consistent-terms）
   const on = (["activityEvents", "statusline", "telemetry"] as const).filter((k) => i[k]).map((k) => INTEGRATION_LABEL[k]);
   if (on.length === 3) return tr("オン", "On");
   if (on.length === 0) return tr("オフ", "Off");

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AGENTLESS_CLI_CONTEXT_DEFAULT, cliContexts, parseCliContext, skipsProjectContext } from "./cliContext";
 
 describe("cliContext", () => {
-  it("エージェントなしの既定はリポジトリの設定まで（DEC-179）", () => {
+  it("エージェントなしの既定はリポジトリの設定まで（DEC-20261212-agentless-repo-settings）", () => {
     expect(AGENTLESS_CLI_CONTEXT_DEFAULT).toBe("project");
     expect(parseCliContext(undefined)).toBe("project");
     expect(parseCliContext(null)).toBe("project");
@@ -20,7 +20,7 @@ describe("cliContext", () => {
     expect(cliContexts().every((c) => c.label && c.hint)).toBe(true);
   });
 
-  it("プロジェクトの決まりを読まないエージェントだけを知らせる（DEC-213）", () => {
+  it("プロジェクトの決まりを読まないエージェントだけを知らせる（DEC-20261219-agents-behavior-knowledge-project）", () => {
     expect(skipsProjectContext({ adapter: "claude_code", cliContext: "selected" })).toBe(true);
     expect(skipsProjectContext({ adapter: "claude_code" })).toBe(true);
     expect(skipsProjectContext({ adapter: "claude_code", cliContext: "project" })).toBe(false);

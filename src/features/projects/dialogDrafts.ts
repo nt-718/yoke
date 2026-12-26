@@ -1,6 +1,6 @@
-// 起動ダイアログとプロジェクトの作成の書きかけ（DEC-156）。「新しい作業」（DEC-77）と同じく、
+// 起動ダイアログとプロジェクトの作成の書きかけ（DEC-20261206-keep-dialog-drafts）。「新しい作業」（DEC-20261128-stress-free-usability）と同じく、
 // 閉じても（Esc・外側のクリック・キャンセル）捨てず、次に開いたときに戻す。起動・作成したときだけ消す。
-// 本文はlocalStorageへ保存せず、アプリの実行中だけメモリに置く（DEC-27/28）。未保存のまま終了しようとしたら、終了前の確認に出す。
+// 本文はlocalStorageへ保存せず、アプリの実行中だけメモリに置く（DEC-20261126-non-terminal-panes/DEC-20261126-keep-drafts-and-selection）。未保存のまま終了しようとしたら、終了前の確認に出す。
 import { create } from "zustand";
 import { draftFromSources, type ProjectDraft, type SourceRoot } from "./projectDraft";
 

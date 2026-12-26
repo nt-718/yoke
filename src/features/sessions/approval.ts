@@ -1,4 +1,4 @@
-// チャットからの承認・質問への回答（DEC-101）・計画の承認（DEC-121）：型と、答えの組み立て（純粋関数）。
+// チャットからの承認・質問への回答（DEC-20261130-chat-approvals-questions）・計画の承認（DEC-20261202-plan-approval-in-chat）：型と、答えの組み立て（純粋関数）。
 
 export interface ApprovalQuestion {
   question: string;
@@ -24,7 +24,7 @@ export type PlanMode = "acceptEdits" | "default";
 
 /**
  * 計画を整えて表示すると見えなくなる部分があるか（HTMLのタグ・コメント、リンクの参照定義）。
- * あれば最初から原文で見せる（承認するものを隠さない。DEC-121）。
+ * あれば最初から原文で見せる（承認するものを隠さない。DEC-20261202-plan-approval-in-chat）。
  */
 export function planHidesText(text: string): boolean {
   return /<[!?/a-zA-Z]/.test(text) || /^ {0,3}\[[^\]]+\]:\s*\S/m.test(text);

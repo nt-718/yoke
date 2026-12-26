@@ -1,5 +1,5 @@
-// セッションの「詳細」に出す文脈の振り返り（DEC-151）：起動時・見積もり・最大・圧縮、読まれた指示ファイル、大きかったツールの出力。
-// analysis のときは会話ログの分析（DEC-172）も出す（入力欄の右下の内訳の「分析」から開く）。
+// セッションの「詳細」に出す文脈の振り返り（DEC-20261205-context-review）：起動時・見積もり・最大・圧縮、読まれた指示ファイル、大きかったツールの出力。
+// analysis のときは会話ログの分析（DEC-20261212-context-trend-analysis）も出す（入力欄の右下の内訳の「分析」から開く）。
 import { call } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";
 import { KV } from "../../shared/ui";
@@ -12,11 +12,11 @@ import type { Analysis } from "./analysis";
 export function RunContext({ runId, analysis }: { runId: string; analysis?: boolean }) {
   const q = useQuery(["runs"], () => call<any>("run_context", { runId }), [runId]);
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
-  // 会話ログの分析（DEC-172）。会話ログ全体を読むので、変更の通知では読み直さない
+  // 会話ログの分析（DEC-20261212-context-trend-analysis）。会話ログ全体を読むので、変更の通知では読み直さない
   const an = useQuery<Analysis>([], () => (analysis ? call<Analysis>("context_analysis", { runId }) : Promise.resolve(undefined as unknown as Analysis)), [runId, analysis]);
   const d = q.data;
   if (!d) return null;
-  // status line・フックの値がなければ、会話ログの分析（DEC-172）で補う。再開では会話ログに前の起動の分も入るので、起動時・最大は補わない
+  // status line・フックの値がなければ、会話ログの分析（DEC-20261212-context-trend-analysis）で補う。再開では会話ログに前の起動の分も入るので、起動時・最大は補わない
   const a = an.data?.available ? an.data : null;
   const first = d.firstTokens ?? (!d.resumed ? (a?.firstTokens ?? null) : null);
   const peak = d.peakTokens ?? (!d.resumed && a && a.steps.length > 0 && a.stepsOmitted === 0 ? Math.max(...a.steps.map((s) => s.tokens)) : null);

@@ -1,4 +1,4 @@
-// スマホの画面と Mac の yoke の通信（DEC-230）。操作は POST /api/call、変更の知らせは /api/changes を待つ。
+// スマホの画面と Mac の yoke の通信（DEC-20261224-phone-remote）。操作は POST /api/call、変更の知らせは /api/changes を待つ。
 // 端末の鍵は2つ1組：HttpOnly の Cookie（画面のコードからは読めない）と、ここで持つ片方（別のポートのサーバーには届かない）。
 import { create } from "zustand";
 import { tr } from "../shared/i18n";

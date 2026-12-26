@@ -1,6 +1,6 @@
 # yoke — 開発指示
 
-アプリ名は **yoke**（仕様の仮称 Agent Harbor）。実装状況は `IMPLEMENTATION_STATUS.md`、実装時の判断は `docs/adr/DEC-xx.md`（MADR形式、一覧は `docs/13-decisions-and-open-questions.md`）を参照。
+アプリ名は **yoke**（仕様の仮称 Agent Harbor）。今の振る舞いは仕様（docs/）と実装、判断の理由と確認した範囲は `docs/adr/DEC-*.md`（MADR形式）にある。判断は全部読まず、`npm run decisions -- <語>` で当たるものを探す（未確認の事項は `--unverified`）。受け入れ条件の検証結果は `docs/11-acceptance-results.md`。
 
 このリポジトリは実装済みのmacOS向けデスクトップアプリです。開発環境・データ分離・検証は CONTRIBUTING.md、資料の入口は docs/INDEX.md。回答・ドキュメントは日本語を基本とし、利用者向けの文言は日英をそろえます。
 
@@ -12,7 +12,7 @@
 4. `docs/10-implementation-plan.md`、`docs/11-acceptance-and-testing.md`、`docs/14-ipc-contract.md`。
 5. `contracts/`、`database/`、`examples/`。
 
-ユーザーの最新指示を優先する。現在の振る舞いは実装と採用済みの最新ADRに照らして確認し、変更時は要件・受け入れ条件・ドメイン/データ契約・画面仕様も同じ変更で更新する。後のADRで置き換えられた初期仕様を再実装しない。図と生成文書は元のコード・マイグレーション・Mermaidソースに従って更新する。外部CLIの実際の機能は、確認した公式仕様・インストール済みバージョンを優先する。解消した差分は `docs/adr/` に1件1ファイルで残し、`docs/13-decisions-and-open-questions.md` の一覧に足す（形式は `docs/adr/TEMPLATE.md`）。
+ユーザーの最新指示を優先する。現在の振る舞いは実装と採用済みの最新ADRに照らして確認し、変更時は要件・受け入れ条件・ドメイン/データ契約・画面仕様も同じ変更で更新する。後のADRで置き換えられた初期仕様を再実装しない。図と生成文書は元のコード・マイグレーション・Mermaidソースに従って更新する。外部CLIの実際の機能は、確認した公式仕様・インストール済みバージョンを優先する。解消した差分は `docs/adr/DEC-YYYYMMDD-短い名前.md` に1件1ファイルで残す（形式は `docs/adr/TEMPLATE.md`）。一覧への追記はしない。
 
 ## 実装対象
 
@@ -36,18 +36,18 @@
 - 編集は原子的に保存し、修復用の履歴を残す。既存のフックやstatus lineを黙って置き換えない。
 - Tauri側に限定的なドメインコマンドを実装する。WebViewに汎用的なファイル/シェル実行APIを公開しない。
 - 差分・Markdown・端末出力は信頼しない表示データ。HTMLとして実行しない。
-- 利用者が押した操作の IPC の失敗は捨てない。`src/shared/notify.ts` の `notifyOnFail(call(...))`・`.catch(toastError)` でトーストに出す（`.catch(() => {})`・catch なし・`e.message` は使わない。DEC-191）。
-- 画面を変えたら、コンポーネント設計書（`docs/components/`）の当たるページも同じ変更で直す。`node tools/check-components.mjs --changed` で見直す設計書を出し、`npm run check:components` を通す（DEC-171）。
+- 利用者が押した操作の IPC の失敗は捨てない。`src/shared/notify.ts` の `notifyOnFail(call(...))`・`.catch(toastError)` でトーストに出す（`.catch(() => {})`・catch なし・`e.message` は使わない。DEC-20261212-toast-failed-actions）。
+- 画面を変えたら、コンポーネント設計書（`docs/components/`）の当たるページも同じ変更で直す。`node tools/check-components.mjs --changed` で見直す設計書を出し、`npm run check:components` を通す（DEC-20261212-keep-component-docs-current）。
 - 利用者に見える文言（AIやファイルに渡す文も）は日英を並べて書く：TypeScript は `tr("設定", "Settings")`、Rust は `tr!`・`trf!`。文言を判定に使わない。`npm run check:i18n` を通す（書き方は `docs/19-english-plan.md`）。
 
 ## 進め方
 
 1. 環境とフォルダ内容を確認し、依存関係と互換性を検証する。
-2. `IMPLEMENTATION_STATUS.md` に今回の変更・確認・制約を追記する。既存の履歴を作り直さない。
+2. 変更の判断・確認・未確認は、その判断の記録（`docs/adr/`）と PR に書く。複数の変更が末尾に書き足す形のファイルは作らない。
 3. 変更対象の操作を端から端まで確認し、当たる仕様・契約・設計書も更新する。
-4. `npm run check`・`npm run lint:rust` と、変更に必要なビルド・手動確認を実施する。文書を変えたら `npm run docs:build` で `docs/html/` も更新して同じコミットに含める。文書だけなら check:docs・test:tooling を通す。保存済みHTMLの一致検査はファイルを書き換えない。
+4. `npm run check`・`npm run lint:rust` と、変更に必要なビルド・手動確認を実施する。文書だけなら check:docs・test:tooling を通す。`docs/html/` は生成物で、Git に入れない（読むときは `npm run docs:dev`）。
 5. CLIが未導入/未認証なら、その導線と代替の再現可能なアダプタfixtureを作る。ユーザーの契約を要する実通信を成功扱いにしない。
-6. CLIのバージョンで機能が欠けるときはcapabilityをfalse/unknownに落とし、理由を画面と状態ファイルへ記録して独立した機能の実装を続ける。
+6. CLIのバージョンで機能が欠けるときはcapabilityをfalse/unknownに落とし、理由を画面と判断の記録へ残して独立した機能の実装を続ける。
 7. 実装完了時に起動方法、検証済み項目、未検証項目、既知の制約を短く報告する。
 
 コア機能を無言で将来対応へ移さない。実装判断で進められる事項は仮定を記録して進める。外部公開、既存worktreeの破壊的削除、他人への送信は実装作業と分ける。

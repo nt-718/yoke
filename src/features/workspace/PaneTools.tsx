@@ -1,5 +1,5 @@
 // ペインのヘッダー操作（⋯ メニュー・最大化・閉じる）。外部アプリ・分割は ⋯ に入れる。閉じてもCLIは停止しない。
-// 狭いペインでは、操作を「⋯」メニューにまとめてタスク名・ブランチの表示幅を確保する（DEC-119）。
+// 狭いペインでは、操作を「⋯」メニューにまとめてタスク名・ブランチの表示幅を確保する（DEC-20261202-consistent-workspace-background）。
 import { labels, tr } from "../../shared/i18n";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -27,7 +27,7 @@ export interface PaneCtx {
   zoomed: boolean;
 }
 
-const KIND_LABEL: Record<string, string> = labels(() => ({ editor: tr("エディタ", "Editor"), terminal: tr("ターミナル", "Terminal"), finder: "Finder" })); // Finder はアプリの名前なので訳さない（DEC-195）
+const KIND_LABEL: Record<string, string> = labels(() => ({ editor: tr("エディタ", "Editor"), terminal: tr("ターミナル", "Terminal"), finder: "Finder" })); // Finder はアプリの名前なので訳さない（DEC-20261213-consistent-terms）
 
 /** 作業フォルダ（または変更ファイル）を許可リストの外部アプリで開く。target は "run:<id>" / "project:<id>" / "worktree:<id>"。 */
 export function OpenInMenu({ target, path, compact, label }: { target: string; path?: string; compact?: boolean; label?: string }) {
@@ -196,13 +196,13 @@ export function PaneMenu({ items, label = tr("ペインの操作", "Pane actions
 
 /**
  * ペインのヘッダー操作。呼び出し元の操作（extra）・シェル・エディタ・分割は「⋯」メニューへまとめる。
- * 外部アプリはメニューにだけ入れる（見出しの「↗ Cursor」ボタンは DEC-133 で外した）。
+ * 外部アプリはメニューにだけ入れる（見出しの「↗ Cursor」ボタンは DEC-20261205-remove-cursor-button で外した）。
  */
 export function PaneTools({ ctx, target, shellButton = true, extra = [], copy = [], closeButton = true }: { ctx: PaneCtx; target?: string; shellButton?: boolean; extra?: PaneMenuItem[]; /** パスなどのコピー（右クリックにも出す） */ copy?: PaneMenuItem[]; /** 閉じるボタン（false でも ⌘W・タブの × で閉じられる） */ closeButton?: boolean }) {
   const toast = useUi((s) => s.toast);
   const apps = useQuery(["settings"], () => (target ? call<any>("external_apps") : Promise.resolve(null)), [!!target]);
   const editorName = useEditorLabel();
-  // 右に開く。同じタブに同じフォルダのシェルがあればそこへ移る（DEC-174）
+  // 右に開く。同じタブに同じフォルダのシェルがあればそこへ移る（DEC-20261212-shell-beside-chat）
   const openShell = (fresh = false) => {
     wsApply((ws) => L.focusPane(ws, ctx.tabId, ctx.paneId));
     if (target) void openShellBeside(target, { fresh });
@@ -258,7 +258,7 @@ export function PaneTools({ ctx, target, shellButton = true, extra = [], copy = 
   ];
   const finder = list.find((a: any) => a.kind === "finder");
   usePaneMenu(ctx.paneId, [...copy, ...(target && finder ? [{ label: tr("Finderで表示", "Show in Finder"), icon: "external", onClick: () => void openWith(finder.id) }] : [])]);
-  // ヘッダーには「⋯」・最大化（分割時）・閉じるだけを並べる（DEC-55・DEC-133）
+  // ヘッダーには「⋯」・最大化（分割時）・閉じるだけを並べる（DEC-20261127-less-screen-duplication・DEC-20261205-remove-cursor-button）
   return (
     <div className="pane-tools">
       <PaneMenu items={items} />

@@ -1,4 +1,4 @@
-// ペインの ctx（今の会話の量）の表示と目安（DEC-145）。純粋関数。
+// ペインの ctx（今の会話の量）の表示と目安（DEC-20261205-context-gauge-warning）。純粋関数。
 import { fmtPct, fmtTokens } from "../../shared/format";
 
 export type CtxGauge = { usedPercentage?: number | null; windowSize?: number | null; usedTokens?: number | null } | null | undefined;
@@ -37,7 +37,7 @@ export function estimateTokens(text: string): number {
 }
 
 /**
- * ペインの ctx の値。status line の値（Claude Code）があればそれを、なければ会話ログの応答ごとの量と窓（Codex の token_count）から作る（DEC-167）。
+ * ペインの ctx の値。status line の値（Claude Code）があればそれを、なければ会話ログの応答ごとの量と窓（Codex の token_count）から作る（DEC-20261210-context-size-breakdown）。
  * どちらもなければ null。
  */
 export function effectiveGauge(fromRun: CtxGauge, lastTokens: number | null | undefined, windowSize: number | null | undefined): CtxGauge {

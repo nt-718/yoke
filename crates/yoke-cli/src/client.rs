@@ -39,7 +39,7 @@ pub fn socket_path() -> PathBuf {
     base.join(mode).join("control.sock")
 }
 
-/// 表示言語：本体がソケットの隣に書いた言語（DEC-100）。なければ端末のロケール
+/// 表示言語：本体がソケットの隣に書いた言語（DEC-20261130-english-support）。なければ端末のロケール
 pub fn language() -> yoke_i18n::Lang {
     let file = socket_path().with_file_name(yoke_i18n::LANG_FILE);
     let locale = ["LC_ALL", "LC_MESSAGES", "LANG"]

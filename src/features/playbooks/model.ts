@@ -1,4 +1,4 @@
-// プレイブックの編集の形（DEC-204）。純粋関数だけ。
+// プレイブックの編集の形（DEC-20261216-playbooks）。純粋関数だけ。
 
 export interface PStep {
   text: string;
@@ -39,7 +39,7 @@ export function samePlaybook(a: PForm | null | undefined, b: PForm | null | unde
 }
 
 /**
- * 「新しい作業」でプレイブックを選んだときに入れる値（DEC-204）。
+ * 「新しい作業」でプレイブックを選んだときに入れる値（DEC-20261216-playbooks）。
  * 頼むことは空のときだけひな形を入れ、エージェントは既定（空）のときだけプレイブックのものを入れる。
  */
 export function applyPlaybook<T extends { objective: string; launch: { profileId: string } }>(f: T, b: { request?: string; profileId?: string | null; profileName?: string | null } | null): T {

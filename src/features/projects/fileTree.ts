@@ -1,4 +1,4 @@
-// プロジェクトの「ファイル」タブ（DEC-83）のツリーの純粋な処理。
+// プロジェクトの「ファイル」タブ（DEC-20261129-project-files-tab）のツリーの純粋な処理。
 import { tr } from "../../shared/i18n";
 export interface TreeEntry {
   name: string;

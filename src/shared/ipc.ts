@@ -23,7 +23,7 @@ export class IpcError extends Error {
 
 type Handler = (entity: string, id: string | null) => void;
 
-/** 本体との通信。既定は Tauri。スマホの画面（src/mobile）は、最初に HTTP へ差し替える（DEC-230） */
+/** 本体との通信。既定は Tauri。スマホの画面（src/mobile）は、最初に HTTP へ差し替える（DEC-20261224-phone-remote） */
 export interface Transport {
   invoke: (cmd: string, args?: Record<string, unknown>) => Promise<CommandResult<any>>;
   /** ドメインの変更通知を受け始める（最初の購読で1回だけ呼ぶ） */
@@ -52,7 +52,7 @@ export async function call<T = any>(cmd: string, args?: Record<string, unknown>)
   throw new IpcError({ code: "INTERNAL", message: tr("応答の形式が不正です", "Invalid response format"), retryable: false });
 }
 
-/** 失敗をトーストなどに出す文。message がない・空のときも「undefined」や空にしない（DEC-191） */
+/** 失敗をトーストなどに出す文。message がない・空のときも「undefined」や空にしない（DEC-20261212-toast-failed-actions） */
 export function errorMessage(e: unknown): string {
   const msg = e instanceof Error ? e.message : typeof e === "object" && e !== null && typeof (e as any).message === "string" ? (e as any).message : typeof e === "string" ? e : "";
   return msg.trim() || tr("不明なエラーが起きました", "An unknown error occurred");

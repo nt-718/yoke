@@ -1,4 +1,4 @@
-// パス・ブランチ名・CLIのセッションIDを写す項目（DEC-105）。ペインの「⋯」と右クリックに出す。
+// パス・ブランチ名・CLIのセッションIDを写す項目（DEC-20261201-copy-path-branch-session）。ペインの「⋯」と右クリックに出す。
 import { copyText } from "../sessions/objective";
 import { tr } from "../../shared/i18n";
 import { copyTargets, type PaneMenuItem } from "./paneMenu";

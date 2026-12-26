@@ -30,7 +30,7 @@ interface AgentAdapter {
 
 LaunchPlanには実行ファイル、引数配列、cwd、追加env、管理する一時ファイル、適用capability、resume情報を含める。envの秘密値はUIへ返さない。コマンド文字列の実行ではなく構造化された起動計画を使う。
 
-capabilityはtrue/false/unknownとreason、検証済みversion、checkedAtを持つ。対象例：pty、initialPrompt（起動時の位置引数で最初のメッセージを渡せるか。helpのUsage行で判定。DEC-41）、resume、activityEvents、sessionTokenUsage、contextUsage、estimatedCost、accountQuota、accountHistory、nativeMemoryRead、nativeSkillRead、nativeSkillDeploy。
+capabilityはtrue/false/unknownとreason、検証済みversion、checkedAtを持つ。対象例：pty、initialPrompt（起動時の位置引数で最初のメッセージを渡せるか。helpのUsage行で判定。DEC-20261126-request-as-first-message）、resume、activityEvents、sessionTokenUsage、contextUsage、estimatedCost、accountQuota、accountHistory、nativeMemoryRead、nativeSkillRead、nativeSkillDeploy。
 
 バージョン番号の比較だけで能力を確定しない。help/schemaと実受信の確認を組み合わせ、未確認はunknownにする。
 
@@ -48,7 +48,7 @@ native session IDが不明なrunは履歴表示できても正確なresumeボタ
 | --- | --- | --- |
 | hooks | 起動、プロンプト、ツール、承認要求、応答/セッション終了 | event名とpayloadは実versionで確認 |
 | status lineのstdin JSON | context、セッション推定費用、利用枠 | 現在contextを累積usageとして加算しない |
-| OpenTelemetry | token/cost/ツール等の時系列、権限モードの変化（logs の `permission_mode_changed`。DEC-122） | OTLPのcounter temporalityとattributesを解釈。logsはモードの変化だけを読む |
+| OpenTelemetry | token/cost/ツール等の時系列、権限モードの変化（logs の `permission_mode_changed`。DEC-20261202-confirm-mode-switch） | OTLPのcounter temporalityとattributesを解釈。logsはモードの変化だけを読む |
 | 明示したnativeファイル | 指示、auto memory、skillsの参照/編集 | 組織管理・クラウド同期の原本は別扱い |
 
 フック候補はSessionStart / UserPromptSubmit / PreToolUse / PermissionRequest / PostToolUse / PostToolUseFailure / Notification / Stop / SessionEnd。すべてのCLI版が全イベントを提供するとは仮定しない。
@@ -64,8 +64,8 @@ PostToolUseだけで全承認待ちを解除しない。対応するrequest/tool
 - hooksはbridgeコマンドを追加し、既存hookを維持する。
 - 設定のmerge順とoverride動作を実CLIで確認する。単なるJSONの深いmergeをネイティブmergeと同一視しない。
 - 既存status lineがある場合、wrapperに同じstdinを渡して元のstdout表示を保つ。アプリは既存コマンド文字列を独自に補間し直さない。競合時は連携方法を選べるようにする。
-- bridgeは実行可能ファイルの絶対パスを使用し、stdinの上限・timeoutを設ける。観測送信の失敗で本来の作業を止めない。観測hookは許可/拒否を返さず、対応する承認・質問hookだけが利用者の回答を返す（DEC-101）。
-- hooksのstdoutへ独自ログを混ぜない。構造化レスポンスが必要なhookと観測専用hookを混同しない。答えを返すのは PermissionRequest だけ（`yoke-bridge permission`。DEC-101）。stdout に書くのは、ほかに SessionStart（matcher compact）の `yoke-bridge recall` だけ（yoke が起動時に書いた最初の依頼を会話へ戻す。DEC-147）。
+- bridgeは実行可能ファイルの絶対パスを使用し、stdinの上限・timeoutを設ける。観測送信の失敗で本来の作業を止めない。観測hookは許可/拒否を返さず、対応する承認・質問hookだけが利用者の回答を返す（DEC-20261130-chat-approvals-questions）。
+- hooksのstdoutへ独自ログを混ぜない。構造化レスポンスが必要なhookと観測専用hookを混同しない。答えを返すのは PermissionRequest だけ（`yoke-bridge permission`。DEC-20261130-chat-approvals-questions）。stdout に書くのは、ほかに SessionStart（matcher compact）の `yoke-bridge recall` だけ（yoke が起動時に書いた最初の依頼を会話へ戻す。DEC-20261205-reinject-first-request）。
 - OTelの既存宛先は起動前に検出・説明し、ユーザーが明示選択した起動設定でのみ変更する。
 - アプリ起動のrun IDをOTel resource attribute等の対応した方法で渡す。利用可能な属性を公式仕様と実送信で検証する。
 

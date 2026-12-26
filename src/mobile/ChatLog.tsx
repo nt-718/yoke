@@ -1,4 +1,4 @@
-// スマホの会話の並び（DEC-230）。まとめ方・見出しは Mac のチャットと同じ規則（toolGroups・longText）を使う。
+// スマホの会話の並び（DEC-20261224-phone-remote）。まとめ方・見出しは Mac のチャットと同じ規則（toolGroups・longText）を使う。
 // 中身はCLI・モデル由来の信頼しない文字列なので、文字か Markdown（HTMLは解釈しない）としてだけ表示する。
 import { memo, useMemo } from "react";
 import { tr } from "../shared/i18n";

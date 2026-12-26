@@ -1,8 +1,8 @@
 @import "@xterm/xterm/css/xterm.css";
 
 /*
- * 端末風の見た目（DEC-36）。
- * 等幅フォント・角なし・影なし・1pxの罫線・Iceberg の配色（ダーク／ライト。DEC-48）。選択は反転表示、状態は [ラベル] で示す。
+ * 端末風の見た目（DEC-20261126-terminal-style-ui）。
+ * 等幅フォント・角なし・影なし・1pxの罫線・Iceberg の配色（ダーク／ライト。DEC-20261127-light-and-system-theme）。選択は反転表示、状態は [ラベル] で示す。
  * 色だけで意味を伝えない方針（ラベル・記号を併記）は従来どおり。
  */
 :root {
@@ -49,7 +49,7 @@
   --selection: var(--ib-pmenu);
   --status-bg: var(--ib-line);
   --term-bg: var(--ib-bg);
-  /* 浮く部品（ダイアログ・メニュー・通知）の背景。背景透過（DEC-66）でも不透明のまま */
+  /* 浮く部品（ダイアログ・メニュー・通知）の背景。背景透過（DEC-20261128-color-themes-and-transparency）でも不透明のまま */
   --float-bg: var(--ib-bg);
   --radius: 0;
   /* 入力欄。無効な欄（地の色のまま）と見分けられるように、地より一段ずらす */
@@ -78,7 +78,7 @@
   --proj-5: #95c4ce;
   --proj-6: #ada0d3;
   --proj-7: #c0ca8e;
-  /* 左上のペンギン（DEC-116）。体と荷物は配色テーマごとに palette.ts で置き換える */
+  /* 左上のペンギン（DEC-20261202-penguin-status-icon）。体と荷物は配色テーマごとに palette.ts で置き換える */
   --ms-coat: #6b78a6;
   --ms-coat-dark: #525d87;
   --ms-load: #89b8c2;
@@ -93,7 +93,7 @@
 }
 
 /*
- * ライト（DEC-48）。Iceberg（cocopon/iceberg.vim）のライト配色を基に、文字に使う色は背景比4.5:1以上へ濃くする
+ * ライト（DEC-20261127-light-and-system-theme）。Iceberg（cocopon/iceberg.vim）のライト配色を基に、文字に使う色は背景比4.5:1以上へ濃くする
  * （補足文字 #52586f は背景 #e8e9ec に約5.8:1、サイドメニュー #e0e2e9 に約5.4:1、選択行 #d8dbe3 に約5.1:1。
  *  状態の色も背景に約5.5〜6.2:1）。Icebergのコメント色 #8389a3 は飾り（--text-faint）にだけ使う。
  */
@@ -164,7 +164,7 @@ body,
   margin: 0;
 }
 body {
-  /* 背景透過（DEC-66）のときは --window-bg（半透明の背景）だけがウィンドウ全体を塗る */
+  /* 背景透過（DEC-20261128-color-themes-and-transparency）のときは --window-bg（半透明の背景）だけがウィンドウ全体を塗る */
   background: var(--window-bg, var(--bg));
   color: var(--text);
   font-family: var(--font);
@@ -285,7 +285,7 @@ code,
   /* アイコン16px＋左右14px＋罫線1px。開いているときのアイコンと左右の位置が揃う */
   --rail-w: 45px;
 }
-/* エディタ風の骨組み（DEC-37）：エクスプローラー＋本体、最下段にステータスライン */
+/* エディタ風の骨組み（DEC-20261126-editor-style-controls）：エクスプローラー＋本体、最下段にステータスライン */
 .app {
   display: grid;
   grid-template-columns: var(--nav-w, 236px) minmax(0, 1fr);
@@ -295,12 +295,12 @@ code,
 .app.no-sidebar {
   grid-template-columns: var(--rail-w) minmax(0, 1fr);
 }
-/* タブの別ウィンドウ（DEC-210）：サイドメニューもステータス行もなく、タブとペインだけ */
+/* タブの別ウィンドウ（DEC-20261218-tab-windows）：サイドメニューもステータス行もなく、タブとペインだけ */
 .app.app-detached {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
-/* サイドメニューを隠しているときに残す細い列（DEC-81）。トグルと画面のアイコンを、開いているときと同じ位置に置く */
+/* サイドメニューを隠しているときに残す細い列（DEC-20261129-side-menu-collapsed-icons）。トグルと画面のアイコンを、開いているときと同じ位置に置く */
 .nav-rail {
   background: var(--bg-deep);
   border-right: 1px solid var(--border);
@@ -388,7 +388,7 @@ body.resizing-col .nav-resizer {
   background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat;
   outline: none;
 }
-/* 画面のアイコン（DEC-46） */
+/* 画面のアイコン（DEC-20261127-side-menu-icons） */
 .nav-icon {
   flex-shrink: 0;
   color: var(--text-3);
@@ -449,7 +449,7 @@ body.resizing-col .nav-resizer {
   border-bottom: 1px solid var(--border-soft);
   flex-shrink: 0;
 }
-/* 左上のペンギン（DEC-116）。1ドット＝1.5px（Retinaで3物理px）。下端を揃え、半端な位置に置かない */
+/* 左上のペンギン（DEC-20261202-penguin-status-icon）。1ドット＝1.5px（Retinaで3物理px）。下端を揃え、半端な位置に置かない */
 .mascot {
   align-self: flex-end;
   flex-shrink: 0;
@@ -485,7 +485,7 @@ body.resizing-col .nav-resizer {
 .nav-section:hover {
   color: var(--text);
 }
-/* 対応待ちの節（DEC-225）：見出しと件数だけアンバー */
+/* 対応待ちの節（DEC-20261223-group-sidebar-sessions）：見出しと件数だけアンバー */
 .nav-section-attn,
 .nav-section-attn .nav-count {
   color: var(--amber);
@@ -564,7 +564,7 @@ body.resizing-col .nav-resizer {
   font-size: 12.5px;
   margin-bottom: 1px;
 }
-/* 行の見出し：名前と★（DEC-139） */
+/* 行の見出し：名前と★（DEC-20261205-favorite-tasks） */
 .work-item-head {
   display: flex;
   align-items: center;
@@ -575,7 +575,7 @@ body.resizing-col .nav-resizer {
   flex: 1;
   min-width: 0;
 }
-/* お気に入りの切り替え（DEC-139）。記号は CSS で描く（行の文字に混ぜない）。付いていないものはホバー・フォーカスのときだけ出す */
+/* お気に入りの切り替え（DEC-20261205-favorite-tasks）。記号は CSS で描く（行の文字に混ぜない）。付いていないものはホバー・フォーカスのときだけ出す */
 .fav-toggle {
   flex: none;
   width: 18px;
@@ -650,7 +650,7 @@ body.resizing-col .nav-resizer {
   min-width: 0;
   min-height: 0;
 }
-/* ページのペイン（DEC-127）：ページ（.content / .content-full）をペインの中でそのまま描く */
+/* ページのペイン（DEC-20261203-pages-in-tabs）：ページ（.content / .content-full）をペインの中でそのまま描く */
 .page-pane-body {
   flex: 1;
   display: flex;
@@ -738,7 +738,7 @@ body.resizing-col .nav-resizer {
   border-color: var(--text);
   color: var(--ib-bg);
 }
-/* 線画のアイコン（DEC-177）。記号のアイコンと高さをそろえる */
+/* 線画のアイコン（DEC-20261212-merge-status-into-input）。記号のアイコンと高さをそろえる */
 .icon-line {
   display: inline-block;
   vertical-align: -2px;
@@ -990,7 +990,7 @@ input[type="radio"]:disabled {
 .dot-done {
   background: var(--done);
 }
-/* 稼働中だが細かい状態が分からない：作業中の色の中抜き。終了（灰色の塗り）と見分ける（DEC-169） */
+/* 稼働中だが細かい状態が分からない：作業中の色の中抜き。終了（灰色の塗り）と見分ける（DEC-20261210-dashboard-visual-hierarchy） */
 .dot-live-unknown {
   background: transparent;
   border: 1.5px solid var(--working);
@@ -999,7 +999,7 @@ input[type="radio"]:disabled {
 .pill-live-unknown {
   color: var(--working);
 }
-/* いまの動き（DEC-120）：動いている間は丸が脈打ち、動きが変わるたびに文がふわっと入れ替わる。考え中は文に光が流れる */
+/* いまの動き（DEC-20261202-live-activity-in-overview）：動いている間は丸が脈打ち、動きが変わるたびに文がふわっと入れ替わる。考え中は文に光が流れる */
 .dot-live {
   animation: dot-pulse 1.6s ease-out infinite;
 }
@@ -1201,7 +1201,7 @@ input[type="radio"]:disabled {
   flex: 1 1 320px;
   min-width: 0;
 }
-/* 指標はタイルにせず、「ラベル 値」を横に詰めて並べる。数字は一段大きく、0でない対応待ちは反転（DEC-169。点線のリーダーはやめた） */
+/* 指標はタイルにせず、「ラベル 値」を横に詰めて並べる。数字は一段大きく、0でない対応待ちは反転（DEC-20261210-dashboard-visual-hierarchy。点線のリーダーはやめた） */
 .metrics {
   display: flex;
   flex-wrap: wrap;
@@ -1396,7 +1396,7 @@ table.tbl {
   color: var(--red);
   background: var(--red-dim);
 }
-/* スマホから開けるようにする手順（DEC-231）。済んだものは番号を ✓ にする */
+/* スマホから開けるようにする手順（DEC-20261224-phone-over-tailscale）。済んだものは番号を ✓ にする */
 .phone-steps {
   margin: 4px 0 10px;
   padding-left: 22px;
@@ -1727,7 +1727,7 @@ table.tbl {
   width: 100%;
   height: 100%;
 }
-/* 背景透過（DEC-66）：xterm.css が端末の下地を黒で塗るので、透過中は透明にする（端末の背景色はxtermがテーマから塗る） */
+/* 背景透過（DEC-20261128-color-themes-and-transparency）：xterm.css が端末の下地を黒で塗るので、透過中は透明にする（端末の背景色はxtermがテーマから塗る） */
 :root[data-transparent] .xterm .xterm-viewport {
   background-color: transparent;
 }
@@ -1782,7 +1782,7 @@ table.tbl {
   gap: 6px;
   align-items: center;
 }
-/* 会話の量が目安を超えた（DEC-145） */
+/* 会話の量が目安を超えた（DEC-20261205-context-gauge-warning） */
 .statusbar .ctx-warn {
   color: var(--amber);
 }
@@ -1797,7 +1797,7 @@ table.tbl {
   cursor: pointer;
   text-decoration: underline dotted;
 }
-/* 引き継ぎメモ（DEC-148） */
+/* 引き継ぎメモ（DEC-20261205-continue-in-new-session） */
 .handoff-text {
   font-family: var(--mono, ui-monospace, monospace);
   font-size: 12px;
@@ -1848,7 +1848,7 @@ table.tbl {
 .file-tag-s {
   color: var(--done);
 }
-/* 活動履歴（DEC-42）：依頼ごとのまとまり。新しい依頼を上に、各依頼の中は時刻順 */
+/* 活動履歴（DEC-20261126-activity-history-per-request）：依頼ごとのまとまり。新しい依頼を上に、各依頼の中は時刻順 */
 .act {
   display: flex;
   flex-direction: column;
@@ -2042,7 +2042,7 @@ table.tbl {
   background: none;
   padding: 0;
 }
-/* コードのコピー（DEC-136）。枠のホバー・キーボードのフォーカスで右上に出す。記号は ::before（本文の文字に入れない） */
+/* コードのコピー（DEC-20261205-copy-chat-code）。枠のホバー・キーボードのフォーカスで右上に出す。記号は ::before（本文の文字に入れない） */
 .code-wrap {
   position: relative;
 }
@@ -2097,7 +2097,7 @@ table.tbl {
 .md h3::before {
   content: "### ";
 }
-/* 見出しごとにたためる節（チャットの返答。DEC-141）。▾／▸ は CSS で描く（本文の文字に混ぜない） */
+/* 見出しごとにたためる節（チャットの返答。DEC-20261205-collapsible-replies）。▾／▸ は CSS で描く（本文の文字に混ぜない） */
 .md-fold > summary {
   list-style: none;
   display: flex;
@@ -2156,7 +2156,7 @@ table.tbl {
 }
 
 /* ---- overlays ---- */
-/* 対応待ちの1件。枠で囲まず、色の地で示す（ステータスラインの対応待ちと同じ色。DEC-169） */
+/* 対応待ちの1件。枠で囲まず、色の地で示す（ステータスラインの対応待ちと同じ色。DEC-20261210-dashboard-visual-hierarchy） */
 .attn {
   border: 0;
   border-left: 2px solid var(--border);
@@ -2448,7 +2448,7 @@ mark.fz {
 .wtab.dragging {
   opacity: 0.5;
 }
-/* ドラッグで落とす先（DEC-132）：すき間は縦線、タブに足すときは枠 */
+/* ドラッグで落とす先（DEC-20261204-drag-pages-to-tabs）：すき間は縦線、タブに足すときは枠 */
 .wtab.drop-before::before,
 .wtab.drop-after::before {
   content: "";
@@ -2542,7 +2542,7 @@ mark.fz {
   color: var(--text);
 }
 /* 一覧表示：タブを格子に並べる。背景全体を罫線色で塗ると、透過中はペインの下地に出るため、
-   罫線だけをセルの外側へ描く（単一・分割・一覧で背景の重なりを揃える。DEC-119）。 */
+   罫線だけをセルの外側へ描く（単一・分割・一覧で背景の重なりを揃える。DEC-20261202-consistent-workspace-background）。 */
 .wov {
   flex: 1;
   min-width: 0;
@@ -2551,7 +2551,7 @@ mark.fz {
   gap: 1px;
   position: relative;
 }
-/* 一覧表示の列・行の境目（DEC-206）。セルの境目に重ねる幅 7px のつまみ */
+/* 一覧表示の列・行の境目（DEC-20261218-resize-overview-tabs）。セルの境目に重ねる幅 7px のつまみ */
 .wov-divider {
   position: absolute;
   z-index: 3;
@@ -2659,7 +2659,7 @@ body.resizing-row * {
   overflow: clip;
 }
 /* 狭いペインでは優先度の低い表示から隠す。タスク名とブランチは最後まで残す（全情報はヘッダーのツールチップにある）。
-   狭いペインの操作は「⋯」メニューにまとめている（DEC-119） */
+   狭いペインの操作は「⋯」メニューにまとめている（DEC-20261202-consistent-workspace-background） */
 @container (max-width: 640px) {
   .run-pane .pane-unit {
     display: none;
@@ -2701,7 +2701,7 @@ body.resizing-row * {
 .pane-head-row > .pill {
   flex-shrink: 0;
 }
-/* 従っているもの（DEC-176）：今やること と、知識・スキル・指示の件数。今やること から縮める */
+/* 従っているもの（DEC-20261212-show-effective-instructions）：今やること と、知識・スキル・指示の件数。今やること から縮める */
 .pane-guide {
   display: flex;
   align-items: center;
@@ -2716,7 +2716,7 @@ body.resizing-row * {
   min-width: 0;
   flex-shrink: 1;
 }
-/* 作業の計画（DEC-180）：「今 …・残り n」。押すと一覧 */
+/* 作業の計画（DEC-20261212-live-work-plan）：「今 …・残り n」。押すと一覧 */
 .pane-guide-plan {
   min-width: 0;
   flex-shrink: 1;
@@ -2767,7 +2767,7 @@ body.resizing-row * {
   /* 幅が足りないときはプロジェクト名から縮める（タスク名を優先） */
   flex-shrink: 4;
 }
-/* 作業フォルダの名前（DEC-135）。幅が足りないときはブランチより先に縮め、640px 以下では隠す */
+/* 作業フォルダの名前（DEC-20261205-show-branch-and-folder）。幅が足りないときはブランチより先に縮め、640px 以下では隠す */
 .pane-unit {
   color: var(--text-2);
   font-size: 11.5px;
@@ -2806,7 +2806,7 @@ body.resizing-row * {
 .pane-notice {
   margin: 6px 10px;
 }
-/* 本線で試す帯（DEC-124・DEC-174）。Git の操作バーとチャットのペインで同じ */
+/* 本線で試す帯（DEC-20261203-try-on-main-clone・DEC-20261212-shell-beside-chat）。Git の操作バーとチャットのペインで同じ */
 .main-test-notice {
   align-items: center;
   gap: 6px;
@@ -2827,7 +2827,7 @@ body.resizing-row * {
   flex-basis: 100%;
   white-space: pre-wrap;
 }
-/* チャットのペインの見出しのターミナル（DEC-174） */
+/* チャットのペインの見出しのターミナル（DEC-20261212-shell-beside-chat） */
 .term-button .openin-main {
   padding: 4px 4px;
 }
@@ -2989,7 +2989,7 @@ body.resizing-row * {
 .view-pane .page-head {
   flex-wrap: wrap;
 }
-/* ページ・タスクのペインの見出し行（DEC-131）：ページの見出し行（ボタン・絞り込み）とペインの操作を1行に並べる。
+/* ページ・タスクのペインの見出し行（DEC-20261204-single-header-row）：ページの見出し行（ボタン・絞り込み）とペインの操作を1行に並べる。
    名前はタブに出ているので出さない。分割・一覧表示では、名前のある .pane-head の下に置く（.pane-bar-sub） */
 .pane-bar {
   display: flex;
@@ -3128,7 +3128,7 @@ body.resizing-row * {
   margin-top: 12px;
   flex-wrap: wrap;
 }
-/* タブがないとき：上に稼働中のカード、中央にペンギンの遊び場（DEC-228）、下に入口 */
+/* タブがないとき：上に稼働中のカード、中央にペンギンの遊び場（DEC-20261224-penguin-playground）、下に入口 */
 .ws-empty {
   flex: 1;
   display: flex;
@@ -3282,7 +3282,7 @@ kbd {
   outline: none;
 }
 
-/* ---- UX改善（DEC-28〜31） ---- */
+/* ---- UX改善（DEC-20261126-keep-drafts-and-selection・DEC-20261126-skill-usage-state・DEC-20261126-information-priority・DEC-20261126-cli-missing-guidance） ---- */
 .menu-sep {
   height: 1px;
   background: var(--border-soft);
@@ -3323,7 +3323,7 @@ details.advanced[open] > summary {
 .cli-setup {
   margin-bottom: 12px;
 }
-/* 文脈の見積もり（DEC-144） */
+/* 文脈の見積もり（DEC-20261205-context-estimate-and-measure） */
 .ctx-tbl td {
   padding: 3px 6px;
 }
@@ -3420,7 +3420,7 @@ details.advanced[open] > summary {
 .avail-enabled {
   display: inline-block;
 }
-/* 配置先（DEC-158）：利用状態の下に1行ずつ */
+/* 配置先（DEC-20261206-remove-skill-placement-tab）：利用状態の下に1行ずつ */
 .avail-deploy {
   gap: 6px;
   margin-top: 4px;
@@ -3489,7 +3489,7 @@ details.advanced[open] > summary {
   margin: 4px 0 10px;
 }
 
-/* プロジェクトのリポジトリ（DEC-35） */
+/* プロジェクトのリポジトリ（DEC-20261126-project-repository-list） */
 .pick-group {
   border: 1px solid var(--border-soft);
   border-radius: 0;
@@ -3517,7 +3517,7 @@ details.advanced[open] > summary {
   }
 }
 
-/* ---- エディタ風の操作（DEC-37） ---- */
+/* ---- エディタ風の操作（DEC-20261126-editor-style-controls） ---- */
 /* キーボードのカーソル行（vim の cursorline）。選択中（.on）の左線と区別するため、背景と点線で示す */
 .nav-section:focus,
 .nav-item:focus,
@@ -3603,7 +3603,7 @@ tr.click:focus > td:last-child {
   padding: 0 10px;
   color: var(--text);
 }
-/* いまの場所（DEC-135）。長いときはブランチより先にプロジェクト・作業フォルダを縮める */
+/* いまの場所（DEC-20261205-show-branch-and-folder）。長いときはブランチより先にプロジェクト・作業フォルダを縮める */
 .sl-place {
   min-width: 0;
   max-width: 55%;
@@ -3642,7 +3642,7 @@ tr.click:focus > td:last-child {
 }
 
 
-/* ---- 会話表示（DEC-38）：CLIの会話ログをチャット形式で表示する ---- */
+/* ---- 会話表示（DEC-20261126-chat-view）：CLIの会話ログをチャット形式で表示する ---- */
 .view-toggle {
   display: inline-flex;
   flex-shrink: 0;
@@ -3713,7 +3713,7 @@ tr.click:focus > td:last-child {
   text-align: center;
   padding: 32px 0;
 }
-/* 送った依頼に添付したファイル（DEC-140）。パスの代わりに名前を出す */
+/* 送った依頼に添付したファイル（DEC-20261205-chat-file-attachments）。パスの代わりに名前を出す */
 .msg-files {
   display: flex;
   flex-wrap: wrap;
@@ -3742,7 +3742,7 @@ tr.click:focus > td:last-child {
 .msg {
   position: relative;
 }
-/* 発言の操作（DEC-227）。右上のすき間に、本文の幅を取らずに横に並べて浮かせる。ふだんは印の付いた栞だけ見せる。
+/* 発言の操作（DEC-20261223-message-action-bar）。右上のすき間に、本文の幅を取らずに横に並べて浮かせる。ふだんは印の付いた栞だけ見せる。
    隠れているボタンも押せる物のまま残す（ヒント表示と Tab で届くように） */
 .msg-actions {
   position: absolute;
@@ -3782,7 +3782,7 @@ tr.click:focus > td:last-child {
   }
   .msg-act { opacity: 1; }
 }
-/* チャットのブックマーク（DEC-209）。付いている発言は左にも色の線を引く。返答は文字に触れないよう、余白の側に引く（DEC-227） */
+/* チャットのブックマーク（DEC-20261218-chat-bookmarks）。付いている発言は左にも色の線を引く。返答は文字に触れないよう、余白の側に引く（DEC-20261223-message-action-bar） */
 .msg-bookmark.on svg {
   fill: var(--accent);
   stroke: var(--accent);
@@ -3799,7 +3799,7 @@ tr.click:focus > td:last-child {
   width: 2px;
   background: var(--accent);
 }
-/* 一覧のボタンの下に先頭の発言の操作が隠れないよう、上に帯を空ける（DEC-209） */
+/* 一覧のボタンの下に先頭の発言の操作が隠れないよう、上に帯を空ける（DEC-20261218-chat-bookmarks） */
 .chat-log.with-bookmarks {
   padding-top: 48px;
 }
@@ -3873,7 +3873,7 @@ tr.click:focus > td:last-child {
   overflow-wrap: anywhere;
   min-width: 0;
 }
-/* 長い依頼（DEC-222）。閉じているときは先頭だけを出し、続きがあることを「…」で示す（CSS で描き、本文の文字に混ぜない） */
+/* 長い依頼（DEC-20261223-collapse-long-requests）。閉じているときは先頭だけを出し、続きがあることを「…」で示す（CSS で描き、本文の文字に混ぜない） */
 .msg-text-folded::after {
   content: " …";
   color: var(--text-3);
@@ -3906,7 +3906,7 @@ tr.click:focus > td:last-child {
   flex-direction: column;
   gap: 6px;
 }
-/* 添付した画像（DEC-65） */
+/* 添付した画像（DEC-20261128-chat-image-input） */
 .msg-images {
   display: flex;
   flex-wrap: wrap;
@@ -4025,7 +4025,7 @@ tr.click:focus > td:last-child {
 .md pre code {
   color: var(--text);
 }
-/* チャットのファイル参照（DEC-57）：クリックでエディタの該当行へ */
+/* チャットのファイル参照（DEC-20261127-open-chat-file-refs）：クリックでエディタの該当行へ */
 .md .code-link,
 .md .code-link-a {
   cursor: pointer;
@@ -4076,7 +4076,7 @@ tr.click:focus > td:last-child {
 .md del {
   color: var(--text-3, var(--text-2));
 }
-/* ツールの中身（DEC-113） */
+/* ツールの中身（DEC-20261202-tools-and-library） */
 .tool-content {
   max-height: 60vh;
   margin: 0;
@@ -4086,7 +4086,7 @@ tr.click:focus > td:last-child {
   font-size: 12px;
   line-height: 1.6;
 }
-/* プレイブックの段（DEC-204）。番号・内容（やること／スキル・終わりの条件）・並べ替えの3列 */
+/* プレイブックの段（DEC-20261216-playbooks）。番号・内容（やること／スキル・終わりの条件）・並べ替えの3列 */
 .playbook-steps {
   display: flex;
   flex-direction: column;
@@ -4119,7 +4119,7 @@ tr.click:focus > td:last-child {
   display: flex;
   gap: 2px;
 }
-/* 先頭の frontmatter（DEC-112）。本文の表と見分けるため、字を小さくして縦の線を引かない */
+/* 先頭の frontmatter（DEC-20261202-frontmatter-table）。本文の表と見分けるため、字を小さくして縦の線を引かない */
 .frontmatter {
   width: 100%;
   margin: 0 0 16px;
@@ -4232,7 +4232,7 @@ pre.frontmatter {
   color: var(--text-faint);
   flex-shrink: 0;
 }
-/* 続けて呼んだツールのまとまり（DEC-203）。閉じると1行、開くと左に線を引いて中の札を並べる */
+/* 続けて呼んだツールのまとまり（DEC-20261215-group-tool-calls）。閉じると1行、開くと左に線を引いて中の札を並べる */
 .tool-group {
   border: 1px solid var(--border-soft);
   background: var(--bg);
@@ -4247,7 +4247,7 @@ pre.frontmatter {
   flex: 1;
   min-width: 0;
 }
-/* まとめた行に目的の見出しがあるときは、ツールの名前を右へ寄せて小さく（DEC-207） */
+/* まとめた行に目的の見出しがあるときは、ツールの名前を右へ寄せて小さく（DEC-20261218-tool-card-headings） */
 .tool-group-title + .tool-group-names {
   flex: 0 1 auto;
   max-width: 40%;
@@ -4359,7 +4359,7 @@ pre.frontmatter {
   font-weight: 700;
   flex-shrink: 0;
 }
-/* 承認・質問への回答（DEC-101）。中身は省略せず、長いときは中でスクロールする */
+/* 承認・質問への回答（DEC-20261130-chat-approvals-questions）。中身は省略せず、長いときは中でスクロールする */
 .approval-card {
   display: flex;
   flex-direction: column;
@@ -4454,7 +4454,7 @@ pre.frontmatter {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-/* 計画の承認（DEC-121）：整えた表示。長いときはカードの中でスクロールする */
+/* 計画の承認（DEC-20261202-plan-approval-in-chat）：整えた表示。長いときはカードの中でスクロールする */
 .approval-plan {
   background: var(--bg-deep);
   padding: 6px 10px;
@@ -4473,8 +4473,8 @@ pre.frontmatter {
   box-sizing: border-box;
   flex-shrink: 0;
 }
-/* 入力欄（DEC-98）：角丸の枠に、添えるもの・入力・操作の行（左に＋、右にモデルと送信）をまとめる。
-   端末風（DEC-36）の例外で、ここだけ角丸と丸いボタンにする */
+/* 入力欄（DEC-20261130-rounded-chat-input）：角丸の枠に、添えるもの・入力・操作の行（左に＋、右にモデルと送信）をまとめる。
+   端末風（DEC-20261126-terminal-style-ui）の例外で、ここだけ角丸と丸いボタンにする */
 .composer-box {
   position: relative;
   padding: 8px 12px 10px;
@@ -4494,7 +4494,7 @@ pre.frontmatter {
 .composer:focus-within {
   border-color: var(--text-3);
 }
-/* 入力欄の中の添付（DEC-65） */
+/* 入力欄の中の添付（DEC-20261128-chat-image-input） */
 .composer-atts {
   display: flex;
   flex-wrap: wrap;
@@ -4511,7 +4511,7 @@ pre.frontmatter {
   background: var(--panel);
   font-size: 12px;
 }
-/* 角丸の入力欄の中では、添付と「画面を添える」も角を丸めて揃える（DEC-98） */
+/* 角丸の入力欄の中では、添付と「画面を添える」も角を丸めて揃える（DEC-20261130-rounded-chat-input） */
 .composer .att-chip,
 .composer .ctx-add {
   border-radius: 8px;
@@ -4544,7 +4544,7 @@ pre.frontmatter {
   flex-shrink: 0;
 }
 
-/* スラッシュコマンドの候補（DEC-64）：入力欄の上に重ねる */
+/* スラッシュコマンドの候補（DEC-20261128-chat-slash-commands）：入力欄の上に重ねる */
 .slash-pop {
   position: absolute;
   left: 8px;
@@ -4663,7 +4663,7 @@ pre.frontmatter {
   color: var(--text-3);
   font-size: 12px;
 }
-/* セッションの下の帯をまとめた左側（切替・状態・経過。DEC-177） */
+/* セッションの下の帯をまとめた左側（切替・状態・経過。DEC-20261212-merge-status-into-input） */
 /* 縮めない：狭いときはモデル・権限モードの選択が先に縮み、項目は下の @container で隠す */
 .composer-lead {
   display: flex;
@@ -4754,7 +4754,7 @@ pre.frontmatter {
   outline-offset: 2px;
 }
 
-/* ---- 新しい作業（DEC-39） ---- */
+/* ---- 新しい作業（DEC-20261126-new-work） ---- */
 .newwork-fields {
   margin: 0;
   padding: 0;
@@ -4794,7 +4794,7 @@ pre.frontmatter {
 .newwork-mode {
   margin: -6px 0 10px;
 }
-/* 自動で決めた値の要約（DEC-77）：プロジェクト・ブランチ・タスク名を1行で見せ、「変更」で欄を開く */
+/* 自動で決めた値の要約（DEC-20261128-stress-free-usability）：プロジェクト・ブランチ・タスク名を1行で見せ、「変更」で欄を開く */
 .newwork-summary {
   display: flex;
   align-items: center;
@@ -4855,7 +4855,7 @@ pre.frontmatter {
   }
 }
 
-/* ---- 自動化（DEC-45） ---- */
+/* ---- 自動化（DEC-20261127-automations） ---- */
 .stack {
   display: flex;
   flex-direction: column;
@@ -4913,7 +4913,7 @@ pre.frontmatter {
   outline: 1px dotted var(--accent);
   outline-offset: -2px;
 }
-/* デザイン（配色テーマ）の選択と背景透過（DEC-66） */
+/* デザイン（配色テーマ）の選択と背景透過（DEC-20261128-color-themes-and-transparency） */
 .palette-choices {
   display: flex;
   flex-wrap: wrap;
@@ -4988,7 +4988,7 @@ pre.frontmatter {
   width: 100%;
   break-inside: avoid;
 }
-/* 設定の検索（DEC-159）：タブの右に検索欄。入力中は全部のタブから当たった欄だけを並べる */
+/* 設定の検索（DEC-20261206-settings-search）：タブの右に検索欄。入力中は全部のタブから当たった欄だけを並べる */
 input.settings-search[type="search"] {
   width: 200px;
   max-width: 40%;
@@ -5052,9 +5052,9 @@ input.settings-search[type="search"] {
   border-bottom: 0;
 }
 
-/* ---- アシスタントへの依頼・ライブラリ（DEC-79） ---- */
-/* メモリ・ルール・スキルのタブ（DEC-79） */
-/* メモリの変更案（DEC-80） */
+/* ---- アシスタントへの依頼・ライブラリ（DEC-20261129-ai-entry-and-library） ---- */
+/* メモリ・ルール・スキルのタブ（DEC-20261129-ai-entry-and-library） */
+/* メモリの変更案（DEC-20261129-memory-proposals） */
 .ast-memory {
   display: flex;
   flex-direction: column;
@@ -5068,7 +5068,7 @@ input.settings-search[type="search"] {
   min-width: 0;
   max-width: 100%;
 }
-/* アシスタントへの依頼（入力欄に入るまで。DEC-79） */
+/* アシスタントへの依頼（入力欄に入るまで。DEC-20261129-ai-entry-and-library） */
 .ast-pending {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -5079,7 +5079,7 @@ input.settings-search[type="search"] {
   color: var(--amber);
 }
 
-/* ---- Git操作（DEC-50） ---- */
+/* ---- Git操作（DEC-20261127-git-in-app） ---- */
 .gitbar {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
@@ -5185,7 +5185,7 @@ input.settings-search[type="search"] {
   font-family: var(--mono);
   opacity: 0;
 }
-/* 行のボタン（表示・エディタで開くも）はホバー・選択中・キーボードのフォーカスのときだけ出す（DEC-142） */
+/* 行のボタン（表示・エディタで開くも）はホバー・選択中・キーボードのフォーカスのときだけ出す（DEC-20261205-right-panel-and-changes-pane） */
 .file .file-open {
   opacity: 0;
 }
@@ -5231,7 +5231,7 @@ input.settings-search[type="search"] {
   border-color: var(--red-border);
 }
 
-/* ---- 課題（DEC-52） ---- */
+/* ---- 課題（DEC-20261127-issues-in-app） ---- */
 button.seg-item {
   border: 0;
   background: none;
@@ -5319,7 +5319,7 @@ button.seg-item:focus-visible {
   max-height: 320px;
   overflow: auto;
 }
-/* エージェント：アイコン・名前・概要の行と経歴（DEC-62） */
+/* エージェント：アイコン・名前・概要の行と経歴（DEC-20261127-agent-icon-and-bio） */
 .agent-identity {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) minmax(0, 2fr);
@@ -5369,14 +5369,14 @@ button.seg-item:focus-visible {
   }
 }
 
-/* ---- アシスタント（DEC-67）：アプリ全体の右端のパネル ---- */
+/* ---- アシスタント（DEC-20261128-assistant-and-proposals）：アプリ全体の右端のパネル ---- */
 .app.with-assistant {
   grid-template-columns: var(--nav-w, 236px) minmax(0, 1fr) var(--ast-w, 400px);
 }
 .app.no-sidebar.with-assistant {
   grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--ast-w, 400px);
 }
-/* 幅が足りずにアシスタントを一時的に隠しているとき（DEC-160）。中身（書きかけ・会話）は残す */
+/* 幅が足りずにアシスタントを一時的に隠しているとき（DEC-20261206-narrow-window-panels）。中身（書きかけ・会話）は残す */
 .app.ast-suspended > .ast {
   display: none;
 }
@@ -5416,7 +5416,7 @@ button.seg-item:focus-visible {
 .ast-title {
   font-weight: 600;
 }
-/* アシスタントのペンギン（DEC-200）。ヘッダーでは左上のペンギンと同じ1ドット＝1.5px。状態は隣の文字でも出す */
+/* アシスタントのペンギン（DEC-20261213-assistant-penguin）。ヘッダーでは左上のペンギンと同じ1ドット＝1.5px。状態は隣の文字でも出す */
 .ast-penguin {
   flex-shrink: 0;
   line-height: 0;
@@ -5487,7 +5487,7 @@ button.seg-item:focus-visible {
   gap: 10px;
   overflow: auto;
 }
-/* 起動前の入力欄（DEC-93）は余白のある枠の中に置くので、外側の罫線と背景は要らない */
+/* 起動前の入力欄（DEC-20261129-prepare-diff-review）は余白のある枠の中に置くので、外側の罫線と背景は要らない */
 .ast-empty .composer-box {
   padding: 0;
   border-top: 0;
@@ -5504,7 +5504,7 @@ button.seg-item:focus-visible {
   font-size: 11px;
   flex-shrink: 0;
 }
-/* 対象の選び直し（DEC-93） */
+/* 対象の選び直し（DEC-20261129-prepare-diff-review） */
 .ctx-select {
   min-width: 0;
   max-width: 240px;
@@ -5610,7 +5610,7 @@ button.seg-item:focus-visible {
 .ast-reject {
   gap: 6px;
 }
-/* 確定のボタンは、カードが長くても見える位置に置く（DEC-93） */
+/* 確定のボタンは、カードが長くても見える位置に置く（DEC-20261129-prepare-diff-review） */
 .ast-card.pending > .ast-actions,
 .ast-card.pending > .ast-reject {
   position: sticky;
@@ -5626,7 +5626,7 @@ button.seg-item:focus-visible {
   margin: 8px;
 }
 
-/* ---- ファイル表示（DEC-82） ---- */
+/* ---- ファイル表示（DEC-20261129-file-viewers） ---- */
 .file-view,
 .csv,
 .pdf,
@@ -5670,7 +5670,7 @@ button.seg-item:focus-visible {
   overflow-wrap: anywhere;
   line-height: 1.6;
 }
-/* 文字のファイル（DEC-91）：行番号は横に動かしても残す。行の高さは TextDoc の CODE_LINE_H */
+/* 文字のファイル（DEC-20261129-view-text-files）：行番号は横に動かしても残す。行の高さは TextDoc の CODE_LINE_H */
 .file-code {
   flex: 1;
   display: flex;
@@ -5996,7 +5996,7 @@ button.seg-item:focus-visible {
   max-width: none;
   max-height: none;
 }
-/* HTML（DEC-87）：文書は自分の配色を持つ前提なので、指定がなければブラウザと同じ白地で描く */
+/* HTML（DEC-20261129-safe-html-view）：文書は自分の配色を持つ前提なので、指定がなければブラウザと同じ白地で描く */
 .html-view {
   flex: 1;
   min-height: 0;
@@ -6021,7 +6021,7 @@ button.seg-item:focus-visible {
   overflow: auto;
 }
 
-/* ---- プロジェクトの「ファイル」タブ（DEC-83） ---- */
+/* ---- プロジェクトの「ファイル」タブ（DEC-20261129-project-files-tab） ---- */
 .place-list {
   display: flex;
   flex-direction: column;
@@ -6116,7 +6116,7 @@ button.seg-item:focus-visible {
 .tree-line:focus-within .tree-acts {
   opacity: 1;
 }
-/* 右パネルの「変更｜ファイル」（DEC-221） */
+/* 右パネルの「変更｜ファイル」（DEC-20261221-workspace-files-tab） */
 .side-tabs {
   display: flex;
   align-items: center;
@@ -6137,7 +6137,7 @@ button.seg-item:focus-visible {
   height: var(--files-h);
   border: 1px solid var(--border-soft);
 }
-/* プロジェクトの「エディタ」タブ（DEC-92）：ページの残りの高さいっぱいに端末を出す */
+/* プロジェクトの「エディタ」タブ（DEC-20261129-project-page-editor）：ページの残りの高さいっぱいに端末を出す */
 .content-editor {
   display: flex;
   flex-direction: column;
@@ -6206,7 +6206,7 @@ button.seg-item:focus-visible {
   flex: 1;
 }
 
-/* ---- ⌘F の検索（DEC-106）。端末の行数を変えないよう、上に重ねる ---- */
+/* ---- ⌘F の検索（DEC-20261201-chat-terminal-search）。端末の行数を変えないよう、上に重ねる ---- */
 .findbar {
   position: absolute;
   top: 6px;
@@ -6252,7 +6252,7 @@ button.seg-item:focus-visible {
   outline-offset: 2px;
 }
 
-/* ---- Markdownへのコメント（DEC-129）。検索（橙）と見分けるため青 ---- */
+/* ---- Markdownへのコメント（DEC-20261204-markdown-comments）。検索（橙）と見分けるため青 ---- */
 ::highlight(yoke-comment) {
   background-color: var(--accent-dim);
 }
@@ -6321,7 +6321,7 @@ button.seg-item:focus-visible {
   background-color: transparent;
   color: var(--text-3);
 }
-/* 差分の行へのコメント（DEC-226）：乗せた行の行番号の左に1つだけ出す */
+/* 差分の行へのコメント（DEC-20261223-diff-line-comments）：乗せた行の行番号の左に1つだけ出す */
 .diff-cmt {
   position: relative;
 }
@@ -6366,7 +6366,7 @@ button.seg-item:focus-visible {
   max-width: 180px;
 }
 
-/* 途切れたセッションの帯（DEC-107） */
+/* 途切れたセッションの帯（DEC-20261201-resume-interrupted-sessions） */
 .interrupted-bar {
   display: flex;
   align-items: center;
@@ -6385,7 +6385,7 @@ button.seg-item:focus-visible {
   overflow-y: auto;
 }
 
-/* ヒント（DEC-163）：押せる物の左上に記号。打った分は薄くする */
+/* ヒント（DEC-20261206-keyboard-only-operation）：押せる物の左上に記号。打った分は薄くする */
 .hints {
   position: fixed;
   inset: 0;
@@ -6409,7 +6409,7 @@ button.seg-item:focus-visible {
   opacity: 0.45;
 }
 
-/* ---- サブエージェント・スキル・裏の作業（DEC-166） ---- */
+/* ---- サブエージェント・スキル・裏の作業（DEC-20261210-show-subagents-and-background） ---- */
 .agent-mark-running {
   color: var(--working);
 }
@@ -6458,7 +6458,7 @@ button.seg-item:focus-visible {
   color: var(--working);
   border-color: color-mix(in srgb, var(--working) 50%, var(--border));
 }
-/* サイドメニューの動いているものの数（DEC-178） */
+/* サイドメニューの動いているものの数（DEC-20261212-background-work-wording） */
 .busy-counts {
   display: inline-flex;
   flex-shrink: 0;
@@ -6576,7 +6576,7 @@ button.seg-item:focus-visible {
   margin-bottom: 12px;
 }
 
-/* ---- コンテキストの量（DEC-167） ---- */
+/* ---- コンテキストの量（DEC-20261210-context-size-breakdown） ---- */
 .msg-grow {
   margin-left: auto;
   align-self: flex-start;
@@ -6716,7 +6716,7 @@ button.seg-item:focus-visible {
   opacity: 0.6;
   vector-effect: non-scaling-stroke;
 }
-/* コンテキストの分析（DEC-172） */
+/* コンテキストの分析（DEC-20261212-context-trend-analysis） */
 .ctx-bd {
   display: flex;
   flex-direction: column;
@@ -6914,7 +6914,7 @@ button.seg-item:focus-visible {
   background: var(--red);
 }
 
-/* ---- ダッシュボードとワークスペースの見渡し（DEC-169） ---- */
+/* ---- ダッシュボードとワークスペースの見渡し（DEC-20261210-dashboard-visual-hierarchy） ---- */
 /* 横に広い画面で本文が間延びしないように、ダッシュボードは最大幅を決める */
 .dash {
   max-width: 1480px;

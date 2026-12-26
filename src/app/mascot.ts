@@ -1,4 +1,4 @@
-// サイドメニュー左上のペンギン（DEC-116）。状態の判定とドット絵。どちらも純粋関数。
+// サイドメニュー左上のペンギン（DEC-20261202-penguin-status-icon）。状態の判定とドット絵。どちらも純粋関数。
 // 状態は、稼働中のセッションの記録（hooks・プロセス）だけから決める。分からないときは「状態不明」にする。
 
 export type MascotState = "working" | "waiting" | "finished" | "unknown" | "idle";
@@ -69,7 +69,7 @@ function put(grid: Grid, rows: string[], x: number, y: number) {
   });
 }
 
-/** ペンギン1羽の絵（12×12ドット。遊び場でも使う。DEC-228） */
+/** ペンギン1羽の絵（12×12ドット。遊び場でも使う。DEC-20261224-penguin-playground） */
 export function penguin(o: { eyes?: "open" | "shut"; feet?: "both" | "left" | "right" | "sit"; wave?: boolean } = {}): string[] {
   const { eyes = "open", feet = "both", wave = false } = o;
   const open = eyes === "open";
@@ -145,7 +145,7 @@ export function mascotFrames(state: MascotState, running: number): MascotFrame[]
   }
 }
 
-// ---- アシスタントのペンギン（DEC-200） ----
+// ---- アシスタントのペンギン（DEC-20261213-assistant-penguin） ----
 // ソリも荷物も引かない1羽。アシスタントの run 1つの状態を見せる。状態の決め方は mascotState と同じ。
 /** hello は起動前（まだ何も頼んでいない）のあいさつ */
 export type BuddyState = MascotState | "hello";

@@ -1,4 +1,4 @@
-// コンテキストの分析（DEC-172）の型と純粋関数。値は Rust の context_analysis が会話ログから作る。
+// コンテキストの分析（DEC-20261212-context-trend-analysis）の型と純粋関数。値は Rust の context_analysis が会話ログから作る。
 import { fmtTokens } from "../../shared/format";
 import { tr } from "../../shared/i18n";
 
@@ -131,7 +131,7 @@ export function addText(a: Add): string {
   return a.label ? `${addKindLabel(a)}  ${a.label}` : addKindLabel(a);
 }
 
-/** 増えた量の色の段階（DEC-167 と同じ：5k 以上で注意、20k 以上で警告） */
+/** 増えた量の色の段階（DEC-20261210-context-size-breakdown と同じ：5k 以上で注意、20k 以上で警告） */
 export function deltaTone(d: number | null | undefined): "" | "warn" | "high" {
   if (d == null) return "";
   if (d >= 20_000) return "high";

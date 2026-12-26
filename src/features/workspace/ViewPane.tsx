@@ -43,7 +43,7 @@ export function ViewPane({ view, ctx }: { view: ViewRef; ctx: PaneCtx }) {
 }
 
 /**
- * ページ・タスクのペインの見出し（DEC-131）。名前はタブに出ているので、タブにペインが1つのときは出さず、
+ * ページ・タスクのペインの見出し（DEC-20261204-single-header-row）。名前はタブに出ているので、タブにペインが1つのときは出さず、
  * ページの見出し行（PageHead のボタン・絞り込み）とペインの操作（⋯）を1行にまとめる。
  * 分割・一覧表示で並ぶときは、どのペインか分かるよう、ほかのペインと同じ見出し（名前・⋯・最大化・閉じる）を上に置き、
  * ページの見出し行はその下に置く（狭いペインで名前と絞り込みが1行を取り合わないように）。
@@ -74,7 +74,7 @@ function PaneBar({ ctx, title, tip, projectId, target, shellButton = true, child
 }
 
 /**
- * ページをペインで表示する（DEC-127）。ペインの中で押したリンク・ボタンによるページの移動は、このペインの中で行う
+ * ページをペインで表示する（DEC-20261203-pages-in-tabs）。ペインの中で押したリンク・ボタンによるページの移動は、このペインの中で行う
  * （markPaneNav。メイン画面のページは変えない）。プロジェクト・タスクの名前は読み込んでタブ・見出しに出す。
  */
 function PageViewPane({ view, ctx }: { view: Extract<ViewRef, { type: "page" }>; ctx: PaneCtx }) {

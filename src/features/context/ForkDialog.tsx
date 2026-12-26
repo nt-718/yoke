@@ -1,4 +1,4 @@
-// 会話の途中から分岐（DEC-185）。選んだ発言までのテキストを編集し、同じ作業フォルダで新しく起動する。
+// 会話の途中から分岐（DEC-20261212-branch-from-message）。選んだ発言までのテキストを編集し、同じ作業フォルダで新しく起動する。
 import { useEffect, useRef, useState } from "react";
 import { call, errorMessage, newRequestId } from "../../shared/ipc";
 import { plural, tr } from "../../shared/i18n";

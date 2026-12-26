@@ -16,7 +16,7 @@
 | この画面の部品とコード | [画面設計の索引](components/INDEX.md) | [撮影した画面の一覧](screenshots/README.md)・各設計書の領域マップ |
 | 変更して検証する方法 | [開発手順](../CONTRIBUTING.md)・[変更の進め方](10-implementation-plan.md) | [要件の対応表](15-requirements-traceability.md)・[受け入れ条件](11-acceptance-and-testing.md)・[Leanの検証](../verification/lean/README.md) |
 | なぜその仕様になったか | [判断記録の索引](13-decisions-and-open-questions.md) | 各ADRの背景・決定・影響、変更前後の関係 |
-| 今後の案と現在の境界 | [保留中のV2案](17-v2-extension-plan.md)・[AI-DLC計画](23-ai-dlc-adoption-plan.md) | [現在の実装と検証](../IMPLEMENTATION_STATUS.md) |
+| 今後の案と現在の境界 | [保留中のV2案](17-v2-extension-plan.md)・[AI-DLC計画](23-ai-dlc-adoption-plan.md) | [受け入れ条件の検証結果](11-acceptance-results.md) |
 
 ## 記録の種類を見分ける
 

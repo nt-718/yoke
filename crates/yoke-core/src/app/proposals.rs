@@ -1,12 +1,12 @@
-//! 変更案（docs/16-assistant-plan.md、DEC-67）。AI（yoke-cli）は案を作るところまでで、反映・却下は画面で人が行う。
+//! 変更案（docs/16-assistant-plan.md、DEC-20261128-assistant-and-proposals）。AI（yoke-cli）は案を作るところまでで、反映・却下は画面で人が行う。
 //! 制御ソケットに反映の口は作らない。案を作るときにプレビュー（本体の計画）を作り、反映のときに計画を作り直す。
 //! 作り直した計画に、作成時になかった警告・問題があれば反映せず、プレビューを更新してもう一度確認してもらう。
 //!
 //! 種類（段階1）：
-//! - work：新しい作業（DEC-39/41と同じ）。作業フォルダの計画→作成（同じブランチなら共有、DEC-49）→タスク作成→起動
-//!   at（対象）があれば、作業フォルダは作らずその場所でタスクを作って起動する（差分のレビューなど。DEC-93）
+//! - work：新しい作業（DEC-20261126-new-work/DEC-20261126-request-as-first-messageと同じ）。作業フォルダの計画→作成（同じブランチなら共有、DEC-20261127-second-task-same-branch）→タスク作成→起動
+//!   at（対象）があれば、作業フォルダは作らずその場所でタスクを作って起動する（差分のレビューなど。DEC-20261129-prepare-diff-review）
 //! - launch：既存のタスクを起動する
-//! - memory：作業から分かった「覚えておくこと」（DEC-80）。反映するとメモリに保存し、選んだエージェントに持たせる
+//! - memory：作業から分かった「覚えておくこと」（DEC-20261129-memory-proposals）。反映するとメモリに保存し、選んだエージェントに持たせる
 
 use super::control::Caller;
 use super::{Core, query_json, query_one_json};
@@ -414,7 +414,7 @@ impl Core {
         }))
     }
 
-    /// 既にある作業場所（対象）で新しいタスクを始める案のプレビュー（DEC-93）。作業フォルダは作らない。
+    /// 既にある作業場所（対象）で新しいタスクを始める案のプレビュー（DEC-20261129-prepare-diff-review）。作業フォルダは作らない。
     fn work_preview_at(
         &self,
         payload: &Value,
@@ -612,7 +612,7 @@ impl Core {
         Ok(json!({
             "id": id, "name": name, "icon": cfg.icon, "adapter": cfg.adapter.as_str(), "model": cfg.model,
             "fromProjectDefault": spec.is_none(),
-            // カードで目立たせる（DEC-84）
+            // カードで目立たせる（DEC-20261129-confirm-agent-rule-changes）
             "permissionNotes": crate::domain::profile::permission_issues(&cfg),
         }))
     }
@@ -707,7 +707,7 @@ impl Core {
         self.proposal_insert(caller, "launch", &title, &payload, &preview)
     }
 
-    // ---- 確認する前に、画面で直す（DEC-93） ----
+    // ---- 確認する前に、画面で直す（DEC-20261129-prepare-diff-review） ----
 
     /// 確認待ちの案を人が直す。プレビュー（エージェントの権限の注意・警告を含む）を作り直して保存するだけで、反映はしない。
     /// work：題名・依頼文・エージェント・起動するか・差分を並べるか。launch：エージェント・依頼文を渡すか。
@@ -795,7 +795,7 @@ impl Core {
         self.proposal_get(id)
     }
 
-    // ---- memory：覚えておくこと（DEC-80） ----
+    // ---- memory：覚えておくこと（DEC-20261129-memory-proposals） ----
 
     fn memory_text(title: &str, body: &str) -> Result<(String, String)> {
         let (title, body) = (title.trim(), body.trim());
@@ -1084,7 +1084,7 @@ impl Core {
         self.work_run(&fresh, &proposal_caller(p))
     }
 
-    /// 人が確かめたプレビューのとおりに、作業フォルダ → タスク → 起動を行う（変更案の反映・スマホの画面。DEC-230）。
+    /// 人が確かめたプレビューのとおりに、作業フォルダ → タスク → 起動を行う（変更案の反映・スマホの画面。DEC-20261224-phone-remote）。
     /// 起動計画に注意があれば、タスクまで作って止め、理由を launchBlockers で返す。
     pub(crate) fn work_run(&self, fresh: &Value, caller: &Caller) -> Result<Value> {
         let project_id = fresh["project"]["id"].as_str().unwrap_or("");
@@ -1092,7 +1092,7 @@ impl Core {
             return self.work_run_at(fresh, project_id, caller);
         }
         let mut warnings: Vec<String> = vec![];
-        // 作業フォルダ：同じブランチの作業フォルダがあれば共有する（DEC-49）
+        // 作業フォルダ：同じブランチの作業フォルダがあれば共有する（DEC-20261127-second-task-same-branch）
         let (unit_id, shared) = match fresh["sharedUnit"]["id"].as_str() {
             Some(uid) => (uid.to_string(), true),
             None => {
@@ -1105,7 +1105,7 @@ impl Core {
                 (u["id"].as_str().unwrap_or("").to_string(), false)
             }
         };
-        // 課題の写しを config/docs/ に置く（読めなければ注意だけ。DEC-79）
+        // 課題の写しを config/docs/ に置く（読めなければ注意だけ。DEC-20261129-ai-entry-and-library）
         let issues = str_list(fresh, "issues")?;
         if !issues.is_empty() {
             match self.unit_attach_issues(project_id, &unit_id, &issues) {
@@ -1155,7 +1155,7 @@ impl Core {
         Ok(out)
     }
 
-    /// 既にある場所でタスクを作って起動する（作業フォルダは作らない。DEC-93）
+    /// 既にある場所でタスクを作って起動する（作業フォルダは作らない。DEC-20261129-prepare-diff-review）
     fn work_run_at(&self, fresh: &Value, project_id: &str, caller: &Caller) -> Result<Value> {
         let objective = fresh["objective"].as_str().unwrap_or("");
         let task =

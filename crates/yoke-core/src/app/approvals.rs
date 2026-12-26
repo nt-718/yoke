@@ -1,8 +1,8 @@
-//! チャットからの承認・質問への回答（DEC-101）。計画の承認（DEC-121）。
+//! チャットからの承認・質問への回答（DEC-20261130-chat-approvals-questions）。計画の承認（DEC-20261202-plan-approval-in-chat）。
 //!
 //! Claude CodeのPermissionRequest hookを `yoke-bridge permission` が受け、yokeに登録して答えを待つ（短い間隔で問い合わせる）。
 //! 端末の承認画面も同時に出ていて、先に答えた方が使われる。yokeが答えなければ端末の画面が残るだけ。
-//! - 答えられるのは、アプリの画面（Tauriのコマンド）と、人が登録した端末（`app/remote.rs`。DEC-230）だけ。
+//! - 答えられるのは、アプリの画面（Tauriのコマンド）と、人が登録した端末（`app/remote.rs`。DEC-20261224-phone-remote）だけ。
 //!   hook の受信口・制御ソケット（yoke-cli）からは答えられない。
 //! - 入力の全文と答えはメモリだけに置く（DBには今までどおり要約だけ）。
 //! - 問い合わせが止まった＝CLIがフックを終了した（端末でEscなど）。承認待ちを閉じる。

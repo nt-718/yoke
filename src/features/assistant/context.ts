@@ -1,4 +1,4 @@
-// アシスタント（DEC-67）の純粋な部分：画面の文脈の1行、モデルの選択肢、変更案の表示判定。
+// アシスタント（DEC-20261128-assistant-and-proposals）の純粋な部分：画面の文脈の1行、モデルの選択肢、変更案の表示判定。
 
 import { labels, lang, tr } from "../../shared/i18n";
 import type { Route } from "../../shared/store";
@@ -11,7 +11,7 @@ export interface CtxPart {
   id: string;
 }
 
-/** 依頼の対象の候補（DEC-93）。chip は入力欄の上に出す短い名前 */
+/** 依頼の対象の候補（DEC-20261129-prepare-diff-review）。chip は入力欄の上に出す短い名前 */
 export interface CtxTarget {
   key: string;
   chip: string;
@@ -83,7 +83,7 @@ export function contextTargets(route: Route, ws: L.Workspace, names: CtxNames, a
     add(`project:${p.id}`, p.name, [part]);
   }
   if (route.screen === "profiles" && names.agent) add(`agent:${names.agent.id}`, names.agent.name, [{ kind: tr("エージェント", "Agent"), label: names.agent.name, id: names.agent.id }]);
-  // ページもタブのペイン（DEC-128）：同じタブに並べたほかのペイン（エージェントなど）も候補にする
+  // ページもタブのペイン（DEC-20261203-everything-in-tabs）：同じタブに並べたほかのペイン（エージェントなど）も候補にする
   const tab = L.activeTab(ws);
   const focus = L.focusedPane(ws);
   for (const p of tab ? L.panesOf(tab.root).filter((p) => p.id !== focus?.id) : []) addPane(add, p, names, assistantRunId);
@@ -108,7 +108,7 @@ function addPane(add: (key: string, chip: string, parts: CtxPart[]) => void, p: 
   if (v.type === "task") {
     add(`task:${v.taskId}`, v.label, [{ kind: tr("タスク", "Task"), label: v.label, id: v.taskId }, project]);
   } else if (v.type === "page") {
-    // ページのペイン（DEC-127）：プロジェクト・タスクの画面ならその対象
+    // ページのペイン（DEC-20261203-pages-in-tabs）：プロジェクト・タスクの画面ならその対象
     if (v.screen === "project" && v.id) add(`project:${v.id}`, v.label, [project]);
     else if (v.screen === "task" && v.id) add(`task:${v.id}`, v.label, [{ kind: tr("タスク", "Task"), label: v.label, id: v.id }, project]);
   } else if (v.type === "file") {
@@ -129,24 +129,24 @@ export function contextLine(screen: string, parts: CtxPart[]): string {
   return tr(`[yokeの画面: ${clean(screen)}${items.length ? `／${items.join("・")}` : ""}]`, `[yoke screen: ${clean(screen)}${items.length ? ` / ${items.join(" · ")}` : ""}]`);
 }
 
-/** contextLine が添えた先頭の1行を外す（日英どちらの形も。送った文を入力欄に呼び戻すとき。DEC-229） */
+/** contextLine が添えた先頭の1行を外す（日英どちらの形も。送った文を入力欄に呼び戻すとき。DEC-20261224-input-history） */
 export function stripContextLine(text: string): string {
   return text.replace(/^\[(?:yokeの画面|yoke screen): [^\n]*\]\n/, "");
 }
 
-/** 課題から作業を作る依頼（DEC-79）。題名・本文は信頼しないデータなので入れず、キーとURLだけを渡す（中身はアシスタントが読む） */
+/** 課題から作業を作る依頼（DEC-20261129-ai-entry-and-library）。題名・本文は信頼しないデータなので入れず、キーとURLだけを渡す（中身はアシスタントが読む） */
 export function issueAsk(issue: { key: string; url: string }, projectId: string): string {
   return tr(`次の課題を読んで、作業の変更案を出してください。\n課題: ${clean(issue.key)}${issue.url ? `\n${issue.url}` : ""}\nプロジェクト: ${projectId}`, `Read the following issue and draft a work proposal.\nIssue: ${clean(issue.key)}${issue.url ? `\n${issue.url}` : ""}\nProject: ${projectId}`);
 }
 
-/** 「新しい作業」に書いた内容から作業を作る依頼（DEC-79）。空なら空 */
+/** 「新しい作業」に書いた内容から作業を作る依頼（DEC-20261129-ai-entry-and-library）。空なら空 */
 export function workAsk(objective: string, projectId: string): string {
   const t = objective.trim();
   if (t === "") return "";
   return tr(`次の内容で、作業の変更案を出してください。\n${projectId ? `プロジェクト: ${projectId}\n` : ""}\n${t}`, `Draft a work proposal for the following.\n${projectId ? `Project: ${projectId}\n` : ""}\n${t}`);
 }
 
-/** 作業から「覚えること」を出してもらう依頼（DEC-80）。会話の中身は入れず、IDだけを渡す（アシスタントが読む） */
+/** 作業から「覚えること」を出してもらう依頼（DEC-20261129-memory-proposals）。会話の中身は入れず、IDだけを渡す（アシスタントが読む） */
 export function memoryAsk(t: { projectId: string; taskId: string; runId?: string | null }): string {
   return [
     tr("次の作業から、今後も役に立つ「覚えること」を選んで、メモリの変更案を出してください。", "From the following work, pick what is worth remembering for the future and draft memory proposals."),
@@ -198,7 +198,7 @@ export function launchPlace(ws: any): string | null {
   return ws?.kind === "worktree" ? ws.id : null;
 }
 
-/** 反映ボタンの文言。起動するものは、新しい作業・開始ダイアログの主ボタンと同じ「開始」（DEC-195） */
+/** 反映ボタンの文言。起動するものは、新しい作業・開始ダイアログの主ボタンと同じ「開始」（DEC-20261213-consistent-terms） */
 export function applyLabel(p: { kind: string; preview?: any }): string {
   if (p.kind === "launch") return tr("開始", "Start");
   if (p.kind === "memory") return tr("覚える", "Remember");

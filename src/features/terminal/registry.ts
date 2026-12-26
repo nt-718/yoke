@@ -22,7 +22,7 @@ export interface TermEntry {
   replayed: number;
   detachedReason: string | null;
   listeners: Set<() => void>;
-  /** ⌘F を初めて使ったときに作る（DEC-106） */
+  /** ⌘F を初めて使ったときに作る（DEC-20261201-chat-terminal-search） */
   search: SearchAddon | null;
 }
 
@@ -32,7 +32,7 @@ let fontFamily = "SF Mono, Menlo, Monaco, monospace";
 let screenReader = false;
 let optionAsMeta = false;
 
-// 端末の配色はアプリのデザイン（palettes.json の ANSI 16色）に合わせる（DEC-48・DEC-66）
+// 端末の配色はアプリのデザイン（palettes.json の ANSI 16色）に合わせる（DEC-20261127-light-and-system-theme・DEC-20261128-color-themes-and-transparency）
 let theme: TerminalTheme = terminalTheme(DEFAULT_PALETTE, "dark", false);
 
 /** 端末の配色を切り替える（開いている端末にもすぐ反映する） */
@@ -105,7 +105,7 @@ export function setTerminalFont(size: number, family: string, reader = false) {
   }
 }
 
-/** ⌥ をメタキー（Esc＋キー）として送る（DEC-109）。開いている端末にもすぐ反映する */
+/** ⌥ をメタキー（Esc＋キー）として送る（DEC-20261201-terminal-option-as-meta）。開いている端末にもすぐ反映する */
 export function setTerminalOptionAsMeta(v: boolean) {
   optionAsMeta = v;
   for (const e of entries.values()) e.term.options.macOptionIsMeta = v;
@@ -124,7 +124,7 @@ export function getEntry(runId: string): TermEntry {
     scrollback: 10000,
     screenReaderMode: screenReader,
     theme,
-    // 背景透過（DEC-66）のとき端末の背景を透明にできるようにする
+    // 背景透過（DEC-20261128-color-themes-and-transparency）のとき端末の背景を透明にできるようにする
     allowTransparency: true,
     cursorBlink: true,
     macOptionIsMeta: optionAsMeta,
@@ -172,7 +172,7 @@ export function getEntry(runId: string): TermEntry {
       return false;
     }
     if (ev.ctrlKey && !ev.metaKey && ev.key === "Tab") return false;
-    // ⌃`：チャット表示／端末表示の切替（DEC-38）
+    // ⌃`：チャット表示／端末表示の切替（DEC-20261126-chat-view）
     if (ev.ctrlKey && !ev.metaKey && (ev.key === "`" || ev.code === "Backquote")) return false;
     if (ev.metaKey) {
       const k = ev.key.toLowerCase();
@@ -185,11 +185,11 @@ export function getEntry(runId: string): TermEntry {
       // ⌥⌘E：エディタを開く（⌥Eは記号の入力になるため、キーの位置で判定する）
       if (ev.altKey && ev.code === "KeyE") return false;
       if (ev.altKey && ev.key.startsWith("Arrow")) return false;
-      // ⌥⌘[ ⌥⌘]：ページの中のタブ（DEC-163。⌥で記号になるため、キーの位置で判定する。JISの ] は Backslash の位置）
+      // ⌥⌘[ ⌥⌘]：ページの中のタブ（DEC-20261206-keyboard-only-operation。⌥で記号になるため、キーの位置で判定する。JISの ] は Backslash の位置）
       if (ev.altKey && ["BracketLeft", "BracketRight", "Backslash"].includes(ev.code)) return false;
-      // ⌘L：ヒント（DEC-163）
+      // ⌘L：ヒント（DEC-20261206-keyboard-only-operation）
       if (ev.code === "KeyL") return false;
-      // ⌘P・⇧⌘P（クイックオープン／コマンド）・⌘B（エクスプローラー）もアプリ側で扱う（DEC-37）
+      // ⌘P・⇧⌘P（クイックオープン／コマンド）・⌘B（エクスプローラー）もアプリ側で扱う（DEC-20261126-editor-style-controls）
       if (["k", "f", ",", "w", "q", "t", "d", "j", "p", "b", "n", "[", "]", "{", "}", "enter"].includes(k)) return false;
     }
     return true;
@@ -277,7 +277,7 @@ export function focus(runId: string) {
   entries.get(runId)?.term.focus();
 }
 
-/** detach=false：別のウィンドウへ渡すとき（DEC-210）。購読は渡した先が付け直すので、ここでは外さない */
+/** detach=false：別のウィンドウへ渡すとき（DEC-20261218-tab-windows）。購読は渡した先が付け直すので、ここでは外さない */
 export function dispose(runId: string, detach = true) {
   const e = entries.get(runId);
   if (!e) return;
@@ -287,7 +287,7 @@ export function dispose(runId: string, detach = true) {
   entries.delete(runId);
 }
 
-// ---- ⌘F の検索（DEC-106） ----
+// ---- ⌘F の検索（DEC-20261201-chat-terminal-search） ----
 
 function searchAddon(runId: string): SearchAddon | null {
   const e = entries.get(runId);

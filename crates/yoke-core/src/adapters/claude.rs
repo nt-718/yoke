@@ -147,7 +147,7 @@ pub struct IntegrationPlan {
     #[serde(skip)]
     pub secret_env: Vec<(String, String)>,
     pub hooks_registered: Vec<String>,
-    /// 圧縮の後に最初の依頼を戻すフックを足した（DEC-147）
+    /// 圧縮の後に最初の依頼を戻すフックを足した（DEC-20261205-reinject-first-request）
     pub recall_after_compact: bool,
     pub statusline_mode: String,
     pub telemetry: String,
@@ -171,7 +171,7 @@ pub struct PlanInput<'a> {
     pub cli_version: Option<&'a str>,
     pub supported_hooks: Option<&'a std::collections::BTreeSet<String>>,
     pub process_env_otel_keys: Vec<String>,
-    /// 圧縮の後に戻す文のファイル（DEC-147）。SessionStart（compact）のフックで yoke-bridge が出力する
+    /// 圧縮の後に戻す文のファイル（DEC-20261205-reinject-first-request）。SessionStart（compact）のフックで yoke-bridge が出力する
     pub recall_file: Option<&'a Path>,
 }
 
@@ -242,7 +242,7 @@ pub fn plan_integration(p: &PlanInput) -> IntegrationPlan {
             if !supported {
                 continue;
             }
-            // 承認要求だけは、チャットでの答えを待って返す（DEC-101）
+            // 承認要求だけは、チャットでの答えを待って返す（DEC-20261130-chat-approvals-questions）
             let (mode, timeout) = if *ev == "PermissionRequest" && answers {
                 ("permission", super::claude_permission::HOOK_TIMEOUT_SECS)
             } else {
@@ -251,7 +251,7 @@ pub fn plan_integration(p: &PlanInput) -> IntegrationPlan {
             let mut entries = vec![
                 json!({ "hooks": [{ "type": "command", "command": format!("{bridge_cmd} {mode}"), "timeout": timeout }] }),
             ];
-            // 圧縮の後に最初の依頼を戻す（DEC-147）。SessionStart の stdout は会話に入る
+            // 圧縮の後に最初の依頼を戻す（DEC-20261205-reinject-first-request）。SessionStart の stdout は会話に入る
             if *ev == "SessionStart"
                 && let Some(f) = p.recall_file
             {
@@ -366,7 +366,7 @@ pub fn plan_integration(p: &PlanInput) -> IntegrationPlan {
                     "none".into(),
                 ),
                 ("OTEL_METRIC_EXPORT_INTERVAL".into(), "10000".into()),
-                // イベント（logs）：権限モードの変化を知るため（DEC-122）。yoke はモードの変化だけを読み、ほかは捨てる。
+                // イベント（logs）：権限モードの変化を知るため（DEC-20261202-confirm-mode-switch）。yoke はモードの変化だけを読み、ほかは捨てる。
                 // プロンプト本文・ツールの詳細を含める設定（OTEL_LOG_USER_PROMPTS など）は有効にしない
                 ("OTEL_LOGS_EXPORTER".into(), "otlp".into()),
                 (
@@ -433,7 +433,7 @@ pub struct HookObservation {
     /// Skillツールの呼出（スキル名, tool_use_id）
     pub skill_call: Option<(String, Option<String>)>,
     pub instruction_paths: Vec<String>,
-    /// InstructionsLoaded の1件（file_path・memory_type・load_reason。DEC-144）
+    /// InstructionsLoaded の1件（file_path・memory_type・load_reason。DEC-20261205-context-estimate-and-measure）
     pub instruction_load: Option<InstructionLoad>,
     pub model: Option<String>,
     /// 権限モード（hookの共通フィールド `permission_mode`。全イベントにあるとは限らない）
@@ -609,7 +609,7 @@ pub struct StatuslineObservation {
     pub version: Option<String>,
     /// (used_percentage, context_window_size)。キー自体がない場合はNone。
     pub context: Option<(Option<f64>, Option<i64>)>,
-    /// 今の会話が文脈に占めるトークン（current_usage の input＋cache_creation＋cache_read。DEC-144）。
+    /// 今の会話が文脈に占めるトークン（current_usage の input＋cache_creation＋cache_read。DEC-20261205-context-estimate-and-measure）。
     /// まだ応答がない（current_usage が null）ならNone
     pub context_tokens: Option<i64>,
     /// CLI報告の推定費用（セッション累計のsnapshot）
@@ -776,7 +776,7 @@ pub fn knowledge_locations(project: Option<&Path>) -> Vec<NativeLocation> {
     v
 }
 
-/// プロジェクトのフォルダの直下にある、CLIが読む指示・設定（DEC-83）。
+/// プロジェクトのフォルダの直下にある、CLIが読む指示・設定（DEC-20261129-project-files-tab）。
 pub struct ProjectFile {
     pub adapter: &'static str,
     pub label: &'static str,
@@ -957,7 +957,7 @@ mod tests {
         assert!(!public_summary(&plan).to_string().contains("\"tok\""));
     }
 
-    /// トークン計測と一緒に、権限モードの変化を知るためのイベント（logs）も yoke へ送る（DEC-122）
+    /// トークン計測と一緒に、権限モードの変化を知るためのイベント（logs）も yoke へ送る（DEC-20261202-confirm-mode-switch）
     #[test]
     fn telemetry_also_sends_mode_change_events_to_yoke() {
         let layers = layers_with(None, false);

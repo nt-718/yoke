@@ -1,5 +1,5 @@
 -- yoke schema v1. database/001_reference.sql を出発点に、実装で必要な列・表を追加した。
--- 差分の理由は docs/13-decisions-and-open-questions.md の DEC-xx を参照。
+-- 差分の理由は docs/adr/ の判断記録を参照。
 
 CREATE TABLE projects (
   id TEXT PRIMARY KEY,

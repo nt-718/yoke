@@ -77,7 +77,7 @@ pub enum EventPayload {
         used_percentage: Option<f64>,
         window_size: Option<i64>,
         model: Option<String>,
-        /// 今の会話が文脈に占めるトークン（任意。DEC-144）
+        /// 今の会話が文脈に占めるトークン（任意。DEC-20261205-context-estimate-and-measure）
         used_tokens: Option<i64>,
     },
     Quota {

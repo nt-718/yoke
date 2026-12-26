@@ -1,5 +1,5 @@
-// 入力欄の右下のコンテキストの量（DEC-167）：円の目盛りと割合。押すと内訳（今・起動時・最大・圧縮・推移・サブエージェント）。
-// 内訳には会話ログの分析（DEC-172）：今の中身の帯と、ホバーでその応答までに入ったものを出す。「分析」で全体を開く。
+// 入力欄の右下のコンテキストの量（DEC-20261210-context-size-breakdown）：円の目盛りと割合。押すと内訳（今・起動時・最大・圧縮・推移・サブエージェント）。
+// 内訳には会話ログの分析（DEC-20261212-context-trend-analysis）：今の中身の帯と、ホバーでその応答までに入ったものを出す。「分析」で全体を開く。
 // 今の量は status line（Claude Code）か会話ログの token_count（Codex）の実測。累積のトークンではない。
 import { useEffect, useRef, useState } from "react";
 import { fmtPct, fmtTokens } from "../../shared/format";
@@ -13,7 +13,7 @@ import { approx } from "./ContextEstimate";
 import { ctxLevel, ctxRatio, ctxText, type CtxGauge } from "./gauge";
 import { autocompactFromArgv, sparkPath, type AgentRow, type CtxPoint } from "../sessions/agentsView";
 
-/** 内訳の下に足す、このセッションの合計（tok・推定費用。DEC-177）。今の量とは別の値なので足し合わせない */
+/** 内訳の下に足す、このセッションの合計（tok・推定費用。DEC-20261212-merge-status-into-input）。今の量とは別の値なので足し合わせない */
 type UsageRow = { label: string; value: string; title: string };
 
 const R = 6;
@@ -68,7 +68,7 @@ function CtxPopover({ run, gauge, warnTokens, points, agents, usage, onContinue,
   const ratio = ctxRatio(gauge, warnTokens);
   const auto = autocompactFromArgv(run.argvPublic);
   const win = gauge?.windowSize ?? null;
-  // 会話ログの分析（DEC-172）。開いたときと、応答が増えたときに読み直す
+  // 会話ログの分析（DEC-20261212-context-trend-analysis）。開いたときと、応答が増えたときに読み直す
   const q = useQuery<Analysis>([], () => call<Analysis>("context_analysis", { runId: run.runId }), [run.runId, points.length]);
   const a = q.data?.available ? q.data : null;
   // 分析がまだなら、これまでどおりの点で描く

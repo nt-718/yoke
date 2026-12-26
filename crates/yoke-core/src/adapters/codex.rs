@@ -432,7 +432,7 @@ pub fn knowledge_locations(project: Option<&Path>) -> Vec<super::claude::NativeL
     v
 }
 
-/// プロジェクトのフォルダの直下にある、CLIが読む指示・設定（DEC-83）。
+/// プロジェクトのフォルダの直下にある、CLIが読む指示・設定（DEC-20261129-project-files-tab）。
 pub fn project_files(dir: &Path) -> Vec<super::claude::ProjectFile> {
     [
         ("AGENTS.md", tr!("指示", "Instructions"), true),

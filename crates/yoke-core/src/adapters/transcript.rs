@@ -1,4 +1,4 @@
-//! CLIの会話ログを表示用の会話項目へ正規化する（DEC-38）。
+//! CLIの会話ログを表示用の会話項目へ正規化する（DEC-20261126-chat-view）。
 //! - Claude Code：`<CLAUDE_CONFIG_DIR>/projects/<cwd>/<session_id>.jsonl`（hooksの `transcript_path` と同じファイル）
 //! - Codex：`<CODEX_HOME>/sessions/YYYY/MM/DD/rollout-*.jsonl`（終了後は `.jsonl.zst` に圧縮されることがある）
 //!
@@ -17,7 +17,7 @@ pub const MAX_TEXT: usize = 40_000;
 pub const MAX_TOOL_IO: usize = 6_000;
 /// 差分の行数の上限
 pub const MAX_DIFF_LINES: usize = 400;
-/// 画像（DEC-65）：表示のためにメモリに置く量の上限（base64の文字数）。超えたら古いものから捨てる
+/// 画像（DEC-20261128-chat-image-input）：表示のためにメモリに置く量の上限（base64の文字数）。超えたら古いものから捨てる
 pub const MAX_IMAGE_STORE: usize = 32 * 1024 * 1024;
 /// 1枚の上限（base64の文字数）。超える画像は「画像」とだけ出す
 pub const MAX_IMAGE_ONE: usize = 12 * 1024 * 1024;
@@ -61,10 +61,10 @@ pub struct ToolCall {
     pub name: String,
     /// 1行の要約（コマンド・ファイル・検索語など）
     pub title: String,
-    /// 呼出に AI が添えた目的の1行（Claude Code の Bash の `description`）。札の見出しに使う（DEC-203）
+    /// 呼出に AI が添えた目的の1行（Claude Code の Bash の `description`）。札の見出しに使う（DEC-20261215-group-tool-calls）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
-    /// Bash 以外の呼出の「何をしたか」の1文（「src/a.ts を読む（10–50行）」）。CLI が目的を渡さない札の見出しに使う（DEC-207）
+    /// Bash 以外の呼出の「何をしたか」の1文（「src/a.ts を読む（10–50行）」）。CLI が目的を渡さない札の見出しに使う（DEC-20261218-tool-card-headings）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub action: Option<String>,
     pub input: Option<String>,
@@ -80,13 +80,13 @@ pub struct ToolCall {
     pub diff: Option<Vec<DiffLine>>,
     pub additions: u32,
     pub deletions: u32,
-    /// 結果の量の概算トークン（省略する前の全文から。文脈を食ったツールの目印。DEC-167）
+    /// 結果の量の概算トークン（省略する前の全文から。文脈を食ったツールの目印。DEC-20261210-context-size-breakdown）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub out_tokens: Option<u64>,
-    /// サブエージェントの呼出（Agent・Task。DEC-166）
+    /// サブエージェントの呼出（Agent・Task。DEC-20261210-show-subagents-and-background）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agent: Option<AgentCall>,
-    /// 裏で動かした作業（裏のサブエージェント・裏のコマンド。DEC-166）
+    /// 裏で動かした作業（裏のサブエージェント・裏のコマンド。DEC-20261210-show-subagents-and-background）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub background: Option<Background>,
 }
@@ -118,7 +118,7 @@ pub struct Background {
     pub ended_ts: Option<String>,
 }
 
-/// 応答ごとに測ったコンテキストの量（DEC-167）。API の usage の入力（input＋cache_creation＋cache_read）
+/// 応答ごとに測ったコンテキストの量（DEC-20261210-context-size-breakdown）。API の usage の入力（input＋cache_creation＋cache_read）
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CtxPoint {
@@ -164,16 +164,16 @@ pub struct ConvItem {
     /// ユーザーが添付した画像（本体は Conversation::image で取り出す）
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub images: Vec<ImageRef>,
-    /// この応答を作ったときのコンテキストの量（応答ごとに最初の項目にだけ付く。DEC-167）
+    /// この応答を作ったときのコンテキストの量（応答ごとに最初の項目にだけ付く。DEC-20261210-context-size-breakdown）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub ctx: Option<u64>,
-    /// スラッシュコマンド・スキルの呼出の行（`/名前`。DEC-166）
+    /// スラッシュコマンド・スキルの呼出の行（`/名前`。DEC-20261210-show-subagents-and-background）
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cmd: Option<String>,
     /// `cmd` の行がスキルの呼出だった（CLI がスキルの本文を続けて読み込んだ）
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub skill: bool,
-    /// 会話を圧縮した境目の行（依頼ごとの増え方を、圧縮の後から数え直す。DEC-167）
+    /// 会話を圧縮した境目の行（依頼ごとの増え方を、圧縮の後から数え直す。DEC-20261210-context-size-breakdown）
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub compact: bool,
 }
@@ -210,13 +210,13 @@ pub struct Conversation {
     /// 変更のたびに増える（表示側は同じ値なら再取得しない）
     pub rev: u64,
     /// Claude Code の権限モード（会話ログの `permission-mode` 行の最後の値。起動時とモードを変えるたびに書かれる）。
-    /// 依頼の行の `permissionMode` も使う（計画の承認でモードが変わっても `permission-mode` 行は書かれず、次の依頼の行に出る。DEC-121）
+    /// 依頼の行の `permissionMode` も使う（計画の承認でモードが変わっても `permission-mode` 行は書かれず、次の依頼の行に出る。DEC-20261202-plan-approval-in-chat）
     pub permission_mode: Option<String>,
-    /// 権限モードを読んだ行の数（新しい行が来たかを見分ける。DEC-121）
+    /// 権限モードを読んだ行の数（新しい行が来たかを見分ける。DEC-20261202-plan-approval-in-chat）
     pub permission_mode_rows: u64,
-    /// サブエージェントの呼出の数（サブエージェントの会話ログを探すかどうかに使う。DEC-166）
+    /// サブエージェントの呼出の数（サブエージェントの会話ログを探すかどうかに使う。DEC-20261210-show-subagents-and-background）
     pub agent_calls: usize,
-    /// 応答ごとのコンテキストの量（古い順。DEC-167）。上限を超えたら古いものから捨てる
+    /// 応答ごとのコンテキストの量（古い順。DEC-20261210-context-size-breakdown）。上限を超えたら古いものから捨てる
     pub ctx_points: VecDeque<CtxPoint>,
     /// サブエージェントの会話ログ（行がすべて `isSidechain`）を読む
     sidechain: bool,
@@ -262,7 +262,7 @@ impl Conversation {
         c
     }
 
-    /// サブエージェントの会話ログ（DEC-166）。行がすべて `isSidechain` なので、それを捨てずに読む
+    /// サブエージェントの会話ログ（DEC-20261210-show-subagents-and-background）。行がすべて `isSidechain` なので、それを捨てずに読む
     pub fn new_sidechain(format: Format) -> Self {
         let mut c = Self::new(format);
         c.sidechain = true;
@@ -459,7 +459,7 @@ impl Conversation {
         self.rev += 1;
     }
 
-    /// 応答の usage から、その応答を作ったときのコンテキストの量を記録する（DEC-167）。
+    /// 応答の usage から、その応答を作ったときのコンテキストの量を記録する（DEC-20261210-context-size-breakdown）。
     /// 1つの応答は内容ごとに複数の行へ分かれ、どの行にも同じ usage が付くため、応答のIDで1回にする
     fn note_claude_usage(&mut self, msg: &Value, ts: Option<String>) {
         let Some(u) = msg.get("usage").filter(|u| u.is_object()) else {
@@ -501,7 +501,7 @@ impl Conversation {
         }
     }
 
-    /// スラッシュコマンドの直後に CLI がスキルの本文を読み込んだら、その行をスキルの呼出とする（DEC-166）
+    /// スラッシュコマンドの直後に CLI がスキルの本文を読み込んだら、その行をスキルの呼出とする（DEC-20261210-show-subagents-and-background）
     fn note_skill_body(&mut self, text: &str) {
         if !text.trim_start().starts_with(SKILL_BODY_HEAD) {
             return;
@@ -523,7 +523,7 @@ impl Conversation {
         self.rev += 1;
     }
 
-    /// サブエージェントの呼出・裏のコマンドの結果に CLI が書く記録（`toolUseResult`）を読む（DEC-166）
+    /// サブエージェントの呼出・裏のコマンドの結果に CLI が書く記録（`toolUseResult`）を読む（DEC-20261210-show-subagents-and-background）
     fn claude_result_extra(&mut self, call_id: &str, r: &Value) {
         let Some(&i) = self.tools.get(call_id) else {
             return;
@@ -604,7 +604,7 @@ impl Conversation {
         if !self.sidechain && v.get("isSidechain").and_then(Value::as_bool) == Some(true) {
             return;
         }
-        // 裏の作業の終わりの知らせ（DEC-166）。キューに入った時点の行と、会話に入った時点の行の両方に出る
+        // 裏の作業の終わりの知らせ（DEC-20261210-show-subagents-and-background）。キューに入った時点の行と、会話に入った時点の行の両方に出る
         let queued = match v.get("type").and_then(Value::as_str) {
             Some("queue-operation") => v.get("content").and_then(Value::as_str),
             Some("attachment") => v["attachment"].get("prompt").and_then(Value::as_str),
@@ -798,7 +798,7 @@ impl Conversation {
         if s.is_empty() || s.starts_with("<system-reminder>") || s.starts_with("Caveat:") {
             return;
         }
-        // 裏の作業の終わりの知らせが依頼として届いた行（DEC-166）。発言としては出さず、呼出の項目に付ける
+        // 裏の作業の終わりの知らせが依頼として届いた行（DEC-20261210-show-subagents-and-background）。発言としては出さず、呼出の項目に付ける
         if s.starts_with("<task-notification>") {
             if let Some(note) = parse_task_notification(s) {
                 self.apply_task_note(note, ts);
@@ -966,7 +966,7 @@ impl Conversation {
                 self.attach_result(&call_id, ts.clone(), out, is_error, None);
             }
             (Some("event_msg"), Some("token_count")) => {
-                // 直前の応答を作ったときの入力の量（キャッシュ分を含む）と窓の大きさ（DEC-167）
+                // 直前の応答を作ったときの入力の量（キャッシュ分を含む）と窓の大きさ（DEC-20261210-context-size-breakdown）
                 let info = &p["info"];
                 if let Some(w) = info.get("model_context_window").and_then(Value::as_u64) {
                     self.ctx_window = Some(w);
@@ -1095,7 +1095,7 @@ fn rel_path<'a>(path: &'a str, cwd: Option<&str>) -> &'a str {
         .unwrap_or(path)
 }
 
-/// Bash 以外の呼出の「何をしたか」の1文（DEC-207）。CLI は Read・Edit・Grep などに目的を添えないため、
+/// Bash 以外の呼出の「何をしたか」の1文（DEC-20261218-tool-card-headings）。CLI は Read・Edit・Grep などに目的を添えないため、
 /// 入力から動作を言い表す。目的（description）の代わりではなく、なければ見出しに使う。分からない呼出は None
 pub fn tool_action(name: &str, input: &Value, cwd: Option<&str>) -> Option<String> {
     let f = |k: &str| str_field(input, k).trim();
@@ -1255,7 +1255,7 @@ fn claude_tool(call_id: String, name: String, input: &Value) -> ToolCall {
                 t.background = Some(Background::default());
             }
         }
-        // スキルの呼出（DEC-166）：名前を要約に、引数を入力に
+        // スキルの呼出（DEC-20261210-show-subagents-and-background）：名前を要約に、引数を入力に
         "Skill" => {
             t.title = ["skill", "command", "name"]
                 .iter()
@@ -1589,7 +1589,7 @@ mod tests {
         feed(&mut c, json!({"type":"permission-mode"}));
         assert_eq!(c.permission_mode.as_deref(), Some("auto"));
         assert_eq!(c.permission_mode_rows, 2);
-        // 依頼の行のモードも使う（計画の承認のあとは、ここに初めて出る。DEC-121）
+        // 依頼の行のモードも使う（計画の承認のあとは、ここに初めて出る。DEC-20261202-plan-approval-in-chat）
         feed(
             &mut c,
             json!({"type":"user","permissionMode":"acceptEdits","uuid":"u1","message":{"role":"user","content":"next"}}),

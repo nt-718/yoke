@@ -1,4 +1,4 @@
-// ライブラリ（ルール・スキル・ツール・メモリ・プレイブック。DEC-79・113・204）：エージェントに持たせるものと、作業の進め方の型を
+// ライブラリ（ルール・スキル・ツール・メモリ・プレイブック。DEC-20261129-ai-entry-and-library・DEC-20261202-tools-and-library・DEC-20261216-playbooks）：エージェントに持たせるものと、作業の進め方の型を
 // 1つの画面のタブにまとめる。タブは画面のルート（knowledge＋id＝rule／memory、skills、tools、playbooks）に対応させ、戻る／進む・g r／g s／g t／g m／g b・
 // エージェント画面からのリンクがそのまま使える。一覧・編集・下書きの保持は元の画面のまま。
 import { useDrafts } from "../../shared/drafts";

@@ -10,7 +10,7 @@
 - 公理監査・カーネル再検査と、Rustとの比較は別々に実行します。
 - 未知の入力や比較範囲を明示し、対象外を成功と数えません。
 
-[導入計画](../../docs/24-lean-verification-plan.md) の初回範囲（FV-A01〜07）と、承認要求・通知・ツール完了・ターンの対応の拡張（FV-A08〜14）を実装した。Lean モデル上の性質を証明し、本番の Rust 関数と共通入力で比較する。判断は [DEC-214](../../docs/adr/DEC-214.md)・[DEC-216](../../docs/adr/DEC-216.md)。
+[導入計画](../../docs/24-lean-verification-plan.md) の初回範囲（FV-A01〜07）と、承認要求・通知・ツール完了・ターンの対応の拡張（FV-A08〜14）を実装した。Lean モデル上の性質を証明し、本番の Rust 関数と共通入力で比較する。判断は [DEC-20261219-lean-verification](../../docs/adr/DEC-20261219-lean-verification.md)・[DEC-20261219-lean-approvals-and-hooks](../../docs/adr/DEC-20261219-lean-approvals-and-hooks.md)。
 
 ## 実行する
 

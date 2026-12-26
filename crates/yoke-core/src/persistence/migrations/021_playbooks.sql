@@ -1,4 +1,4 @@
--- yoke schema v21. プレイブック（作業の進め方の型。DEC-204）。
+-- yoke schema v21. プレイブック（作業の進め方の型。DEC-20261216-playbooks）。
 -- 段・終わりの条件・エージェント・頼むことのひな形を持つ。手順の本文はスキルに置き、ここには持たない。
 CREATE TABLE playbooks (
   id TEXT PRIMARY KEY,

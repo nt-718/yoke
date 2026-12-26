@@ -1,4 +1,4 @@
-// サイドメニュー（エクスプローラー）の幅（DEC-46）。この端末のブラウザ保存に置く（表示の好みなので共有しない）。
+// サイドメニュー（エクスプローラー）の幅（DEC-20261127-side-menu-icons）。この端末のブラウザ保存に置く（表示の好みなので共有しない）。
 
 export const SIDEBAR_DEFAULT = 236;
 export const SIDEBAR_MIN = 180;

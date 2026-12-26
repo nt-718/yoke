@@ -1,4 +1,4 @@
-// チャットの入力欄の画像（DEC-65）とファイル（DEC-140）の添付。純粋関数。
+// チャットの入力欄の画像（DEC-20261128-chat-image-input）とファイル（DEC-20261205-chat-file-attachments）の添付。純粋関数。
 // 保存・形式の判定はyoke（Rust）が行う。ここでは画面で受け取ったファイルの選別と、渡すためのbase64変換だけ。
 import { plural, tr } from "../../shared/i18n";
 
@@ -17,7 +17,7 @@ export interface Attachment {
   /** 縮小表示（貼り付け・ドロップはブラウザのobject URL、ファイル選択はyokeが返すdata URL） */
   preview: string | null;
   pending: boolean;
-  /** file：画像以外のファイル（送るときは @"<パス>" で指名する。DEC-140） */
+  /** file：画像以外のファイル（送るときは @"<パス>" で指名する。DEC-20261205-chat-file-attachments） */
   kind?: "image" | "file";
 }
 
@@ -60,7 +60,7 @@ export function kindLabel(a: Pick<Attachment, "name" | "kind">): string {
 const ATTACHMENT_MENTION = /^@"([^"]*\/attachments\/[^"/]+\/att_[0-9a-f]{32}\/([^"/]+))"[ \t]*/;
 
 /**
- * 送った依頼の先頭の、yoke の添付フォルダを指す `@"<パス>"`（DEC-140）をファイル名に分ける。
+ * 送った依頼の先頭の、yoke の添付フォルダを指す `@"<パス>"`（DEC-20261205-chat-file-attachments）をファイル名に分ける。
  * チャットの表示で長いパスの代わりに名前を出すため。ほかの `@"…"` はそのまま残す。
  */
 export function splitAttachmentMentions(text: string): { files: string[]; rest: string } {
@@ -87,13 +87,13 @@ export function formatSize(n: number): string {
   return `${(n / 1024 / 1024).toFixed(1)}MB`;
 }
 
-/** 送信できるか：添付の保存中は送らない。本文・画像・コメント（DEC-129。comments は件数）のどれかが要る。 */
+/** 送信できるか：添付の保存中は送らない。本文・画像・コメント（DEC-20261204-markdown-comments。comments は件数）のどれかが要る。 */
 export function canSend(text: string, atts: Attachment[], comments = 0): boolean {
   if (atts.some((a) => a.pending)) return false;
   return text.trim().length > 0 || atts.length > 0 || comments > 0;
 }
 
-/** 本文の先頭に1行を添える（スラッシュコマンド・空の本文には添えない。DEC-67） */
+/** 本文の先頭に1行を添える（スラッシュコマンド・空の本文には添えない。DEC-20261128-assistant-and-proposals） */
 export function withPrefix(prefix: string | null, text: string): string {
   if (!prefix || text.trim() === "" || text.trimStart().startsWith("/")) return text;
   return `${prefix}\n${text}`;

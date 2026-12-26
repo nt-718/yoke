@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <!-- macOSが出す部品（ファイル選択など）の言語と、システム設定の「アプリケーションの言語」の候補（DEC-100） -->
+  <!-- macOSが出す部品（ファイル選択など）の言語と、システム設定の「アプリケーションの言語」の候補（DEC-20261130-english-support） -->
   <key>CFBundleLocalizations</key>
   <array>
     <string>en</string>

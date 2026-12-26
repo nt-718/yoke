@@ -1,4 +1,4 @@
-// HTMLファイルの表示（DEC-87）の下ごしらえ。DOMParser（スクリプトの実行も読み込みもしない）で解析し、
+// HTMLファイルの表示（DEC-20261129-safe-html-view）の下ごしらえ。DOMParser（スクリプトの実行も読み込みもしない）で解析し、
 // script・meta の http-equiv・base・入れ子の枠を取り除き、文書の先頭にCSPを入れる。
 // 作業フォルダの中の画像は loadImage で読んで data URL にする（読み込みの副作用は呼び出し側に置く）。
 import { classifyHtmlRef, HTML_PREVIEW_CSP, viewKindOf } from "./model";

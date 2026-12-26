@@ -31,9 +31,9 @@ similar = "2"
 # Codexの会話ログ（終了後に .jsonl.zst へ圧縮される）を読むための純Rustのzstd展開
 ruzstd = "0.8"
 log = "0.4"
-# スマホで登録の画面を開く QR（DEC-231）。依存のない純Rust
+# スマホで登録の画面を開く QR（DEC-20261224-phone-over-tailscale）。依存のない純Rust
 qrcodegen = "1.8"
-# スマホへの通知（Web Push）の暗号化と署名（DEC-233）。純Rust。sha2 0.10 と組になる版
+# スマホへの通知（Web Push）の暗号化と署名（DEC-20261226-phone-alerts）。純Rust。sha2 0.10 と組になる版
 p256 = { version = "0.13", features = ["ecdh", "ecdsa"] }
 aes-gcm = "0.10"
 hkdf = "0.12"

@@ -1,4 +1,4 @@
-//! チャットの入力欄で添付する画像（DEC-65）とファイル（DEC-140）。純粋関数。
+//! チャットの入力欄で添付する画像（DEC-20261128-chat-image-input）とファイル（DEC-20261205-chat-file-attachments）。純粋関数。
 //!
 //! - 画像はyokeが保存し、CLIへはファイルのパスを1枚ずつ貼り付ける（Claude Code 2.1.332・Codex 0.148.0 とも、
 //!   貼り付けたパスが画像なら `[Image #N]` として取り込むことを確認。本文と同じ貼り付けに混ぜると取り込まない）。
@@ -105,7 +105,7 @@ pub fn parse_data_url(s: &str) -> Option<(&str, &str)> {
     displayable_mime(mime).then_some((mime, data))
 }
 
-/// 画像のほかに添付できるファイル（DEC-140。Claude Code のみ）。種類は拡張子と中身で確かめる
+/// 画像のほかに添付できるファイル（DEC-20261205-chat-file-attachments。Claude Code のみ）。種類は拡張子と中身で確かめる
 /// （テキストは UTF-8 として読めること、PDF は先頭が `%PDF-`）。
 pub const FILE_EXTS: [&str; 10] = [
     "csv", "tsv", "txt", "md", "json", "yaml", "yml", "xml", "log", "pdf",

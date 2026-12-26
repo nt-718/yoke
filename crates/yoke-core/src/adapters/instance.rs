@@ -1,4 +1,4 @@
-//! 同じデータフォルダを2つのyokeで開かないためのロック（DEC-88）。
+//! 同じデータフォルダを2つのyokeで開かないためのロック（DEC-20261129-single-instance-per-data）。
 //! flock はプロセスが落ちても OS が外す。子プロセス（PTY）へは渡らない（O_CLOEXEC）。
 
 use std::fs::{File, OpenOptions, TryLockError};

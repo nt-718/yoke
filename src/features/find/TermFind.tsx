@@ -1,4 +1,4 @@
-// 端末の検索（DEC-106）。画面を入れ替えて描くTUI（代替画面）では、見えている範囲だけを探せる。
+// 端末の検索（DEC-20261201-chat-terminal-search）。画面を入れ替えて描くTUI（代替画面）では、見えている範囲だけを探せる。
 import { useEffect, useState } from "react";
 import * as reg from "../terminal/registry";
 import { buildPattern, MATCH_LIMIT } from "./match";

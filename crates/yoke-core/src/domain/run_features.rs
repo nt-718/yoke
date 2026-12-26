@@ -1,4 +1,4 @@
-//! runごとに画面・自動化が使える機能（DEC-193）。純粋関数。
+//! runごとに画面・自動化が使える機能（DEC-20261212-feature-based-ui）。純粋関数。
 //!
 //! 画面や自動化が CLI の名前（`adapter`）で機能を分けないよう、CLI ごとの差分をここに閉じ込める。
 //! 起動時に記録した能力（`runs.capability_snapshot_json`）があればそれを使い、
@@ -12,11 +12,11 @@ use serde_json::Value;
 pub struct RunFeatures {
     /// 会話を「再開」できる（能力 resume が false でなく、会話の ID を取れている）
     pub resume: bool,
-    /// 画像のほかにファイル（CSV・テキスト・PDF など）を添付できる（DEC-140）
+    /// 画像のほかにファイル（CSV・テキスト・PDF など）を添付できる（DEC-20261205-chat-file-attachments）
     pub file_attachments: bool,
-    /// 入力欄の @ でサブエージェントを候補に出せる（DEC-137）
+    /// 入力欄の @ でサブエージェントを候補に出せる（DEC-20261205-mention-subagents）
     pub subagent_mentions: bool,
-    /// 応答の終わりを観測でき、自動化・yoke-cli から依頼を送れる（能力 activityEvents が false でない。DEC-45）
+    /// 応答の終わりを観測でき、自動化・yoke-cli から依頼を送れる（能力 activityEvents が false でない。DEC-20261127-automations）
     pub send_prompt: bool,
 }
 

@@ -1,4 +1,4 @@
-//! 通知のサーバー（Apple・Google・Mozilla・Microsoft）へ1件送る（DEC-233）。送るのは暗号化した中身だけ。
+//! 通知のサーバー（Apple・Google・Mozilla・Microsoft）へ1件送る（DEC-20261226-phone-alerts）。送るのは暗号化した中身だけ。
 
 use super::probe::{InputRun, run_with_input};
 use crate::util::{random_token, truncate};

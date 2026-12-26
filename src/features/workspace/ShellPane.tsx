@@ -1,7 +1,7 @@
 // シェルペイン：セッションの作業フォルダ（worktree）でユーザーのログインシェルを開く。
 // エディタやターミナルアプリを開かずに、テスト・git・開発サーバーをその場で扱うためのもの。
 // ペインを閉じるとシェルも終了する（実行中のプロセスがあれば確認する）。
-// エディタペイン（DEC-51）も同じ部品で表示する：ユーザーのnvim/vimを開き、閉じる前に未保存のファイルを確認する。
+// エディタペイン（DEC-20261127-editor-pane）も同じ部品で表示する：ユーザーのnvim/vimを開き、閉じる前に未保存のファイルを確認する。
 import { call, errorMessage } from "../../shared/ipc";
 import { notifyOnFail } from "../../shared/notify";
 import { useUi } from "../../shared/store";
@@ -105,7 +105,7 @@ export function ShellPane({ shell, info, loaded, ctx }: { shell: L.ShellRef; inf
   );
 }
 
-/** 右パネル（シェルにフォーカスがあるとき）：その作業フォルダの変更内容とファイル（DEC-221）。 */
+/** 右パネル（シェルにフォーカスがあるとき）：その作業フォルダの変更内容とファイル（DEC-20261221-workspace-files-tab）。 */
 export function ShellSide({ shell, info }: { shell: L.ShellRef; info: any | undefined }) {
   return (
     <>

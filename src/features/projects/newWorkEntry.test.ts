@@ -5,7 +5,7 @@ import { defaultProjectId } from "./newWorkDraft";
 vi.mock("../../shared/ipc", () => ({ call: vi.fn(), errorMessage: String }));
 vi.mock("../terminal/registry", () => ({ dispose: vi.fn() }));
 
-describe("新しい作業の入口（DEC-192）", () => {
+describe("新しい作業の入口（DEC-20261212-new-work-dialog）", () => {
   beforeEach(() => useUi.setState({ newWork: null, selectedProjectId: null, paletteOpen: false }));
 
   it("選んでいるプロジェクトを渡す", () => {

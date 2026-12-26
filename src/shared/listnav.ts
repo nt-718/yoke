@@ -1,4 +1,4 @@
-// 一覧のキーボード移動（j/k・gg/G・Enter）。既存のクリックできる行・項目をDOMから探し、フォーカスを移す（DEC-37）。
+// 一覧のキーボード移動（j/k・gg/G・Enter）。既存のクリックできる行・項目をDOMから探し、フォーカスを移す（DEC-20261126-editor-style-controls）。
 // 各画面の部品に手を入れずに済むよう、項目はクラス名で見つける。
 import { cycleIndex } from "./hints";
 
@@ -102,7 +102,7 @@ export function focusExplorer(): boolean {
 }
 
 /**
- * ページの中のタブ（Tabs 部品）を次／前へ（DEC-163）。scope の中の見えているタブの並びのうち、
+ * ページの中のタブ（Tabs 部品）を次／前へ（DEC-20261206-keyboard-only-operation）。scope の中の見えているタブの並びのうち、
  * フォーカスのある並び、なければ先頭（外側）の並びを使う。端で反対側へ回る。切り替えたら true。
  */
 export function cyclePageTabs(scope: ParentNode, delta: 1 | -1): boolean {

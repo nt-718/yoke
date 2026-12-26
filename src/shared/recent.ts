@@ -1,4 +1,4 @@
-// 最近開いたもの（DEC-143）。⌘P の候補で、お気に入りの次に並べる。この端末の localStorage に置く（表示の好み）。
+// 最近開いたもの（DEC-20261205-quick-open-recents）。⌘P の候補で、お気に入りの次に並べる。この端末の localStorage に置く（表示の好み）。
 const KEY = "yoke.ui.recent";
 const MAX = 30;
 

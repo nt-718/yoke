@@ -1,5 +1,5 @@
 // S07 エージェント（内部名はプロファイル）：名前・振る舞い（役割の指示。AGENT.md相当）・CLI・モデル・追加引数・連携。
-// 「誰がやるか」（働き方・話し方）を決めて起動時に選ぶ。プロジェクトの決まり・スキルはリポジトリから読み、エージェントに持たせるのは例外（DEC-213）。役割の指示はそのセッションだけに渡し、リポジトリへ書き込まない（DEC-61）。
+// 「誰がやるか」（働き方・話し方）を決めて起動時に選ぶ。プロジェクトの決まり・スキルはリポジトリから読み、エージェントに持たせるのは例外（DEC-20261219-agents-behavior-knowledge-project）。役割の指示はそのセッションだけに渡し、リポジトリへ書き込まない（DEC-20261127-agent-role-instructions）。
 // 保存時に不明なフラグと対象CLI差分を表示。
 import { PermissionNotes, splitIssues } from "../../shared/PermissionNotes";
 import { useEffect, useState } from "react";
@@ -157,7 +157,7 @@ function AgentDetail({ id, onSaved, onArchived }: { id: string | null; onSaved: 
 
 type PForm = { name: string; cfg: any; argvText: string };
 
-/** 直近の起動で呼ばれた回数（DEC-152）。持っていた起動がなければ出さない。3回以上の起動で0回なら「未使用」 */
+/** 直近の起動で呼ばれた回数（DEC-20261205-unused-skill-notice）。持っていた起動がなければ出さない。3回以上の起動で0回なら「未使用」 */
 function UsageMark({ u }: { u: any }) {
   if (!u || u.launches === 0) return null;
   const title = tr(`このエージェントで持っていた直近${u.launches}回の起動のうち、呼ばれたのは${u.invocations}回。外すと、名前と説明の分の文脈が減ります`, `Invoked ${u.invocations} times in the last ${u.launches} launches that had it. Removing it saves the context its name and description use`);
@@ -184,9 +184,9 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
   const knowledge = useQuery(["knowledge"], () => call<any[]>("knowledge_list", { filter: {} }), []);
   const skills = useQuery(["skills"], () => call<any[]>("skill_list", { filter: {} }), []);
   const tools = useQuery(["tools"], () => call<any[]>("tool_list", { filter: {} }), []);
-  // 設定のモデルの既定（DEC-73）。空欄のときに起動時に使われるモデルを示す
+  // 設定のモデルの既定（DEC-20261128-default-model）。空欄のときに起動時に使われるモデルを示す
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
-  // スキル・必要なときだけの知識が、直近の起動で呼ばれた回数（DEC-152）
+  // スキル・必要なときだけの知識が、直近の起動で呼ばれた回数（DEC-20261205-unused-skill-notice）
   const usage = useQuery(["skills", "runs"], () => (id ? call<any>("agent_usage", { id }) : Promise.resolve(null)), [id]);
   const usageOf = (list: "skills" | "knowledge", itemId: string) => (usage.data?.[list] ?? []).find((u: any) => u.id === itemId);
   const [check, setCheck] = useState<any>(null);
@@ -221,14 +221,14 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
   // 選択したスキルが、このエージェントのCLIから実際に使える状態か（一覧の判定。詳細はスキル画面）
   const availKey = cfg.adapter === "codex" ? "codex" : "claudeCode";
   const selectedSkills = (skills.data ?? []).filter((s) => cfg.skillIds.includes(s.id));
-  // Claude Code は起動時にそのセッションだけへ読み込むので配置は要らない（DEC-70）。Codex は配置で使う
+  // Claude Code は起動時にそのセッションだけへ読み込むので配置は要らない（DEC-20261128-agent-skills-per-session）。Codex は配置で使う
   const loadsAtLaunch = cfg.adapter === "claude_code";
   const notDeployed = loadsAtLaunch ? [] : selectedSkills.filter((s) => !["deployed", "read_confirmed"].includes(s.availability?.[availKey]?.state));
   const openSkill = (skillId: string) => {
     useDrafts.getState().setView("skills.sel", skillId);
     navigate({ screen: "skills" });
   };
-  // 起動や自動化に使えなくなるので、戻せても確認する（DEC-96・97）
+  // 起動や自動化に使えなくなるので、戻せても確認する（DEC-20261130-confirm-destructive-actions・DEC-20261130-restore-archived-agents）
   const archive = async () => {
     const ok = await askConfirm({
       title: tr(`「${q.data?.name ?? name}」をアーカイブしますか？`, `Archive “${q.data?.name ?? name}”?`),
@@ -329,7 +329,7 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
           ))}
         </select>
       </Field>
-      {/* 自動で圧縮する量（DEC-146）。空は設定の既定、0 は CLI の既定 */}
+      {/* 自動で圧縮する量（DEC-20261205-auto-compact-threshold）。空は設定の既定、0 は CLI の既定 */}
       <Field
         label={tr("自動で圧縮する量", "Auto-compact at")}
         hint={cfg.adapter === "codex" ? tr("会話がこの量になると CLI が要約して続けます（model_auto_compact_token_limit）", "The CLI summarizes and continues when the conversation reaches this size (model_auto_compact_token_limit)") : tr("会話がこの量になると CLI が要約して続けます（--autocompact）。100万の窓でも早めに区切って、1回の応答を軽くします", "The CLI summarizes and continues when the conversation reaches this size (--autocompact). Even with a 1M window, this keeps each response lighter")}
@@ -347,7 +347,7 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
           ))}
         </select>
       </Field>
-      {/* 「作業フォルダの選び方」は起動時に使われていなかったため外した（DEC-78）。値は互換のため保存データに残す */}
+      {/* 「作業フォルダの選び方」は起動時に使われていなかったため外した（DEC-20261128-prune-weak-features）。値は互換のため保存データに残す */}
       {cfg.adapter === "claude_code" && (
         <details className="advanced">
           <summary>
@@ -364,7 +364,7 @@ function ProfileEditor({ id, onSaved, onArchived }: { id: string | null; onSaved
           </div>
         </details>
       )}
-      {/* プロジェクトの決まりは CLAUDE.md・.claude/skills に置く。ここは担当が変わると外れてよいものだけ（DEC-213） */}
+      {/* プロジェクトの決まりは CLAUDE.md・.claude/skills に置く。ここは担当が変わると外れてよいものだけ（DEC-20261219-agents-behavior-knowledge-project） */}
       <details className="advanced" open={ownOpen ?? ownCount > 0} onToggle={(e) => setOwnOpen(e.currentTarget.open)}>
         <summary>
           <Hint text={tr("このエージェントで起動したときだけ渡します。プロジェクトの決まりは CLAUDE.md、手順は .claude/skills、自分だけの決まりはライブラリのルールの「常に渡す」に置くと、どのエージェントでも効きます", "Passed only when you start with this agent. To apply to every agent, put project rules in CLAUDE.md, how-tos in .claude/skills, and rules of your own in the library with Always pass on")}>{tr("このエージェントだけに持たせる知識", "Knowledge only for this agent")}</Hint>
@@ -535,7 +535,7 @@ function InstructionsField({ value, adapter, onChange }: { value: string; adapte
 }
 
 /**
- * 経歴：このエージェントで起動した実行の履歴（DEC-62）。起動時の記録（snapshot）にあるエージェントのIDで集める。
+ * 経歴：このエージェントで起動した実行の履歴（DEC-20261127-agent-icon-and-bio）。起動時の記録（snapshot）にあるエージェントのIDで集める。
  * トークンはrunごとに計測できた値だけを出し、合算しない（計測の有無がrunごとに違うため）。
  */
 function AgentHistory({ id }: { id: string }) {

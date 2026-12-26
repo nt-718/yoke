@@ -1,4 +1,4 @@
-// 終了確認（DEC-85）の文言。失うもの（稼働中のAIのセッション・未保存のエディタ・実行中のコマンド・画面の下書き）に合わせる。
+// 終了確認（DEC-20261129-quit-confirmation）の文言。失うもの（稼働中のAIのセッション・未保存のエディタ・実行中のコマンド・画面の下書き）に合わせる。
 import { ADAPTER } from "../shared/format";
 import { tr } from "../shared/i18n";
 

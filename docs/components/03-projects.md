@@ -14,7 +14,7 @@
 
 画面の領域 → 要素のID → 操作と状態 → 実装コードの順に追います。HTMLの領域マップから各見出しへ移動できます。写真に出ていない空・失敗・未取得の状態も、以下の表で確認してください。
 
-書き方は [INDEX.md](INDEX.md) §4。プロジェクトの一覧・詳細（タブ）と、プロジェクト・作業フォルダを作るダイアログを書きます。タスクの作成は共通の「新しい作業」（[14-dialogs.md](14-dialogs.md)）、タスク詳細は [04-task.md](04-task.md) です（DEC-184）。
+書き方は [INDEX.md](INDEX.md) §4。プロジェクトの一覧・詳細（タブ）と、プロジェクト・作業フォルダを作るダイアログを書きます。タスクの作成は共通の「新しい作業」（[14-dialogs.md](14-dialogs.md)）、タスク詳細は [04-task.md](04-task.md) です（DEC-20261212-unify-new-work）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -23,7 +23,7 @@
 | 入口 | サイドメニューの「プロジェクト」・g p・クイックオープン・ダッシュボードの「プロジェクトを作成」 |
 | データ | `project_list`・`project_get`・`task_list`・`project_sources`・`project_plan`・`project_create`・`project_update`・`project_archive`・`project_restore`・`project_set_base`・`project_add_repos`・`project_remove_repo`・`unit_*`・`project_set_home`・`context_check`・`shell_list` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S02。DEC-44・52・58・78・83・91・92・125・131・150・199 |
+| 要件 | docs/02 S02。DEC-20261127-start-from-issue・DEC-20261127-issues-in-app・DEC-20261127-archive-instead-of-status・DEC-20261128-prune-weak-features・DEC-20261129-project-files-tab・DEC-20261129-view-text-files・DEC-20261129-project-page-editor・DEC-20261203-read-only-main-clone・DEC-20261204-single-header-row・DEC-20261205-instruction-file-diagnosis・DEC-20261213-archive-projects |
 
 ## 領域の並び
 
@@ -61,17 +61,17 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `proj.list.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたプロジェクトも出す（DEC-199） | |
+| `proj.list.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたプロジェクトも出す（DEC-20261213-archive-projects） | |
 | `proj.list.create` | 「作成」 | ボタン（主） | 押す → 新しいプロジェクトのダイアログ（`proj.create`）。作ると詳細へ | |
 | `proj.list.row` | プロジェクトの行 | 行 | 押す → プロジェクトの詳細 | |
-| `proj.list.row.name` | 名前・タグ | 表示 | — | 「アーカイブ済み」「フォルダなし」のバッジ（切替と同じ言葉。DEC-195・196） |
+| `proj.list.row.name` | 名前・タグ | 表示 | — | 「アーカイブ済み」「フォルダなし」のバッジ（切替と同じ言葉。DEC-20261213-consistent-terms・DEC-20261213-oss-release-docs） |
 | `proj.list.row.folder` | 「フォルダ」 | 表示 | ホバー → 作業フォルダのパス | 作業フォルダがあればそのパス |
 | `proj.list.row.repos` | 「リポジトリ」 | 表示 | ホバー → リポジトリの一覧 | |
 | `proj.list.row.counts` | 「タスク」「レビュー待ち」「稼働中」 | 表示 | 見出しのホバー → 数え方 | |
 
 ### 見出し行（Project header） `proj.detail.head`
 
-プロジェクトの名前はタブ（並ぶときはペインの見出し）に出すので、ここには出しません（DEC-131）。
+プロジェクトの名前はタブ（並ぶときはペインの見出し）に出すので、ここには出しません（DEC-20261204-single-header-row）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -85,11 +85,11 @@
 | `proj.detail.head.repos` | 「n リポジトリ」・「リポジトリなし」・「未追加 n」 | 表示・バッジ | ホバー → リポジトリの一覧 | |
 | `proj.detail.head.open-in` | 外部アプリで開く ▾ | ボタン | 押す → 既定のエディタで開く。▾ → アプリを選ぶ | フォルダがあるとき |
 | `proj.detail.head.changes` | 「変更」 ▾ | ボタン | 押す → 変更レビューを開く（`ws.open-menu`） | リポジトリがあるとき |
-| `proj.detail.head.new-work` | 「新しい作業」 | ボタン（主） | 押す → 共通の新しい作業のダイアログ（このプロジェクト） | リポジトリがない場合もタスクだけ作成できる（DEC-184） |
+| `proj.detail.head.new-work` | 「新しい作業」 | ボタン（主） | 押す → 共通の新しい作業のダイアログ（このプロジェクト） | リポジトリがない場合もタスクだけ作成できる（DEC-20261212-unify-new-work） |
 
 ### アーカイブの案内（Archived notice） `proj.detail.archived-notice`
 
-アーカイブしたプロジェクトの詳細だけに出します（DEC-199）。
+アーカイブしたプロジェクトの詳細だけに出します（DEC-20261213-archive-projects）。
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -120,21 +120,21 @@
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `proj.tasks.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたタスクも出す | DEC-58 |
-| `proj.tasks.create` | 「新しい作業」 | ボタン | 押す → `dlg.new-work`（このプロジェクト） | 見出し行・空の一覧も同じ画面。作業場所を後で選ぶこともできる（DEC-184） |
+| `proj.tasks.archived` | 「アーカイブ済み」 | 切替 | 入れる → アーカイブしたタスクも出す | DEC-20261127-archive-instead-of-status |
+| `proj.tasks.create` | 「新しい作業」 | ボタン | 押す → `dlg.new-work`（このプロジェクト） | 見出し行・空の一覧も同じ画面。作業場所を後で選ぶこともできる（DEC-20261212-unify-new-work） |
 | `proj.tasks.row` | タスクの行 | 行 | 押す → タスク詳細 | アーカイブしたものは薄く、「アーカイブ済み」のバッジ |
 | `proj.tasks.row.cols` | 「タスク名」「セッション」「状況」「更新」 | 表示 | — | 状況は「対応待ち n」「稼働中 n」のバッジ |
 
 ### 課題（Issues） `proj.issues`
 
-プロジェクトの GitHub リポジトリ（gh）と、設定した Backlog のプロジェクトの課題・PR を読みます。取得だけで、課題の更新はしません。本文は信頼しない表示データです（DEC-52）。
+プロジェクトの GitHub リポジトリ（gh）と、設定した Backlog のプロジェクトの課題・PR を読みます。取得だけで、課題の更新はしません。本文は信頼しない表示データです（DEC-20261127-issues-in-app）。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `IssuesPanel.tsx` › `IssuesPanel` |
 | データ | 課題の一覧・詳細の IPC（gh・Backlog）・`ai_work_load_shell_env`（BACKLOG_API_KEY を読み込む） |
 | 状態 | 0件は「課題なし」。Backlog の API キー・スペース・プロジェクトキーがないときは、その旨と次の操作。デモでは使えない |
-| 関連 | DEC-44・DEC-52 |
+| 関連 | DEC-20261127-start-from-issue・DEC-20261127-issues-in-app |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -149,18 +149,18 @@
 | `proj.issues.refresh` | 「再取得」 | ボタン | 押す → 読み直す | |
 | `proj.issues.load-key` | 「読み込む」 | ボタン | 押す → ログインシェルの設定から BACKLOG_API_KEY を読む（値は保存しない） | キーがないとき |
 | `proj.issues.row` | 課題の行 | 行 | 押す → 右に詳細 | |
-| `proj.issues.browser` | 地球のアイコン | ボタン | 押す → 課題をブラウザで開く。失敗はトースト（DEC-191） | 詳細。ホバー → 「ブラウザで開く」（DEC-177） |
+| `proj.issues.browser` | 地球のアイコン | ボタン | 押す → 課題をブラウザで開く。失敗はトースト（DEC-20261212-toast-failed-actions） | 詳細。ホバー → 「ブラウザで開く」（DEC-20261212-merge-status-into-input） |
 | `proj.issues.start` | 「新しい作業」 | ボタン | 押す → 課題の題名と URL を入れて新しい作業を開く | 詳細 |
 | `proj.issues.ask` | 「アシスタント」 | ボタン（主） | 押す → アシスタントの入力欄に依頼を入れる（送信は人） | 詳細 |
 | `proj.issues.tasks` | 関係するタスク | リンク | 押す → タスク詳細 | その課題で作ったタスクがあるとき（「作業あり」） |
 
 ### ファイル（Files） `proj.files`
 
-設定されている場所（基準フォルダ・リポジトリ・CLI の指示や設定）と、その中のツリーです。ファイルは右に読み取り専用で出します（DEC-83・91）。
+設定されている場所（基準フォルダ・リポジトリ・CLI の指示や設定）と、その中のツリーです。ファイルは右に読み取り専用で出します（DEC-20261129-project-files-tab・DEC-20261129-view-text-files）。
 
 | 項目 | 内容 |
 | --- | --- |
-| コード | `ProjectFiles.tsx` › `ProjectFiles`、ツリーの行は `TreeView.tsx` › `TreeChildren`（ワークスペースの右パネルの「ファイル」と共用。DEC-221）、表示は `viewer/FileView.tsx`（07-viewers.md） |
+| コード | `ProjectFiles.tsx` › `ProjectFiles`、ツリーの行は `TreeView.tsx` › `TreeChildren`（ワークスペースの右パネルの「ファイル」と共用。DEC-20261221-workspace-files-tab）、表示は `viewer/FileView.tsx`（07-viewers.md） |
 | 状態 | フォルダの中身は開いたときに読む。多いと「以下省略」。空は「空のフォルダ」。作業フォルダの外へのリンクは開けない |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
@@ -173,7 +173,7 @@
 
 ### エディタ（Editor） `proj.editor`
 
-基準フォルダ・リポジトリを、ユーザーのエディタ（nvim/vim）でページの中に開きます。画面を移っても動き続けます（DEC-92）。
+基準フォルダ・リポジトリを、ユーザーのエディタ（nvim/vim）でページの中に開きます。画面を移っても動き続けます（DEC-20261129-project-page-editor）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -183,14 +183,14 @@
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `proj.editor.where` | 「エディタで開く場所」 | 選択 | 選ぶ → 開く場所 | |
-| `proj.editor.open` | 「開く」／↻ | ボタン | 押す → エディタを開く。開き直すときは ↻（ホバー → 「開き直す」（DEC-177）） | タブを押したとき自動で開く |
+| `proj.editor.open` | 「開く」／↻ | ボタン | 押す → エディタを開く。開き直すときは ↻（ホバー → 「開き直す」（DEC-20261212-merge-status-into-input）） | タブを押したとき自動で開く |
 | `proj.editor.state` | 「動作中」「保存済み」「終了」 | 表示 | — | |
-| `proj.editor.to-ws` | ◫ | ボタン | ホバー → 「ワークスペースで…」（DEC-177）。押す → ワークスペースのペインへ移る（セッションやシェルと並べて使う） | |
+| `proj.editor.to-ws` | ◫ | ボタン | ホバー → 「ワークスペースで…」（DEC-20261212-merge-status-into-input）。押す → ワークスペースのペインへ移る（セッションやシェルと並べて使う） | |
 | `proj.editor.quit` | 「終了」 | ボタン | 押す → エディタを終える（未保存があれば確認） | |
 
 ### 作業フォルダ（Working folders） `proj.units`
 
-このプロジェクトの作業フォルダ（git worktree のまとまり）です。作るのは「新しい作業」の方式に一本化しました（DEC-78・125）。
+このプロジェクトの作業フォルダ（git worktree のまとまり）です。作るのは「新しい作業」の方式に一本化しました（DEC-20261128-prune-weak-features・DEC-20261203-read-only-main-clone）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -211,7 +211,7 @@
 
 ### 旧作業フォルダ（Old working folders） `proj.worktrees`
 
-以前の方式（DEC-18）で作った worktree の一覧と削除です。新しくは作りません。
+以前の方式（DEC-20261125-worktree）で作った worktree の一覧と削除です。新しくは作りません。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -224,7 +224,7 @@
 
 ### 文脈（Context） `proj.context`
 
-CLI が自分で読む指示ファイルの大きさと、見直しの候補です。直すときは yoke が中身を作り、差分と注意を見せてから、元の中身を残して保存します（DEC-150）。
+CLI が自分で読む指示ファイルの大きさと、見直しの候補です。直すときは yoke が中身を作り、差分と注意を見せてから、元の中身を残して保存します（DEC-20261205-instruction-file-diagnosis）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -234,7 +234,7 @@ CLI が自分で読む指示ファイルの大きさと、見直しの候補で�
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `proj.context.agent` | 「エージェント」 | 選択 | 選ぶ → そのエージェントで起動したときの読み込みで数える | 「エージェントなし（設定の既定）」も選べる（設定 `agentlessCliContext` で数える。DEC-179） |
+| `proj.context.agent` | 「エージェント」 | 選択 | 選ぶ → そのエージェントで起動したときの読み込みで数える | 「エージェントなし（設定の既定）」も選べる（設定 `agentlessCliContext` で数える。DEC-20261212-agentless-repo-settings） |
 | `proj.context.file` | 指示ファイルの行（「ファイル」「トークン」「読み込み」） | 行 | 押す → ワークスペースで開く | 「起動時」「条件つき」「読まない」「Git で共有しているファイル」「大きい」 |
 | `proj.context.finding` | 見直しの候補（「大きな節」「ファイル間の重複」「見つからない取り込み」など） | 表示 | — | |
 | `proj.context.fix` | 「直す」 | ボタン | 押す → 直し方のダイアログ（差分・注意）。「重複を消す」「取り込みを消す」「ライブラリへ移す」などを確かめて保存 | 直せる候補のとき |
@@ -263,11 +263,11 @@ CLI が自分で読む指示ファイルの大きさと、見直しの候補で�
 | `proj.settings.agent` | 「既定のエージェント」 | 選択 | 選ぶ | |
 | `proj.settings.save` | 「保存」 | ボタン（主） | 押す → `project_update`。結果はトースト | 読んだときの版を条件にする |
 | `proj.settings.archive` | 「アーカイブ」 | ボタン（危険） | 押す → `proj.archive` | アーカイブしていないとき |
-| `proj.settings.restore` | 「戻す」 | ボタン | 押す → `project_restore`。結果はトースト | アーカイブ済みのとき（DEC-199） |
+| `proj.settings.restore` | 「戻す」 | ボタン | 押す → `project_restore`。結果はトースト | アーカイブ済みのとき（DEC-20261213-archive-projects） |
 
 ### 新しいプロジェクト（Create project） `proj.create`
 
-本線の置き場のリポジトリから選び、プロジェクト名の作業フォルダも一緒に作ります。本線のクローンのブランチは変えません（DEC-125）。
+本線の置き場のリポジトリから選び、プロジェクト名の作業フォルダも一緒に作ります。本線のクローンのブランチは変えません（DEC-20261203-read-only-main-clone）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -319,7 +319,7 @@ CLI が自分で読む指示ファイルの大きさと、見直しの候補で�
 
 書いていて見つけたものです。直すかどうかは未決です。
 
-- [x] **1. 同じ状態に2つの言葉**（DEC-195 で直した。切替もバッジも「登録解除済み」にした。DEC-199 で「アーカイブ済み」に改名）。一覧の切替は「解除済み」、行のバッジは「登録解除」。
-- [x] **2. 「ブラウザ」の失敗を捨てている**（DEC-191 で直した。失敗はトースト）。課題の「ブラウザ」は `open_external` の失敗を `.catch(() => {})` で捨てる（トーストも出ない）。
-- [x] **3. ホバーの説明に「git worktree」が地の文で出る**（DEC-195 で直した。「作業フォルダ（git worktree）」の補足の形にした）。新しいプロジェクトの「作業フォルダを作る」のホバーが「選んだリポジトリの git worktree をまとめて作り…」。docs/20 §1 はホバー・詳細でも「（git worktree）」の補足の形だけを許している。
-- [x] **4. タスクの作り方が2つある**（DEC-184）。見出し・タスク一覧・空の一覧の入口を「新しい作業」に統一。旧領域 proj.create-task とその子要素を廃止し、共通画面で作業場所を後で選ぶことも可能にした。
+- [x] **1. 同じ状態に2つの言葉**（DEC-20261213-consistent-terms で直した。切替もバッジも「登録解除済み」にした。DEC-20261213-archive-projects で「アーカイブ済み」に改名）。一覧の切替は「解除済み」、行のバッジは「登録解除」。
+- [x] **2. 「ブラウザ」の失敗を捨てている**（DEC-20261212-toast-failed-actions で直した。失敗はトースト）。課題の「ブラウザ」は `open_external` の失敗を `.catch(() => {})` で捨てる（トーストも出ない）。
+- [x] **3. ホバーの説明に「git worktree」が地の文で出る**（DEC-20261213-consistent-terms で直した。「作業フォルダ（git worktree）」の補足の形にした）。新しいプロジェクトの「作業フォルダを作る」のホバーが「選んだリポジトリの git worktree をまとめて作り…」。docs/20 §1 はホバー・詳細でも「（git worktree）」の補足の形だけを許している。
+- [x] **4. タスクの作り方が2つある**（DEC-20261212-unify-new-work）。見出し・タスク一覧・空の一覧の入口を「新しい作業」に統一。旧領域 proj.create-task とその子要素を廃止し、共通画面で作業場所を後で選ぶことも可能にした。

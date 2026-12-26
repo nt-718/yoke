@@ -6,7 +6,7 @@ const shell: QuitBlocker = { kind: "shell", id: "sh_1", label: "yoke · main", f
 const editor: QuitBlocker = { kind: "editor", id: "sh_2", label: "yoke · main", foreground: "未保存のファイル 2件", unsaved: 2 };
 const unknownEditor: QuitBlocker = { kind: "editor", id: "sh_3", label: "yoke · main", foreground: "vim（未保存か確認できません）", unsaved: null };
 
-describe("終了確認（DEC-85）", () => {
+describe("終了確認（DEC-20261129-quit-confirmation）", () => {
   it("理由を添える", () => {
     expect(blockerText(session)).toEqual({ name: "Claude Code：ログイン修正", reason: "稼働中" });
     expect(blockerText(shell)).toEqual({ name: "シェル：yoke · main", reason: "npm を実行中" });

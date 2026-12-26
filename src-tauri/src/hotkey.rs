@@ -1,4 +1,4 @@
-//! どこからでも yoke を呼ぶキー（DEC-108）。登録・解除はここだけで行い、WebViewにはプラグインのAPIを公開しない
+//! どこからでも yoke を呼ぶキー（DEC-20261201-global-hotkey）。登録・解除はここだけで行い、WebViewにはプラグインのAPIを公開しない
 //! （capabilities に global-shortcut の許可を足さない）。WebViewからは設定 `globalHotkey` の変更として届く。
 //!
 //! 押したときの行き先（対応待ちへ移るか、隠すか）は、画面の状態を知っているWebViewが決める。

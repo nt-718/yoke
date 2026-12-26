@@ -1,9 +1,9 @@
-//! タスクの起動の設定（DEC-138）：新しい作業で選んだエージェント・モデル・権限モードをタスクに残し、
+//! タスクの起動の設定（DEC-20261205-task-agent-model-mode）：新しい作業で選んだエージェント・モデル・権限モードをタスクに残し、
 //! そのタスクの起動（2回目以降も）に使う。純粋な関数だけ。
 //!
-//! 値がない項目は「既定」（エージェントはプロジェクトの既定、モデルは DEC-73 の順、モードは CLI の既定）。
+//! 値がない項目は「既定」（エージェントはプロジェクトの既定、モデルは DEC-20261128-default-model の順、モードは CLI の既定）。
 //! 権限モードは Claude Code の `--permission-mode` で渡す。確認をすべて省くモード（bypassPermissions）は選べない。
-//! 推論の労力（effort）は Claude Code の `--effort` で渡す（DEC-205）。
+//! 推論の労力（effort）は Claude Code の `--effort` で渡す（DEC-20261218-reasoning-effort）。
 
 use super::permission_mode::{TARGETS, launched_with_bypass, normalize};
 use super::types::valid_model;
@@ -20,7 +20,7 @@ pub struct TaskLaunch {
     pub model: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub permission_mode: Option<String>,
-    /// 推論の労力（DEC-205）。EFFORT_LEVELS のどれか
+    /// 推論の労力（DEC-20261218-reasoning-effort）。EFFORT_LEVELS のどれか
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub effort: Option<String>,
 }
@@ -34,7 +34,7 @@ impl TaskLaunch {
     }
 }
 
-/// Claude Code の `--effort`・`/effort` が受け付ける値（2.1.348 の `--help` で確認。DEC-205）
+/// Claude Code の `--effort`・`/effort` が受け付ける値（2.1.348 の `--help` で確認。DEC-20261218-reasoning-effort）
 pub const EFFORT_LEVELS: &[&str] = &["low", "medium", "high", "xhigh", "max"];
 
 /// effort の値を確かめる（大文字小文字は問わない）。使えない値は None
@@ -104,7 +104,7 @@ pub fn parse(v: &Value) -> Result<TaskLaunch, String> {
     })
 }
 
-/// 起動の引数に `--effort <level>` を足す（DEC-205）。足さないときは理由を返す：
+/// 起動の引数に `--effort <level>` を足す（DEC-20261218-reasoning-effort）。足さないときは理由を返す：
 /// 追加の引数に同じ指定がある（そちらを使う）・検出した CLI のヘルプに `--effort` がない。
 /// known が空（ヘルプを読めていない）なら足す（権限モードと同じく、CLI が知らなければ起動時に CLI が知らせる）
 pub fn with_effort(
@@ -135,7 +135,7 @@ pub fn with_effort(
     Ok(out)
 }
 
-/// 起動の引数の `--effort` の値（なければ None。チャットの effort の表示に使う。DEC-223）
+/// 起動の引数の `--effort` の値（なければ None。チャットの effort の表示に使う。DEC-20261223-hide-unknown-input-values）
 pub fn launched_effort(argv: &[String]) -> Option<&'static str> {
     argv.iter().enumerate().find_map(|(i, a)| {
         if a == "--effort" {

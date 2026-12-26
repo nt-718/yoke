@@ -1,4 +1,4 @@
-// 差分の行へのコメント（DEC-226）。行にマウスを乗せると行番号の左にボタンを1つだけ出し、押すとその行に書く欄を開く。
+// 差分の行へのコメント（DEC-20261223-diff-line-comments）。行にマウスを乗せると行番号の左にボタンを1つだけ出し、押すとその行に書く欄を開く。
 // 文字を選んで付ける［コメント］・右クリックは Markdown と同じ仕組み（dom.ts）。
 // 差分（children）はこの部品の状態が変わっても描き直さない（大きな差分でもホバーを軽く保つ）。
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";

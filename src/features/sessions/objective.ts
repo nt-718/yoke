@@ -1,4 +1,4 @@
-// タスクの目的（依頼文）の受け渡し。起動時に送る場合はCLIの引数で渡す（DEC-41、Rust側）。
+// タスクの目的（依頼文）の受け渡し。起動時に送る場合はCLIの引数で渡す（DEC-20261126-request-as-first-message、Rust側）。
 // 起動後は端末へ自動入力せず、ユーザーの操作で端末へ貼り付ける・コピーする。
 import { call, errorMessage } from "../../shared/ipc";
 import { useUi } from "../../shared/store";

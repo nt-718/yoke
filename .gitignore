@@ -19,3 +19,6 @@ __pycache__/
 docs/reports/session-logs/
 artifacts/promo/
 design/icon-concepts/
+
+# 文書の HTML は手元で作る（npm run docs:build）
+docs/html/

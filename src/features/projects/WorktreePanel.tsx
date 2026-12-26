@@ -1,5 +1,5 @@
-// 以前の方式（DEC-18）で作った worktree の一覧・削除（dirty/未追跡/稼働中なら削除しない）。
-// 新しく作るのは「新しい作業」の作業フォルダに一本化した（DEC-78）。作成の部品は外した。
+// 以前の方式（DEC-20261125-worktree）で作った worktree の一覧・削除（dirty/未追跡/稼働中なら削除しない）。
+// 新しく作るのは「新しい作業」の作業フォルダに一本化した（DEC-20261128-prune-weak-features）。作成の部品は外した。
 import { useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";

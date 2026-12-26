@@ -1,4 +1,4 @@
-// タスクの起動の設定（DEC-138）：新しい作業・タスク詳細で選ぶエージェント・モデル・権限モード・effort（DEC-205）。純粋関数。
+// タスクの起動の設定（DEC-20261205-task-agent-model-mode）：新しい作業・タスク詳細で選ぶエージェント・モデル・権限モード・effort（DEC-20261218-reasoning-effort）。純粋関数。
 // 空の項目は「既定」（エージェントはプロジェクトの既定、モデルはエージェント→設定の既定、モードは CLI の既定）。
 // Codex は対象外（エージェントが Codex ならモデル・モードは出さない・送らない）。
 import { tr } from "../../shared/i18n";
@@ -9,7 +9,7 @@ export interface LaunchFields {
   profileId: string;
   model: string;
   permissionMode: string;
-  /** 推論の労力（DEC-205）。空は既定 */
+  /** 推論の労力（DEC-20261218-reasoning-effort）。空は既定 */
   effort: string;
 }
 

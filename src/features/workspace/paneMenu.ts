@@ -1,4 +1,4 @@
-// ペインの場所に関する項目（パスなどのコピー・Finder）を、右クリックメニューからも使う（DEC-105）。
+// ペインの場所に関する項目（パスなどのコピー・Finder）を、右クリックメニューからも使う（DEC-20261201-copy-path-branch-session）。
 // ペインのヘッダー（PaneTools）が描くたびに登録し、右クリックされたペインの項目を ContextMenu が読む。
 import { useEffect } from "react";
 

@@ -1,4 +1,4 @@
-// 起動前の文脈の見積もり（DEC-144）。CLI が自分で読む指示ファイルと、yoke が足す指示の概算トークン。
+// 起動前の文脈の見積もり（DEC-20261205-context-estimate-and-measure）。CLI が自分で読む指示ファイルと、yoke が足す指示の概算トークン。
 // CLI 本体の指示・ツールの定義は数えない（外から数えられない）。前回の実測があれば並べる。
 import { fmtTokens } from "../../shared/format";
 import { tr } from "../../shared/i18n";

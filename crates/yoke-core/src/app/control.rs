@@ -31,9 +31,9 @@ pub enum Level {
     /// yokeのデータ・表示を変える
     Write,
     /// CLIのプロセスを起動・入力・停止する、yokeの外（CLIのスキルのフォルダ・設定・登録した原本）へ書き込む、
-    /// 後のセッションの権限・指示を変える（エージェントの設定・ルール。DEC-84）、
-    /// yokeが扱うフォルダを増やす（プロジェクト・リポジトリの追加。DEC-89/90）、
-    /// またはシェル・エディタ・外部アプリを開く（DEC-90）
+    /// 後のセッションの権限・指示を変える（エージェントの設定・ルール。DEC-20261129-confirm-agent-rule-changes）、
+    /// yokeが扱うフォルダを増やす（プロジェクト・リポジトリの追加。DEC-20261129-assistant-add-project/DEC-20261129-assistant-open-and-read）、
+    /// またはシェル・エディタ・外部アプリを開く（DEC-20261129-assistant-open-and-read）
     /// （run からは画面の確認が要る）
     Act,
 }
@@ -87,7 +87,7 @@ fn quota_note() -> &'static str {
 }
 /// runからの act を確認なしで許可するエージェント（プロファイルID）の設定キー
 pub const ALLOWED_AGENTS_KEY: &str = "controlActAllowedAgents";
-/// runから「開くだけ」の操作を確認なしで許可するエージェントの設定キー（DEC-90）。
+/// runから「開くだけ」の操作を確認なしで許可するエージェントの設定キー（DEC-20261129-assistant-open-and-read）。
 /// 起動・送信などの許可とは分ける（シェルを開く許可で、セッションの起動まで許可しない）
 pub const ALLOWED_OPEN_AGENTS_KEY: &str = "controlOpenAllowedAgents";
 
@@ -115,10 +115,10 @@ pub static METHODS: &[Method] = &[
     m("status", Level::Read, status),
     m("agent_list", Level::Read, agent_list),
     m("agent_get", Level::Read, agent_get),
-    // スキル・必要なときだけの知識が呼ばれた回数（DEC-152）
+    // スキル・必要なときだけの知識が呼ばれた回数（DEC-20261205-unused-skill-notice）
     m("agent_usage", Level::Read, agent_usage),
     m("agent_export", Level::Read, agent_export),
-    // 後のセッションの権限・指示を変えるもの。runからは毎回画面で確認する（DEC-84）
+    // 後のセッションの権限・指示を変えるもの。runからは毎回画面で確認する（DEC-20261129-confirm-agent-rule-changes）
     m("agent_import", Level::Act, agent_import),
     m("agent_archive", Level::Act, agent_archive),
     m("agent_restore", Level::Act, agent_restore),
@@ -128,9 +128,9 @@ pub static METHODS: &[Method] = &[
     m("project_inspect", Level::Read, project_inspect),
     m("project_add", Level::Act, project_add),
     m("project_add_repos", Level::Act, project_add_repos),
-    // エージェントの権限を緩める引数があるときだけ、runからは確認する（DEC-90）
+    // エージェントの権限を緩める引数があるときだけ、runからは確認する（DEC-20261129-assistant-open-and-read）
     m("project_update", Level::Write, project_update),
-    // 作業フォルダ・Git（読むだけ。DEC-90）
+    // 作業フォルダ・Git（読むだけ。DEC-20261129-assistant-open-and-read）
     m("unit_list", Level::Read, unit_list),
     m("unit_get", Level::Read, unit_get),
     m("worktree_list", Level::Read, worktree_list),
@@ -139,11 +139,11 @@ pub static METHODS: &[Method] = &[
     m("git_diff", Level::Read, git_diff),
     m("git_log", Level::Read, git_log),
     m("git_branches", Level::Read, git_branches),
-    // 本線で試す（DEC-124）。本線のクローンのファイルを切り替えるので、runからは画面で確認する
+    // 本線で試す（DEC-20261203-try-on-main-clone）。本線のクローンのファイルを切り替えるので、runからは画面で確認する
     m("main_test_status", Level::Read, main_test_status),
     m("main_test_start", Level::Act, main_test_start),
     m("main_test_end", Level::Act, main_test_end),
-    // 開くだけ（DEC-90）。シェルへの入力・終了の口は持たない
+    // 開くだけ（DEC-20261129-assistant-open-and-read）。シェルへの入力・終了の口は持たない
     m("shell_list", Level::Read, shell_list),
     m("shell_open", Level::Act, shell_open),
     m("editor_open", Level::Act, editor_open),
@@ -155,21 +155,21 @@ pub static METHODS: &[Method] = &[
     m("task_update", Level::Write, task_update),
     m("task_archive", Level::Write, task_archive),
     m("task_set_favorite", Level::Write, task_set_favorite),
-    // チャットのブックマーク（DEC-209）。yoke の中の印だけで、会話ログは変えない
+    // チャットのブックマーク（DEC-20261218-chat-bookmarks）。yoke の中の印だけで、会話ログは変えない
     m("bookmark_list", Level::Read, bookmark_list),
     m("bookmark_add", Level::Write, bookmark_add),
     m("bookmark_remove", Level::Write, bookmark_remove),
     m("knowledge_list", Level::Read, knowledge_list),
     m("knowledge_get", Level::Read, knowledge_get),
     m("knowledge_import", Level::Act, knowledge_import),
-    // 後のセッションの指示に入る文（用途・呼び方）と場所。runからは毎回画面で確認する（DEC-113）
+    // 後のセッションの指示に入る文（用途・呼び方）と場所。runからは毎回画面で確認する（DEC-20261202-tools-and-library）
     m("tool_list", Level::Read, tool_list),
     m("tool_get", Level::Read, tool_get),
     m("tool_register", Level::Act, tool_register),
     m("tool_update", Level::Act, tool_update),
     m("tool_archive", Level::Act, tool_archive),
     m("tool_restore", Level::Act, tool_restore),
-    // プレイブック（DEC-204）。頼むことと段は後のセッションの計画に入るので、作成・変更は画面だけ
+    // プレイブック（DEC-20261216-playbooks）。頼むことと段は後のセッションの計画に入るので、作成・変更は画面だけ
     m("playbook_list", Level::Read, playbook_list),
     m("playbook_get", Level::Read, playbook_get),
     m("skill_list", Level::Read, skill_list),
@@ -195,10 +195,10 @@ pub static METHODS: &[Method] = &[
     m("skill_toggle_plan", Level::Read, skill_toggle_plan),
     m("skill_toggle_apply", Level::Act, skill_toggle_apply),
     m("skill_save_file", Level::Act, skill_save_file),
-    // 一覧から外す・戻す（DEC-164）。後のセッションに渡るスキルが変わるので、runからは画面で確認する
+    // 一覧から外す・戻す（DEC-20261208-archive-skills）。後のセッションに渡るスキルが変わるので、runからは画面で確認する
     m("skill_archive", Level::Act, skill_archive),
     m("skill_restore", Level::Act, skill_restore),
-    // 設定：モデルの既定（DEC-73）
+    // 設定：モデルの既定（DEC-20261128-default-model）
     m("default_model_get", Level::Read, default_model_get),
     m("default_model_set", Level::Write, default_model_set),
     m("session_list", Level::Read, session_list),
@@ -206,27 +206,27 @@ pub static METHODS: &[Method] = &[
     m("session_plan", Level::Read, session_plan),
     m("session_launch", Level::Act, session_launch),
     m("session_resume", Level::Act, session_resume),
-    // 途切れたセッション（DEC-107）
+    // 途切れたセッション（DEC-20261201-resume-interrupted-sessions）
     m("session_interrupted", Level::Read, session_interrupted),
     m(
         "session_resume_interrupted",
         Level::Act,
         session_resume_interrupted,
     ),
-    // 指示ファイルの診断（DEC-150）。直すのは CLI が読むファイルへの書き込みなので act（run からは画面で確認）
+    // 指示ファイルの診断（DEC-20261205-instruction-file-diagnosis）。直すのは CLI が読むファイルへの書き込みなので act（run からは画面で確認）
     m("context_check", Level::Read, context_check),
     m("context_fix_plan", Level::Read, context_fix_plan),
     m("context_fix_apply", Level::Act, context_fix_apply),
-    // 振り返り（DEC-151。読むだけ）
+    // 振り返り（DEC-20261205-context-review。読むだけ）
     m("session_context", Level::Read, session_context),
     m("context_recent", Level::Read, context_recent),
-    // 会話ログからコンテキストの推移を分析（DEC-172。読むだけ）
+    // 会話ログからコンテキストの推移を分析（DEC-20261212-context-trend-analysis。読むだけ）
     m(
         "session_context_analysis",
         Level::Read,
         session_context_analysis,
     ),
-    // 新しいセッションで続ける（DEC-148）：引き継ぎメモを作るだけ（起動・停止は session_plan/launch/stop）
+    // 新しいセッションで続ける（DEC-20261205-continue-in-new-session）：引き継ぎメモを作るだけ（起動・停止は session_plan/launch/stop）
     m("session_handoff_draft", Level::Read, session_handoff_draft),
     m("session_fork_draft", Level::Read, session_fork_draft),
     m("session_rename", Level::Write, session_rename),
@@ -246,11 +246,11 @@ pub static METHODS: &[Method] = &[
     m("screen_new_work", Level::Write, screen_new_work),
     m("screen_launch", Level::Write, screen_launch),
     m("screen_pane", Level::Write, screen_pane),
-    // 課題（取得だけ。DEC-52）
+    // 課題（取得だけ。DEC-20261127-issues-in-app）
     m("issue_sources", Level::Read, issue_sources),
     m("issue_list", Level::Read, issue_list),
     m("issue_get", Level::Read, issue_get),
-    // 変更案（DEC-67）。作るところまで。反映・却下は画面で人が行う（ソケットに口はない）
+    // 変更案（DEC-20261128-assistant-and-proposals）。作るところまで。反映・却下は画面で人が行う（ソケットに口はない）
     m("work_propose", Level::Write, work_propose),
     m("launch_propose", Level::Write, launch_propose),
     m("memory_propose", Level::Write, memory_propose),
@@ -316,7 +316,7 @@ pub(crate) struct ControlState {
     pending: Mutex<HashMap<String, Pending>>,
     /// runごとの act の時刻（1分あたりの上限）
     acts: Mutex<HashMap<String, VecDeque<Instant>>>,
-    /// 画面の操作（DEC-86）
+    /// 画面の操作（DEC-20261129-assistant-screen-control）
     pub(super) screen: super::screen::ScreenState,
 }
 
@@ -433,7 +433,7 @@ fn project_inspect(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     c.project_inspect(req_str(p, "path")?)
 }
 
-/// フォルダをプロジェクトとして追加する（DEC-89）。
+/// フォルダをプロジェクトとして追加する（DEC-20261129-assistant-add-project）。
 fn project_add(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     c.project_add(req_str(p, "path")?, opt_str(p, "name"), &repo_names(p)?)
 }
@@ -623,7 +623,7 @@ fn task_update(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
         })?;
     let id = req_str(p, "id")?;
     let mut patch = obj(p.get("patch").unwrap_or(&Value::Null));
-    // 起動の設定（DEC-138）：指定した項目だけを今の値に重ねる。エージェントは名前でもよく、"" は既定
+    // 起動の設定（DEC-20261205-task-agent-model-mode）：指定した項目だけを今の値に重ねる。エージェントは名前でもよく、"" は既定
     if let Some(l) = patch.get("launch").and_then(Value::as_object).cloned() {
         let mut cur = c.task_get(id)?["launch"].clone();
         if !cur.is_object() {
@@ -660,7 +660,7 @@ fn bookmark_remove(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     c.bookmark_remove(req_str(p, "id")?)
 }
 
-/// お気に入りの付け外し（DEC-139）。on を省くと付ける
+/// お気に入りの付け外し（DEC-20261205-favorite-tasks）。on を省くと付ける
 fn task_set_favorite(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     let on = p.get("on").and_then(Value::as_bool).unwrap_or(true);
     c.task_set_favorite(req_str(p, "id")?, on)
@@ -938,8 +938,8 @@ fn default_model_set(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
 }
 
 /// 新しい知識として登録する（既存の知識の上書きはしない。編集は画面で行う）。
-/// エージェントからのメモリは、人の承認を通す（変更案。DEC-80）。ルールの登録と、人の操作は今までどおり。
-/// runからのメモリの直接の保存は受け付けない（DEC-80）
+/// エージェントからのメモリは、人の承認を通す（変更案。DEC-20261129-memory-proposals）。ルールの登録と、人の操作は今までどおり。
+/// runからのメモリの直接の保存は受け付けない（DEC-20261129-memory-proposals）
 fn deny_memory_from_run(caller: &Caller, p: &Value) -> Result<()> {
     if matches!(caller, Caller::Run(_))
         && p.get("kind").and_then(Value::as_str).unwrap_or("memory") == "memory"
@@ -1075,7 +1075,7 @@ fn session_rename(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     )
 }
 
-/// 依頼の送信（貼り付け＋Enter。自動化 DEC-45 と同じ条件）。承認待ち・入力待ちには送らない。
+/// 依頼の送信（貼り付け＋Enter。自動化 DEC-20261127-automations と同じ条件）。承認待ち・入力待ちには送らない。
 fn session_send(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     let run_id = req_str(p, "runId")?;
     let text = p.get("text").and_then(Value::as_str).ok_or_else(|| {
@@ -1153,7 +1153,7 @@ fn session_wait(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     c.wait_run(req_str(p, "runId")?, until, wait_timeout(p)?, None)
 }
 
-/// 会話ログ（DEC-38/42）の直近の項目。端末の生出力は返さない。
+/// 会話ログ（DEC-20261126-chat-view/DEC-20261126-activity-history-per-request）の直近の項目。端末の生出力は返さない。
 fn session_tail(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
     let run_id = req_str(p, "runId")?;
     let limit = p
@@ -1182,7 +1182,7 @@ fn session_tail(c: &Core, _: &Caller, p: &Value) -> Result<Value> {
                 ),
                 _ => i["text"].as_str().unwrap_or("").to_string(),
             };
-            // id はブックマーク（DEC-209）に使う
+            // id はブックマーク（DEC-20261218-chat-bookmarks）に使う
             json!({ "id": i["id"], "kind": i["kind"], "ts": i["ts"], "text": truncate(&text, 8000) })
         })
         .collect();
@@ -1219,7 +1219,7 @@ fn workspace_arrange(c: &Core, caller: &Caller, p: &Value) -> Result<Value> {
     c.screen_arrange(caller, p)
 }
 
-// 画面の操作（DEC-86）。確かめる内容は app/screen.rs
+// 画面の操作（DEC-20261129-assistant-screen-control）。確かめる内容は app/screen.rs
 fn screen_get(c: &Core, caller: &Caller, _: &Value) -> Result<Value> {
     c.screen_get(caller)
 }
@@ -1361,7 +1361,7 @@ fn adapter_label(a: Option<&str>) -> &'static str {
     }
 }
 
-/// 操作エージェントのひな形（アプリの言語。DEC-100）
+/// 操作エージェントのひな形（アプリの言語。DEC-20261130-english-support）
 fn operator_asset() -> &'static str {
     match yoke_i18n::lang() {
         yoke_i18n::Lang::Ja => include_str!("../../assets/yoke-operator.agent.md"),
@@ -1383,7 +1383,7 @@ impl Core {
         self.resolve_skill_in(key, false)
     }
 
-    /// archived：アーカイブしたものから探す（戻すとき。DEC-164）
+    /// archived：アーカイブしたものから探す（戻すとき。DEC-20261208-archive-skills）
     pub(crate) fn resolve_skill_in(&self, key: &str, archived: bool) -> Result<String> {
         let key = key.trim();
         let ids: Vec<(String, String)> = self.db.with(|c| {
@@ -1497,7 +1497,7 @@ impl Core {
         let Caller::Run(run_id) = caller else {
             return Ok(());
         };
-        // 既定のエージェントを、権限を緩める引数のあるものに変えるときは確認する（DEC-84 と同じ理由）
+        // 既定のエージェントを、権限を緩める引数のあるものに変えるときは確認する（DEC-20261129-confirm-agent-rule-changes と同じ理由）
         let loosening = m.name == "project_update"
             && params.get("agent").is_some()
             && self.act_preview(m.name, caller, params)?.loosens();
@@ -1582,7 +1582,7 @@ impl Core {
                 out.target = Some(format!("{id}:{rev}"));
                 return Ok(out);
             }
-            // 戻すと起動できるようになるので、中身と権限に関わる引数を見せる（DEC-97）
+            // 戻すと起動できるようになるので、中身と権限に関わる引数を見せる（DEC-20261130-restore-archived-agents）
             "agent_restore" => {
                 let id = self.resolve_archived_agent(p)?;
                 let a = self.profile_get(&id)?;
@@ -2544,7 +2544,7 @@ impl Core {
         what: &str,
         refs: &[String],
     ) -> Result<Vec<String>> {
-        // IDはアーカイブ済みでも解決する（紐づけは残す。DEC-164・DEC-168）。名前・タイトルは有効なものだけ。
+        // IDはアーカイブ済みでも解決する（紐づけは残す。DEC-20261208-archive-skills・DEC-20261210-keep-links-on-agent-import）。名前・タイトルは有効なものだけ。
         let sql = format!(
             "SELECT id FROM {table} WHERE id=?1 OR ({label_col}=?1 AND archived_at IS NULL) ORDER BY id=?1 DESC"
         );
@@ -2578,7 +2578,7 @@ impl Core {
     }
 
     /// IDを書き出し用の参照へ（有効で同名がなければタイトル・名前、ほかはID）。
-    /// アーカイブ済みは名前では取り込めない（同名の別の項目へ付け替わる）ので、常にIDで書く（DEC-168）。
+    /// アーカイブ済みは名前では取り込めない（同名の別の項目へ付け替わる）ので、常にIDで書く（DEC-20261210-keep-links-on-agent-import）。
     fn ref_labels(&self, table: &str, label_col: &str, ids: &[String]) -> Result<Vec<String>> {
         let one = format!("SELECT {label_col} FROM {table} WHERE id=?1 AND archived_at IS NULL");
         let count =
@@ -2622,7 +2622,7 @@ impl Core {
         })
     }
 
-    /// 新しく作るエージェントの土台（DEC-213）。ファイルに context がなければリポジトリの設定まで読み込む
+    /// 新しく作るエージェントの土台（DEC-20261219-agents-behavior-knowledge-project）。ファイルに context がなければリポジトリの設定まで読み込む
     fn new_agent_config(&self, adapter: Adapter) -> ProfileConfig {
         ProfileConfig {
             cli_context: crate::domain::profile::NEW_AGENT_CLI_CONTEXT.into(),

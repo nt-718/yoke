@@ -23,7 +23,7 @@ Run `npm run build` for a local app at `target/release/bundle/macos/yoke.app`. T
 
 ## Guides
 
-Open [docs/html/en/index.html](docs/html/en/index.html) in a browser to read the illustrated HTML documentation. The complete site is saved in [docs/html/](docs/html/) and tracked in Git. You can also preview it with `npm run docs:dev` at `http://127.0.0.1:4174/` (choose **English** in the header). After editing the Markdown sources, run `npm run docs:build` to update the saved HTML.
+To read the illustrated HTML documentation, run `npm ci` and then `npm run docs:dev`, and open `http://127.0.0.1:4174/` (choose **English** in the header). `npm run docs:build` writes `docs/html/`, which is not tracked in Git. On GitHub, start from the [documentation index](docs/INDEX.en.md).
 
 - [Usage, shortcuts, and yoke-cli](docs/22-usage.en.md)
 - [Architecture and data flows](docs/03-architecture.md) / [ER diagrams](docs/04-data-and-events.md) (Japanese)

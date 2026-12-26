@@ -1,6 +1,6 @@
 // 編集中の下書きと、画面ごとの選択状態（選択中の項目・タブ・絞り込み）。
 // 承認待ちへの対応で画面を頻繁に往復しても編集を失わないよう、アプリの実行中はメモリに保持する。
-// 本文はlocalStorageへ保存しない（DEC-27と同じ方針）。終了時は未保存の下書きを確認する（DEC-28）。
+// 本文はlocalStorageへ保存しない（DEC-20261126-non-terminal-panesと同じ方針）。終了時は未保存の下書きを確認する（DEC-20261126-keep-drafts-and-selection）。
 import { useCallback } from "react";
 import { create } from "zustand";
 import type { Screen } from "./store";

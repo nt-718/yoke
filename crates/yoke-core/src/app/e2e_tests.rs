@@ -488,7 +488,7 @@ fn fixture_claude_session_end_to_end() {
     c.shutdown();
 }
 
-/// 依頼文を起動時の引数（`--` の後の1要素）で最初のメッセージとして渡す（DEC-41）。
+/// 依頼文を起動時の引数（`--` の後の1要素）で最初のメッセージとして渡す（DEC-20261126-request-as-first-message）。
 /// 本文は計画・保存する引数に出さず、起動時にDBから読み直す。計画後に変わったら起動しない。
 #[test]
 fn initial_prompt_is_passed_as_argument_after_double_dash() {
@@ -603,7 +603,7 @@ fn initial_prompt_is_passed_as_argument_after_double_dash() {
     assert_eq!(again["initialPrompt"]["send"], true);
 }
 
-/// 活動履歴（DEC-42）：会話ログの依頼・ツール呼出に、hooksの承認待ち・応答終了・CLIの起動/終了を合わせる。
+/// 活動履歴（DEC-20261126-activity-history-per-request）：会話ログの依頼・ツール呼出に、hooksの承認待ち・応答終了・CLIの起動/終了を合わせる。
 /// 依頼文・コマンドはDBへ保存しない（会話ログから読むだけ）。
 #[test]
 fn activity_history_combines_conversation_log_with_hooks() {
@@ -696,7 +696,7 @@ fn activity_history_combines_conversation_log_with_hooks() {
         )
     );
     assert_eq!(step["approval"]["state"], "open");
-    // いまの動き（DEC-120）：結果のないツール（ここでは承認を待っている）と、会話ログの版
+    // いまの動き（DEC-20261202-live-activity-in-overview）：結果のないツール（ここでは承認を待っている）と、会話ログの版
     let ns = c.session_now().unwrap();
     assert_eq!(
         (
@@ -867,7 +867,7 @@ fn skill_deploy_conflict_undeploy_and_symlink_escape() {
         )
         .unwrap();
     let id = s["id"].as_str().unwrap().to_string();
-    // 作成直後のyoke管理スキルは、CLI設定が既定（有効）でもCLIからは使えない＝未配置（DEC-29）
+    // 作成直後のyoke管理スキルは、CLI設定が既定（有効）でもCLIからは使えない＝未配置（DEC-20261126-skill-usage-state）
     let avail = |c: &Core| c.skill_get(&id).unwrap()["availability"].clone();
     assert_eq!(avail(&c)["claudeCode"]["state"], "not_deployed");
     assert_eq!(avail(&c)["claudeCode"]["next"], "deploy");
@@ -1059,7 +1059,7 @@ fn insert_running(c: &Core, run_id: &str, ident: &crate::adapters::procinfo::Pro
     .unwrap();
 }
 
-/// 2つ目のyokeは開けず、先に起動したyokeのセッションに触らない（DEC-88）。
+/// 2つ目のyokeは開けず、先に起動したyokeのセッションに触らない（DEC-20261129-single-instance-per-data）。
 #[test]
 fn second_yoke_is_refused_and_leaves_live_runs_alone() {
     use crate::adapters::instance::with_wait;
@@ -1099,7 +1099,7 @@ fn second_yoke_is_refused_and_leaves_live_runs_alone() {
     c2.shutdown();
 }
 
-/// 残ったプロセスが消えたら警告も消える。終了を見届けたrunの警告も消える（DEC-88）。
+/// 残ったプロセスが消えたら警告も消える。終了を見届けたrunの警告も消える（DEC-20261129-single-instance-per-data）。
 #[test]
 fn leftover_warning_clears_when_the_process_is_gone() {
     let tmp = tempfile::tempdir().unwrap();
@@ -1239,7 +1239,7 @@ fn archive_keeps_files_restores_and_profile_snapshot_is_immutable() {
     let s = c.session_get(l["sessionId"].as_str().unwrap()).unwrap();
     assert_eq!(s["profileSnapshot"]["config"]["model"], "model-a");
     assert_eq!(s["profileSnapshot"]["profileRevision"], 1);
-    // 稼働中はアーカイブできない。停止後のアーカイブで作業ファイルは残る（AC-03・DEC-199）
+    // 稼働中はアーカイブできない。停止後のアーカイブで作業ファイルは残る（AC-03・DEC-20261213-archive-projects）
     assert!(c.project_archive(&pid).is_err());
     c.session_stop(&run, crate::adapters::pty::StopMode::Force)
         .unwrap();
@@ -1412,7 +1412,7 @@ fn open_in_app_validates_paths_and_session_list_filters_run_ids() {
     c.shutdown();
 }
 
-/// DEC-52：課題をyoke内で読む。プロジェクトのGitHubリポジトリだけ、検索語は1つの引数、関連するタスク、
+/// DEC-20261127-issues-in-app：課題をyoke内で読む。プロジェクトのGitHubリポジトリだけ、検索語は1つの引数、関連するタスク、
 /// Backlogのプロジェクトキーの設定と検証。ghは偽物（引数を記録して決まったJSONを返す）。
 #[test]
 fn issues_are_listed_from_project_repos_with_related_tasks() {
@@ -1521,7 +1521,7 @@ esac
     c.shutdown();
 }
 
-/// DEC-50：Git操作。ファイル・ハンクのステージ／解除／破棄、コミット、push（upstreamの設定）・fetch・pull、
+/// DEC-20261127-git-in-app：Git操作。ファイル・ハンクのステージ／解除／破棄、コミット、push（upstreamの設定）・fetch・pull、
 /// ブランチの作成・切替、stash、mergeの競合と中止、履歴、入力の検証。
 #[test]
 fn git_operations_in_app_from_stage_to_push() {
@@ -1730,9 +1730,9 @@ fn git_operations_in_app_from_stage_to_push() {
     c.shutdown();
 }
 
-/// DEC-51：エディタペイン。実行ファイルの設定・作業フォルダ外のファイルの拒否・vim形式（ファイルごと）の起動、
+/// DEC-20261127-editor-pane：エディタペイン。実行ファイルの設定・作業フォルダ外のファイルの拒否・vim形式（ファイルごと）の起動、
 /// nvimがあれば：ソケットでのファイルを開く操作・未保存の確認・閉じる前の確認・自分での終了。
-/// ファイル表示（DEC-82）：作業フォルダの中の対象の種類だけを読む。外・別の種類・中身の違うものは断る。
+/// ファイル表示（DEC-20261129-file-viewers）：作業フォルダの中の対象の種類だけを読む。外・別の種類・中身の違うものは断る。
 #[test]
 fn file_view_reads_only_supported_files_inside_the_workspace() {
     use base64::Engine;
@@ -1794,7 +1794,7 @@ fn file_view_reads_only_supported_files_inside_the_workspace() {
     std::os::unix::fs::symlink(repo.join(".git/config"), repo.join("cfg")).unwrap();
     std::fs::write(tmp.path().join("secret.txt"), "secret").unwrap();
     std::os::unix::fs::symlink(tmp.path().join("secret.txt"), repo.join("escape.txt")).unwrap();
-    // そのほかは文字のまま（DEC-91）
+    // そのほかは文字のまま（DEC-20261129-view-text-files）
     for p in ["main.rs", ".gitignore"] {
         let v = c.file_view(&target, p, None).unwrap();
         assert_eq!(
@@ -1826,7 +1826,7 @@ fn file_view_reads_only_supported_files_inside_the_workspace() {
     std::fs::write(repo.join("big.md"), vec![b'a'; 2 * 1024 * 1024 + 1]).unwrap();
     assert!(c.file_view(&target, "big.md", None).is_err());
 
-    // 一覧：コード・設定も出す（DEC-220）。無視されたもの・フォルダ・文字でない拡張子・開けないsymlinkは出さない
+    // 一覧：コード・設定も出す（DEC-20261221-quick-open-files）。無視されたもの・フォルダ・文字でない拡張子・開けないsymlinkは出さない
     let list = c.file_view_list(&target).unwrap();
     let paths: Vec<&str> = list["files"]
         .as_array()
@@ -2147,7 +2147,7 @@ fn shell_pane_opens_in_registered_folder_and_confirms_before_closing_busy_shell(
     c.shell_close(&id2, false).unwrap();
     assert!(!c.is_shell(&id2));
 
-    // 終了確認（DEC-85）：待機中のシェルは含めず、コマンドの実行中なら含める。AIのセッションには数えない
+    // 終了確認（DEC-20261129-quit-confirmation）：待機中のシェルは含めず、コマンドの実行中なら含める。AIのセッションには数えない
     let id3 = c.shell_open(&format!("project:{pid}"), 24, 80).unwrap()["id"]
         .as_str()
         .unwrap()
@@ -2182,7 +2182,7 @@ fn shell_pane_opens_in_registered_folder_and_confirms_before_closing_busy_shell(
     c.shutdown();
 }
 
-// ---- テーマ（複数リポジトリの作業単位、DEC-34） ----
+// ---- テーマ（複数リポジトリの作業単位、DEC-20261126-themes） ----
 
 /// `~/dev/main` を模したリポジトリ置き場：<root>/careercloud/{careercloudproductionmaster,careercloud-unittest}。
 /// それぞれbareのoriginを持つ。ルートには振り分けhookの設定を置く。
@@ -2253,7 +2253,7 @@ fn git_out(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&o.stdout).trim().to_string()
 }
 
-/// DEC-49：同じブランチで2つ目のタスクを作るときは、既存の作業フォルダを共有する。
+/// DEC-20261127-second-task-same-branch：同じブランチで2つ目のタスクを作るときは、既存の作業フォルダを共有する。
 #[test]
 fn same_branch_shares_existing_workspace_unit() {
     let tmp = tempfile::tempdir().unwrap();
@@ -2570,7 +2570,7 @@ fn workspace_unit_create_launch_diff_remove_and_import() {
     let run = l["runId"].as_str().unwrap().to_string();
     let row = run_row(&c, &run);
     assert_eq!(row["unitSlug"], "e2e-theme");
-    // 今やる1件（DEC-176）：作業フォルダの TASK.md の今の内容。記入例のコメントは空、書き換えたら次の読み出しで変わる
+    // 今やる1件（DEC-20261212-show-effective-instructions）：作業フォルダの TASK.md の今の内容。記入例のコメントは空、書き換えたら次の読み出しで変わる
     let g = c.run_guidance(&run).unwrap();
     assert_eq!(g["focus"]["text"], "", "{g}");
     assert_eq!(g["focus"]["exists"], true);
@@ -2589,7 +2589,7 @@ fn workspace_unit_create_launch_diff_remove_and_import() {
         c.run_guidance(&run).unwrap()["focus"]["text"],
         "CC-1 E2Eテストをレビューする"
     );
-    // 作業の計画（DEC-180）：起動でタスクごとの雛形を置き、従い方を渡す。中身は AI と人が書き、yoke は読むだけ
+    // 作業の計画（DEC-20261212-live-work-plan）：起動でタスクごとの雛形を置き、従い方を渡す。中身は AI と人が書き、yoke は読むだけ
     let plan_rel = crate::domain::work_plan::file_rel(&tid);
     let plan_file = dest.join(&plan_rel);
     let skeleton = std::fs::read_to_string(&plan_file).unwrap();
@@ -2656,7 +2656,7 @@ fn workspace_unit_create_launch_diff_remove_and_import() {
         "careercloudproductionmaster: work/e2e-theme・careercloud-unittest: feature/remote-only"
     );
     assert_eq!(row["branchRecorded"], Value::Null);
-    // 起動後にブランチを切り替えたら、今のブランチを出し、作成時の要約も返す（DEC-135）
+    // 起動後にブランチを切り替えたら、今のブランチを出し、作成時の要約も返す（DEC-20261205-show-branch-and-folder）
     git(&wt_pm, &["switch", "-q", "-c", "feat/later"]);
     let row = run_row(&c, &run);
     assert_eq!(
@@ -2687,7 +2687,7 @@ fn workspace_unit_create_launch_diff_remove_and_import() {
             "spec",
         ],
     );
-    // チャットのファイル参照（DEC-57）：テーマの各リポジトリから探す。返すのはテーマ直下からの相対パス
+    // チャットのファイル参照（DEC-20261127-open-chat-file-refs）：テーマの各リポジトリから探す。返すのはテーマ直下からの相対パス
     let target = format!("run:{run}");
     let cands = |r: &str| -> Vec<String> {
         c.file_ref_resolve(&target, r).unwrap()["candidates"]
@@ -2711,7 +2711,7 @@ fn workspace_unit_create_launch_diff_remove_and_import() {
     assert!(cands("../x").is_empty());
     assert!(cands("/etc/hosts").is_empty());
     assert!(cands("missing.ts").is_empty());
-    // まとめての確認（DEC-76）：見つかるものだけ true。まだ作られていないファイルは false
+    // まとめての確認（DEC-20261128-link-only-existing-files）：見つかるものだけ true。まだ作られていないファイルは false
     assert_eq!(
         c.file_ref_exists(
             &target,
@@ -2878,7 +2878,7 @@ fn workspace_unit_create_launch_diff_remove_and_import() {
     c.shutdown();
 }
 
-// ---- プロジェクト＝名前＋リポジトリのリスト（DEC-35） ----
+// ---- プロジェクト＝名前＋リポジトリのリスト（DEC-20261126-project-repository-list） ----
 
 fn labels(p: &Value) -> Vec<String> {
     p["repos"]
@@ -2889,7 +2889,7 @@ fn labels(p: &Value) -> Vec<String> {
         .collect()
 }
 
-/// 「ファイル」タブ（DEC-83）：設定されている場所、フォルダの一覧、基準フォルダの外のリポジトリ。
+/// 「ファイル」タブ（DEC-20261129-project-files-tab）：設定されている場所、フォルダの一覧、基準フォルダの外のリポジトリ。
 #[test]
 fn project_files_show_places_and_list_folders_including_repos_outside_base() {
     let tmp = tempfile::tempdir().unwrap();
@@ -3271,7 +3271,7 @@ fn project_with_selected_repos_shared_repos_base_folder_and_backfill() {
     c.shutdown();
 }
 
-/// チャットのスラッシュコマンド（DEC-64）：候補の一覧と、送信後に端末表示へ切り替えるかの判定。
+/// チャットのスラッシュコマンド（DEC-20261128-chat-slash-commands）：候補の一覧と、送信後に端末表示へ切り替えるかの判定。
 #[test]
 fn slash_commands_are_listed_and_ui_commands_switch_to_terminal() {
     let tmp = tempfile::tempdir().unwrap();
@@ -3364,7 +3364,7 @@ fn slash_commands_are_listed_and_ui_commands_switch_to_terminal() {
     c.shutdown();
 }
 
-/// チャットの画像の添付（DEC-65）：保存・送信（パスを1枚ずつ貼り付け→本文→Enter）・拒否・片付け。
+/// チャットの画像の添付（DEC-20261128-chat-image-input）：保存・送信（パスを1枚ずつ貼り付け→本文→Enter）・拒否・片付け。
 #[test]
 fn chat_images_are_saved_and_pasted_as_paths_before_text() {
     use base64::Engine;
@@ -3485,7 +3485,7 @@ fn chat_images_are_saved_and_pasted_as_paths_before_text() {
     );
     assert!(c.session_send_prompt_with(&run, "  ", &[]).is_err());
 
-    // ファイル（DEC-140）：元の名前で <att_…>/ に置き、本文の前に @"<パス>" で指名する
+    // ファイル（DEC-20261205-chat-file-attachments）：元の名前で <att_…>/ に置き、本文の前に @"<パス>" で指名する
     let csv = "name,qty\napple,3\n".as_bytes();
     let f = c
         .session_attach_data(&run, &b64(csv), Some("/Users/x/売上 2026.csv"))
@@ -3599,7 +3599,7 @@ fn firings(c: &Core, auto: &str) -> Vec<Value> {
     v
 }
 
-/// 自動化（DEC-45）：応答終了→依頼を送る。同じ応答で1回だけ、1セッションの上限で連鎖を止める。
+/// 自動化（DEC-20261127-automations）：応答終了→依頼を送る。同じ応答で1回だけ、1セッションの上限で連鎖を止める。
 /// 承認待ち・入力待ちのセッションには送らない。
 #[test]
 fn automation_sends_prompt_on_response_finished_until_limit() {
@@ -3696,7 +3696,7 @@ fn automation_sends_prompt_on_response_finished_until_limit() {
     c.shutdown();
 }
 
-/// DEC-165：GitHub のレビュー依頼を定期的に確認し、1件ごとにプロジェクトへタスクを作って起動する。
+/// DEC-20261208-scheduled-tasks-and-pr-checks：GitHub のレビュー依頼を定期的に確認し、1件ごとにプロジェクトへタスクを作って起動する。
 /// 同じ依頼では1回だけ、一覧から消えて戻ったらもう1回、gh の失敗は状態に残す、1時間の上限を超えた分は次の確認へ回す。
 /// スケジュールでもタスクを作って起動できる。gh・Claude Code は偽物。
 #[test]
@@ -3902,7 +3902,7 @@ fn automation_github_review_requests_create_tasks() {
     c.shutdown();
 }
 
-/// 自動化（DEC-45）：スケジュールでタスクを起動し、自動化の依頼を最初のメッセージとして渡す。
+/// 自動化（DEC-20261127-automations）：スケジュールでタスクを起動し、自動化の依頼を最初のメッセージとして渡す。
 /// 稼働中なら起動しない、yokeが起動していなかった間の予定は見送りとして記録する。
 #[test]
 fn automation_schedule_launches_task_and_records_missed() {
@@ -4033,8 +4033,8 @@ fn automation_schedule_launches_task_and_records_missed() {
     c.shutdown();
 }
 
-/// 自動化（DEC-45）：承認待ち・応答終了・CLI終了・ステータス変更のトリガー。
-/// イベントのトリガー（承認待ち・応答終了・終了）。タスクのステータスは廃止したので、ステータスの自動化は作れない（DEC-58）。
+/// 自動化（DEC-20261127-automations）：承認待ち・応答終了・CLI終了・ステータス変更のトリガー。
+/// イベントのトリガー（承認待ち・応答終了・終了）。タスクのステータスは廃止したので、ステータスの自動化は作れない（DEC-20261127-archive-instead-of-status）。
 #[test]
 fn automation_event_triggers() {
     let tmp = tempfile::tempdir().unwrap();
@@ -4136,7 +4136,7 @@ fn automation_event_triggers() {
     c.shutdown();
 }
 
-/// タスクのアーカイブ（DEC-58）：確認待ちの判定、一覧・セッションからの除外、ステータス変更の拒否、起動で戻る。
+/// タスクのアーカイブ（DEC-20261127-archive-instead-of-status）：確認待ちの判定、一覧・セッションからの除外、ステータス変更の拒否、起動で戻る。
 #[test]
 fn task_archive_hides_task_and_relaunch_restores() {
     let tmp = tempfile::tempdir().unwrap();
@@ -4184,7 +4184,7 @@ fn task_archive_hides_task_and_relaunch_restores() {
         vec![tid.clone()]
     );
     assert_eq!(c.project_list(false).unwrap()[0]["reviewTasks"], 1);
-    // CLI で絞ると、その CLI で起動したことのあるタスクだけ。件数カードも同じ（DEC-194）
+    // CLI で絞ると、その CLI で起動したことのあるタスクだけ。件数カードも同じ（DEC-20261213-dashboard-filters）
     assert_eq!(
         ids(json!({ "projectId": pid, "awaiting": true, "adapter": "claude_code" })),
         vec![tid.clone()]
@@ -4249,7 +4249,7 @@ fn task_archive_hides_task_and_relaunch_restores() {
     c.shutdown();
 }
 
-/// 課題の写し（DEC-44/79）：作業フォルダの config/docs/ に書き、毎回渡るルールに載せる。
+/// 課題の写し（DEC-20261127-start-from-issue/DEC-20261129-ai-entry-and-library）：作業フォルダの config/docs/ に書き、毎回渡るルールに載せる。
 /// 同じ課題は増やさない。読めない課題は注意にして止めない（通信はしない）。
 #[test]
 fn issue_docs_are_written_to_unit_once_and_unreadable_issues_only_warn() {
@@ -4312,22 +4312,22 @@ fn issue_docs_are_written_to_unit_once_and_unreadable_issues_only_warn() {
     c.shutdown();
 }
 
-/// 配色・透過・タイトルバーの設定（DEC-48・66・68）。使わなくなった設定が残っていても保存できる（DEC-79）
+/// 配色・透過・タイトルバーの設定（DEC-20261127-light-and-system-theme・DEC-20261128-color-themes-and-transparency・DEC-20261128-hide-window-buttons）。使わなくなった設定が残っていても保存できる（DEC-20261129-ai-entry-and-library）
 #[test]
 fn appearance_settings_are_validated() {
     let tmp = tempfile::tempdir().unwrap();
     let (c, _) = core(&tmp.path().join("data"));
-    // 配色（DEC-48）：既定はシステムに合わせる。決まった値だけ
+    // 配色（DEC-20261127-light-and-system-theme）：既定はシステムに合わせる。決まった値だけ
     assert_eq!(c.settings().unwrap()["theme"], "system");
     assert!(c.update_settings(&json!({ "theme": "blue" })).is_err());
     c.update_settings(&json!({ "theme": "light" })).unwrap();
     assert_eq!(c.settings().unwrap()["theme"], "light");
-    // デザインと背景透過（DEC-66）：既定はIcebergで透過なし。配色は palettes.json にあるものだけ、不透明度は0.3〜1
+    // デザインと背景透過（DEC-20261128-color-themes-and-transparency）：既定はIcebergで透過なし。配色は palettes.json にあるものだけ、不透明度は0.3〜1
     let s = c.settings().unwrap();
     assert_eq!(s["palette"], "iceberg");
     assert_eq!(s["windowTransparent"], false);
     assert_eq!(s["windowBlur"], true);
-    // タイトルバー（DEC-68）：既定で隠す。真偽値だけ受け付ける
+    // タイトルバー（DEC-20261128-hide-window-buttons）：既定で隠す。真偽値だけ受け付ける
     assert_eq!(s["windowTitleBarHidden"], true);
     assert!(
         c.update_settings(&json!({ "windowTitleBarHidden": "no" }))
@@ -4362,9 +4362,9 @@ fn appearance_settings_are_validated() {
     c.shutdown();
 }
 
-/// エージェント定義の「役割の指示」（DEC-61）：Claudeは --append-system-prompt、Codexは -c developer_instructions で、
+/// エージェント定義の「役割の指示」（DEC-20261127-agent-role-instructions）：Claudeは --append-system-prompt、Codexは -c developer_instructions で、
 /// そのセッションだけに渡す。リポジトリには書き込まない。起動プレビュー・保存する引数に本文を残さない。
-/// 読み込む文脈（DEC-74）：項目のないエージェントは「選んだものだけ」（--setting-sources "" --strict-mcp-config、
+/// 読み込む文脈（DEC-20261128-agent-only-knowledge）：項目のないエージェントは「選んだものだけ」（--setting-sources "" --strict-mcp-config、
 /// auto memory なし）。project はリポジトリの設定だけ、all とエージェントなしの起動はCLIのまま。Codex は絞れない。
 #[test]
 fn agent_context_is_limited_to_selected_by_default() {
@@ -4455,7 +4455,7 @@ fn agent_context_is_limited_to_selected_by_default() {
         "{t}"
     );
     assert_eq!(item(&pv)["requested"], false);
-    // エージェントなしの起動は設定の文脈（DEC-179）。既定はリポジトリの設定まで
+    // エージェントなしの起動は設定の文脈（DEC-20261212-agentless-repo-settings）。既定はリポジトリの設定まで
     let agentless = || {
         launch_output(
             json!({ "taskId": tid, "adapter": "claude_code" }),
@@ -4504,7 +4504,7 @@ fn agent_context_is_limited_to_selected_by_default() {
             .contains("context: project"),
         "{exported}"
     );
-    // 新しく取り込むファイルに context がなければ project、既にあるものは今の値のまま（DEC-213）
+    // 新しく取り込むファイルに context がなければ project、既にあるものは今の値のまま（DEC-20261219-agents-behavior-knowledge-project）
     let import = |content: &str| {
         c.control_call(None, "agent_import", &json!({ "content": content }))
             .unwrap()["id"]
@@ -4525,7 +4525,7 @@ fn agent_context_is_limited_to_selected_by_default() {
     c.shutdown();
 }
 
-/// モデルの既定（DEC-73）：起動時の指定 > エージェント > 設定の既定 > CLIの既定。yoke-cli からの取得・変更。
+/// モデルの既定（DEC-20261128-default-model）：起動時の指定 > エージェント > 設定の既定 > CLIの既定。yoke-cli からの取得・変更。
 #[test]
 fn default_model_applies_when_agent_has_none() {
     let tmp = tempfile::tempdir().unwrap();
@@ -4601,7 +4601,7 @@ fn default_model_applies_when_agent_has_none() {
     c.shutdown();
 }
 
-/// タスクの起動の設定（DEC-138）：保存したエージェント・モデル・権限モードを、そのタスクの起動に使う。
+/// タスクの起動の設定（DEC-20261205-task-agent-model-mode）：保存したエージェント・モデル・権限モードを、そのタスクの起動に使う。
 /// 起動時の指定が先、null で既定に戻る、確認を省くモードは保存できない。
 #[test]
 fn task_launch_settings_apply_to_launches() {
@@ -4671,7 +4671,7 @@ fn task_launch_settings_apply_to_launches() {
     let p = plan(json!({ "taskId": tid, "profileId": null }));
     assert!(p["profileName"].is_null());
     assert_eq!(p["modelSource"], "task");
-    // effort（DEC-205）：タスクの値を --effort で渡す。起動時の指定が先。不正な値は保存できない
+    // effort（DEC-20261218-reasoning-effort）：タスクの値を --effort で渡す。起動時の指定が先。不正な値は保存できない
     set(json!({ "effort": "high" })).unwrap();
     let p = plan(json!({ "taskId": tid }));
     assert_eq!(p["effort"], "high");
@@ -4685,7 +4685,7 @@ fn task_launch_settings_apply_to_launches() {
     let p = plan(json!({ "taskId": tid, "effort": "max" }));
     assert_eq!(p["effort"], "max");
     assert!(set(json!({ "effort": "huge" })).is_err());
-    // auto は権限を緩める注意（DEC-84）。タスクで選んだものは出どころ task（「開始」は確認を挟まない。DEC-211）
+    // auto は権限を緩める注意（DEC-20261129-confirm-agent-rule-changes）。タスクで選んだものは出どころ task（「開始」は確認を挟まない。DEC-20261218-auto-mode-without-confirm）
     set(json!({ "permissionMode": "auto" })).unwrap();
     let p = plan(json!({ "taskId": tid }));
     assert!(
@@ -4797,7 +4797,7 @@ fn task_launch_settings_apply_to_launches() {
     c.shutdown();
 }
 
-/// タスクのお気に入り（DEC-139）：版を上げずに付け外しでき、サイドメニュー用にお気に入りのタスクのセッションだけを取れる。
+/// タスクのお気に入り（DEC-20261205-favorite-tasks）：版を上げずに付け外しでき、サイドメニュー用にお気に入りのタスクのセッションだけを取れる。
 /// アーカイブしたタスクは出さない。yoke-cli からも付け外しできる。
 #[test]
 fn task_favorites_filter_sessions_without_bumping_revision() {
@@ -4859,7 +4859,7 @@ fn task_favorites_filter_sessions_without_bumping_revision() {
     c.shutdown();
 }
 
-/// エージェントに紐づけたスキル（DEC-70）：Claude Code は起動時に --plugin-dir でそのセッションだけに読み込む。
+/// エージェントに紐づけたスキル（DEC-20261128-agent-skills-per-session）：Claude Code は起動時に --plugin-dir でそのセッションだけに読み込む。
 /// リポジトリ・CLIのスキルのフォルダには書かない。Codex は未対応と表示する。
 #[test]
 fn agent_skills_are_loaded_per_session_via_plugin_dir() {
@@ -5131,7 +5131,7 @@ fn agent_instructions_are_passed_at_launch_without_writing_to_repo() {
     c.session_stop(&run, crate::adapters::pty::StopMode::Force)
         .unwrap();
     assert!(wait_until(10, || run_row(&c, &run)["processState"] == "exited"));
-    // 経歴（DEC-62）：エージェントで起動したrunだけを一覧でき、行にエージェントのアイコン・名前が付く
+    // 経歴（DEC-20261127-agent-icon-and-bio）：エージェントで起動したrunだけを一覧でき、行にエージェントのアイコン・名前が付く
     let claude_agent = prof["id"].as_str().unwrap().to_string();
     let row = run_row(&c, &run);
     assert_eq!(row["agentId"], claude_agent.as_str());
@@ -5293,7 +5293,7 @@ fn cli_at(sock: &Path, token: Option<&str>, args: &[&str]) -> (i32, Value) {
     (o.status.code().unwrap_or(-1), v)
 }
 
-/// スキル（DEC-69）：フォルダの登録・作成・チェック・配置（plan→apply）・有効/無効・ファイル保存・配置の解除を
+/// スキル（DEC-20261128-cli-skill-management）：フォルダの登録・作成・チェック・配置（plan→apply）・有効/無効・ファイル保存・配置の解除を
 /// yoke-cli から通す。名前での指定と同名の曖昧さ、ファイルを消さない登録解除、監査記録、run からの確認の文面。
 #[test]
 fn cli_skill_source_deploy_toggle_and_file() {
@@ -5797,7 +5797,7 @@ fn cli_session_plan_launch_send_wait_and_run_confirmation() {
     let (code, _) = cli(&c, Some("bogus"), &["status"]);
     assert_eq!(code, 5, "無効なトークンは拒否");
 
-    // 稼働中のAIのセッションは終了前に確認する（DEC-85）
+    // 稼働中のAIのセッションは終了前に確認する（DEC-20261129-quit-confirmation）
     assert!(
         c.quit_blockers()
             .iter()
@@ -5847,7 +5847,7 @@ fn cli_session_plan_launch_send_wait_and_run_confirmation() {
         json!([agent_id])
     );
 
-    // エージェントの設定の変更・アーカイブは、記憶したエージェントからでも毎回確認する（DEC-84）
+    // エージェントの設定の変更・アーカイブは、記憶したエージェントからでも毎回確認する（DEC-20261129-confirm-agent-rule-changes）
     let argv_of = |c: &Core| {
         c.profile_get(agent_id.as_str().unwrap()).unwrap()["config"]["extraArgv"].clone()
     };
@@ -5937,7 +5937,7 @@ fn cli_session_plan_launch_send_wait_and_run_confirmation() {
         .unwrap();
     assert_eq!(h.join().unwrap().0, 5);
 
-    // アーカイブを戻すのも、記憶したエージェントからでも確認する（DEC-97）。中身と権限に関わる引数を見せる
+    // アーカイブを戻すのも、記憶したエージェントからでも確認する（DEC-20261130-restore-archived-agents）。中身と権限に関わる引数を見せる
     let parked = tmp.path().join("parked.md");
     std::fs::write(
         &parked,
@@ -6122,7 +6122,7 @@ fn cli_send_refuses_run_awaiting_approval() {
 }
 
 /// 同梱物：「yoke 操作」のひな形はそのまま保存でき、yoke-cli のスキルは1つだけ追加する。
-/// yoke-cli からのプロジェクトの追加（DEC-89）：人はそのまま、runからは毎回確認。
+/// yoke-cli からのプロジェクトの追加（DEC-20261129-assistant-add-project）：人はそのまま、runからは毎回確認。
 #[test]
 fn cli_project_add_confirms_from_run_and_refuses_sensitive_folders() {
     isolated_env();
@@ -6334,7 +6334,7 @@ fn cli_project_add_confirms_from_run_and_refuses_sensitive_folders() {
     c.shutdown();
 }
 
-/// Gitでないフォルダを追加して、そのまま起動する案まで出せる（DEC-89）。
+/// Gitでないフォルダを追加して、そのまま起動する案まで出せる（DEC-20261129-assistant-add-project）。
 #[test]
 fn cli_project_add_plain_folder_can_propose_launch() {
     isolated_env();
@@ -6437,7 +6437,7 @@ fn fixture_echo_cli(dir: &Path) -> PathBuf {
     dest
 }
 
-/// アシスタント（DEC-67）：内部プロジェクト・エージェントの自動作成、モデルの上書き、PATH の yoke-cli、
+/// アシスタント（DEC-20261128-assistant-and-proposals）：内部プロジェクト・エージェントの自動作成、モデルの上書き、PATH の yoke-cli、
 /// 一覧に出ないこと、稼働中なら作り直さないこと。
 #[test]
 fn assistant_starts_in_hidden_project_with_model_and_cli_on_path() {
@@ -6459,7 +6459,7 @@ fn assistant_starts_in_hidden_project_with_model_and_cli_on_path() {
     );
 
     let r = c.assistant_start(&json!({ "model": "opus" })).unwrap();
-    // スマホに渡すもの（DEC-232）にも、アシスタントは入れない
+    // スマホに渡すもの（DEC-20261226-phone-fewer-taps）にも、アシスタントは入れない
     assert!(c.live_plans().unwrap().is_empty());
     assert_eq!(r["existing"], false, "{r}");
     let run = r["runId"].as_str().unwrap().to_string();
@@ -6525,7 +6525,7 @@ fn assistant_starts_in_hidden_project_with_model_and_cli_on_path() {
     c.shutdown();
 }
 
-/// エージェントのアーカイブと戻す操作（DEC-97）：一覧・起動・名前の指定から外れ、戻すと設定と版がそのまま使える。
+/// エージェントのアーカイブと戻す操作（DEC-20261130-restore-archived-agents）：一覧・起動・名前の指定から外れ、戻すと設定と版がそのまま使える。
 #[test]
 fn archived_agents_are_listed_on_request_and_can_be_restored() {
     let tmp = tempfile::tempdir().unwrap();
@@ -6595,7 +6595,7 @@ fn archived_agents_are_listed_on_request_and_can_be_restored() {
     c.shutdown();
 }
 
-/// 変更案（DEC-67）：run が yoke-cli で work を提案 → 画面からの反映で作業フォルダ・タスク・runができ、
+/// 変更案（DEC-20261128-assistant-and-proposals）：run が yoke-cli で work を提案 → 画面からの反映で作業フォルダ・タスク・runができ、
 /// runの親が提案元になる。ソケットからは反映できない。launch の却下は wait に理由つきで返る。確認待ちの上限。
 #[test]
 fn proposals_from_run_are_applied_or_rejected_on_screen_only() {
@@ -6750,7 +6750,7 @@ fn proposals_from_run_are_applied_or_rejected_on_screen_only() {
         "{w}"
     );
 
-    // 権限を緩めるエージェントの launch の案は、カードに注意を添える（DEC-84）
+    // 権限を緩めるエージェントの launch の案は、カードに注意を添える（DEC-20261129-confirm-agent-rule-changes）
     let loose = tmp.path().join("loose.md");
     std::fs::write(
         &loose,
@@ -6878,7 +6878,7 @@ fn proposals_from_run_are_applied_or_rejected_on_screen_only() {
     c.shutdown();
 }
 
-/// DEC-93：差分のレビュー。既にある作業フォルダ（セッションの場所）で別のタスクを作る案を出し、人がカードで直してから反映する。
+/// DEC-20261129-prepare-diff-review：差分のレビュー。既にある作業フォルダ（セッションの場所）で別のタスクを作る案を出し、人がカードで直してから反映する。
 /// 直した内容（エージェント・依頼文）で起動し、作業フォルダは増えない。直す口は制御ソケットにない。
 #[test]
 fn review_proposal_reuses_the_place_and_is_edited_by_human() {
@@ -7131,7 +7131,7 @@ fn review_proposal_reuses_the_place_and_is_edited_by_human() {
     c.shutdown();
 }
 
-/// DEC-93：アシスタントを最初の依頼と一緒に起動する。依頼は起動時の引数で渡し、DBの計画・タスクには残さない。
+/// DEC-20261129-prepare-diff-review：アシスタントを最初の依頼と一緒に起動する。依頼は起動時の引数で渡し、DBの計画・タスクには残さない。
 #[test]
 fn assistant_starts_with_the_first_request() {
     let tmp = tempfile::tempdir().unwrap();
@@ -7192,7 +7192,7 @@ fn assistant_starts_with_the_first_request() {
     c.shutdown();
 }
 
-/// DEC-78：Codex を yoke から使っていなければ、アカウント情報の自動取得をしない
+/// DEC-20261128-prune-weak-features：Codex を yoke から使っていなければ、アカウント情報の自動取得をしない
 #[test]
 fn codex_in_use_only_after_launching_codex() {
     let tmp = tempfile::tempdir().unwrap();
@@ -7234,7 +7234,7 @@ fn codex_in_use_only_after_launching_codex() {
     c.shutdown();
 }
 
-/// DEC-175：モデルの切り替え（`/model <Claude Code の別名>`）と権限モードは Claude Code だけ。
+/// DEC-20261212-model-picker-when-switchable：モデルの切り替え（`/model <Claude Code の別名>`）と権限モードは Claude Code だけ。
 /// Codex のセッションでは modelSwitch=false を返し、画面はモデルの選択を出さない
 #[test]
 fn codex_sessions_report_no_model_switch() {
@@ -7270,7 +7270,7 @@ fn codex_sessions_report_no_model_switch() {
     let info = c.session_mode_get(&run).unwrap();
     assert_eq!(info["supported"], false);
     assert_eq!(info["modelSwitch"], false);
-    // Codex はスキル・指示ファイルの読み込みを知らせないので、0件でなく null（DEC-176）
+    // Codex はスキル・指示ファイルの読み込みを知らせないので、0件でなく null（DEC-20261212-show-effective-instructions）
     let g = c.run_guidance(&run).unwrap();
     assert_eq!(
         (g["skills"].clone(), g["instructions"].clone()),
@@ -7281,7 +7281,7 @@ fn codex_sessions_report_no_model_switch() {
     c.shutdown();
 }
 
-/// ツール（DEC-113）：エージェントに持たせたものは、起動時の指示に名前・用途・呼び方・場所だけが入る。
+/// ツール（DEC-20261202-tools-and-library）：エージェントに持たせたものは、起動時の指示に名前・用途・呼び方・場所だけが入る。
 /// 中身は渡さない・元のファイルとリポジトリは変えない・ファイルがなければ渡さずに知らせる。
 #[test]
 fn tools_are_listed_at_launch_without_contents_and_missing_files_only_warn() {
@@ -7551,7 +7551,7 @@ fn tools_are_listed_at_launch_without_contents_and_missing_files_only_warn() {
     c.shutdown();
 }
 
-/// ツールの yoke-cli（DEC-113）：人の操作はそのまま、セッションからの変更は毎回画面で確認する。
+/// ツールの yoke-cli（DEC-20261202-tools-and-library）：人の操作はそのまま、セッションからの変更は毎回画面で確認する。
 /// エージェントのファイルの `yoke-tools:` で持たせられる（Claude Code のサブエージェントの `tools:` とは別）。
 #[test]
 fn cli_tools_confirm_from_run_and_agent_files_refer_to_them() {
@@ -7713,7 +7713,7 @@ fn cli_tools_confirm_from_run_and_agent_files_refer_to_them() {
     c.shutdown();
 }
 
-/// エージェントのファイルの往復（DEC-168）：アーカイブしたスキル・知識・ツールの紐づけは、
+/// エージェントのファイルの往復（DEC-20261210-keep-links-on-agent-import）：アーカイブしたスキル・知識・ツールの紐づけは、
 /// 書き出し（IDで書く）→取り込みで残る。同名の有効な項目があっても付け替わらない。未知のIDと、
 /// アーカイブ済みを名前で指すのは今までどおり拒否する。
 #[test]
@@ -7791,7 +7791,7 @@ fn agent_file_round_trip_keeps_archived_links() {
     c.shutdown();
 }
 
-/// 覚えておくこと（DEC-80）：AIは案を出すだけ。人が直し、渡すエージェントを選んで保存する。
+/// 覚えておくこと（DEC-20261129-memory-proposals）：AIは案を出すだけ。人が直し、渡すエージェントを選んで保存する。
 /// セッションからメモリを直接は保存できない。反映の口はソケットにない。
 #[test]
 fn memory_proposal_is_saved_only_after_human_choice() {
@@ -7828,7 +7828,7 @@ fn memory_proposal_is_saved_only_after_human_choice() {
     let _ = capture(&c, &run);
     let token = c.control_token_for_test(&run).unwrap();
 
-    // セッションからの直接の保存は確認も出さずに拒否。ルールは画面で確認する（DEC-84）。人の操作は今までどおり
+    // セッションからの直接の保存は確認も出さずに拒否。ルールは画面で確認する（DEC-20261129-confirm-agent-rule-changes）。人の操作は今までどおり
     let md = tmp.path().join("m.md");
     std::fs::write(&md, "# 覚え\n").unwrap();
     let f = md.to_string_lossy().to_string();
@@ -8032,7 +8032,7 @@ impl UiSink for ScreenSink {
     }
 }
 
-/// 画面の操作（DEC-86）：対象を確かめてから画面へ指示し、画面が断ったら CONFLICT で返す。
+/// 画面の操作（DEC-20261129-assistant-screen-control）：対象を確かめてから画面へ指示し、画面が断ったら CONFLICT で返す。
 /// 作成・起動はしない。runからは前面に出さず、回数の上限がある。
 #[test]
 fn cli_screen_moves_the_view_but_never_creates_or_launches() {
@@ -8085,7 +8085,7 @@ fn cli_screen_moves_the_view_but_never_creates_or_launches() {
     // 移動
     assert_eq!(ok(&["screen", "show"])["type"], "state");
     assert_eq!(last()["focusWindow"], false, "見るだけなら前に出さない");
-    // エディタのタブは開くだけ（起動しない。DEC-92）
+    // エディタのタブは開くだけ（起動しない。DEC-20261129-project-page-editor）
     let a = ok(&["screen", "open", "project", &pid, "--tab", "editor"]);
     assert_eq!(a["tab"], "editor");
     assert!(c.shell_list(None).is_empty());
@@ -8265,7 +8265,7 @@ fn cli_screen_moves_the_view_but_never_creates_or_launches() {
         .ok();
 }
 
-/// 開く操作（DEC-90）：runからは確認し、記憶は「開く」だけ。シェルへの入力・終了はできない。
+/// 開く操作（DEC-20261129-assistant-open-and-read）：runからは確認し、記憶は「開く」だけ。シェルへの入力・終了はできない。
 #[test]
 fn cli_open_shell_editor_app_is_confirmed_and_remembered_separately() {
     use std::os::unix::fs::PermissionsExt;
@@ -8491,7 +8491,7 @@ fn cli_open_shell_editor_app_is_confirmed_and_remembered_separately() {
     c.shutdown();
 }
 
-/// Git・作業フォルダの読み取りと、プロジェクトの変更（DEC-90）。
+/// Git・作業フォルダの読み取りと、プロジェクトの変更（DEC-20261129-assistant-open-and-read）。
 #[test]
 fn cli_git_read_and_project_update_and_add_repo() {
     isolated_env();
@@ -8709,7 +8709,7 @@ fn cli_git_read_and_project_update_and_add_repo() {
     c.shutdown();
 }
 
-/// 言語を切り替えても、操作エージェントと内部プロジェクトを二重に作らない（DEC-100）
+/// 言語を切り替えても、操作エージェントと内部プロジェクトを二重に作らない（DEC-20261130-english-support）
 #[test]
 fn assistant_is_not_duplicated_when_the_language_changes() {
     use yoke_i18n::{Lang, with_lang};
@@ -8767,7 +8767,7 @@ fn bundled_assets_are_installed_in_the_app_language() {
     c.shutdown();
 }
 
-// ---- チャットからの承認（DEC-101） ----
+// ---- チャットからの承認（DEC-20261130-chat-approvals-questions） ----
 
 /// 承認の答えを待つfixtureを起動する。
 fn approval_session(tmp: &Path) -> (Arc<Core>, String, Arc<PMutex<Vec<u8>>>) {
@@ -8888,7 +8888,7 @@ fn approval_is_answered_from_chat() {
     c.shutdown();
 }
 
-// ---- スマホの画面（DEC-230） ----
+// ---- スマホの画面（DEC-20261224-phone-remote） ----
 
 /// スマホの口を開いて、待ち受けているポートを返す。
 fn open_remote(c: &Core) -> u16 {
@@ -9236,7 +9236,7 @@ fn phone_starts_only_the_work_it_was_shown() {
         call("session_list", json!({ "runId": run }))["data"][0]["taskTitle"],
         "ログイン修正"
     );
-    // 今していることと計画（DEC-232）：雛形のままなら空。AI が書けば今・残り・済みの数。場所は渡さない
+    // 今していることと計画（DEC-20261226-phone-fewer-taps）：雛形のままなら空。AI が書けば今・残り・済みの数。場所は渡さない
     let now = || call("session_now", json!({}));
     assert_eq!(
         now()["data"][&run],
@@ -9301,7 +9301,7 @@ fn phone_starts_only_the_work_it_was_shown() {
     c.shutdown();
 }
 
-/// スマホへの通知（DEC-233）：オンにした端末だけに、答えを待ち続けている会話の種類とタスク名だけを送る
+/// スマホへの通知（DEC-20261226-phone-alerts）：オンにした端末だけに、答えを待ち続けている会話の種類とタスク名だけを送る
 #[test]
 fn phone_is_told_only_about_what_still_waits() {
     use crate::adapters::push::PushRequest;
@@ -9531,7 +9531,7 @@ fn removed_phone_stays_removed() {
     c.shutdown();
 }
 
-/// スマホから開けるようにする手順（DEC-231）：状態は読むだけ。名前を入れると、登録の QR が出る
+/// スマホから開けるようにする手順（DEC-20261224-phone-over-tailscale）：状態は読むだけ。名前を入れると、登録の QR が出る
 #[test]
 fn phone_link_reads_tailscale_without_changing_it() {
     use std::os::unix::fs::PermissionsExt;
@@ -9596,7 +9596,7 @@ fn phone_link_reads_tailscale_without_changing_it() {
     c.shutdown();
 }
 
-/// 計画の承認（DEC-121）：承認後のモードを選んで承認・見直しを頼む・止める。
+/// 計画の承認（DEC-20261202-plan-approval-in-chat）：承認後のモードを選んで承認・見直しを頼む・止める。
 #[test]
 fn plan_is_approved_from_chat() {
     let tmp = tempfile::tempdir().unwrap();
@@ -9657,7 +9657,7 @@ fn plan_is_approved_from_chat() {
     c.shutdown();
 }
 
-/// 計画の承認でモードが変わっても会話ログにモードの行は書かれない。hook で知ったモードを、行が増えるまで出す（DEC-121）。
+/// 計画の承認でモードが変わっても会話ログにモードの行は書かれない。hook で知ったモードを、行が増えるまで出す（DEC-20261202-plan-approval-in-chat）。
 #[test]
 fn plan_approval_mode_is_shown_until_the_log_records_a_mode() {
     let tmp = tempfile::tempdir().unwrap();
@@ -9710,7 +9710,7 @@ fn plan_approval_mode_is_shown_until_the_log_records_a_mode() {
 }
 
 /// 権限モードの変化（OTLP logs）：CLIが知らせたモードを、会話ログにモードの行が増えるまで使い、
-/// 切り替えの着地もこれで確かめる。受け取れないセッションでは切り替えない（DEC-122）。
+/// 切り替えの着地もこれで確かめる。受け取れないセッションでは切り替えない（DEC-20261202-confirm-mode-switch）。
 #[test]
 fn mode_changes_reported_by_the_cli_confirm_switches() {
     let tmp = tempfile::tempdir().unwrap();
@@ -9875,7 +9875,7 @@ fn approval_answered_or_cancelled_in_the_terminal_is_released() {
     c.shutdown();
 }
 
-/// 端末の ⌥ をメタキーにする（DEC-109）：既定はオフ。真偽値だけを受ける。
+/// 端末の ⌥ をメタキーにする（DEC-20261201-terminal-option-as-meta）：既定はオフ。真偽値だけを受ける。
 #[test]
 fn terminal_option_as_meta_is_off_by_default() {
     let tmp = tempfile::tempdir().unwrap();
@@ -9891,7 +9891,7 @@ fn terminal_option_as_meta_is_off_by_default() {
     c.shutdown();
 }
 
-/// どこからでも yoke を呼ぶキー（DEC-108）：既定は使わない。普段のキーを奪うものは保存しない。
+/// どこからでも yoke を呼ぶキー（DEC-20261201-global-hotkey）：既定は使わない。普段のキーを奪うものは保存しない。
 #[test]
 fn global_hotkey_is_off_by_default_and_everyday_keys_are_not_saved() {
     let tmp = tempfile::tempdir().unwrap();
@@ -9910,7 +9910,7 @@ fn global_hotkey_is_off_by_default_and_everyday_keys_are_not_saved() {
     c.shutdown();
 }
 
-/// 途切れたセッションの一括再開（DEC-107）：終了・クラッシュで止まったものだけを、前回と同じ作業フォルダで再開する。
+/// 途切れたセッションの一括再開（DEC-20261201-resume-interrupted-sessions）：終了・クラッシュで止まったものだけを、前回と同じ作業フォルダで再開する。
 #[test]
 fn interrupted_sessions_are_listed_after_quit_or_crash_and_resumed_together() {
     use crate::adapters::pty::StopMode;
@@ -10043,7 +10043,7 @@ fn interrupted_sessions_are_listed_after_quit_or_crash_and_resumed_together() {
     ready(&c, &a2);
     let old = c.clone();
     c.shutdown();
-    // クラッシュでは OS がロックを外す（DEC-88）
+    // クラッシュでは OS がロックを外す（DEC-20261129-single-instance-per-data）
     old.release_instance();
     let (c, _) = core(&root);
     let lost = c
@@ -10079,7 +10079,7 @@ fn interrupted_sessions_are_listed_after_quit_or_crash_and_resumed_together() {
     c.shutdown();
 }
 
-/// 次の指示の候補（DEC-117）：既定はオフで生成しない。出ている候補は新しい指示の送信で捨てる
+/// 次の指示の候補（DEC-20261202-next-prompt-suggestion）：既定はオフで生成しない。出ている候補は新しい指示の送信で捨てる
 #[test]
 fn prompt_suggestions_are_off_by_default_and_cleared_on_new_prompt() {
     let tmp = tempfile::tempdir().unwrap();
@@ -10124,7 +10124,7 @@ fn prompt_suggestions_are_off_by_default_and_cleared_on_new_prompt() {
     );
 }
 
-/// DEC-123：チャットに出た作業フォルダの外の絶対パス。一時フォルダの普通のファイルは解決して表示・エディタで開ける。
+/// DEC-20261203-open-outside-files：チャットに出た作業フォルダの外の絶対パス。一時フォルダの普通のファイルは解決して表示・エディタで開ける。
 /// 隠しファイル・鍵の名前・yokeのデータ・ホームと一時フォルダの外は候補にせず、直接渡しても断る。
 #[test]
 fn outside_files_named_by_absolute_path_open_only_in_safe_places() {
@@ -10190,7 +10190,7 @@ fn outside_files_named_by_absolute_path_open_only_in_safe_places() {
     c.shutdown();
 }
 
-/// DEC-124：本線で試す。作業フォルダ（worktree）の未コミット・未追跡の変更まで本線のクローンへ持ち込み、
+/// DEC-20261203-try-on-main-clone：本線で試す。作業フォルダ（worktree）の未コミット・未追跡の変更まで本線のクローンへ持ち込み、
 /// 置き換え、元のブランチへ戻す。本線が汚れていれば持ち込まず・戻さず、本線が別の所へ移っていれば触れずに記録だけ消す。
 #[test]
 fn main_test_brings_worktree_state_into_main_clone_and_restores_it() {
@@ -10264,7 +10264,7 @@ fn main_test_brings_worktree_state_into_main_clone_and_restores_it() {
         c.main_test_status(&main_target, None).unwrap()["active"]["sourceBranch"],
         "feat"
     );
-    // DEC-174：リポジトリごとの一覧と、本線のクローンで開くシェルの対象
+    // DEC-20261212-shell-beside-chat：リポジトリごとの一覧と、本線のクローンで開くシェルの対象
     let repos = c.main_test_repos(&target).unwrap();
     let repos = repos.as_array().unwrap();
     assert_eq!(repos.len(), 1, "{repos:?}");
@@ -10282,7 +10282,7 @@ fn main_test_brings_worktree_state_into_main_clone_and_restores_it() {
     let sh = c.shell_open(&shell_target, 24, 80).unwrap();
     assert_eq!(sh["target"], shell_target.as_str());
     let sid = sh["id"].as_str().unwrap().to_string();
-    // 同じフォルダのシェルを探す（DEC-174）。本線のクローンのシェルは作業フォルダからは見つけない
+    // 同じフォルダのシェルを探す（DEC-20261212-shell-beside-chat）。本線のクローンのシェルは作業フォルダからは見つけない
     assert_eq!(
         c.shell_find(&shell_target, std::slice::from_ref(&sid))
             .unwrap()
@@ -10366,7 +10366,7 @@ fn main_test_brings_worktree_state_into_main_clone_and_restores_it() {
     c.shutdown();
 }
 
-/// DEC-124：起動時の作業場所の案内。本線のクローンでは作業フォルダを作る案（propose work）を、
+/// DEC-20261203-try-on-main-clone：起動時の作業場所の案内。本線のクローンでは作業フォルダを作る案（propose work）を、
 /// worktree では本線で試す手順（main-test と自分の run）を渡す。設定でオフにすると渡さない。
 #[test]
 fn launch_tells_sessions_whether_they_run_in_the_main_clone_or_a_worktree() {
@@ -10450,7 +10450,7 @@ fn launch_tells_sessions_whether_they_run_in_the_main_clone_or_a_worktree() {
     c.shutdown();
 }
 
-/// DEC-125：本線の置き場からリポジトリを選び、プロジェクトと既定の作業フォルダをまとめて作る。
+/// DEC-20261203-read-only-main-clone：本線の置き場からリポジトリを選び、プロジェクトと既定の作業フォルダをまとめて作る。
 /// 起動の既定・片付け・別のプロジェクトへ移す・スキーマ v13 の付け替えも確かめる。
 #[test]
 fn project_created_with_its_working_folder_from_source_roots() {
@@ -10607,7 +10607,7 @@ fn project_created_with_its_working_folder_from_source_roots() {
     c.shutdown();
 }
 
-/// DEC-144：起動前に CLI が読む指示ファイルを見積もり、起動後は status line の current_usage・
+/// DEC-20261205-context-estimate-and-measure：起動前に CLI が読む指示ファイルを見積もり、起動後は status line の current_usage・
 /// InstructionsLoaded・圧縮の SessionStart から実際の量を残す
 #[test]
 fn context_is_estimated_before_launch_and_measured_after() {
@@ -10643,7 +10643,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
         .session_plan_launch(&json!({ "taskId": tid, "adapter": "claude_code", "workspace": { "kind": "project" }, "initialPrompt": true }))
         .unwrap();
     let ctx = &pv["context"];
-    // エージェントなしの既定はリポジトリの設定まで（DEC-179）。CLAUDE.md は読む
+    // エージェントなしの既定はリポジトリの設定まで（DEC-20261212-agentless-repo-settings）。CLAUDE.md は読む
     assert_eq!(ctx["cliContext"], "project", "エージェントなしは設定の文脈");
     let src = |name: &str| -> Value {
         ctx["sources"]
@@ -10714,7 +10714,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
         25000,
         "最初の量は変えない"
     );
-    // 圧縮の後に最初の依頼を戻す（DEC-147）
+    // 圧縮の後に最初の依頼を戻す（DEC-20261205-reinject-first-request）
     assert_eq!(pv["integration"]["recallAfterCompact"], true);
     assert!(
         wait_until(5, || text(&out).contains("RECALL[# yoke")
@@ -10725,7 +10725,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
     c.session_input(&run, b"bye\n").unwrap();
     assert!(wait_until(10, || run_row(&c, &run)["processState"] == "exited"));
 
-    // 振り返り（DEC-151）：セッション1つの文脈と、最近の会話の量
+    // 振り返り（DEC-20261205-context-review）：セッション1つの文脈と、最近の会話の量
     let rc = c.run_context(&run).unwrap();
     assert_eq!(
         (
@@ -10740,7 +10740,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
     assert_eq!(rc["loads"][0]["loadReason"], "session_start");
     let recent = c.context_recent(&json!({})).unwrap();
     assert_eq!(recent["runs"][0]["runId"], run.as_str());
-    // ダッシュボードの絞り込み（プロジェクト・CLI）に合わせる（DEC-194）
+    // ダッシュボードの絞り込み（プロジェクト・CLI）に合わせる（DEC-20261213-dashboard-filters）
     let n = |f: Value| {
         c.context_recent(&f).unwrap()["runs"]
             .as_array()
@@ -10771,7 +10771,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
     assert_eq!(pv2["context"]["measured"]["tokens"], 25000);
     assert_eq!(pv2["context"]["measured"]["runId"], run.as_str());
 
-    // 選んだものだけ（DEC-74）：CLI の指示ファイルは読まないので、数えるのは yoke が足す分だけ
+    // 選んだものだけ（DEC-20261128-agent-only-knowledge）：CLI の指示ファイルは読まないので、数えるのは yoke が足す分だけ
     let prof = c
         .profile_save(None, "絞る", &serde_json::from_value(json!({
             "adapter": "claude_code", "model": null, "extraArgv": [], "knowledgeIds": [], "skillIds": [],
@@ -10808,7 +10808,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
             .any(|s| s["label"] == "役割の指示" || s["label"] == "Role instructions")
     );
 
-    // 会話の量の目安（DEC-145）：0 か 1万〜200万
+    // 会話の量の目安（DEC-20261205-context-gauge-warning）：0 か 1万〜200万
     assert_eq!(c.settings().unwrap()["contextWarnTokens"], 200_000);
     assert!(
         c.update_settings(&json!({ "contextWarnTokens": 5 }))
@@ -10825,7 +10825,7 @@ fn context_is_estimated_before_launch_and_measured_after() {
     assert_eq!(c.settings().unwrap()["contextWarnTokens"], 300_000);
 }
 
-/// DEC-146：自動で圧縮する量。設定の既定 → エージェントの値（0 は CLI の既定）。Claude Code は
+/// DEC-20261205-auto-compact-threshold：自動で圧縮する量。設定の既定 → エージェントの値（0 は CLI の既定）。Claude Code は
 /// --autocompact、Codex は -c model_auto_compact_token_limit
 #[test]
 fn autocompact_size_is_passed_from_setting_or_agent() {
@@ -10951,7 +10951,7 @@ fn autocompact_size_is_passed_from_setting_or_agent() {
         .unwrap();
 }
 
-/// DEC-148：新しいセッションで続ける。引き継ぎメモ（依頼・途中の指示・最後の返答・変更したファイル）を
+/// DEC-20261205-continue-in-new-session：新しいセッションで続ける。引き継ぎメモ（依頼・途中の指示・最後の返答・変更したファイル）を
 /// 最初のメッセージにして、同じ作業フォルダで起動する
 #[test]
 fn handoff_continues_in_a_new_session_in_the_same_folder() {
@@ -11011,12 +11011,12 @@ fn handoff_continues_in_a_new_session_in_the_same_folder() {
     }
     std::fs::write(repo.join("login.rs"), "fn main() {}\n").unwrap();
 
-    // 振り返り（DEC-151）：大きかったツールの出力
+    // 振り返り（DEC-20261205-context-review）：大きかったツールの出力
     let rc = c.run_context(&run).unwrap();
     assert_eq!(rc["heavyOutputs"][0]["tool"], "Bash");
     assert_eq!(rc["heavyOutputs"][0]["summary"], "cargo test");
     assert_eq!(rc["heavyOutputs"][0]["tokens"], 1000);
-    // 分析（DEC-172）：応答ごとの増え方と、その間に入ったもの・依頼ごと・内訳
+    // 分析（DEC-20261212-context-trend-analysis）：応答ごとの増え方と、その間に入ったもの・依頼ごと・内訳
     let an = c.context_analysis(&run).unwrap();
     assert_eq!(an["available"], true);
     assert_eq!(an["resumed"], false);
@@ -11092,7 +11092,7 @@ fn handoff_continues_in_a_new_session_in_the_same_folder() {
         )
         .is_err()
     );
-    // yoke-cli（DEC-148）：--yes がなければメモと計画だけ。--yes で起動して元を止める
+    // yoke-cli（DEC-20261205-continue-in-new-session）：--yes がなければメモと計画だけ。--yes で起動して元を止める
     let (code, v) = cli(&c, None, &["session", "continue", &run2]);
     assert_eq!(code, 0, "{v}");
     assert!(v["data"]["handoff"].as_str().unwrap().contains("# "), "{v}");
@@ -11473,7 +11473,7 @@ read x
     c.shutdown();
 }
 
-/// DEC-149：「常に渡す」知識の層（yoke共通 → プロジェクト → タスク → エージェント）と、
+/// DEC-20261205-layered-knowledge：「常に渡す」知識の層（yoke共通 → プロジェクト → タスク → エージェント）と、
 /// 「必要なときだけ」の知識をセッション専用のスキルにする
 #[test]
 fn knowledge_layers_and_on_demand_delivery() {
@@ -11610,7 +11610,7 @@ fn knowledge_layers_and_on_demand_delivery() {
     assert!(t.contains(&format!("PLUGIN_SKILLS[{skill} ]")), "{t}");
     let snap: Value = c.db.with(|x| Ok(x.query_row("SELECT s.profile_snapshot_json FROM sessions s JOIN runs r ON r.session_id=s.id WHERE r.id=?1", [&run], |r| r.get::<_, String>(0))?)).map(|s| serde_json::from_str(&s).unwrap()).unwrap();
     assert_eq!(snap["knowledgeLayers"].as_array().unwrap().len(), 2);
-    // 従っているもの（DEC-176）：起動時の知識を名前・層・渡し方で、読み込んだスキルを名前で返す。
+    // 従っているもの（DEC-20261212-show-effective-instructions）：起動時の知識を名前・層・渡し方で、読み込んだスキルを名前で返す。
     // 作業フォルダで起動していないので、今やる1件は null（空とは分ける）
     let g = c.run_guidance(&run).unwrap();
     assert_eq!(
@@ -11625,7 +11625,7 @@ fn knowledge_layers_and_on_demand_delivery() {
     assert_eq!(
         g["plan"],
         Value::Null,
-        "作業フォルダでなければ計画もない（DEC-180）"
+        "作業フォルダでなければ計画もない（DEC-20261212-live-work-plan）"
     );
     assert!(g["instructions"].is_array(), "{g}");
     // 書き出したスキルは説明つきの SKILL.md
@@ -11687,7 +11687,7 @@ fn knowledge_layers_and_on_demand_delivery() {
     );
 }
 
-/// DEC-150：指示ファイルの診断と直し方（重複・見つからない取り込み・大きな節をライブラリへ）。
+/// DEC-20261205-instruction-file-diagnosis：指示ファイルの診断と直し方（重複・見つからない取り込み・大きな節をライブラリへ）。
 /// 画面からは指摘の ID だけを渡し、中身は yoke が作る。原本の hash が変わっていれば書かない
 #[test]
 fn instruction_files_are_checked_and_fixed_with_history() {
@@ -11871,7 +11871,7 @@ fn instruction_files_are_checked_and_fixed_with_history() {
     c.shutdown();
 }
 
-/// DEC-152：エージェントのスキルと「必要なときだけ」の知識が、直近の起動で呼ばれた回数。
+/// DEC-20261205-unused-skill-notice：エージェントのスキルと「必要なときだけ」の知識が、直近の起動で呼ばれた回数。
 /// セッション専用のプラグインのスキルは `yoke-agent:<名前>` で呼ばれる
 #[test]
 fn agent_usage_counts_skill_calls_per_launch_that_had_them() {
@@ -11972,7 +11972,7 @@ fn agent_usage_counts_skill_calls_per_launch_that_had_them() {
     c.shutdown();
 }
 
-/// スキルのアーカイブ（DEC-164）：ファイルは消さず、読み直しでも戻らず、配置中は外せず、戻せる。
+/// スキルのアーカイブ（DEC-20261208-archive-skills）：ファイルは消さず、読み直しでも戻らず、配置中は外せず、戻せる。
 #[test]
 fn skill_archive_keeps_files_survives_rescan_and_restores() {
     let tmp = tempfile::tempdir().unwrap();
@@ -12079,7 +12079,7 @@ fn skill_archive_keeps_files_survives_rescan_and_restores() {
     c.shutdown();
 }
 
-/// ダッシュボードの「対応待ち」は、件数と一覧を同じ対象（開いている承認・入力）・同じ絞り込みで出す（DEC-188）。
+/// ダッシュボードの「対応待ち」は、件数と一覧を同じ対象（開いている承認・入力）・同じ絞り込みで出す（DEC-20261212-dashboard-waiting-consistency）。
 #[test]
 fn dashboard_attention_count_matches_list() {
     let tmp = tempfile::tempdir().unwrap();
@@ -12156,7 +12156,7 @@ fn dashboard_attention_count_matches_list() {
     c.shutdown();
 }
 
-/// 画面・自動化が使える機能は、CLI の名前ではなく起動時に記録した能力で決める（DEC-193）。
+/// 画面・自動化が使える機能は、CLI の名前ではなく起動時に記録した能力で決める（DEC-20261212-feature-based-ui）。
 #[test]
 fn run_features_follow_recorded_capabilities() {
     let tmp = tempfile::tempdir().unwrap();
@@ -12219,7 +12219,7 @@ fn run_features_follow_recorded_capabilities() {
     c.shutdown();
 }
 
-/// プレイブック（DEC-204）：作成・保存の版・アーカイブ、タスクへの写し、計画の雛形に段、段のスキルをセッションに足す
+/// プレイブック（DEC-20261216-playbooks）：作成・保存の版・アーカイブ、タスクへの写し、計画の雛形に段、段のスキルをセッションに足す
 #[test]
 fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
     let tmp = tempfile::tempdir().unwrap();
@@ -12389,7 +12389,7 @@ fn playbooks_copy_into_tasks_seed_plans_and_add_skills() {
     assert_eq!(t["playbook"], Value::Null);
 }
 
-/// 最初から入っているプレイブック（DEC-212）：選んで始められる。直した・アーカイブしたものは開き直しても戻らない
+/// 最初から入っているプレイブック（DEC-20261219-default-playbooks）：選んで始められる。直した・アーカイブしたものは開き直しても戻らない
 #[test]
 fn default_playbooks_are_present_and_keep_user_changes() {
     let tmp = tempfile::tempdir().unwrap();
@@ -12461,7 +12461,7 @@ fn default_playbooks_are_present_and_keep_user_changes() {
     c.shutdown();
 }
 
-/// チャットのブックマーク（DEC-209）：発言に付け、会話・タスクで一覧し、外せる。発言以外・知らない項目には付けない
+/// チャットのブックマーク（DEC-20261218-chat-bookmarks）：発言に付け、会話・タスクで一覧し、外せる。発言以外・知らない項目には付けない
 #[test]
 fn chat_bookmarks_follow_the_session_and_task() {
     let tmp = tempfile::tempdir().unwrap();

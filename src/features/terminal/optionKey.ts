@@ -1,4 +1,4 @@
-// 端末の ⌥（DEC-109）。設定「⌥ をメタキーにする」がオンのとき、⌥＋キーを Esc＋キーとして送る（xterm の macOptionIsMeta）。純粋関数。
+// 端末の ⌥（DEC-20261201-terminal-option-as-meta）。設定「⌥ をメタキーにする」がオンのとき、⌥＋キーを Esc＋キーとして送る（xterm の macOptionIsMeta）。純粋関数。
 
 interface KeyLike {
   type: string;

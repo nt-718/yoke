@@ -1,4 +1,4 @@
-// どこからでも yoke を呼ぶキーの登録（DEC-108）。押した組み合わせをそのまま登録する。Esc でやめる。
+// どこからでも yoke を呼ぶキーの登録（DEC-20261201-global-hotkey）。押した組み合わせをそのまま登録する。Esc でやめる。
 import { useEffect, useRef, useState } from "react";
 import { call } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";

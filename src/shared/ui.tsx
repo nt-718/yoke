@@ -12,7 +12,7 @@ import { isImeComposing } from "./ime";
 import { remarkFoldSections } from "./mdFold";
 import { cycleIndex } from "./hints";
 
-/** アイコンは等幅の記号で描く（端末風の見た目。DEC-36）。名前→記号の対応。 */
+/** アイコンは等幅の記号で描く（端末風の見た目。DEC-20261126-terminal-style-ui）。名前→記号の対応。 */
 const GLYPHS: Record<string, string> = {
   dashboard: "▦",
   folder: "▸",
@@ -54,7 +54,7 @@ const GLYPHS: Record<string, string> = {
   comment: "❝",
 };
 
-/** サイドメニューの画面アイコン（DEC-46：ユーザーの好みで、ここだけ線画のSVGに戻す）。パスは DEC-36 以前のもの */
+/** サイドメニューの画面アイコン（DEC-20261127-side-menu-icons：ユーザーの好みで、ここだけ線画のSVGに戻す）。パスは DEC-20261126-terminal-style-ui 以前のもの */
 const NAV_ICONS: Record<string, string> = {
   dashboard: "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z",
   workspace: "M3 5h18v14H3zM3 9h18M11 9v10",
@@ -87,7 +87,7 @@ export function NavIcon({ name, size = 16, filledSide }: { name: string; size?: 
 }
 
 /**
- * 線画のアイコン（DEC-177）。文字のボタンを置き換えるもので、記号（GLYPHS）では形が伝わりにくいものだけ。
+ * 線画のアイコン（DEC-20261212-merge-status-into-input）。文字のボタンを置き換えるもので、記号（GLYPHS）では形が伝わりにくいものだけ。
  * chat＝吹き出し、term＝CLI の端末（見出しの「$」＝横にシェルを開く、とは別の形）、fetch・pull・push＝Git の取得・取り込み・送信
  */
 const LINE_ICONS: Record<string, string> = {
@@ -100,12 +100,12 @@ const LINE_ICONS: Record<string, string> = {
   globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z",
   finder: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
   source: "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
-  // サイドメニューの動いているものの数（DEC-178）：サブエージェント＝人、バックグラウンド＝回る矢印
+  // サイドメニューの動いているものの数（DEC-20261212-background-work-wording）：サブエージェント＝人、バックグラウンド＝回る矢印
   subagent: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
   background: "M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4",
-  // チャットのブックマーク（DEC-209）。付いているときは CSS で塗る
+  // チャットのブックマーク（DEC-20261218-chat-bookmarks）。付いているときは CSS で塗る
   bookmark: "M6 3h12v18l-6-4-6 4z",
-  // チャットの発言の操作（DEC-227）。記号の copy・fork・check はほかの画面で使うので、名前を分ける
+  // チャットの発言の操作（DEC-20261223-message-action-bar）。記号の copy・fork・check はほかの画面で使うので、名前を分ける
   "copy-line": "M9.5 8h9a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 8 18.5v-9A1.5 1.5 0 0 1 9.5 8zM16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8",
   "fork-line": "M7 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM17 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 16.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7 7.5V9a3 3 0 0 0 3 3h4a3 3 0 0 0 3-3V7.5M12 12v4.5",
   "check-line": "M5 13l4.5 4.5L19 7",
@@ -144,12 +144,12 @@ type BtnProps = {
 /** 非同期のonClickを待ち、二重実行を防ぐボタン。
  * 端末風の見た目のため、文字のあるボタンにはアイコンを描かない（アイコンだけのボタンは描く）。 */
 /**
- * ページの見出し行の置き場所（DEC-131）。ペインで描くページは、見出し行をペインの見出し行へ描いて1行にまとめる。
+ * ページの見出し行の置き場所（DEC-20261204-single-header-row）。ペインで描くページは、見出し行をペインの見出し行へ描いて1行にまとめる。
  * undefined はペインの外（自分で行を描く）、null は置き場所の準備中（何も描かない）。
  */
 export const PageHeadSlot = createContext<HTMLElement | null | undefined>(undefined);
 
-/** 画面の見出し行（ボタン・絞り込み）。タイトルバーを隠しているときは空いた部分でウィンドウを動かせる（DEC-68） */
+/** 画面の見出し行（ボタン・絞り込み）。タイトルバーを隠しているときは空いた部分でウィンドウを動かせる（DEC-20261128-hide-window-buttons） */
 export function PageHead({ children }: { children: ReactNode }) {
   const slot = useContext(PageHeadSlot);
   const drag = useDragRegion();
@@ -186,7 +186,7 @@ export function Button({ children, onClick, variant = "secondary", size = "md", 
   );
 }
 
-/** 入力欄の送信ボタン（丸に↑。DEC-98）。非同期のonClickを待ち、二重実行を防ぐ */
+/** 入力欄の送信ボタン（丸に↑。DEC-20261130-rounded-chat-input）。非同期のonClickを待ち、二重実行を防ぐ */
 export function SendButton({ onClick, disabled, title = tr("送信", "Send"), busyLabel = tr("送信中", "Sending") }: { onClick: () => void | Promise<void>; disabled?: boolean; title?: string; busyLabel?: string }) {
   const [busy, setBusy] = useState(false);
   return (
@@ -216,7 +216,7 @@ export function SendButton({ onClick, disabled, title = tr("送信", "Send"), bu
   );
 }
 
-/** 送信ボタンの位置に出す中断（丸に■。DEC-177）。応答中で入力が空のとき */
+/** 送信ボタンの位置に出す中断（丸に■。DEC-20261212-merge-status-into-input）。応答中で入力が空のとき */
 export function StopButton({ onClick, title, disabled }: { onClick: () => void | Promise<void>; title: string; disabled?: boolean }) {
   const [busy, setBusy] = useState(false);
   return (
@@ -242,7 +242,7 @@ export function StopButton({ onClick, title, disabled }: { onClick: () => void |
   );
 }
 
-/** 入力欄の左下の「＋」（画像の添付など。DEC-98） */
+/** 入力欄の左下の「＋」（画像の添付など。DEC-20261130-rounded-chat-input） */
 export function ComposerAddButton({ onClick, title }: { onClick: () => void; title: string }) {
   return (
     <button type="button" className="composer-add" title={title} aria-label={title} onClick={onClick}>
@@ -261,7 +261,7 @@ export function Pill({ tone = "muted", children, title }: { tone?: string; child
   );
 }
 
-/** live：いま動いている（脈打つ）。DEC-120 */
+/** live：いま動いている（脈打つ）。DEC-20261202-live-activity-in-overview */
 export function StatusDot({ tone, live }: { tone: string; live?: boolean }) {
   return <span className={`dot dot-${tone}${live ? " dot-live" : ""}`} aria-hidden="true" />;
 }
@@ -367,7 +367,7 @@ export function Loading({ label = tr("読み込み中", "Loading") }: { label?: 
 export function Modal({ title, children, onClose, footer, wide }: { title: string; children: ReactNode; onClose: () => void; footer?: ReactNode; wide?: boolean }) {
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      // 変換中の Esc は変換の取り消し。ダイアログを閉じて入力を失わせない（DEC-77）
+      // 変換中の Esc は変換の取り消し。ダイアログを閉じて入力を失わせない（DEC-20261128-stress-free-usability）
       if (e.key === "Escape" && !isImeComposing(e)) onClose();
     };
     window.addEventListener("keydown", h);
@@ -390,7 +390,7 @@ export function Modal({ title, children, onClose, footer, wide }: { title: strin
 }
 
 /**
- * hint は補足（ラベルのツールチップ）。note は今の状態を示す短い表示（欄の下）。説明の文は画面に並べない（DEC-94）。
+ * hint は補足（ラベルのツールチップ）。note は今の状態を示す短い表示（欄の下）。説明の文は画面に並べない（DEC-20261130-wording-and-visuals）。
  * group：チェックの一覧など、入力が複数ある欄（<label> で包むと、見出しを押したときに先頭の項目が切り替わるため）
  */
 export function Field({ label, children, hint, note, group }: { label: string; children: ReactNode; hint?: string; note?: ReactNode; group?: boolean }) {
@@ -422,7 +422,7 @@ export function Hint({ text, children }: { text: string; children: ReactNode }) 
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
-  // タブの上で ← → で前／次、Home End で先頭／末尾（DEC-163。どこからでも ⌥⌘[ ⌥⌘] でも動く）
+  // タブの上で ← → で前／次、Home End で先頭／末尾（DEC-20261206-keyboard-only-operation。どこからでも ⌥⌘[ ⌥⌘] でも動く）
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     const i = tabs.findIndex((t) => t.id === value);
@@ -490,7 +490,7 @@ const MD_FOLD_PLUGINS = [remarkGfm, remarkFoldSections];
 /** たたんだ節を開く合図（⌘F で隠れた中の一致に移るとき。値が変わったら開く） */
 const FoldReveal = createContext(0);
 
-/** 見出しごとにたためる節（DEC-141）。見出しの左の ▾／▸ で開け閉めする（見出しの文字は押しても閉じない：選んでコメントできるように） */
+/** 見出しごとにたためる節（DEC-20261205-collapsible-replies）。見出しの左の ▾／▸ で開け閉めする（見出しの文字は押しても閉じない：選んでコメントできるように） */
 function Fold({ children }: { children?: ReactNode }) {
   const reveal = useContext(FoldReveal);
   const [open, setOpen] = useState(true);
@@ -516,7 +516,7 @@ function Fold({ children }: { children?: ReactNode }) {
 }
 
 /**
- * コードのコピー（DEC-136）。枠（.code-wrap）のホバー・フォーカスで右上に出す。
+ * コードのコピー（DEC-20261205-copy-chat-code）。枠（.code-wrap）のホバー・フォーカスで右上に出す。
  * 記号は CSS で描き、本文の文字に混ぜない（⌘F の検索・コメントの選択・選んでコピーした文に入らないように）。
  */
 export function CopyButton({ text, label, action }: { text: () => string; label?: string; action?: boolean }) {
@@ -547,7 +547,7 @@ export function CopyButton({ text, label, action }: { text: () => string; label?
   );
 }
 
-/** Markdown のコードブロック（コピーのボタン付き）。offset があれば原文の行を付ける（DEC-129） */
+/** Markdown のコードブロック（コピーのボタン付き）。offset があれば原文の行を付ける（DEC-20261204-markdown-comments） */
 function CodeBlock({ node, offset, ...props }: any) {
   const ref = useRef<HTMLPreElement>(null);
   return (
@@ -589,7 +589,7 @@ function lineAttrs(node: any, offset: number): Record<string, number> {
   return p ? { "data-l0": p.start.line + offset, "data-l1": p.end.line + offset } : {};
 }
 
-/** ブロックの要素に原文の行を付ける（選んだ文字から行を割り出す。DEC-129） */
+/** ブロックの要素に原文の行を付ける（選んだ文字から行を割り出す。DEC-20261204-markdown-comments） */
 function linedComponents(offset: number): Components {
   const lined =
     (Tag: string) =>
@@ -621,13 +621,13 @@ export interface CodeLink {
   test: (text: string) => boolean;
   open: (text: string, e: React.MouseEvent | React.KeyboardEvent) => void;
   title?: string;
-  /** 開ける対象か（ファイルが実在するか）。あれば、真のものだけをリンクにする（DEC-76） */
+  /** 開ける対象か（ファイルが実在するか）。あれば、真のものだけをリンクにする（DEC-20261128-link-only-existing-files） */
   check?: (text: string) => Promise<boolean>;
   /** check が偽のときの説明 */
   missingTitle?: string;
 }
 
-/** check があれば結果を待ってからリンクにする。見つからないものは普通のコード・文字として出す（DEC-76） */
+/** check があれば結果を待ってからリンクにする。見つからないものは普通のコード・文字として出す（DEC-20261128-link-only-existing-files） */
 function LinkIfExists({ codeLink, target, children }: { codeLink: CodeLink; target: string; children: (linked: boolean, title?: string) => ReactNode }) {
   const [ok, setOk] = useState<boolean | null>(codeLink.check ? null : true);
   useEffect(() => {
@@ -646,9 +646,9 @@ function LinkIfExists({ codeLink, target, children }: { codeLink: CodeLink; targ
 
 /**
  * 安全なMarkdown表示（HTMLは解釈しない。リンクはhttp(s)のみ外部ブラウザで開く）。
- * codeLink を渡すと、1行のインラインコードと http(s) 以外のリンクのうち test が真のものをクリックで開ける（チャットのファイル参照。DEC-57）。
+ * codeLink を渡すと、1行のインラインコードと http(s) 以外のリンクのうち test が真のものをクリックで開ける（チャットのファイル参照。DEC-20261127-open-chat-file-refs）。
  */
-export function Markdown({ text, codeLink, onAnchor, renderImage, sourceLines, foldHeadings, revealKey }: { text: string; codeLink?: CodeLink; /** 文書の中の見出しへのリンク（#…） */ onAnchor?: (id: string) => void; /** 画像の表示（省略は代わりの文字だけ） */ renderImage?: (src: string, alt: string) => ReactNode; /** 段落などのブロックに原文の行（data-l0・data-l1）を付ける。値は text の前にある行の数（コメント。DEC-129） */ sourceLines?: number; /** 見出しごとにたためるようにする（チャットの返答。DEC-141） */ foldHeadings?: boolean; /** 変わったら、たたんだ節をすべて開く（⌘F の一致へ移るとき） */ revealKey?: number }) {
+export function Markdown({ text, codeLink, onAnchor, renderImage, sourceLines, foldHeadings, revealKey }: { text: string; codeLink?: CodeLink; /** 文書の中の見出しへのリンク（#…） */ onAnchor?: (id: string) => void; /** 画像の表示（省略は代わりの文字だけ） */ renderImage?: (src: string, alt: string) => ReactNode; /** 段落などのブロックに原文の行（data-l0・data-l1）を付ける。値は text の前にある行の数（コメント。DEC-20261204-markdown-comments） */ sourceLines?: number; /** 見出しごとにたためるようにする（チャットの返答。DEC-20261205-collapsible-replies） */ foldHeadings?: boolean; /** 変わったら、たたんだ節をすべて開く（⌘F の一致へ移るとき） */ revealKey?: number }) {
   const anchorRef = useRef(onAnchor);
   anchorRef.current = onAnchor;
   const components = useMemo<Components>(() => {
@@ -737,7 +737,7 @@ export function Markdown({ text, codeLink, onAnchor, renderImage, sourceLines, f
   );
 }
 
-/** ファイル全体のMarkdown。先頭の frontmatter を表にして、本文の前に出す（DEC-112） */
+/** ファイル全体のMarkdown。先頭の frontmatter を表にして、本文の前に出す（DEC-20261202-frontmatter-table） */
 export function MarkdownFile({ text, sourceLines, ...rest }: Parameters<typeof Markdown>[0]) {
   const { meta, body } = useMemo(() => splitFrontMatter(text), [text]);
   // 本文の行は、frontmatter の行の分だけ後ろにずれる
@@ -774,7 +774,7 @@ function FrontMatter({ meta }: { meta: string }) {
   );
 }
 
-/** unified diff文字列の表示（HTMLとして実行しない）。lineNumbers：行に番号の属性を付ける（コメントを付けるため。DEC-226） */
+/** unified diff文字列の表示（HTMLとして実行しない）。lineNumbers：行に番号の属性を付ける（コメントを付けるため。DEC-20261223-diff-line-comments） */
 export function UnifiedDiff({ text, truncated, binary, tooLarge, hunkTools, lineNumbers }: { text: string; truncated?: boolean; binary?: boolean; tooLarge?: boolean; hunkTools?: (index: number) => ReactNode; lineNumbers?: boolean }) {
   if (binary) return <div className="diff-note">{tr("バイナリ", "Binary")}</div>;
   if (tooLarge) return <div className="diff-note">{tr("大きすぎるため省略", "Omitted (too large)")}</div>;

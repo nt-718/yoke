@@ -85,7 +85,7 @@ describe("画面ペインの編集と閉じる操作", () => {
 });
 
 
-describe("閉じたタブを開き直す（DEC-224）", () => {
+describe("閉じたタブを開き直す（DEC-20261223-reopen-closed-tabs）", () => {
   const runs = () => L.allRunIds(useWorkspace.getState().ws);
   const closeRun = (id: string) => {
     const at = L.locateRun(useWorkspace.getState().ws, id)!;

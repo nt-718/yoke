@@ -1,4 +1,4 @@
--- yoke schema v2. テーマ（複数リポジトリの作業単位）。DEC-34。
+-- yoke schema v2. テーマ（複数リポジトリの作業単位）。DEC-20261126-themes。
 -- <テーマの作成先>/<slug>/ に、各リポジトリのgit worktreeと config/（TASK.md・theme.json・ルール）をまとめる。
 -- 構成は ai-secretary の `secretary theme` と同じ（theme.jsonの互換を保つ）。
 

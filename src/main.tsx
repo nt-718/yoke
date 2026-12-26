@@ -7,14 +7,14 @@ import { currentWindowId } from "./features/workspace/windows";
 import { lang, useLang } from "./shared/i18n";
 import { applyAppearanceToDocument, readCachedAppearance } from "./shared/theme";
 
-// 前回の配色・デザイン・背景透過を描画前に当てる（設定の読込を待つ間に既定の見た目で一瞬表示しない。DEC-48・DEC-66）
+// 前回の配色・デザイン・背景透過を描画前に当てる（設定の読込を待つ間に既定の見た目で一瞬表示しない。DEC-20261127-light-and-system-theme・DEC-20261128-color-themes-and-transparency）
 applyAppearanceToDocument(readCachedAppearance());
 document.documentElement.lang = lang();
 
-/** 言語を切り替えたら画面全体を作り直す（本体から受け取った文言も新しい言語で取り直す。DEC-100） */
+/** 言語を切り替えたら画面全体を作り直す（本体から受け取った文言も新しい言語で取り直す。DEC-20261130-english-support） */
 function Root() {
   const lang = useLang();
-  // タブの別ウィンドウ（DEC-210）は ?window=<id> で開く。タブとペインだけの画面を出す
+  // タブの別ウィンドウ（DEC-20261218-tab-windows）は ?window=<id> で開く。タブとペインだけの画面を出す
   const windowId = currentWindowId();
   return windowId ? <DetachedApp key={lang} windowId={windowId} /> : <App key={lang} />;
 }

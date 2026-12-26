@@ -1,4 +1,4 @@
-//! デザイン（配色テーマ）と背景透過（DEC-66）。純粋関数。
+//! デザイン（配色テーマ）と背景透過（DEC-20261128-color-themes-and-transparency）。純粋関数。
 //!
 //! 配色の元データは画面と同じ `src/shared/palettes.json`。Rust側では設定値の検証と、
 //! WebViewの描画前に当てるウィンドウの背景色にだけ使う。
@@ -70,9 +70,9 @@ pub struct WindowLook {
     pub background: (u8, u8, u8, u8),
     /// macOSの半透明の素材（後ろをぼかす）を使うか
     pub blur: bool,
-    /// タイトルバー（題名）と閉じる・最小化・全画面のボタンを隠し、内容をウィンドウ上端まで広げるか（DEC-68）。既定で隠す
+    /// タイトルバー（題名）と閉じる・最小化・全画面のボタンを隠し、内容をウィンドウ上端まで広げるか（DEC-20261128-hide-window-buttons）。既定で隠す
     pub title_bar_hidden: bool,
-    /// ウィンドウの影を付けるか。ぼかしのない透過では付けない（DEC-155）：macOSは透明な部分のあるウィンドウの影を
+    /// ウィンドウの影を付けるか。ぼかしのない透過では付けない（DEC-20261205-no-shadow-when-transparent）：macOSは透明な部分のあるウィンドウの影を
     /// 中身の形から作り、中身が変わっても作り直さないため、前に表示していた文字の形の影が背景越しに透けて見える
     pub shadow: bool,
 }
@@ -115,7 +115,7 @@ mod tests {
     fn palettes_are_loaded_and_have_both_modes() {
         let ids = palette_ids();
         assert!(ids.contains(&"iceberg".to_string()));
-        // DEC-173 で4つ追加（計8つ）
+        // DEC-20261212-eight-color-themes で4つ追加（計8つ）
         assert_eq!(ids.len(), 8);
         for id in &ids {
             for light in [false, true] {
@@ -141,7 +141,7 @@ mod tests {
 
     #[test]
     fn iceberg_background_matches_the_window_default() {
-        // tauri.conf.json の backgroundColor（#161821）と、DEC-48で決めたライトの背景
+        // tauri.conf.json の backgroundColor（#161821）と、DEC-20261127-light-and-system-themeで決めたライトの背景
         assert_eq!(background("iceberg", false), (0x16, 0x18, 0x21));
         assert_eq!(background("iceberg", true), (0xe8, 0xe9, 0xec));
         assert_eq!(background("nope", false), (0x16, 0x18, 0x21));
@@ -161,7 +161,7 @@ mod tests {
             false,
         );
         assert!(!no_blur.blur);
-        // 影：不透明・ぼかしありの透過では付け、ぼかしのない透過では付けない（DEC-155）
+        // 影：不透明・ぼかしありの透過では付け、ぼかしのない透過では付けない（DEC-20261205-no-shadow-when-transparent）
         assert!(opaque.shadow && clear.shadow);
         assert!(!no_blur.shadow);
         assert!(

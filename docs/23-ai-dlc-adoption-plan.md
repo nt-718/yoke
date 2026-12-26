@@ -18,9 +18,9 @@ AI-DLCの考え方を、プレイブック・計画・人が確認する段へ�
 
 例：元のプレイブックを編集しても、既に始めたタスクの工程を暗黙に置き換えません。図の点線は今後の検討範囲です。
 
-作成：2026-12-17。状態：**計画（未着手）**。担当者への引き継ぎ用。実装したら判断を `docs/adr/DEC-205.md`（番号は着手時の空き番号）に残し、この文書の「状態」を更新する。
+作成：2026-12-17。状態：**計画（未着手）**。担当者への引き継ぎ用。実装したら判断を `docs/adr/DEC-YYYYMMDD-短い名前.md` に残し、この文書の「状態」を更新する。
 
-この文書だけで着手できるように、経緯・範囲・仕様・変更箇所・検証・決めていないことをまとめた。先に [CLAUDE.md](../CLAUDE.md)、[DEC-204（プレイブック）](adr/DEC-204.md)、[DEC-180（作業の計画）](adr/DEC-180.md) を読むこと。
+この文書だけで着手できるように、経緯・範囲・仕様・変更箇所・検証・決めていないことをまとめた。先に [CLAUDE.md](../CLAUDE.md)、[DEC-20261216-playbooks（プレイブック）](adr/DEC-20261216-playbooks.md)、[DEC-20261212-live-work-plan（作業の計画）](adr/DEC-20261212-live-work-plan.md) を読むこと。
 
 ## 1. 経緯
 
@@ -56,7 +56,7 @@ C1 と C2 は一緒に入れないと意味がない（止まっていること�
 | --- | --- | --- |
 | B3 | AI-DLC の段の手順書を yoke のスキルにして同梱する | 手順書はエンジン前提（成果物の置き場所・`aidlc-utility`）で写せず、書き直しになる。分量も大きい（段の定義だけで約4万語）。B1 を使って、足りない段だけ作るほうがよい |
 | C4 | 決めてほしい質問を計画の `## Questions` に書き出し、件数を出す | チャットの質問と二重になる。C1 の「止まる」でかなり代わりになる |
-| C5 | 人に直された内容を、作業の終わりにメモリの候補として出す | DEC-80（メモリの候補）と仕組みが重なる。候補がノイズになりやすい |
+| C5 | 人に直された内容を、作業の終わりにメモリの候補として出す | DEC-20261129-memory-proposals（メモリの候補）と仕組みが重なる。候補がノイズになりやすい |
 
 ### 入れないもの
 
@@ -65,13 +65,13 @@ C1 と C2 は一緒に入れないと意味がない（止まっていること�
 | エンジンとフックで段の進みを強制する | yoke は CLI の外にいる。既存のフックを黙って置き換えない原則（CLAUDE.md）にも反する |
 | 33段・14体のエージェント・3段階の深さ | 手元の開発には重すぎる。B1 の段の数で足りる |
 | 145種類の記録・フェーズの境目の検証 | 規制業務向け。C3 の軽い記録で足りる |
-| 段ごとに別のエージェントが見直す | DEC-204 で「yoke が段ごとにセッションを切り替える」案（B）として見送り済み |
+| 段ごとに別のエージェントが見直す | DEC-20261216-playbooks で「yoke が段ごとにセッションを切り替える」案（B）として見送り済み |
 | 段の終わりに yoke が検査コマンドを流す | yoke が任意のコマンドを実行することになり、安全上の境界が広がる |
 | デプロイ・運用の段 | yoke の範囲（手元の開発）の外 |
 
 ### 全体に共通する制約（ユーザーにも伝えてある）
 
-yoke は CLI の外にいるので、止めるかどうかは **AI への指示と画面への表示まで**しかできない。AI が指示に従わなければ、止まらないし、印も書かれない。DEC-180 の計画と同じ弱点で、ADR の「Unverified Points and Constraints」に必ず書く。
+yoke は CLI の外にいるので、止めるかどうかは **AI への指示と画面への表示まで**しかできない。AI が指示に従わなければ、止まらないし、印も書かれない。DEC-20261212-live-work-plan の計画と同じ弱点で、ADR の「Unverified Points and Constraints」に必ず書く。
 
 ## 3. 今の仕組み（変更の起点）
 
@@ -94,7 +94,7 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 
 **何をするか**：ライブラリのプレイブックに「ひな形から作る」を足す。ひな形を選ぶと、その中身を入れた**未保存の編集**が開く。保存は今の `playbook_create` を使う。保存したものはふつうのプレイブックで、自由に直せる。後で yoke の更新によりひな形が変わっても、保存済みのものは変わらない。
 
-**入れる理由**：プレイブックは DEC-204 で入ったばかりで、ライブラリは空から始まる。AI-DLC の型は「作業の種類ごとに、段とそれぞれの終わりの条件を決めておく」もので、yoke のプレイブックと同じ形なので写せる。
+**入れる理由**：プレイブックは DEC-20261216-playbooks で入ったばかりで、ライブラリは空から始まる。AI-DLC の型は「作業の種類ごとに、段とそれぞれの終わりの条件を決めておく」もので、yoke のプレイブックと同じ形なので写せる。
 
 - 良い点
   - すぐに使える型があり、プレイブックの使い方が伝わる。
@@ -208,7 +208,7 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 
 **何をするか**：プレイブックに「キーワード」を持たせる。「新しい作業」で頼むことを書くと、キーワードが当たったプレイブックを候補として出す（例：「バグ修正のプレイブックで始めますか？」）。選ぶかどうかは人が決める。**自動では選ばない。**
 
-**入れる理由**：DEC-204 で積み残しにした「頼むことからプレイブックを提案する」に当たり、選び忘れを防げる。
+**入れる理由**：DEC-20261216-playbooks で積み残しにした「頼むことからプレイブックを提案する」に当たり、選び忘れを防げる。
 
 - 良い点
   - キーワードの照合だけなので、結果が決まっていて AI の費用もかからない。
@@ -247,11 +247,11 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 **入れる理由**：AI-DLC の一番の価値は、方向違いのまま先へ進むのを要所で止められること。要件や設計がずれたまま実装まで進むと、やり直しが大きくなる。
 
 - 良い点
-  - 決めておいた段だけで止まり、既定（DEC-180 の「確認を待たずに進める」）は変わらない。
+  - 決めておいた段だけで止まり、既定（DEC-20261212-live-work-plan の「確認を待たずに進める」）は変わらない。
   - B1 のひな形で、要件・条件・設計の段に初めから付けておける。
 - 悪い点
   - 強制はできない。止まるかどうかは、AI が指示に従うか次第。
-  - DEC-180 でユーザーが選んだ「待たない」を、段によっては変える（ADR に `amends: [DEC-180, DEC-204]` と書く）。
+  - DEC-20261212-live-work-plan でユーザーが選んだ「待たない」を、段によっては変える（ADR に `amends: [DEC-20261212-live-work-plan, DEC-20261216-playbooks]` と書く）。
   - スキーマの版を上げる（`steps_json` の中身が増えるだけで列は増えないが、B2 と同じ v22 にまとめる）。
 
 **データ**：`Step`・`SnapStep` に `stop_after: bool`（JSON は `stopAfter`、既定は false）を足す。古い `steps_json` は false として読む（`#[serde(default)]`）。
@@ -266,7 +266,7 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 
 **画面**：`lib.p.detail.steps` の各段に、切り替え「終えたら止まる」を足す。タスク画面の `task.playbook.steps` にも印を出す。
 
-**言葉**：「承認待ち」は CLI の権限の確認（DEC-188・195）、「確認待ち」はアシスタントの変更案（`src/features/assistant/context.ts`）で使っている。そのため、この機能では**別の言葉**を使う。案は、段の設定が「終えたら止まる（Stop after this step）」、状態が「止まっている（Paused for review）」。決めたら用語集に足す。
+**言葉**：「承認待ち」は CLI の権限の確認（DEC-20261212-dashboard-waiting-consistency・DEC-20261213-consistent-terms）、「確認待ち」はアシスタントの変更案（`src/features/assistant/context.ts`）で使っている。そのため、この機能では**別の言葉**を使う。案は、段の設定が「終えたら止まる（Stop after this step）」、状態が「止まっている（Paused for review）」。決めたら用語集に足す。
 
 ### C2. 計画の印を増やす（`[?]` 止まっている・`[S]` 飛ばした）
 
@@ -300,14 +300,14 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 
 **何をするか**：計画に `## Decisions` の節を足し、作業中に決めたこと（どの案を採ったか、なぜか）を AI に1行ずつ書かせる。yoke は読んで表示する。
 
-**入れる理由**：新しいセッションへの引き継ぎ（DEC-148）や、Claude Code と Codex の切り替え（DEC-183）のとき、決めたことは会話と一緒に消えやすい。ADR を書くときの材料にもなる。
+**入れる理由**：新しいセッションへの引き継ぎ（DEC-20261205-continue-in-new-session）や、Claude Code と Codex の切り替え（DEC-20261212-handoff-between-clis）のとき、決めたことは会話と一緒に消えやすい。ADR を書くときの材料にもなる。
 
 - 良い点：仕組みが小さく（指示と読み取りだけ）、引き継ぎの質が上がる。
 - 悪い点
   - 計画のファイルが長くなる。
   - AI が書き漏らすことがある。
 
-**雛形**（`skeleton_with`）：Done の後ろ（`## Done when` の前）に `## Decisions` を置き、記入例のコメントを入れる。例：`<!-- 決めたこと。1行に1件（- 決めたこと — 理由） -->`。見出しは他の節と同じく英語で固定する。**すでにある計画には足さない**（DEC-180 と同じく、人と AI が書いたものを上書きしない）。
+**雛形**（`skeleton_with`）：Done の後ろ（`## Done when` の前）に `## Decisions` を置き、記入例のコメントを入れる。例：`<!-- 決めたこと。1行に1件（- 決めたこと — 理由） -->`。見出しは他の節と同じく英語で固定する。**すでにある計画には足さない**（DEC-20261212-live-work-plan と同じく、人と AI が書いたものを上書きしない）。
 
 **起動時の指示**：「方針を決めたら（案を選んだ・やらないと決めた・前提を置いた）、`## Decisions` に1行で足す。節がなければ作る」を足す。
 
@@ -320,14 +320,14 @@ yoke は CLI の外にいるので、止めるかどうかは **AI への指示�
 `crates/yoke-core/src/persistence/migrations/022_playbook_keywords.sql`（名前は担当者が決めてよい）：
 
 ```sql
--- yoke schema v22. プレイブックのキーワード（頼むことからの提案。DEC-205）。
+-- yoke schema v22. プレイブックのキーワード（頼むことからの提案。DEC-20261218-reasoning-effort）。
 ALTER TABLE playbooks ADD COLUMN keywords_json TEXT NOT NULL DEFAULT '[]';
 -- どのひな形から作ったか（任意。表示と、将来のひな形の更新の案内に使う）
 ALTER TABLE playbooks ADD COLUMN preset_id TEXT;
 ```
 
 - `stopAfter` は `steps_json` と `tasks.playbook_json` の中の値で、列は足さない。
-- v21 までのアプリは v22 のデータを開けない。上げる前の DB は自動でバックアップされる（DEC-204 と同じ）。
+- v21 までのアプリは v22 のデータを開けない。上げる前の DB は自動でバックアップされる（DEC-20261216-playbooks と同じ）。
 - [docs/04-data-and-events.md](04-data-and-events.md) の ER 図・本文と、`docs/diagrams/er-library.mmd`（と生成される svg）を更新する。
 
 ## 6. 変更するファイル
@@ -350,14 +350,13 @@ ALTER TABLE playbooks ADD COLUMN preset_id TEXT;
 
 CLAUDE.md の決まりどおり、要件・受け入れ条件・契約・画面仕様も一緒に直す。手順は `yoke-dec` スキルにある。
 
-- `docs/adr/DEC-205.md`（`amends: [DEC-180, DEC-204]`、`related: [DEC-148, DEC-183]`）と、[docs/13](13-decisions-and-open-questions.md) の一覧。ADR には、この文書の B3・C4・C5 を見送った理由と、「入れないもの」も書く。
+- `docs/adr/DEC-YYYYMMDD-短い名前.md`（`amends: [DEC-20261212-live-work-plan, DEC-20261216-playbooks]`、`related: [DEC-20261205-continue-in-new-session, DEC-20261212-handoff-between-clis]`）。ADR には、この文書の B3・C4・C5 を見送った理由と、「入れないもの」も書く。
 - [docs/01-functional-requirements.md](01-functional-requirements.md)・[docs/11-acceptance-and-testing.md](11-acceptance-and-testing.md)：プレイブックと計画の要件・受け入れ条件。
 - [docs/14-ipc-contract.md](14-ipc-contract.md)（`playbook_presets`、`playbook_*` の `keywords`・`stopAfter`・`presetId`、`run_guidance.plan`）と、`docs/generated/tauri-commands.md`（生成）。
 - [docs/04-data-and-events.md](04-data-and-events.md)（スキーマ v22）。
 - コンポーネント設計書：[09-library](components/09-library.md)（`lib.p.*`）、[14-dialogs](components/14-dialogs.md)（`dlg.new-work.playbook-suggest`）、[06-session](components/06-session.md)（`pane.guide.plan`・`pane.guide-list.plan`）、[04-task](components/04-task.md)（`task.plan`・`task.playbook`）。`node tools/check-components.mjs --changed` で見直す対象を出す。
 - [docs/20-glossary.md](20-glossary.md)（「終えたら止まる」「止まっている」「ひな形」）、[docs/22-usage.md](22-usage.md)・[英語版](22-usage.en.md)。
-- [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) に節を足す。
-- この文書の「状態」を「実装済み（DEC-205）」にする。
+- この文書の「状態」を「実装済み（DEC の ID）」にする。
 
 ## 8. 検証
 
@@ -379,7 +378,7 @@ CLAUDE.md の決まりどおり、要件・受け入れ条件・契約・画面�
   2. 新しい作業で候補が出る → 選ぶ
   3. 作業フォルダで起動 → 計画の雛形
   4. 計画に手で `[?]`・`[S]`・Decisions を書く → ペインの見出し・一覧・タスク画面に出る
-- 実機の CLI：Claude Code と Codex で、止まる段で実際に止まって `[?]` を書くかを試す。結果（従った・従わなかった）を、そのまま ADR と IMPLEMENTATION_STATUS に書く。**fixture で確かめただけなら、実機で確かめたとは書かない。**
+- 実機の CLI：Claude Code と Codex で、止まる段で実際に止まって `[?]` を書くかを試す。結果（従った・従わなかった）を、そのまま ADR に書く。**fixture で確かめただけなら、実機で確かめたとは書かない。**
 
 ## 9. 受け入れ条件（チェックリスト）
 
@@ -402,10 +401,10 @@ CLAUDE.md の決まりどおり、要件・受け入れ条件・契約・画面�
 | ひな形の段・キーワードの文 | 上の表。直してよい | 担当者 |
 | `preset_id` を持つか | 持つ（将来「ひな形が新しくなりました」の案内に使える）。不要なら列ごと外してよい | 担当者 |
 | `instructions` の追記を、止まる段がないときにも渡すか | 渡す（人が手で印を書く場合に効かせるため）。文が長くなるのが気になるなら、計画に止まる段があるときだけにしてよい | 担当者 |
-| 自動化の「タスクを作って起動」（DEC-165）でプレイブックを選べるようにするか | 今回は入れない（DEC-204 の積み残しのまま） | — |
+| 自動化の「タスクを作って起動」（DEC-20261208-scheduled-tasks-and-pr-checks）でプレイブックを選べるようにするか | 今回は入れない（DEC-20261216-playbooks の積み残しのまま） | — |
 
 ## 11. 参考
 
 - [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows)：型の定義は `core/scopes/aidlc-*.md`、段の定義は `core/aidlc-common/stages/`、印の意味は `docs/guide/10-state-and-audit.md`、承認ゲートは `docs/guide/07-interaction-modes.md`。
 - [AWS DevOps Blog: AI-Driven Development Life Cycle](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/)
-- yoke の関連する判断：[DEC-180](adr/DEC-180.md)（作業の計画）、[DEC-204](adr/DEC-204.md)（プレイブック）、[DEC-148](adr/DEC-148.md)（新しいセッションで続ける）、[DEC-183](adr/DEC-183.md)（CLI の切り替え）、[DEC-80](adr/DEC-80.md)（メモリ）、[DEC-195](adr/DEC-195.md)（状態の言葉）。
+- yoke の関連する判断：[DEC-20261212-live-work-plan](adr/DEC-20261212-live-work-plan.md)（作業の計画）、[DEC-20261216-playbooks](adr/DEC-20261216-playbooks.md)（プレイブック）、[DEC-20261205-continue-in-new-session](adr/DEC-20261205-continue-in-new-session.md)（新しいセッションで続ける）、[DEC-20261212-handoff-between-clis](adr/DEC-20261212-handoff-between-clis.md)（CLI の切り替え）、[DEC-20261129-memory-proposals](adr/DEC-20261129-memory-proposals.md)（メモリ）、[DEC-20261213-consistent-terms](adr/DEC-20261213-consistent-terms.md)（状態の言葉）。

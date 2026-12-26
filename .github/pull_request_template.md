@@ -8,4 +8,4 @@ List the checks and distinguish fixture results from real CLI/macOS verification
 
 ## Documentation / 文書
 
-Update the affected design, generated command list, diagrams, and open findings. / 対応する設計書・生成コマンド一覧・図・点検メモを更新してください。
+Update the affected design, generated command list, diagrams, and open findings. Link the decision record (`DEC-YYYYMMDD-name`) if you made one. Do not commit `docs/html/`. / 対応する設計書・生成コマンド一覧・図・点検メモを更新してください。判断の記録があればリンクします。`docs/html/` はコミットしません。

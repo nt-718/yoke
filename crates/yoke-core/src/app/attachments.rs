@@ -1,4 +1,4 @@
-//! チャットの入力欄の画像（DEC-65）とファイル（DEC-140）の添付。保存・削除・送信時のパス解決と、古い添付の片付け。
+//! チャットの入力欄の画像（DEC-20261128-chat-image-input）とファイル（DEC-20261205-chat-file-attachments）の添付。保存・削除・送信時のパス解決と、古い添付の片付け。
 //!
 //! 保存先は、画像は `<データ>/attachments/<runId>/<att_…>.<拡張子>`、ファイルは元の名前のまま
 //! `<データ>/attachments/<runId>/<att_…>/<名前>`（フォルダは0700、ファイルは0600）。
@@ -63,7 +63,7 @@ impl Core {
     }
 
     /// 添付できる拡張子（ファイルの選択ダイアログの絞り込み）。ファイルを添付できる CLI（今は Claude Code）は画像とファイル、
-    /// ほかは画像だけ（DEC-140）。CLI の名前ではなく run の機能で決める（DEC-193）
+    /// ほかは画像だけ（DEC-20261205-chat-file-attachments）。CLI の名前ではなく run の機能で決める（DEC-20261212-feature-based-ui）
     pub fn attachable_exts(&self, run_id: &str) -> Result<Vec<&'static str>> {
         let mut v = vec!["png", "jpg", "jpeg", "gif", "webp"];
         if self.run_features_of(run_id)?.file_attachments {
@@ -72,7 +72,7 @@ impl Core {
         Ok(v)
     }
 
-    /// 貼り付け・ドロップしたもの（中身のbase64）を保存する。画像でなければファイルとして（Claude Code のみ。DEC-140）
+    /// 貼り付け・ドロップしたもの（中身のbase64）を保存する。画像でなければファイルとして（Claude Code のみ。DEC-20261205-chat-file-attachments）
     pub fn session_attach_data(
         &self,
         run_id: &str,
@@ -135,7 +135,7 @@ impl Core {
         self.save_file(run_id, bytes, name, ext, mime)
     }
 
-    /// ファイル（DEC-140）を元の名前で `<runId>/<att_…>/` に置く。送るときは `@"<パス>"` で指名する。
+    /// ファイル（DEC-20261205-chat-file-attachments）を元の名前で `<runId>/<att_…>/` に置く。送るときは `@"<パス>"` で指名する。
     fn save_file(
         &self,
         run_id: &str,
@@ -249,7 +249,7 @@ impl Core {
         EXTS.iter()
             .map(|e| dir.join(format!("{id}.{e}")))
             .find(|p| p.is_file())
-            // ファイル（DEC-140）は `<att_…>/<名前>` の1つだけ
+            // ファイル（DEC-20261205-chat-file-attachments）は `<att_…>/<名前>` の1つだけ
             .or_else(|| {
                 sorted_files(&dir.join(id)).into_iter().find(|p| {
                     !p.file_name()
@@ -275,7 +275,7 @@ impl Core {
     }
 
     /// 送信時：添付のIDを、画像は端末へ貼り付けるパス（空白はエスケープ済み）とサイズに、ファイルは
-    /// 本文の前に付ける指名（`@"<パス>"`。DEC-140）に変える。1つでも使えなければ何も送らない。
+    /// 本文の前に付ける指名（`@"<パス>"`。DEC-20261205-chat-file-attachments）に変える。1つでも使えなければ何も送らない。
     pub(crate) fn attachment_parts(
         &self,
         run_id: &str,

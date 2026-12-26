@@ -1,12 +1,12 @@
 //! yoke-bridge: Claude Codeのhooks/status lineから呼ばれ、stdinのJSONをローカル受信口へ転送する。
 //!
 //! - `yoke-bridge hook`       : 観測専用。stdoutへ何も書かず常に終了コード0（承認/拒否を返さない）。
-//! - `yoke-bridge permission` : 承認要求（PermissionRequest）を届け、yokeの画面で人が答えるのを待って返す（DEC-101）。
+//! - `yoke-bridge permission` : 承認要求（PermissionRequest）を届け、yokeの画面で人が答えるのを待って返す（DEC-20261130-chat-approvals-questions）。
 //!   答えがなければ何も出力しない（端末の承認画面がそのまま残る）。
 //! - `yoke-bridge statusline` : 転送しつつ、既存のstatus line（YOKE_STATUSLINE_COMMAND）へ同じstdinを渡し、
 //!   その出力と終了コードをそのまま返す。
 //! - `yoke-bridge recall <path>` : 圧縮の後の SessionStart から呼ばれ、yoke が起動時に書いた最初の依頼
-//!   （`after-compact.md`）を stdout へ出す。CLI はそれを会話に入れる（DEC-147）。
+//!   （`after-compact.md`）を stdout へ出す。CLI はそれを会話に入れる（DEC-20261205-reinject-first-request）。
 //!
 //! 送信失敗で本来の作業を止めない。stdinは1MiBまで、通信は短いtimeout。依存クレートなし。
 
@@ -197,7 +197,7 @@ fn statusline() -> i32 {
 /// 戻す文のファイルの上限
 const MAX_RECALL: u64 = 64 * 1024;
 
-/// 圧縮の後に最初の依頼を会話へ戻す（DEC-147）。yoke が書いた `after-compact.md` だけを出す
+/// 圧縮の後に最初の依頼を会話へ戻す（DEC-20261205-reinject-first-request）。yoke が書いた `after-compact.md` だけを出す
 fn recall(path: Option<String>) -> i32 {
     // フックの入力は使わない（読み切って書き手を待たせない）
     let _ = read_stdin();

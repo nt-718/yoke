@@ -13,7 +13,7 @@ pub enum AppKind {
     Terminal,
     Finder,
     /// macOSでその種類のファイルに関連付けられたアプリ（`open <file>`）。
-    /// 任意のファイルを実行させないよう、HTMLファイルにだけ使う（呼び出し側で確かめる。DEC-87）
+    /// 任意のファイルを実行させないよう、HTMLファイルにだけ使う（呼び出し側で確かめる。DEC-20261129-safe-html-view）
     Default,
 }
 

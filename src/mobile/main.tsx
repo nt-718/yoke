@@ -1,4 +1,4 @@
-// スマホの画面（DEC-230）の入口。Mac の yoke が mobile.html として配る。本体との通信は HTTP（http.ts）。
+// スマホの画面（DEC-20261224-phone-remote）の入口。Mac の yoke が mobile.html として配る。本体との通信は HTTP（http.ts）。
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "../styles.css";

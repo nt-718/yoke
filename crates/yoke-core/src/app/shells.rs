@@ -27,7 +27,7 @@ pub struct ShellInfo {
     pub started_at: String,
     pub exit: Option<ExitInfo>,
     pub close_requested: bool,
-    /// エディタペイン（DEC-51）。Noneならシェル
+    /// エディタペイン（DEC-20261127-editor-pane）。Noneならシェル
     pub editor: Option<super::editors::EditorRun>,
 }
 
@@ -97,7 +97,7 @@ impl Core {
     /// 表示名（プロジェクト名 · branch）とプロジェクトID。
     pub(crate) fn shell_label(&self, target: &str, cwd: &Path) -> (String, Option<String>) {
         let (kind, id) = target.split_once(':').unwrap_or(("", ""));
-        // 本線のクローン（DEC-174）：「本線 · <プロジェクト>」。プロジェクトは元の作業場所から引く
+        // 本線のクローン（DEC-20261212-shell-beside-chat）：「本線 · <プロジェクト>」。プロジェクトは元の作業場所から引く
         if kind == "main" {
             let (ws, _) = super::main_test::split_main_target(id);
             let (_, pid) = self.shell_label(ws, cwd);
@@ -116,7 +116,7 @@ impl Core {
             );
         }
 
-        // リポジトリの指定（DEC-83）は、プロジェクト名・リポジトリのブランチで表示する
+        // リポジトリの指定（DEC-20261129-project-files-tab）は、プロジェクト名・リポジトリのブランチで表示する
         let (kind, id) = match (kind, super::project_files::split_repo_target(id)) {
             ("repo", Some((pid, _))) => ("project", pid),
             _ => (kind, id),
@@ -172,7 +172,7 @@ impl Core {
         self.pane_open(target, rows, cols, PaneTool::Shell)
     }
 
-    /// 登録済みの作業フォルダでユーザーのエディタ（nvim/vim）を開く（DEC-51）。fileは作業フォルダからの相対パス。
+    /// 登録済みの作業フォルダでユーザーのエディタ（nvim/vim）を開く（DEC-20261127-editor-pane）。fileは作業フォルダからの相対パス。
     pub fn editor_open(
         &self,
         target: &str,
@@ -349,7 +349,7 @@ impl Core {
         })
     }
 
-    /// 同じフォルダで動いているシェル（エディタは除く）。ids の順に探し、最初のものを返す（DEC-174）。
+    /// 同じフォルダで動いているシェル（エディタは除く）。ids の順に探し、最初のものを返す（DEC-20261212-shell-beside-chat）。
     /// ⌥⌘T・ペインのターミナルのボタンで、開いているシェルへ移るために使う。
     pub fn shell_find(&self, target: &str, ids: &[String]) -> Result<Option<String>> {
         let base = self.open_base(target)?;

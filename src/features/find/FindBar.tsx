@@ -1,4 +1,4 @@
-// 検索バー（DEC-106）。チャットと端末で同じ見た目・同じキー：Enter 次、⇧Enter 前、Esc 閉じる。
+// 検索バー（DEC-20261201-chat-terminal-search）。チャットと端末で同じ見た目・同じキー：Enter 次、⇧Enter 前、Esc 閉じる。
 import { useEffect, useRef } from "react";
 import { Icon } from "../../shared/ui";
 import { isImeComposing } from "../../shared/ime";

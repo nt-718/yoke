@@ -96,7 +96,7 @@ describe("引用を探し直す", () => {
   });
 });
 
-describe("差分の行（DEC-226）", () => {
+describe("差分の行（DEC-20261223-diff-line-comments）", () => {
   const diff = { kind: "diff" as const, key: "diff:run:r1:src/a.ts:unstaged", label: "src/a.ts" };
 
   it("消した行は「変更前の」行番号として送る。空の行は行番号だけ", () => {

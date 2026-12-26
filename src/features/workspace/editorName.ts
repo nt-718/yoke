@@ -1,4 +1,4 @@
-// ワークスペースで開くエディタ（nvim/vim、DEC-51）の表示名。設定「エディタ」と実際に見つかった実行ファイルから決める。
+// ワークスペースで開くエディタ（nvim/vim、DEC-20261127-editor-pane）の表示名。設定「エディタ」と実際に見つかった実行ファイルから決める。
 import { call } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";
 import { tr } from "../../shared/i18n";

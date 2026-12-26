@@ -16,7 +16,7 @@ for (const bin of bins) {
   const src = join(root, "target", profile, bin);
   const dest = join(root, "src-tauri", "binaries", `${bin}-${triple}`);
   mkdirSync(dirname(dest), { recursive: true });
-  // 中身が同じなら写さない。写すと更新時刻が変わり、tauri-build が yoke-app を作り直す（DEC-187）
+  // 中身が同じなら写さない。写すと更新時刻が変わり、tauri-build が yoke-app を作り直す（DEC-20261212-reuse-build-cache）
   if (existsSync(dest) && readFileSync(src).equals(readFileSync(dest))) {
     console.log(`${bin} -> ${dest} (unchanged)`);
     continue;

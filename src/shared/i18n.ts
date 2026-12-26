@@ -1,4 +1,4 @@
-// 表示言語（日本語・英語。DEC-100）。文言は使う場所に日英を並べて書く：tr("設定", "Settings")。
+// 表示言語（日本語・英語。DEC-20261130-english-support）。文言は使う場所に日英を並べて書く：tr("設定", "Settings")。
 // 言語を切り替えると画面全体を描き直す（main.tsx）。モジュールの最上位（定数の初期化）で tr を呼ぶと
 // 切替後も前の言語のまま残るため、関数・コンポーネントの中で呼ぶ（tools/check-i18n.mjs が検出する）。
 import { useSyncExternalStore } from "react";

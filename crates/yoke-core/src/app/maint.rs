@@ -141,7 +141,7 @@ impl Core {
         copy_tree(&src.join("skills"), &self.paths.skills)?;
         std::fs::create_dir_all(&self.paths.knowledge)?;
         std::fs::create_dir_all(&self.paths.skills)?;
-        // 端末の登録は復元しない（解除した端末を戻さない。DEC-230）
+        // 端末の登録は復元しない（解除した端末を戻さない。DEC-20261224-phone-remote）
         let remote = self.remote_keep()?;
         self.db.restore_from(&db_file)?;
         self.remote_carry_over(remote)?;
@@ -208,7 +208,7 @@ impl Core {
             tx.execute("DELETE FROM quarantined_events WHERE received_at < ?1", [&raw_cut])?;
             Ok(json!({ "observations": raw, "samples": samples, "rollups": rollups, "receipts": receipts }))
         })?;
-        // チャットに添付した画像（DEC-65）：7日より古く、稼働中でないセッションのもの
+        // チャットに添付した画像（DEC-20261128-chat-image-input）：7日より古く、稼働中でないセッションのもの
         let mut res = res;
         res["attachmentDirs"] = json!(self.prune_attachments());
         Ok(res)

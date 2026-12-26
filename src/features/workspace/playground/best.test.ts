@@ -7,7 +7,7 @@ beforeEach(() => {
   vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
 });
 
-describe("魚とりの最高点（DEC-228）", () => {
+describe("魚とりの最高点（DEC-20261224-penguin-playground）", () => {
   it("超えたときだけ保存する", () => {
     expect(readBest()).toBe(0);
     expect(saveBest(0)).toBe(false);

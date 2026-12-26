@@ -1,4 +1,4 @@
-// 自動化（DEC-45）：きっかけ（スケジュール・イベント）→やること。左に一覧、右に編集と実行の記録。
+// 自動化（DEC-20261127-automations）：きっかけ（スケジュール・イベント）→やること。左に一覧、右に編集と実行の記録。
 // 判定・実行はRust側。起動は手動と同じ通常の端末セッションで、承認が要る操作はCLIで止まる。
 import { useEffect, useMemo, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
@@ -245,7 +245,7 @@ function AutomationEditor({ id, taskId, onSaved, onDeleted }: { id: string | nul
                   </div>
                 )}
                 {form.scheduleType === "once" && <input type="datetime-local" value={form.at} onChange={(e) => set({ at: e.target.value })} aria-label={tr("日時", "Date and time")} />}
-                {/* 見に行くもの（DEC-165）：yoke が確認し、見つけた1件ごとに動く。なければ起動しない */}
+                {/* 見に行くもの（DEC-20261208-scheduled-tasks-and-pr-checks）：yoke が確認し、見つけた1件ごとに動く。なければ起動しない */}
                 <Field
                   label={tr("見に行くもの", "Check for")}
                   hint={
@@ -453,7 +453,7 @@ function AutomationEditor({ id, taskId, onSaved, onDeleted }: { id: string | nul
   );
 }
 
-/** GitHub の最後の確認（DEC-165） */
+/** GitHub の最後の確認（DEC-20261208-scheduled-tasks-and-pr-checks） */
 function PollStatus({ poll }: { poll: any }) {
   if (poll.ok) {
     return (
@@ -509,7 +509,7 @@ function Firings({ automationId, onOpenRun }: { automationId: string; onOpenRun:
 function RecentFirings() {
   const navigate = useUi((s) => s.navigate);
   const q = useQuery(["automations"], () => call<any[]>("automation_firings", { filter: { limit: 30 } }), []);
-  // まだ何も実行していなければ何も出さない（左の一覧・空の案内と二重にしない。DEC-77）
+  // まだ何も実行していなければ何も出さない（左の一覧・空の案内と二重にしない。DEC-20261128-stress-free-usability）
   if (q.data && q.data.length === 0) return null;
   return (
     <Card title={tr("最近の実行", "Recent runs")}>

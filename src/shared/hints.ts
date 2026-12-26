@@ -1,4 +1,4 @@
-// ヒント（DEC-163）：画面上の押せる物に記号を付け、打った記号で押す（Vimium と同じ方式）。ここは純粋な判定だけ。
+// ヒント（DEC-20261206-keyboard-only-operation）：画面上の押せる物に記号を付け、打った記号で押す（Vimium と同じ方式）。ここは純粋な判定だけ。
 
 /** 記号に使う文字。打ちやすいホームポジションの列から並べる */
 export const HINT_CHARS = "asdfjklghqweruioptyzxcvbnm";

@@ -1,4 +1,4 @@
-//! ユーザーが導入した Tailscale の状態を読む（DEC-231）。読むだけで、設定は変えない。
+//! ユーザーが導入した Tailscale の状態を読む（DEC-20261224-phone-over-tailscale）。読むだけで、設定は変えない。
 
 use super::probe::{is_executable, run_with_timeout};
 use serde_json::Value;

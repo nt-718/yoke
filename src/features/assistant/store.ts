@@ -1,4 +1,4 @@
-// アシスタントのパネル（DEC-67）の開閉と幅。この端末のブラウザ保存に置く（表示の好みなので共有しない）。
+// アシスタントのパネル（DEC-20261128-assistant-and-proposals）の開閉と幅。この端末のブラウザ保存に置く（表示の好みなので共有しない）。
 import { create } from "zustand";
 import { usePanels } from "../../shared/panels";
 
@@ -34,12 +34,12 @@ interface AssistantUi {
   width: number;
   /** 送信時に画面の文脈を添える */
   withContext: boolean;
-  /** 入力欄へ入れる依頼（DEC-79）。送信は人が行う。メモリだけに置く */
+  /** 入力欄へ入れる依頼（DEC-20261129-ai-entry-and-library）。送信は人が行う。メモリだけに置く */
   pendingText: string | null;
   /** アシスタントを開いて、依頼を入力欄へ入れる（空なら開くだけ） */
   ask: (text: string) => void;
   clearPending: () => void;
-  /** 起動前の入力欄の書きかけ（DEC-93）。メモリだけに置く */
+  /** 起動前の入力欄の書きかけ（DEC-20261129-prepare-diff-review）。メモリだけに置く */
   startDraft: string;
   setStartDraft: (v: string) => void;
   /** 起動と一緒に渡した依頼。会話が始まるまで手元に残す（始まらずに終了したら入力欄へ戻す） */
@@ -72,7 +72,7 @@ export const useAssistant = create<AssistantUi>((set, get) => ({
   focused: () => set({ wantFocus: false }),
   setOpen: (v) => {
     write(OPEN_KEY, v ? "1" : "0");
-    // 幅が足りないときは後から開いた方を出す（DEC-160）
+    // 幅が足りないときは後から開いた方を出す（DEC-20261206-narrow-window-panels）
     if (v && !get().open) usePanels.getState().opened("assistant");
     set({ open: v });
   },

@@ -1,4 +1,4 @@
-// ペンギンの遊び場（DEC-228）。タブを1つも開いていないときの画面の中央に出す。
+// ペンギンの遊び場（DEC-20261224-penguin-playground）。タブを1つも開いていないときの画面の中央に出す。
 // 世界の計算は world.ts、絵は sprites.ts・draw.ts。ここは描画のループと、マウス・キー・ボタンだけを受け持つ。
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { tr } from "../../../shared/i18n";

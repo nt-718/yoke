@@ -46,7 +46,7 @@ pub struct ProfileConfig {
     pub knowledge_ids: Vec<String>,
     #[serde(default)]
     pub skill_ids: Vec<String>,
-    /// 起動時に場所と使い方を伝えるツール（DEC-113）
+    /// 起動時に場所と使い方を伝えるツール（DEC-20261202-tools-and-library）
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tool_ids: Vec<String>,
     /// existing_cwd / new_worktree / ask
@@ -60,21 +60,21 @@ pub struct ProfileConfig {
     #[serde(default)]
     pub notes: Option<String>,
     /// 役割の指示（エージェントごとのAGENT.mdにあたるMarkdown）。起動時にそのセッションだけへ渡す。
-    /// リポジトリへは書き込まない（同じ作業フォルダで別のエージェントと衝突しないように）。DEC-61
+    /// リポジトリへは書き込まない（同じ作業フォルダで別のエージェントと衝突しないように）。DEC-20261127-agent-role-instructions
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instructions: Option<String>,
-    /// アイコン（絵文字や1〜2文字）。タブ・ペイン・一覧でエージェントを見分ける。DEC-62
+    /// アイコン（絵文字や1〜2文字）。タブ・ペイン・一覧でエージェントを見分ける。DEC-20261127-agent-icon-and-bio
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
     /// 概要（1行。例「差分のレビュー用」）
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub summary: Option<String>,
-    /// CLIが自分で読み込む文脈（DEC-74）。selected＝選んだ知識・スキルだけ（個人・リポジトリの設定、CLAUDE.md、
+    /// CLIが自分で読み込む文脈（DEC-20261128-agent-only-knowledge）。selected＝選んだ知識・スキルだけ（個人・リポジトリの設定、CLAUDE.md、
     /// MCP、auto memory を読み込まない）、project＝作業フォルダと親フォルダの CLAUDE.md・ルールとリポジトリの設定は読み込む
-    /// （ホームの ~/.claude/CLAUDE.md とルールも親として読まれる。DEC-144）、all＝CLIのまま
+    /// （ホームの ~/.claude/CLAUDE.md とルールも親として読まれる。DEC-20261205-context-estimate-and-measure）、all＝CLIのまま
     #[serde(default = "default_cli_context")]
     pub cli_context: String,
-    /// 自動で圧縮する量（トークン。DEC-146）。None は設定の既定、0 は CLI の既定（渡さない）
+    /// 自動で圧縮する量（トークン。DEC-20261205-auto-compact-threshold）。None は設定の既定、0 は CLI の既定（渡さない）
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub autocompact_tokens: Option<u64>,
 }
@@ -163,7 +163,7 @@ pub fn default_cli_context() -> String {
     CLI_CONTEXT_SELECTED.into()
 }
 
-/// 新しく作るエージェントの既定（DEC-213）：プロジェクトの CLAUDE.md・スキルは誰が担当しても効かせる。
+/// 新しく作るエージェントの既定（DEC-20261219-agents-behavior-knowledge-project）：プロジェクトの CLAUDE.md・スキルは誰が担当しても効かせる。
 /// 上の `default_cli_context` は、項目のない保存済みの設定を読むときの値で、これまでどおり変えない
 pub const NEW_AGENT_CLI_CONTEXT: &str = CLI_CONTEXT_PROJECT;
 
@@ -176,11 +176,11 @@ pub fn valid_cli_context(s: &str) -> bool {
     [CLI_CONTEXT_SELECTED, CLI_CONTEXT_PROJECT, CLI_CONTEXT_ALL].contains(&s)
 }
 
-/// エージェントなしの起動で CLI に読ませる文脈の既定（DEC-179）。
+/// エージェントなしの起動で CLI に読ませる文脈の既定（DEC-20261212-agentless-repo-settings）。
 /// CLAUDE.md とリポジトリの設定は残し、個人のスキル・プラグイン・MCP・auto memory を外す
 pub const AGENTLESS_CLI_CONTEXT_DEFAULT: &str = CLI_CONTEXT_PROJECT;
 
-/// Claude Code の引数（DEC-74）。all ならなし。
+/// Claude Code の引数（DEC-20261128-agent-only-knowledge）。all ならなし。
 pub fn claude_context_args(cli_context: &str) -> Vec<String> {
     match cli_context {
         CLI_CONTEXT_SELECTED => vec![
@@ -282,11 +282,11 @@ pub struct ProfileIssue {
     /// error / warning / info
     pub severity: String,
     pub message: String,
-    /// 注意の種類。権限を緩める・許可を足す引数は permission（DEC-84）
+    /// 注意の種類。権限を緩める・許可を足す引数は permission（DEC-20261129-confirm-agent-rule-changes）
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
     /// 出どころ。"task" はタスクの起動の設定（人が画面で選んだ権限モード）から来た注意。
-    /// 「開始」はこれだけでは起動内容の確認を挟まない（DEC-211）
+    /// 「開始」はこれだけでは起動内容の確認を挟まない（DEC-20261218-auto-mode-without-confirm）
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub origin: Option<String>,
 }
@@ -587,7 +587,7 @@ pub struct ResolvedItem {
     pub reason: Option<String>,
 }
 
-/// 「常に渡す」の層で渡す知識があれば、解決表の知識を「渡す」にする（DEC-149）
+/// 「常に渡す」の層で渡す知識があれば、解決表の知識を「渡す」にする（DEC-20261205-layered-knowledge）
 pub fn mark_layered_knowledge(items: &mut [ResolvedItem], layered: usize, agent: usize) {
     if layered == 0 {
         return;
@@ -614,7 +614,7 @@ pub struct ResolvedProfile {
     pub skill_revisions: Vec<(String, i64)>,
     #[serde(default)]
     pub tool_revisions: Vec<(String, i64)>,
-    /// 知識の層と渡し方（{id, layer, delivery}。DEC-149）
+    /// 知識の層と渡し方（{id, layer, delivery}。DEC-20261205-layered-knowledge）
     #[serde(default)]
     pub knowledge_layers: Vec<serde_json::Value>,
     pub resolved_at: String,
@@ -746,18 +746,18 @@ pub fn resolve_items(
         applied: !cfg.knowledge_ids.is_empty(),
         reason: Some(how.into()),
     });
-    // ツール（DEC-113）：名前・用途・呼び方・場所だけを伝える。実行の許可はCLIの確認のまま
+    // ツール（DEC-20261202-tools-and-library）：名前・用途・呼び方・場所だけを伝える。実行の許可はCLIの確認のまま
     items.push(ResolvedItem {
         key: "tools".into(),
         requested: !cfg.tool_ids.is_empty(),
         applied: !cfg.tool_ids.is_empty(),
         reason: Some(how.into()),
     });
-    // 読み込む文脈（DEC-74）：個人・リポジトリの設定、CLAUDE.md、MCP、auto memory を読み込まない
+    // 読み込む文脈（DEC-20261128-agent-only-knowledge）：個人・リポジトリの設定、CLAUDE.md、MCP、auto memory を読み込まない
     let (cv, creason) = cap(caps, crate::domain::types::SESSION_ISOLATION);
     let isolate = cfg.cli_context != CLI_CONTEXT_ALL;
     let what = if cfg.cli_context == CLI_CONTEXT_PROJECT {
-        // ホームは作業フォルダの親なので、~/.claude/CLAUDE.md とルールは親フォルダとして読まれる（DEC-144 で確認）
+        // ホームは作業フォルダの親なので、~/.claude/CLAUDE.md とルールは親フォルダとして読まれる（DEC-20261205-context-estimate-and-measure で確認）
         tr!(
             "作業フォルダと親フォルダの CLAUDE.md・ルール、リポジトリの .claude の設定（許可・hooks を含む）とスキルを読み込みます（ホームの ~/.claude/CLAUDE.md とルールも親フォルダとして読まれます）。個人のスキル・プラグイン・hooks・MCPサーバー・auto memory は読み込みません",
             "Loads CLAUDE.md and rules in the working folder and its parent folders, plus the repository's .claude settings (including permissions and hooks) and skills (~/.claude/CLAUDE.md and its rules also load as a parent folder). Doesn't load personal skills, plugins, hooks, MCP servers, or auto memory"
@@ -800,7 +800,7 @@ pub fn resolve_items(
         applied: context_applied,
         reason: Some(context_reason),
     });
-    // スキル（DEC-70）：Claude Code は --plugin-dir でそのセッションだけに読み込む。選択外のスキルを禁止するものではない
+    // スキル（DEC-20261128-agent-skills-per-session）：Claude Code は --plugin-dir でそのセッションだけに読み込む。選択外のスキルを禁止するものではない
     let (sv, sreason) = cap(caps, crate::domain::types::SESSION_SKILLS);
     let skills_requested = !cfg.skill_ids.is_empty();
     let (skills_applied, skills_reason) = match (cfg.adapter, sv) {

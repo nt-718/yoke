@@ -22,7 +22,7 @@ interface WsState {
   ws: L.Workspace;
   storageKey: string | null;
   sideOpen: boolean;
-  /** 右パネルで見せるもの（DEC-221）：変更（一覧と Git の操作）か、作業フォルダのファイルのツリー */
+  /** 右パネルで見せるもの（DEC-20261221-workspace-files-tab）：変更（一覧と Git の操作）か、作業フォルダのファイルのツリー */
   sideTab: SideTab;
   /** runごとに、ユーザーが最後に見た活動の更新時刻（タブの「新着」表示用・保存しない） */
   seen: Record<string, string>;
@@ -36,7 +36,7 @@ interface WsState {
   markSeen: (entries: Record<string, string>) => void;
   confirm: CloseConfirm | null;
   setConfirm: (c: CloseConfirm | null) => void;
-  /** 閉じたタブ・ペイン（新しいものが後ろ）。⇧⌘T で開き直す。アプリの実行中だけ持つ（DEC-224） */
+  /** 閉じたタブ・ペイン（新しいものが後ろ）。⇧⌘T で開き直す。アプリの実行中だけ持つ（DEC-20261223-reopen-closed-tabs） */
   closed: L.ClosedPanes[];
   /** ペイン領域の 幅/高さ（px）。一覧表示「自動」に使う。表示前は null */
   aspect: number | null;
@@ -72,7 +72,7 @@ function persist() {
   timer = setTimeout(writeNow, 300);
 }
 
-/** 待たずに保存する（別ウィンドウを開く前など。DEC-210） */
+/** 待たずに保存する（別ウィンドウを開く前など。DEC-20261218-tab-windows） */
 export function flushPersist() {
   if (timer) clearTimeout(timer);
   timer = null;
@@ -106,7 +106,7 @@ export const useWorkspace = create<WsState>((set, get) => ({
     persist();
     // ワークスペースから外れたシェルは終了する（閉じる操作は事前に実行中プロセスを確認している）。
     // シェルは一覧に出ないため、表示されないまま動き続けないようにする
-    // 別ウィンドウ（DEC-210）へ移したシェルは終了しない
+    // 別ウィンドウ（DEC-20261218-tab-windows）へ移したシェルは終了しない
     const gone = L.allShellIdsWithWindows(cur).filter((id) => !L.allShellIdsWithWindows(next).includes(id));
     for (const id of gone) {
       call("shell_close", { id, force: true }).catch(() => {});
@@ -136,7 +136,7 @@ export const useWorkspace = create<WsState>((set, get) => ({
     set({ ws, sideOpen, sideTab, storageKey: key });
   },
   setSideOpen: (v) => {
-    // 幅が足りないときは後から開いた方を出す（DEC-160）
+    // 幅が足りないときは後から開いた方を出す（DEC-20261206-narrow-window-panels）
     if (v && !get().sideOpen) usePanels.getState().opened("side");
     set({ sideOpen: v });
     persist();
@@ -153,7 +153,7 @@ export const useWorkspace = create<WsState>((set, get) => ({
 }));
 
 /**
- * ページのペイン（DEC-127）の中で始まった操作。ペインの中のページは useUi の navigate でページを移るので、
+ * ページのペイン（DEC-20261203-pages-in-tabs）の中で始まった操作。ペインの中のページは useUi の navigate でページを移るので、
  * 直前の操作がそのペインの中なら、メイン画面ではなくそのペインの中で移る。ほかの場所を押すと消える。
  */
 let paneNav: { tabId: string; paneId: string } | null = null;
@@ -176,7 +176,7 @@ export function paneNavTarget(): { tabId: string; paneId: string } | null {
 
 /**
  * 会話を開く場所。ページ内で押した場所を優先し、サイドメニューなどからはフォーカス中のページを使う。
- * 分割などで開いたタスクの表示も使う（DEC-154）。ただし未保存の編集があれば置き換えない（編集はペインごとに持つため）。
+ * 分割などで開いたタスクの表示も使う（DEC-20261205-resume-in-previous-view）。ただし未保存の編集があれば置き換えない（編集はペインごとに持つため）。
  */
 export function sessionNavTarget(): { tabId: string; paneId: string } | null {
   const into = paneNavTarget();
@@ -192,7 +192,7 @@ export function wsApply(f: (ws: L.Workspace) => L.Workspace) {
   useWorkspace.getState().apply(f);
 }
 
-/** 別ウィンドウ（DEC-210）で表示している run なら、そのウィンドウを前に出す（同じ端末を2か所に出さない）。出したら true */
+/** 別ウィンドウ（DEC-20261218-tab-windows）で表示している run なら、そのウィンドウを前に出す（同じ端末を2か所に出さない）。出したら true */
 let focusWindowOfRun: (runId: string) => boolean = () => false;
 export function setWindowFocuser(f: (runId: string) => boolean) {
   focusWindowOfRun = f;
@@ -200,7 +200,7 @@ export function setWindowFocuser(f: (runId: string) => boolean) {
 
 const MAX_CLOSED = 20;
 
-/** 閉じる操作でペイン・タブを閉じる。⇧⌘T で開き直せるように控えを残す（DEC-224）。アーカイブの片付けなど、yoke が外すペインには使わない */
+/** 閉じる操作でペイン・タブを閉じる。⇧⌘T で開き直せるように控えを残す（DEC-20261223-reopen-closed-tabs）。アーカイブの片付けなど、yoke が外すペインには使わない */
 export function closePanes(tabId: string, paneIds: string[], wholeTab = false) {
   const entry = L.closedPanes(useWorkspace.getState().ws, tabId, paneIds);
   if (entry) useWorkspace.setState((s) => ({ closed: [...s.closed, entry].slice(-MAX_CLOSED) }));

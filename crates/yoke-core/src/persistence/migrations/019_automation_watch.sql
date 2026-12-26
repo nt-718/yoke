@@ -1,4 +1,4 @@
--- yoke schema v19. 自動化の GitHub の確認（DEC-165）。
+-- yoke schema v19. 自動化の GitHub の確認（DEC-20261208-scheduled-tasks-and-pr-checks）。
 -- trigger_kind は列の CHECK を変えないため、GitHub の確認も 'schedule'（next_fire_at の時刻で動くもの）に入れる。
 -- poll_json：最後の確認の結果 {at, okAt, ok, count, error}（画面に出す。okAt は最後に成功した確認の時刻）。
 ALTER TABLE automations ADD COLUMN poll_json TEXT;

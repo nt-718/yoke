@@ -24,7 +24,7 @@ describe("parseFileRef", () => {
   });
 });
 
-describe("ファイル表示で開くか（DEC-82）", () => {
+describe("ファイル表示で開くか（DEC-20261129-file-viewers）", () => {
   it("Markdown・CSV・PDF・画像。行の指定があるMarkdownはエディタ", () => {
     expect(opensInViewer("docs/a.md", null)).toBe(true);
     expect(opensInViewer("docs/a.md", 12)).toBe(false);
@@ -33,7 +33,7 @@ describe("ファイル表示で開くか（DEC-82）", () => {
   });
   it("日本語の名前・文書からの相対も参照とみなす", () => {
     expect(parseFileRef("docs/設計書.md")).toMatchObject({ path: "docs/設計書.md" });
-    expect(parseFileRef("../adr/DEC-01.md")).toMatchObject({ path: "../adr/DEC-01.md" });
+    expect(parseFileRef("../adr/DEC-20261125-app-name-identifier.md")).toMatchObject({ path: "../adr/DEC-20261125-app-name-identifier.md" });
     expect(parseFileRef("report.pdf")).toMatchObject({ path: "report.pdf" });
     expect(parseFileRef("承認待ち")).toBeNull();
   });

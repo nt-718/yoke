@@ -1,4 +1,4 @@
-// 権限に関わる追加の引数の注意（DEC-84）。確認・起動・エージェントの画面で同じ見た目にする。
+// 権限に関わる追加の引数の注意（DEC-20261129-confirm-agent-rule-changes）。確認・起動・エージェントの画面で同じ見た目にする。
 import { tr } from "./i18n";
 
 export interface PermissionNote {

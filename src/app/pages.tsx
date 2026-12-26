@@ -1,4 +1,4 @@
-// ワークスペース以外のページ。メイン画面と、ワークスペースのペイン（DEC-127）の両方で使う。
+// ワークスペース以外のページ。メイン画面と、ワークスペースのペイン（DEC-20261203-pages-in-tabs）の両方で使う。
 import type { Route } from "../shared/store";
 import { Dashboard } from "../features/dashboard/Dashboard";
 import { Projects, ProjectDetail } from "../features/projects/Projects";

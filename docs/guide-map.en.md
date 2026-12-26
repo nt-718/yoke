@@ -15,7 +15,7 @@ Start with what you want to learn: use yoke, understand its internals, locate th
 | Find a screen element's code | [Component index (Japanese)](components/INDEX.md) | [Screenshot gallery](screenshots/README.md) and each page's region map |
 | Make and verify a change | [Contributing](../CONTRIBUTING.en.md) | [Traceability](15-requirements-traceability.md), [acceptance criteria](11-acceptance-and-testing.md), and [Lean verification](../verification/lean/README.md) (Japanese) |
 | Follow the reasons for a change | [Decision index (Japanese)](13-decisions-and-open-questions.md) | Each ADR's context, decision, consequences, and related amendments |
-| Understand future plans | [V2 proposals](17-v2-extension-plan.md) and [AI-DLC plan](23-ai-dlc-adoption-plan.md) (Japanese) | [Dated implementation evidence (Japanese)](../IMPLEMENTATION_STATUS.md) |
+| Understand future plans | [V2 proposals](17-v2-extension-plan.md) and [AI-DLC plan](23-ai-dlc-adoption-plan.md) (Japanese) | [Verification results (Japanese)](11-acceptance-results.md) |
 
 ## Distinguish specifications from records
 

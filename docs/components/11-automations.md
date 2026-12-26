@@ -14,7 +14,7 @@
 
 画面の領域 → 要素のID → 操作と状態 → 実装コードの順に追います。HTMLの領域マップから各見出しへ移動できます。写真に出ていない空・失敗・未取得の状態も、以下の表で確認してください。
 
-書き方は [INDEX.md](INDEX.md) §4。2026-12-12 のコード（main b1ee258）に合わせて書いています。きっかけ（スケジュール・イベント）と、やること（動作）の組です（DEC-45）。判定と実行は Rust 側で行います。起動は手動と同じ通常の端末のセッションで、承認が要る操作は CLI で止まります。
+書き方は [INDEX.md](INDEX.md) §4。2026-12-12 のコード（main b1ee258）に合わせて書いています。きっかけ（スケジュール・イベント）と、やること（動作）の組です（DEC-20261127-automations）。判定と実行は Rust 側で行います。起動は手動と同じ通常の端末のセッションで、承認が要る操作は CLI で止まります。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -23,7 +23,7 @@
 | 入口 | サイドメニューの「自動化」・g a・タスク詳細の「自動化」（そのタスクを対象にした新しい自動化を開く） |
 | データ | `automation_list`・`automation_get`・`automation_create`・`automation_update`・`automation_set_enabled`・`automation_run_now`・`automation_delete`・`automation_firings`・`task_list`・`project_list` |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | DEC-45・165 |
+| 要件 | DEC-20261127-automations・DEC-20261208-scheduled-tasks-and-pr-checks |
 
 ## 領域の並び
 
@@ -73,7 +73,7 @@
 | `auto.trigger.time` | 「時刻」・曜日 | 入力欄・切替 | 選ぶ | 曜日。何も選ばなければ「毎日」 |
 | `auto.trigger.interval` | 「間隔（分）」 | 入力欄 | 書く（5〜10080分） | 間隔のとき |
 | `auto.trigger.at` | 「日時」 | 入力欄 | 選ぶ | 1回のとき |
-| `auto.trigger.watch` | 「見に行くもの」（なし・GitHub の自分へのレビュー依頼） | 選択 | 選ぶ | ホバー → 新しく見つかった PR ごとに1回動くこと（DEC-165） |
+| `auto.trigger.watch` | 「見に行くもの」（なし・GitHub の自分へのレビュー依頼） | 選択 | 選ぶ | ホバー → 新しく見つかった PR ごとに1回動くこと（DEC-20261208-scheduled-tasks-and-pr-checks） |
 | `auto.trigger.repos` | 「リポジトリ」（作成先のプロジェクトのリポジトリ・すべて） | 選択 | 選ぶ | 見に行くとき。gh を使うことの説明 |
 | `auto.trigger.catch-up` | 「逃した予定を起動時に実行」 | 切替 | 入れる → スリープや終了で過ぎた予定を、起動時に1回だけ実行 | |
 | `auto.trigger.event` | 「イベント」（応答終了・承認待ちが続いた・CLIが終了 など） | 選択 | 選ぶ | |
@@ -88,7 +88,7 @@
 | --- | --- | --- | --- | --- |
 | `auto.action.kind` | 「動作」（通知・送信・起動・タスクを作って起動） | 選択 | 選ぶ | きっかけによって選べるものが変わる |
 | `auto.action.project` | 「プロジェクト」 | 選択 | 選ぶ | タスクを作って起動のとき |
-| `auto.action.request` | 「頼むこと」 | 入力欄 | 書く | 作って起動：毎回新しいタスクを作り最初のメッセージとして送る（PR ごとなら URL・タイトルを足す）。起動：空ならタスクの内容。送信：応答の終わりが分かるセッション（`features.sendPrompt`。今は Claude Code）が応答を終えたときだけ送る（DEC-193） |
+| `auto.action.request` | 「頼むこと」 | 入力欄 | 書く | 作って起動：毎回新しいタスクを作り最初のメッセージとして送る（PR ごとなら URL・タイトルを足す）。起動：空ならタスクの内容。送信：応答の終わりが分かるセッション（`features.sendPrompt`。今は Claude Code）が応答を終えたときだけ送る（DEC-20261212-feature-based-ui） |
 | `auto.action.launch` | 「起動の設定」 | 切替（開閉） | 開いてエージェント・モデル・権限モードを選ぶ | 起動するとき |
 | `auto.action.task` | 「タスク」 | 選択 | 選ぶ | 起動・送信のとき。イベントなら「イベントのタスク」「イベントのセッション」も |
 | `auto.action.if-running` | 「稼働中のとき」（何もしない・そのセッションへ送る・もう1つ起動） | 選択 | 選ぶ | 起動のとき |
@@ -120,5 +120,5 @@
 
 書いていて見つけたものです。直すかどうかは未決です。
 
-- [x] **1. 「送信」は Claude Code のセッションにだけ送る**（DEC-193 で直した。CLI の名前ではなく能力 activityEvents で決め、説明も能力の言葉にした）。動作の「送信」の説明は「応答を終えた Claude Code のセッションにだけ送ります」。CLI の名前で動作を分けている（06-session.md 点検メモ 6 と同じ形）。
-- [ ] **2. docs/02 に自動化の節がない**。画面の要件は DEC-45・165 にだけある。
+- [x] **1. 「送信」は Claude Code のセッションにだけ送る**（DEC-20261212-feature-based-ui で直した。CLI の名前ではなく能力 activityEvents で決め、説明も能力の言葉にした）。動作の「送信」の説明は「応答を終えた Claude Code のセッションにだけ送ります」。CLI の名前で動作を分けている（06-session.md 点検メモ 6 と同じ形）。
+- [ ] **2. docs/02 に自動化の節がない**。画面の要件は DEC-20261127-automations・DEC-20261208-scheduled-tasks-and-pr-checks にだけある。

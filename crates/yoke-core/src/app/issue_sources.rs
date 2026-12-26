@@ -1,6 +1,6 @@
-//! 課題の取得元（DEC-44/52）：GitHub（ユーザーの gh）・Backlog（API v2）から課題を読み、
-//! 作業フォルダの config/docs/ に写しを置く（DEC-79）。読むだけで、課題は更新しない。DBには保存しない。
-//! 課題からAIで作業を作るのはアシスタントの変更案（DEC-67）に一本化した（DEC-79）。
+//! 課題の取得元（DEC-20261127-start-from-issue/DEC-20261127-issues-in-app）：GitHub（ユーザーの gh）・Backlog（API v2）から課題を読み、
+//! 作業フォルダの config/docs/ に写しを置く（DEC-20261129-ai-entry-and-library）。読むだけで、課題は更新しない。DBには保存しない。
+//! 課題からAIで作業を作るのはアシスタントの変更案（DEC-20261128-assistant-and-proposals）に一本化した（DEC-20261129-ai-entry-and-library）。
 
 use super::Core;
 use crate::adapters::{issues, probe};
@@ -183,7 +183,7 @@ impl Core {
             .map_err(AppError::process)
     }
 
-    /// 課題を読み、写しを作業フォルダの config/docs/ に置く（DEC-79）。
+    /// 課題を読み、写しを作業フォルダの config/docs/ に置く（DEC-20261129-ai-entry-and-library）。
     /// 読めない課題は注意として返し、作業フォルダの作成・起動は止めない
     pub fn unit_attach_issues(
         &self,
@@ -261,7 +261,7 @@ impl Core {
         let mut copied = vec![];
         let mut warnings = vec![];
         for (name, body) in files {
-            // 共有する作業フォルダ（DEC-49）に同じ課題の写しがあれば、増やさない
+            // 共有する作業フォルダ（DEC-20261127-second-task-same-branch）に同じ課題の写しがあれば、増やさない
             if docs_dir.join(name).exists() {
                 continue;
             }

@@ -144,7 +144,7 @@ describe("変更の一覧と選んだ差分", () => {
   });
 });
 
-describe("差分の行へのコメント（DEC-226）", () => {
+describe("差分の行へのコメント（DEC-20261223-diff-line-comments）", () => {
   const sel: L.ChangeSelection = { path: "current.ts", kind: "unstaged" };
   it("差分を文書の範囲として囲み、行に番号（消した行は変更前の側）を付ける", () => {
     const pane = select(sel);

@@ -1,4 +1,4 @@
-// コメント（DEC-129）の送り先のセッション：ファイル表示と差分（DEC-226）で使う。
+// コメント（DEC-20261204-markdown-comments）の送り先のセッション：ファイル表示と差分（DEC-20261223-diff-line-comments）で使う。
 import { useEffect, useMemo, useState } from "react";
 import { call } from "../../shared/ipc";
 import { sessionLabel } from "../../shared/format";

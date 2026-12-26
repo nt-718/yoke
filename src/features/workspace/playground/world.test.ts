@@ -10,7 +10,7 @@ function run(w: World, seconds: number, each?: (w: World) => void) {
 }
 const world = (quiet = false) => createWorld(200, 90, 12, 7, quiet);
 
-describe("遊び場のペンギン（DEC-228）", () => {
+describe("遊び場のペンギン（DEC-20261224-penguin-playground）", () => {
   it("落ちた魚を取りに行って食べ、ハートを出す", () => {
     const w = world();
     expect(dropFish(w, 20, 5)).toBe(true);
@@ -115,7 +115,7 @@ describe("遊び場のペンギン（DEC-228）", () => {
   });
 });
 
-describe("魚とりゲーム（DEC-228）", () => {
+describe("魚とりゲーム（DEC-20261224-penguin-playground）", () => {
   /** いちばん低い魚へ動く（氷は見ない） */
   const chase = (w: World) => {
     const f = w.items.filter((o) => o.kind !== "ice" && o.landed === null).sort((a, b) => b.y - a.y)[0];

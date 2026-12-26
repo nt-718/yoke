@@ -55,7 +55,7 @@ impl Core {
         let (kind, id) = target.split_once(':').ok_or_else(|| {
             AppError::validation(tr!("開く対象の指定が不正です", "Invalid target to open"))
         })?;
-        // 本線のクローン（本線で試すのシェル。DEC-174）
+        // 本線のクローン（本線で試すのシェル。DEC-20261212-shell-beside-chat）
         if kind == "main" {
             return self.main_clone_dir(id);
         }
@@ -126,7 +126,7 @@ impl Core {
     }
 
     /// 開くファイル。相対パスは作業フォルダ内（file_in_base）、絶対パス・`~/` は作業フォルダの外のファイル（outside_file）。
-    /// ファイルを開く口（表示・エディタ・外部エディタ）だけで使い、フォルダの一覧などには使わない（DEC-123）。
+    /// ファイルを開く口（表示・エディタ・外部エディタ）だけで使い、フォルダの一覧などには使わない（DEC-20261203-open-outside-files）。
     pub(crate) fn file_to_open(&self, base: &std::path::Path, rel: &str) -> Result<PathBuf> {
         if crate::domain::outside_file::is_absolute_ref(rel) {
             self.outside_file(rel)
@@ -136,7 +136,7 @@ impl Core {
     }
 
     /// 作業フォルダの外のファイル（チャットに出た絶対パス・`~/`）。実在するファイルで、
-    /// ホームフォルダか一時フォルダの、隠しフォルダ・ライブラリ・鍵の名前でない所に限る（DEC-123）。
+    /// ホームフォルダか一時フォルダの、隠しフォルダ・ライブラリ・鍵の名前でない所に限る（DEC-20261203-open-outside-files）。
     pub(crate) fn outside_file(&self, reference: &str) -> Result<PathBuf> {
         let p = match reference.strip_prefix("~/") {
             Some(rest) => crate::adapters::probe::home().join(rest),

@@ -16,7 +16,7 @@ describe("ワークスペース：タブと分割ペイン", () => {
     expect(L.allRunIds(ws)).toEqual(["r1", "r2"]);
   });
 
-  it("再開したrunに差し替えても、選んでいるタブとペインは変えない（DEC-107）", () => {
+  it("再開したrunに差し替えても、選んでいるタブとペインは変えない（DEC-20261201-resume-interrupted-sessions）", () => {
     let ws = L.openRun(L.emptyWorkspace(), "r1");
     ws = L.openRun(ws, "r2");
     const { active } = ws;
@@ -186,7 +186,7 @@ describe("ワークスペース：タブと分割ペイン", () => {
     expect(L.allShellIds(ws)).toEqual([]);
   });
 
-  it("チャットの横のシェルを探す順：開いているタブだけ、フォーカスの次から、エディタは除く（DEC-174）", () => {
+  it("チャットの横のシェルを探す順：開いているタブだけ、フォーカスの次から、エディタは除く（DEC-20261212-shell-beside-chat）", () => {
     const sh = (id: string, tool?: "editor"): L.ShellRef => ({ id, target: "run:a", label: "x", ...(tool ? { tool } : {}) });
     let ws = L.openRun(L.emptyWorkspace(), "a");
     expect(L.tabShellIds(ws)).toEqual([]);
@@ -228,7 +228,7 @@ describe("ワークスペース：タブと分割ペイン", () => {
     expect(L.isEmptyPane(ps[1])).toBe(true);
   });
 
-  it("エディタのペイン（DEC-51）は種類を保って復元し、作業フォルダ（unit）も受け付ける。未知の種類はシェルとして読む", () => {
+  it("エディタのペイン（DEC-20261127-editor-pane）は種類を保って復元し、作業フォルダ（unit）も受け付ける。未知の種類はシェルとして読む", () => {
     const back = L.deserialize({
       version: 1,
       tabs: [
@@ -449,7 +449,7 @@ describe("ワークスペースの表示：タブ／一覧（自動・横・縦�
   });
 });
 
-describe("ファイル表示（DEC-82）", () => {
+describe("ファイル表示（DEC-20261129-file-viewers）", () => {
   const file = (path: string, back?: string[]): Extract<L.ViewRef, { type: "file" }> => ({ type: "file", target: "run:r1", path, label: path, projectId: "", projectName: "", ...(back ? { back } : {}) });
   const paths = (ws: L.Workspace) => ws.tabs.map((t) => L.panesOf(t.root).map((p) => (p.view?.type === "file" ? p.view.path : p.runId)));
 
@@ -472,7 +472,7 @@ describe("ファイル表示（DEC-82）", () => {
     expect(paths(ws)).toEqual([["r1", "c.md"], ["r2"]]);
     expect(L.focusedPane(ws)?.view).toMatchObject({ path: "c.md", back: ["a.md"] });
   });
-  it("右パネルから開いたら、元のペインにフォーカスを戻す。別のタブで表示中ならそのまま（DEC-221）", () => {
+  it("右パネルから開いたら、元のペインにフォーカスを戻す。別のタブで表示中ならそのまま（DEC-20261221-workspace-files-tab）", () => {
     let ws = L.openRun(L.emptyWorkspace(), "r1");
     const from = { tabId: ws.active!, paneId: L.focusedPane(ws)!.id };
     ws = L.refocusAfterOpen(L.openFile(ws, file("a.md")), from);
@@ -504,7 +504,7 @@ describe("ファイル表示（DEC-82）", () => {
   });
 });
 
-describe("会話と差分を並べる・タスクの表示を片付ける（DEC-93）", () => {
+describe("会話と差分を並べる・タスクの表示を片付ける（DEC-20261129-prepare-diff-review）", () => {
   const diff = { type: "changes" as const, target: "run:impl", label: "実装", projectId: "p", projectName: "web" };
   const kinds = (ws: L.Workspace) => L.panesOf(tab0(ws).root).map((p) => p.runId ?? p.view?.type ?? null);
 
@@ -521,7 +521,7 @@ describe("会話と差分を並べる・タスクの表示を片付ける（DEC-
     expect(kinds(ws)).toEqual(["impl", "changes", "rev"]);
     expect(L.openBeside(ws, "rev", diff)).toBe(ws);
   });
-  it("右パネルで選んだファイルは、会話の隣の「変更」ペインで選んだ状態にする。表示中なら選択だけ変える（DEC-142）", () => {
+  it("右パネルで選んだファイルは、会話の隣の「変更」ペインで選んだ状態にする。表示中なら選択だけ変える（DEC-20261205-right-panel-and-changes-pane）", () => {
     const d = { ...diff, target: "run:rev" };
     const sel = (ws: L.Workspace) => L.panesOf(tab0(ws).root).find((p) => p.view?.type === "changes")?.view as any;
     let ws = L.openChangeBeside(L.openRun(L.emptyWorkspace(), "rev"), "rev", d, { path: "a.ts", kind: "unstaged" });
@@ -601,7 +601,7 @@ describe("会話と差分を並べる・タスクの表示を片付ける（DEC-
   });
 });
 
-describe("ページのペイン（DEC-127）", () => {
+describe("ページのペイン（DEC-20261203-pages-in-tabs）", () => {
   it("ページを開いて保存から戻せる。プロジェクト・タスクの画面は id がなければ戻さない", () => {
     let ws = L.openView(L.emptyWorkspace(), L.pageView("dashboard"), "tab");
     ws = L.openView(ws, L.pageView("project", "p1", "分析チャートAI", "p1", "分析チャートAI"), "row");
@@ -625,7 +625,7 @@ describe("ページのペイン（DEC-127）", () => {
   });
 });
 
-describe("タブバーへのドラッグ（DEC-132）", () => {
+describe("タブバーへのドラッグ（DEC-20261204-drag-pages-to-tabs）", () => {
   const firsts = (ws: L.Workspace) => ws.tabs.map((t) => L.panesOf(t.root)[0].runId ?? (L.panesOf(t.root)[0].view?.type === "page" ? (L.panesOf(t.root)[0].view as { screen: string }).screen : null));
   const three = () => {
     let ws = L.emptyWorkspace();
@@ -688,7 +688,7 @@ describe("タブバーへのドラッグ（DEC-132）", () => {
     const next = L.addViewToTab(ws, L.pageView("settings"), ws.active!);
     expect(L.panesOf(tab0(next).root)).toHaveLength(2);
     expect(L.focusedPane(next)?.view).toEqual(L.pageView("settings"));
-    // 空のタブ（DEC-130）にも、そのまま入れる
+    // 空のタブ（DEC-20261204-keep-empty-tabs）にも、そのまま入れる
     const empty = L.addTab(L.emptyWorkspace(), null);
     expect(firsts(L.addViewToTab(empty, L.pageView("settings"), empty.active!))).toEqual(["settings"]);
   });
@@ -704,7 +704,7 @@ describe("タブバーへのドラッグ（DEC-132）", () => {
   });
 });
 
-describe("一覧表示の列・行の大きさ（DEC-206）", () => {
+describe("一覧表示の列・行の大きさ（DEC-20261218-resize-overview-tabs）", () => {
   it("保存がないとき・並びの数が違うときは均等", () => {
     const ws = L.emptyWorkspace();
     expect(L.overviewSizes(ws, 2, 1)).toEqual({ cols: [0.5, 0.5], rows: [1] });
@@ -726,7 +726,7 @@ describe("一覧表示の列・行の大きさ（DEC-206）", () => {
   });
 });
 
-describe("タブの別ウィンドウ（DEC-210）", () => {
+describe("タブの別ウィンドウ（DEC-20261218-tab-windows）", () => {
   const two = () => L.openRun(L.openRun(L.emptyWorkspace(), "r1", "tab"), "r2", "tab");
   it("タブを別ウィンドウへ移し、メインでは残りのタブを選ぶ", () => {
     const ws = two();
@@ -780,7 +780,7 @@ describe("タブの別ウィンドウ（DEC-210）", () => {
   });
 });
 
-describe("閉じたタブ・ペインを開き直す（DEC-224）", () => {
+describe("閉じたタブ・ペインを開き直す（DEC-20261223-reopen-closed-tabs）", () => {
   const split3 = () => {
     let ws = L.openRun(L.emptyWorkspace(), "a");
     ws = L.openRun(ws, "b", "row");

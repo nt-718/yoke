@@ -1,6 +1,6 @@
-// 課題（DEC-52）：プロジェクトのGitHubリポジトリ（gh）と、設定したBacklogのプロジェクトの課題・PRを読む。
+// 課題（DEC-20261127-issues-in-app）：プロジェクトのGitHubリポジトリ（gh）と、設定したBacklogのプロジェクトの課題・PRを読む。
 // 取得だけで課題の更新はしない。本文は信頼しない表示データ（MarkdownのHTMLは描画しない）。
-// 「この課題で作業を始める」で「新しい作業」に課題の参照を入れて開く（DEC-44）。
+// 「この課題で作業を始める」で「新しい作業」に課題の参照を入れて開く（DEC-20261127-start-from-issue）。
 import { useEffect, useMemo, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { notifyOnFail } from "../../shared/notify";
@@ -29,7 +29,7 @@ export function IssuesPanel({ projectId }: { projectId: string }) {
   const [query, setQuery] = useState("");
   const [applied, setApplied] = useState("");
   const [sel, setSel] = useState<string | null>(null);
-  // 画面の操作（DEC-86）で開いた課題。一覧にない課題も表示する。一覧で選ぶと外れる
+  // 画面の操作（DEC-20261129-assistant-screen-control）で開いた課題。一覧にない課題も表示する。一覧で選ぶと外れる
   const [pinned, setPinned] = useViewState<{ key: string; title: string; url: string } | null>(`project.${projectId}.issues.open`, null);
   const [keysText, setKeysText] = useState<string | null>(null);
   const s = src.data;

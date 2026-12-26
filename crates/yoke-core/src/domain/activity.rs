@@ -130,7 +130,7 @@ pub enum Signal {
         message: String,
     },
     ProcessLost,
-    /// チャットで答えた・端末で承認の画面が閉じた（フックの中継から分かる。DEC-101）
+    /// チャットで答えた・端末で承認の画面が閉じた（フックの中継から分かる。DEC-20261130-chat-approvals-questions）
     PermissionClosed {
         request_id: String,
         outcome: PermissionOutcome,
@@ -645,7 +645,7 @@ fn apply_hook(s: &mut RunActivity, fx: &mut Effects, prompt_id: Option<String>, 
 }
 
 /// CLIが画面で答えを待っているか（承認・質問・入力要求）。この間に貼り付け＋Enterを送ると、
-/// 文は無視されEnterだけが選択中の答え（Yes）を確定させうる（DEC-101）。
+/// 文は無視されEnterだけが選択中の答え（Yes）を確定させうる（DEC-20261130-chat-approvals-questions）。
 pub fn is_waiting_for_answer(s: &RunActivity) -> bool {
     s.attentions.iter().any(|a| {
         a.state == AttentionState::Open

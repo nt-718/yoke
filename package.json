@@ -27,6 +27,7 @@
     "test:conformance": "node tools/test-conformance.mjs",
     "worktree:new": "node scripts/new-worktree.mjs",
     "check": "npm run check:lean && npm run test:lean-gates && npm run test:conformance && npm run typecheck && npm run check:i18n && npm run check:components && npm run test:web && npm run test:tooling && npm run test:rust && npm run check:docs && npm run check:public",
+    "decisions": "node tools/list-decisions.mjs",
     "docs:generate": "node tools/generate-docs.mjs",
     "docs:diagrams": "node tools/render-diagrams.mjs",
     "docs:build": "node tools/build-docs.mjs",

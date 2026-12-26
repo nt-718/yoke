@@ -1,4 +1,4 @@
-// アシスタントのパネル（docs/16-assistant-plan.md、DEC-67）。アプリ全体の右端に置き、どの画面からも使う。
+// アシスタントのパネル（docs/16-assistant-plan.md、DEC-20261128-assistant-and-proposals）。アプリ全体の右端に置き、どの画面からも使う。
 // 中身は「yoke 操作」エージェントで起動した普通の Claude Code の run（自前でモデルを呼ばない）。
 // - パネルを開いただけでは起動しない（利用枠を使うため）
 // - AIの変更案（proposal）はカードで出し、反映・却下は人がここで押す
@@ -28,14 +28,14 @@ import { MODEL_ALIASES, PROPOSAL_STATUS, applyLabel, contextLine, contextTargets
 
 const LIVE = ["starting", "running", "stopping"];
 
-// 画面の名前は、ワークスペースのページの名前（PAGE_LABEL）と同じ。ページでないのはワークスペースだけ（DEC-195）
+// 画面の名前は、ワークスペースのページの名前（PAGE_LABEL）と同じ。ページでないのはワークスペースだけ（DEC-20261213-consistent-terms）
 const SCREEN_NAME: Record<string, string> = labels(() => ({
   ...WL.PAGE_LABEL,
   workspace: tr("ワークスペース", "Workspace"),
   session: tr("ワークスペース", "Workspace"),
 }));
 
-/** 今見ている画面と、依頼の対象の候補（先頭が既定。DEC-93） */
+/** 今見ている画面と、依頼の対象の候補（先頭が既定。DEC-20261129-prepare-diff-review） */
 function useScreenContext(assistantRunId: string | null): { screen: string; targets: CtxTarget[] } {
   const route = useUi((s) => s.route);
   const ws = useWorkspace((s) => s.ws);
@@ -114,7 +114,7 @@ function ContextChip({ screen, targets, current, onPick }: { screen: string; tar
   );
 }
 
-/** 起動前の入力欄（DEC-93）：最初の送信で起動する。依頼は起動時の引数で渡す */
+/** 起動前の入力欄（DEC-20261129-prepare-diff-review）：最初の送信で起動する。依頼は起動時の引数で渡す */
 function StartComposer({ top, prefix, resumable, onSend, onResume }: { top: React.ReactNode; prefix: string | null; resumable: boolean; onSend: (text: string, sent: string, resume: boolean) => Promise<void>; onResume: () => Promise<void> }) {
   const text = useAssistant((s) => s.startDraft);
   const setText = useAssistant((s) => s.setStartDraft);
@@ -214,10 +214,10 @@ export function AssistantPanel() {
   const shownInWorkspace = !!run && WL.allRunIds(ws).includes(run.runId);
   const approvals = (att.data ?? []).filter((a) => a.runId === run?.runId && (a.kind === "approval" || a.kind === "input"));
   const act = run ? effectiveActivity(run.processState, run.activityState) : null;
-  // ヘッダーのペンギン（DEC-200）：動いている間だけ、この run の状態で動く。状態の決め方は左上のペンギンと同じ
+  // ヘッダーのペンギン（DEC-20261213-assistant-penguin）：動いている間だけ、この run の状態で動く。状態の決め方は左上のペンギンと同じ
   const penguin = live ? mascotState([{ adapter: "assistant", processState: run.processState, activityState: run.activityState, openApprovals: approvals.length }]).state : null;
 
-  // 依頼が来たらチャットを見せる（入力欄に入る。DEC-79）
+  // 依頼が来たらチャットを見せる（入力欄に入る。DEC-20261129-ai-entry-and-library）
   useEffect(() => {
     if (pendingText) setView("chat");
   }, [pendingText]);
@@ -483,7 +483,7 @@ function ProposalCard({ p: listed, fromAssistant, onChanged }: { p: any; fromAss
   const [showObjective, setShowObjective] = useState(false);
   const reasonRef = useRef<HTMLInputElement>(null);
   const pv = p.preview ?? {};
-  // メモリの案：人が直した内容と、持たせるエージェント（作業したエージェントを最初から選んでおく。DEC-80）
+  // メモリの案：人が直した内容と、持たせるエージェント（作業したエージェントを最初から選んでおく。DEC-20261129-memory-proposals）
   const [mem, setMem] = useState<MemoryValue>({ title: pv.title ?? "", body: pv.body ?? "", agentIds: pv.agent?.id ? [pv.agent.id] : [] });
   const st = PROPOSAL_STATUS[p.status] ?? { label: p.status, tone: "muted" };
   const pending = p.status === "pending";
@@ -492,7 +492,7 @@ function ProposalCard({ p: listed, fromAssistant, onChanged }: { p: any; fromAss
     if (rejecting) reasonRef.current?.focus();
   }, [rejecting]);
 
-  // カードで直す（DEC-93）：順番に保存し、確認していない注意が増えたら反映しない
+  // カードで直す（DEC-20261129-prepare-diff-review）：順番に保存し、確認していない注意が増えたら反映しない
   const latest = useRef(p);
   if (p.revision >= latest.current.revision) latest.current = p;
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -583,7 +583,7 @@ function ProposalCard({ p: listed, fromAssistant, onChanged }: { p: any; fromAss
   };
 
   const agent = pv.agent;
-  // 起動しない案ではエージェントの権限は関係ない。注意の一覧と重なるものは一覧から外す（DEC-84）
+  // 起動しない案ではエージェントの権限は関係ない。注意の一覧と重なるものは一覧から外す（DEC-20261129-confirm-agent-rule-changes）
   const permission: PermissionNote[] = p.kind === "launch" || (p.kind === "work" && pv.launch) ? (agent?.permissionNotes ?? []) : [];
   const warnings: string[] = [...(pv.warnings ?? []), ...(pv.launchWarnings ?? [])].filter((w) => !permission.some((n) => n.message === w));
   return (
@@ -740,7 +740,7 @@ function ProposalCard({ p: listed, fromAssistant, onChanged }: { p: any; fromAss
   );
 }
 
-/** 作業・起動の案をその場で直す（DEC-93）。選択はすぐ、文字は欄を離れたとき（と反映の前）に保存して計画を作り直す */
+/** 作業・起動の案をその場で直す（DEC-20261129-prepare-diff-review）。選択はすぐ、文字は欄を離れたとき（と反映の前）に保存して計画を作り直す */
 function ProposalForm({ p, edit, flush }: { p: any; edit: (patch: Record<string, unknown>) => Promise<any>; flush: React.RefObject<() => Record<string, unknown>> }) {
   const toast = useUi((s) => s.toast);
   const agents = useQuery(["profiles"], () => call<any[]>("profile_list"), []);
@@ -820,7 +820,7 @@ interface MemoryValue {
   agentIds: string[];
 }
 
-/** メモリの案（DEC-80）：題名・本文を直し、持たせるエージェントを選ぶ。選ばなければ保存だけ */
+/** メモリの案（DEC-20261129-memory-proposals）：題名・本文を直し、持たせるエージェントを選ぶ。選ばなければ保存だけ */
 function MemoryForm({ pv, value, onChange }: { pv: any; value: MemoryValue; onChange: (v: MemoryValue) => void }) {
   const agents = useQuery(["profiles"], () => call<any[]>("profile_list"), []);
   const toggle = (id: string, on: boolean) => onChange({ ...value, agentIds: on ? [...value.agentIds, id] : value.agentIds.filter((x) => x !== id) });

@@ -1,4 +1,4 @@
-// 活動履歴（DEC-42）の表示用の整形。データはRustの run_activity が依頼ごとにまとめて返す。
+// 活動履歴（DEC-20261126-activity-history-per-request）の表示用の整形。データはRustの run_activity が依頼ごとにまとめて返す。
 import { locale, plural, tr } from "../../shared/i18n";
 
 export interface ToolStep {

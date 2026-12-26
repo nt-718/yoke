@@ -1,4 +1,4 @@
-// 途切れたセッションの帯の文言（DEC-107）。純粋関数。
+// 途切れたセッションの帯の文言（DEC-20261201-resume-interrupted-sessions）。純粋関数。
 import { plural, tr } from "../../shared/i18n";
 
 export interface Interrupted {

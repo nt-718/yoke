@@ -1,4 +1,4 @@
--- yoke schema v9. レビューの指摘（DEC-103）。
+-- yoke schema v9. レビューの指摘（DEC-20261130-review-findings）。
 -- root はリポジトリの場所（worktreeごとに別）、path はそこからの相対パス、line は登録したときの変更後の行、
 -- anchor はその行の文字（行がずれたときに探すため）。status は人が決める（エージェントは変えない）。
 CREATE TABLE review_comments (

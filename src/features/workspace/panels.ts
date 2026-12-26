@@ -1,4 +1,4 @@
-// 右パネルとアシスタントのどちらを一時的に隠すか（DEC-160）。判定は shared/panels.ts の純粋関数。
+// 右パネルとアシスタントのどちらを一時的に隠すか（DEC-20261206-narrow-window-panels）。判定は shared/panels.ts の純粋関数。
 import { RAIL_W, suspendedPanel, usePanels, type Panel } from "../../shared/panels";
 import { useUi } from "../../shared/store";
 import { useAssistant } from "../assistant/store";

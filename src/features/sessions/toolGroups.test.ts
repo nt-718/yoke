@@ -63,7 +63,7 @@ describe("collapsedText", () => {
   });
 });
 
-describe("Bash 以外の見出しとまとめた行の見出し（DEC-207）", () => {
+describe("Bash 以外の見出しとまとめた行の見出し（DEC-20261218-tool-card-headings）", () => {
   const tool = (name: string, x: { description?: string; action?: string; title?: string } = {}) => ({
     id: `${name}${Math.random()}`,
     kind: "tool",

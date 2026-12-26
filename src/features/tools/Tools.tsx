@@ -1,4 +1,4 @@
-// ツール（AIが使うスクリプト・OpenAPI。DEC-113）：一覧・設定・エンドポイント・中身。
+// ツール（AIが使うスクリプト・OpenAPI。DEC-20261202-tools-and-library）：一覧・設定・エンドポイント・中身。
 // 元の場所のファイルを参照するだけで、写し・編集・実行はしない。登録する場所はネイティブの選択から受け取る。
 import { labels, tr } from "../../shared/i18n";
 import { useEffect, useState, type ReactNode } from "react";

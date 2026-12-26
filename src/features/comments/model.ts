@@ -1,8 +1,8 @@
-// Markdown・差分へのコメント（DEC-129・226）の純粋な処理：引用の整え方、送る文の組み立て、表示の中で引用を探し直す。
+// Markdown・差分へのコメント（DEC-20261204-markdown-comments・DEC-20261223-diff-line-comments）の純粋な処理：引用の整え方、送る文の組み立て、表示の中で引用を探し直す。
 // 引用・ラベルはモデルやファイル由来の信頼しない文字なので、1行に整えて括弧を崩さないようにしてから送る。
 import { tr } from "../../shared/i18n";
 
-/** reply：チャットの返答 / plan：計画の確認カード / file：ファイル表示の .md / diff：変更の差分（DEC-226） */
+/** reply：チャットの返答 / plan：計画の確認カード / file：ファイル表示の .md / diff：変更の差分（DEC-20261223-diff-line-comments） */
 export const COMMENT_KINDS = ["reply", "plan", "file", "diff"] as const;
 export type CommentKind = (typeof COMMENT_KINDS)[number];
 

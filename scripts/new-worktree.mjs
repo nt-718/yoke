@@ -1,4 +1,4 @@
-// 作業用の git worktree を作り、ビルド済みの target を APFS のクローンで流用する（DEC-187）。
+// 作業用の git worktree を作り、ビルド済みの target を APFS のクローンで流用する（DEC-20261212-reuse-build-cache）。
 //   node scripts/new-worktree.mjs <名前> [--base <ref>] [--from <フォルダ>] [--no-target]
 // 例：node scripts/new-worktree.mjs termside → ../yoke-termside に、main から枝 termside を作る。
 // - node_modules は main のものへのシンボリックリンクにする（npm install を省く）。

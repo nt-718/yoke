@@ -10,7 +10,7 @@ const roots = (suffix: string): SourceRoot[] => [
 ];
 const saved = (over: Partial<ProjectCreateDraft> = {}): ProjectCreateDraft => ({ name: "", nameTouched: false, chosenByRoot: {}, withUnit: true, slug: "", branch: "", base: "", fetch: true, baseRoot: undefined, ...over });
 
-describe("プロジェクトの作成の書きかけ（DEC-156）", () => {
+describe("プロジェクトの作成の書きかけ（DEC-20261206-keep-dialog-drafts）", () => {
   it("選択は置き場のパスで覚え、pickId が変わっても戻す", () => {
     const first = roots("1");
     let d = draftFromSources(first);
@@ -50,7 +50,7 @@ describe("プロジェクトの作成の書きかけ（DEC-156）", () => {
   });
 });
 
-describe("起動ダイアログの書きかけ（DEC-156）", () => {
+describe("起動ダイアログの書きかけ（DEC-20261206-keep-dialog-drafts）", () => {
   beforeEach(() => useDialogDrafts.setState({ launch: {}, project: null }));
 
   it("頼むこと・自分で書いた名前があるときだけ残す", () => {

@@ -1,4 +1,4 @@
-// ファイルのツリー（DEC-83）。プロジェクトの「ファイル」タブと、ワークスペースの右パネルの「ファイル」（DEC-221）で使う。
+// ファイルのツリー（DEC-20261129-project-files-tab）。プロジェクトの「ファイル」タブと、ワークスペースの右パネルの「ファイル」（DEC-20261221-workspace-files-tab）で使う。
 // フォルダの中身は開いたときに読む（file_tree）。名前だけを受け取り、中身は読まない。
 import { call } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";

@@ -1,4 +1,4 @@
-// プロジェクト作成ダイアログの入力（純粋関数。vitestで検証）。DEC-35。
+// プロジェクト作成ダイアログの入力（純粋関数。vitestで検証）。DEC-20261126-project-repository-list。
 // フォルダはネイティブのダイアログで選び（Rust側）、ここでは選択ID（pickId）と候補のリポジトリ名だけを扱う。
 
 export interface FolderPick {
@@ -71,7 +71,7 @@ export function buildProjectRequest(d: ProjectDraft) {
 }
 
 /**
- * 「フォルダを選んで始める」（DEC-77）：選んだフォルダだけで迷わず作れるなら、その下書きを返す。
+ * 「フォルダを選んで始める」（DEC-20261128-stress-free-usability）：選んだフォルダだけで迷わず作れるなら、その下書きを返す。
  * 1つのリポジトリのフォルダ（名前はフォルダ名）なら作る。複数のリポジトリを含むフォルダ・リポジトリのないフォルダは
  * どれを入れるか・基準フォルダをどうするかの判断が要るため null（作成ダイアログで選んでもらう）。
  */
@@ -81,7 +81,7 @@ export function quickProjectDraft(p: FolderPick): ProjectDraft | null {
   return canCreate(d) ? d : null;
 }
 
-// ---- 本線の置き場から作る（DEC-125） ----
+// ---- 本線の置き場から作る（DEC-20261203-read-only-main-clone） ----
 
 /** 本線の置き場1つ（project_sources）。読めなければ problem だけ */
 export interface SourceRoot extends Partial<FolderPick> {

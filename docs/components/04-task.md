@@ -14,16 +14,16 @@
 
 画面の領域 → 要素のID → 操作と状態 → 実装コードの順に追います。HTMLの領域マップから各見出しへ移動できます。写真に出ていない空・失敗・未取得の状態も、以下の表で確認してください。
 
-書き方は [INDEX.md](INDEX.md) §4。タスクの作成は共通の「新しい作業」（`dlg.new-work`）に統一しました（DEC-184）。作成と開始のダイアログは [14-dialogs.md](14-dialogs.md) です。
+書き方は [INDEX.md](INDEX.md) §4。タスクの作成は共通の「新しい作業」（`dlg.new-work`）に統一しました（DEC-20261212-unify-new-work）。作成と開始のダイアログは [14-dialogs.md](14-dialogs.md) です。
 
 | 項目 | 内容 |
 | --- | --- |
-| ルート | `{ screen: "task", id }`。ワークスペースのペイン `{ view: { type: "task" } }` でも同じ部品を出す（DEC-27） |
+| ルート | `{ screen: "task", id }`。ワークスペースのペイン `{ view: { type: "task" } }` でも同じ部品を出す（DEC-20261126-non-terminal-panes） |
 | コード | `src/features/projects/TaskDetail.tsx` › `TaskDetail`。`TaskArchive.tsx` › `TaskArchiveActions`・`ArchiveDialog`。`LaunchFields.tsx` › `LaunchSelects`。`FavoriteToggle.tsx` › `FavoriteToggle` |
 | 入口 | プロジェクトのタスクのタブ・サイドメニューの未着手のタスク・ダッシュボードのレビュー待ち・セッションの見出し・クイックオープン |
 | データ | `task_get`・`task_update`（読んだときの版を条件にする）・`project_get`・`open_external`。書きかけは `useWorkspace.taskDrafts`（ペインごと） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S02・S03。DEC-27・28・32・41・58・80・86・131・138・139・180 |
+| 要件 | docs/02 S02・S03。DEC-20261126-non-terminal-panes・DEC-20261126-keep-drafts-and-selection・DEC-20261126-review-to-done・DEC-20261126-request-as-first-message・DEC-20261127-archive-instead-of-status・DEC-20261129-memory-proposals・DEC-20261129-assistant-screen-control・DEC-20261204-single-header-row・DEC-20261205-task-agent-model-mode・DEC-20261205-favorite-tasks・DEC-20261212-live-work-plan |
 
 ## 領域の並び
 
@@ -44,7 +44,7 @@
 
 ### 見出し行（Task header） `task.head`
 
-タスク名はタブと「タスク名」の欄に出すので、見出しには出しません（DEC-131）。
+タスク名はタブと「タスク名」の欄に出すので、見出しには出しません（DEC-20261204-single-header-row）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -55,10 +55,10 @@
 | --- | --- | --- | --- | --- |
 | `task.head.project` | プロジェクト名 | リンク | 押す → プロジェクトの詳細 | |
 | `task.head.archive` | 「アーカイブ」／「アーカイブ済み」「戻す」 | ボタン | 押す → `task.archive`／戻す | アーカイブ済みならバッジと「戻す」 |
-| `task.head.fav` | ★ | 切替 | 押す → お気に入りにする（サイドメニューの先頭に出す）／外す | DEC-139 |
+| `task.head.fav` | ★ | 切替 | 押す → お気に入りにする（サイドメニューの先頭に出す）／外す | DEC-20261205-favorite-tasks |
 | `task.head.open` | 「開く」 ▾ | ボタン | 押す → このタスクをワークスペースに開く。▾ → 新しいタブ・右に分割・下に分割 | |
 | `task.head.automation` | 「自動化」 | ボタン | 押す → 自動化の画面で、このタスクを対象にした新しい自動化を開く | ホバー → 例（定時に起動・応答が終わったら続きを頼む） |
-| `task.head.start` | 「開始」 | ボタン（主） | 押す → 開始ダイアログ | 「新しい作業」で作った直後や、設定から戻ったときは自動で開く（DEC-86） |
+| `task.head.start` | 「開始」 | ボタン（主） | 押す → 開始ダイアログ | 「新しい作業」で作った直後や、設定から戻ったときは自動で開く（DEC-20261129-assistant-screen-control） |
 
 ### 未保存の帯（Unsaved notice） `task.unsaved`
 
@@ -70,7 +70,7 @@
 
 ### 計画（Plan） `task.plan`
 
-このタスクの計画です（DEC-180）。最新のセッションの作業フォルダにある `config/plans/<タスクID>.md` を、AI と人が書きます。yoke は読むだけで、10秒ごとに読み直します。
+このタスクの計画です（DEC-20261212-live-work-plan）。最新のセッションの作業フォルダにある `config/plans/<タスクID>.md` を、AI と人が書きます。yoke は読むだけで、10秒ごとに読み直します。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -101,13 +101,13 @@
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `task.sessions.group` | 会話のまとまり（CLI・始めた時刻・×回数） | 表示 | — | |
-| `task.sessions.resume` | 「再開」 | ボタン | 押す → 開始ダイアログ（同じ会話を再開） | `features.resume` が true で（DEC-193）、動いていないとき |
+| `task.sessions.resume` | 「再開」 | ボタン | 押す → 開始ダイアログ（同じ会話を再開） | `features.resume` が true で（DEC-20261212-feature-based-ui）、動いていないとき |
 | `task.sessions.run` | 起動の行（状態・作業フォルダかブランチ・経過） | 行 | 押す → そのセッション | 待ちがあれば「承認待ち」 |
 | `task.sessions.run.changes` | 「変更」 ▾ | ボタン | 押す → 変更レビューを開く | |
 
 ### ブックマーク（Bookmarks） `task.bookmarks`
 
-このタスクのすべての会話（終わったものも）で、印を付けた発言を並べます（DEC-209）。
+このタスクのすべての会話（終わったものも）で、印を付けた発言を並べます（DEC-20261218-chat-bookmarks）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -115,7 +115,7 @@
 | 部品 | `ui.Card` |
 | データ | `bookmark_list`（`taskId`）。`bookmark` の変更で読み直す |
 | 出る条件 | 印が1件以上あるとき（0件ならカードごと出さない） |
-| 関連 | DEC-209 |
+| 関連 | DEC-20261218-chat-bookmarks |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -127,20 +127,20 @@
 | --- | --- |
 | コード | `TaskDetail.tsx` › `TaskDetail` の「タスク」カード、起動の設定は `LaunchFields.tsx` › `LaunchSelects`・`useLaunchContext` |
 | 部品 | `ui.Card`・`ui.Field`・`ui.Button` |
-| 状態 | 書きかけは画面を移っても残る（ペインごと。DEC-28） |
-| 関連 | DEC-28・DEC-41・DEC-138・DEC-205 |
+| 状態 | 書きかけは画面を移っても残る（ペインごと。DEC-20261126-keep-drafts-and-selection） |
+| 関連 | DEC-20261126-keep-drafts-and-selection・DEC-20261126-request-as-first-message・DEC-20261205-task-agent-model-mode・DEC-20261218-reasoning-effort |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `task.form.title` | 「タスク名」 | 入力欄 | 書く | |
 | `task.form.request` | 「頼むこと」 | 入力欄 | 書く | 開始時に最初のメッセージとして送る |
 | `task.form.links` | 「成果物リンク」 | 入力欄 | 書く（1行に1つ、http / https） | |
-| `task.form.agent` | 「エージェント」 | 選択 | 選ぶ → 開始で使う | 「プロジェクトの既定（なし）」も選べる。プロジェクトの CLAUDE.md とスキルを読まないエージェントなら、その旨を下に出す（DEC-213） |
+| `task.form.agent` | 「エージェント」 | 選択 | 選ぶ → 開始で使う | 「プロジェクトの既定（なし）」も選べる。プロジェクトの CLAUDE.md とスキルを読まないエージェントなら、その旨を下に出す（DEC-20261219-agents-behavior-knowledge-project） |
 | `task.form.model` | 「モデル」 | 選択 | 選ぶ | 「既定（CLIの設定）」も選べる |
-| `task.form.mode` | 「権限モード」 | 選択 | 選ぶ | auto を選ぶと注意書き「CLIが許可するかを判断します…」を出す。ここで選んだ auto だけでは「開始」に起動内容の確認を挟まない（DEC-211。エージェントの引数の auto は挟む） |
-| `task.form.effort` | 「effort」 | 選択 | 選ぶ（既定・low・medium・high・xhigh・max）→ 起動で `--effort` を渡す | Claude Code のエージェントのとき（Codex では出さない。DEC-205） |
+| `task.form.mode` | 「権限モード」 | 選択 | 選ぶ | auto を選ぶと注意書き「CLIが許可するかを判断します…」を出す。ここで選んだ auto だけでは「開始」に起動内容の確認を挟まない（DEC-20261218-auto-mode-without-confirm。エージェントの引数の auto は挟む） |
+| `task.form.effort` | 「effort」 | 選択 | 選ぶ（既定・low・medium・high・xhigh・max）→ 起動で `--effort` を渡す | Claude Code のエージェントのとき（Codex では出さない。DEC-20261218-reasoning-effort） |
 | `task.form.save` | 「保存」 | ボタン（主） | 押す → `task_update`。結果はトースト | 書きかけがないと押せない。保存中は「保存中…」 |
-| `task.form.link` | 成果物リンク | リンク | 押す → ブラウザで開く。失敗はトースト（DEC-191） | 保存したリンクがあるとき |
+| `task.form.link` | 成果物リンク | リンク | 押す → ブラウザで開く。失敗はトースト（DEC-20261212-toast-failed-actions） | 保存したリンクがあるとき |
 
 ### プレイブック（Playbook） `task.playbook`
 
@@ -148,7 +148,7 @@
 | --- | --- |
 | コード | `TaskDetail.tsx` › `TaskPlaybook` |
 | 部品 | `ui.Card`・`ui.Button` |
-| 関連 | DEC-204 |
+| 関連 | DEC-20261216-playbooks |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -158,7 +158,7 @@
 
 ### アーカイブ（Archive） `task.archive`
 
-タスクをサイドメニュー・作業一覧・ダッシュボードから外します。いつでも戻せます（DEC-58）。
+タスクをサイドメニュー・作業一覧・ダッシュボードから外します。いつでも戻せます（DEC-20261127-archive-instead-of-status）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -166,7 +166,7 @@
 | 部品 | `ui.Modal`・`ui.Toggle`・`ui.Button`・`ui.Pill` |
 | データ | `task_update`（`archived: true`）・`unit_check_remove`・`unit_remove` |
 | 出る条件 | タスク詳細・ダッシュボードのレビュー待ち・右パネルの「アーカイブ」 |
-| 関連 | DEC-58・DEC-80 |
+| 関連 | DEC-20261127-archive-instead-of-status・DEC-20261129-memory-proposals |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -180,6 +180,6 @@
 
 書いていて見つけたものです。直すかどうかは未決です。
 
-- [x] **1. 成果物リンクを開く失敗が分からない**（DEC-191 で直した。失敗はトースト）。`open_external` を `catch` なしで呼ぶ。失敗してもトーストが出ず、未処理の Promise になる。
-- [x] **2. 「再開」を CLI の名前で決めている**（DEC-193 で直した。セッションペインと同じ `features.resume`）。`latest.adapter === "claude_code"`。セッションペインの終了の帯と同じ判定を別の所に書いている（06-session.md 点検メモ 6）。
-- [ ] **3. タスクの見出しに状態（ステータス）がない**。docs/02 S02 はタスク詳細に「ステータス」を置くとしている。今の画面は、アーカイブ済みかどうかだけを出す（タスクのステータスの扱いは DEC-58 でアーカイブに寄せた。docs/02 の記述が古い可能性）。
+- [x] **1. 成果物リンクを開く失敗が分からない**（DEC-20261212-toast-failed-actions で直した。失敗はトースト）。`open_external` を `catch` なしで呼ぶ。失敗してもトーストが出ず、未処理の Promise になる。
+- [x] **2. 「再開」を CLI の名前で決めている**（DEC-20261212-feature-based-ui で直した。セッションペインと同じ `features.resume`）。`latest.adapter === "claude_code"`。セッションペインの終了の帯と同じ判定を別の所に書いている（06-session.md 点検メモ 6）。
+- [ ] **3. タスクの見出しに状態（ステータス）がない**。docs/02 S02 はタスク詳細に「ステータス」を置くとしている。今の画面は、アーカイブ済みかどうかだけを出す（タスクのステータスの扱いは DEC-20261127-archive-instead-of-status でアーカイブに寄せた。docs/02 の記述が古い可能性）。

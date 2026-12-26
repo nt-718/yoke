@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { appearanceFromSettings, appearanceVars, parseCachedAppearance, parseThemePref, readCachedAppearance, resolveTheme } from "./theme";
 import { projectColor } from "./format";
 
-describe("配色（DEC-48）", () => {
+describe("配色（DEC-20261127-light-and-system-theme）", () => {
   it("設定値を読み、システムに合わせる場合はmacOSの外観で決める", () => {
     expect(parseThemePref("light")).toBe("light");
     expect(parseThemePref("dark")).toBe("dark");
@@ -20,7 +20,7 @@ describe("配色（DEC-48）", () => {
     expect(a.palette).toBe("iceberg");
     expect(a.transparency.enabled).toBe(false);
     expect(parseCachedAppearance("{壊れた", null).mode).toBe("dark");
-    // DEC-48 のときの保存（配色だけ）も読む
+    // DEC-20261127-light-and-system-theme のときの保存（配色だけ）も読む
     expect(parseCachedAppearance(null, "light").mode).toBe("light");
     const saved = parseCachedAppearance(JSON.stringify({ mode: "light", palette: "gruvbox", transparency: { enabled: true, opacity: 0.1, blur: false } }), null);
     expect(saved).toEqual({ mode: "light", palette: "gruvbox", transparency: { enabled: true, opacity: 0.3, blur: false } });
@@ -34,7 +34,7 @@ describe("配色（DEC-48）", () => {
   });
 });
 
-describe("デザインと背景透過（DEC-66）", () => {
+describe("デザインと背景透過（DEC-20261128-color-themes-and-transparency）", () => {
   it("設定値から見た目を決める（未知の値は既定へ）", () => {
     expect(appearanceFromSettings({ theme: "system", palette: "solarized", windowTransparent: true, windowOpacity: 0.6 }, true)).toEqual({
       mode: "light",

@@ -1,4 +1,4 @@
-//! nvim の msgpack-rpc（`--listen` のUnixソケット）への最小クライアント（DEC-51）。
+//! nvim の msgpack-rpc（`--listen` のUnixソケット）への最小クライアント（DEC-20261127-editor-pane）。
 //!
 //! yokeが開いたエディタペインのnvimにだけ接続し、固定のLuaコードを `nvim_exec_lua` で呼ぶ。
 //! ファイルのパス等のユーザー由来の値はLuaの引数として渡し、コードやExコマンドの文字列へ埋め込まない。

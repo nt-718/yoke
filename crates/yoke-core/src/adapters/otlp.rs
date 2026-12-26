@@ -1,6 +1,6 @@
 //! OTLP/HTTP protobufのmetricsをdecodeし、Sumのdata pointを取り出す。
 //! aggregation_temporality・属性・開始/終了時刻を保持し、解釈は観測パイプラインで行う。
-//! logs（イベント）からは、権限モードの変化（`permission_mode_changed`）だけを取り出す（DEC-122）。
+//! logs（イベント）からは、権限モードの変化（`permission_mode_changed`）だけを取り出す（DEC-20261202-confirm-mode-switch）。
 
 use opentelemetry_proto::tonic::collector::metrics::v1::ExportMetricsServiceRequest;
 use opentelemetry_proto::tonic::common::v1::{AnyValue, KeyValue, any_value};
@@ -107,7 +107,7 @@ pub fn decode_metrics(bytes: &[u8], wanted_prefix: &str) -> Result<Decoded, Stri
     Ok(out)
 }
 
-/// Claude Code の権限モードの変化（OTLP logs の `permission_mode_changed` イベント。DEC-122）
+/// Claude Code の権限モードの変化（OTLP logs の `permission_mode_changed` イベント。DEC-20261202-confirm-mode-switch）
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ModeChange {
     pub to: String,

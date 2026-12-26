@@ -1,7 +1,7 @@
-// yoke-cli（アシスタントなど）からの画面の操作（DEC-86）。
+// yoke-cli（アシスタントなど）からの画面の操作（DEC-20261129-assistant-screen-control）。
 // - 人の操作を邪魔しない：入力中は待ち、ダイアログが開いていれば断る。キー入力の受け先を奪わない
 // - 移動・表示・ダイアログへの入力まで。作成・起動・保存・確認への回答は人が押す
-// - シェル・エディタのペインは開くだけ（DEC-90。セッションからは確認の後に届く）
+// - シェル・エディタのペインは開くだけ（DEC-20261129-assistant-open-and-read。セッションからは確認の後に届く）
 import { call, errorMessage } from "../../shared/ipc";
 import { useDrafts } from "../../shared/drafts";
 import { useUi } from "../../shared/store";

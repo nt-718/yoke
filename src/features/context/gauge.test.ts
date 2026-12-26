@@ -42,7 +42,7 @@ describe("ctx gauge", () => {
   });
 });
 
-describe("状態行と円で同じ ctx（DEC-190）", () => {
+describe("状態行と円で同じ ctx（DEC-20261212-same-context-value）", () => {
   it("最後の応答の量を取り、圧縮の印は飛ばす", () => {
     expect(lastCtxTokens([{ tokens: 10 }, { tokens: 30 }, { tokens: 5, compact: true }])).toBe(30);
     expect(lastCtxTokens([{ tokens: 5, compact: true }])).toBeNull();

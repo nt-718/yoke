@@ -169,7 +169,7 @@ fn init_core(app: &AppHandle, base: &Path, mode: Mode) -> CoreResult<Arc<Core>> 
     Ok(core)
 }
 
-/// スマホの画面（DEC-230）を始める。画面のファイルは、アプリに同梱した dist から返す（開発中は先に `npm run build:web`）。
+/// スマホの画面（DEC-20261224-phone-remote）を始める。画面のファイルは、アプリに同梱した dist から返す（開発中は先に `npm run build:web`）。
 /// データを切り替えるときは、前のデータの待ち受けを閉じた後に呼ぶ（同じポートを使うため）。
 fn start_remote(app: &AppHandle, core: &Core) {
     let resolver = app.asset_resolver();
@@ -233,7 +233,7 @@ fn app_set_mode(app: AppHandle, state: State<'_, AppState>, mode: Mode) -> Cmd {
 }
 
 /// 終了確認後のアプリ終了。confirm=trueで動いているものをすべて止めてから終了する。
-/// confirm=falseは、失うもの（DEC-85）がなければ終了する。
+/// confirm=falseは、失うもの（DEC-20261129-quit-confirmation）がなければ終了する。
 #[tauri::command(async)]
 fn app_quit(app: AppHandle, state: State<'_, AppState>, confirm: bool) -> Cmd {
     let core = state.core();
@@ -262,7 +262,7 @@ fn ui_set_unsaved_drafts(state: State<'_, AppState>, count: usize) -> Cmd {
     Ok(wrap(Ok(json!({}))))
 }
 
-/// 配色の設定値（"light" / "dark" / "system"）をウィンドウの外観（タイトルバー・WebViewのprefers-color-scheme）へ。DEC-48
+/// 配色の設定値（"light" / "dark" / "system"）をウィンドウの外観（タイトルバー・WebViewのprefers-color-scheme）へ。DEC-20261127-light-and-system-theme
 fn window_theme(pref: &str) -> Option<tauri::Theme> {
     match pref {
         "light" => Some(tauri::Theme::Light),
@@ -271,8 +271,8 @@ fn window_theme(pref: &str) -> Option<tauri::Theme> {
     }
 }
 
-/// ウィンドウの見た目を設定に合わせる：外観（タイトルバー・WebViewのprefers-color-scheme。システムに合わせるならmacOSに任せる。DEC-48）、
-/// 背景色（配色テーマの背景。WebViewの描画前に見える色）と背景透過・ぼかし（DEC-66）・影（DEC-155）。
+/// ウィンドウの見た目を設定に合わせる：外観（タイトルバー・WebViewのprefers-color-scheme。システムに合わせるならmacOSに任せる。DEC-20261127-light-and-system-theme）、
+/// 背景色（配色テーマの背景。WebViewの描画前に見える色）と背景透過・ぼかし（DEC-20261128-color-themes-and-transparency）・影（DEC-20261205-no-shadow-when-transparent）。
 fn apply_window_look(w: &tauri::WebviewWindow, settings: &Value) {
     let pref = settings.get("theme").and_then(Value::as_str).unwrap_or("");
     let _ = w.set_theme(window_theme(pref));
@@ -294,9 +294,9 @@ fn apply_window_look(w: &tauri::WebviewWindow, settings: &Value) {
     } else {
         let _ = w.set_effects(None::<tauri::utils::config::WindowEffectsConfig>);
     }
-    // ぼかしのない透過では影を付けない。前の表示の文字の形をした影が背景越しに残って見えるため（DEC-155）
+    // ぼかしのない透過では影を付けない。前の表示の文字の形をした影が背景越しに残って見えるため（DEC-20261205-no-shadow-when-transparent）
     let _ = w.set_shadow(look.shadow);
-    // タイトルバー（DEC-68）：隠すときは内容を上端まで広げ（Overlay）、題名とボタンも隠す。移動は画面側のドラッグ領域で行う
+    // タイトルバー（DEC-20261128-hide-window-buttons）：隠すときは内容を上端まで広げ（Overlay）、題名とボタンも隠す。移動は画面側のドラッグ領域で行う
     let _ = w.set_title_bar_style(if look.title_bar_hidden {
         tauri::TitleBarStyle::Overlay
     } else {
@@ -336,7 +336,7 @@ fn set_title_and_buttons_hidden(w: &tauri::WebviewWindow, hidden: bool) {
     });
 }
 
-// ---- タブの別ウィンドウ（DEC-210）。中身は tab_windows.rs ----
+// ---- タブの別ウィンドウ（DEC-20261218-tab-windows）。中身は tab_windows.rs ----
 
 /// 別ウィンドウを開く。開いていれば前に出す（中身は変えない）。bounds は論理座標の {x, y, w, h}。
 /// focus `{runId, itemId?}` は、開いているウィンドウの中でその run へ移り、発言へ飛ぶ
@@ -386,7 +386,7 @@ fn tab_window_close(app: AppHandle, id: String) -> Cmd {
 #[tauri::command]
 fn ui_apply_appearance(app: AppHandle, state: State<'_, AppState>) -> Cmd {
     let settings = state.core().settings().unwrap_or_else(|_| json!({}));
-    // 別ウィンドウ（DEC-210）にも同じ見た目を当てる
+    // 別ウィンドウ（DEC-20261218-tab-windows）にも同じ見た目を当てる
     for (label, w) in app.webview_windows() {
         if label == "main" || tab_windows::id_of_label(&label).is_some() {
             apply_window_look(&w, &settings);
@@ -403,7 +403,7 @@ fn window_hide(app: AppHandle) -> Cmd {
     Ok(wrap(Ok(json!({}))))
 }
 
-/// アプリごと隠す（前に使っていたアプリへ戻る。DEC-108）。セッションは動き続ける。
+/// アプリごと隠す（前に使っていたアプリへ戻る。DEC-20261201-global-hotkey）。セッションは動き続ける。
 #[tauri::command(async)]
 fn app_hide(app: AppHandle) -> Cmd {
     #[cfg(target_os = "macos")]
@@ -540,22 +540,22 @@ command!(shell_list(ids: Option<Vec<String>>) |core| Ok(json!(core.shell_list(id
 command!(shell_find(target: String, ids: Vec<String>) |core| core.shell_find(&target, &ids));
 command!(shell_close(id: String, force: Option<bool>) |core| core.shell_close(&id, force.unwrap_or(false)));
 command!(shell_terminate_leftovers(id: String) |core| core.shell_terminate_leftovers(&id));
-// エディタペイン（DEC-51）：ユーザーのnvim/vimを登録済みの作業フォルダで開く。ファイルは作業フォルダからの相対パスだけ受け取る
+// エディタペイン（DEC-20261127-editor-pane）：ユーザーのnvim/vimを登録済みの作業フォルダで開く。ファイルは作業フォルダからの相対パスだけ受け取る
 command!(editor_open(target: String, rows: Option<u16>, cols: Option<u16>, path: Option<String>, line: Option<u32>) |core| core.editor_open(&target, rows.unwrap_or(24), cols.unwrap_or(80), path.as_deref(), line));
 command!(editor_open_file(target: String, path: String, line: Option<u32>) |core| core.editor_open_file(&target, &path, line));
 command!(editor_status() | core | core.editor_status());
-// チャットのファイル参照（DEC-57）：登録済みの作業フォルダ内で実在するファイルの相対パスだけ返す
+// チャットのファイル参照（DEC-20261127-open-chat-file-refs）：登録済みの作業フォルダ内で実在するファイルの相対パスだけ返す
 command!(file_ref_resolve(target: String, reference: String) |core| core.file_ref_resolve(&target, &reference));
-// ファイル表示（DEC-82）：作業フォルダの中の Markdown・CSV・PDF・画像だけを読み取り専用で返す
+// ファイル表示（DEC-20261129-file-viewers）：作業フォルダの中の Markdown・CSV・PDF・画像だけを読み取り専用で返す
 command!(file_view(target: String, path: String, known_rev: Option<String>) |core| core.file_view(&target, &path, known_rev.as_deref()));
-// プロジェクトの「ファイル」タブ（DEC-83）：設定されている場所と、フォルダの直下の名前だけを返す
+// プロジェクトの「ファイル」タブ（DEC-20261129-project-files-tab）：設定されている場所と、フォルダの直下の名前だけを返す
 command!(project_places(id: String) |core| core.project_places(&id));
 command!(file_tree(target: String, dir: Option<String>) |core| core.file_tree(&target, dir.as_deref()));
 command!(file_view_list(target: String) |core| core.file_view_list(&target));
 command!(file_ref_exists(target: String, references: Vec<String>) |core| core.file_ref_exists(&target, &references));
-// Git操作（DEC-50）：対象は登録済みの作業フォルダ＋リポジトリ名。操作は git_op の op で限定する
+// Git操作（DEC-20261127-git-in-app）：対象は登録済みの作業フォルダ＋リポジトリ名。操作は git_op の op で限定する
 command!(git_repo_state(workspace_id: String, repo: Option<String>) |core| core.git_repo_state(&workspace_id, repo.as_deref()));
-// 本線で試す（DEC-124）
+// 本線で試す（DEC-20261203-try-on-main-clone）
 command!(main_test_status(workspace_id: String, repo: Option<String>) |core| core.main_test_status(&workspace_id, repo.as_deref()));
 command!(main_test_start(workspace_id: String, repo: Option<String>) |core| core.main_test_start(&workspace_id, repo.as_deref()));
 command!(main_test_end(workspace_id: String, repo: Option<String>, forget: Option<bool>) |core| core.main_test_end(&workspace_id, repo.as_deref(), forget.unwrap_or(false)));
@@ -563,7 +563,7 @@ command!(main_test_list() | core | core.main_test_list());
 command!(main_test_repos(workspace_id: String) |core| core.main_test_repos(&workspace_id));
 command!(git_log(workspace_id: String, repo: Option<String>, limit: Option<usize>) |core| core.git_log(&workspace_id, repo.as_deref(), limit.unwrap_or(50)));
 command!(git_branches(workspace_id: String, repo: Option<String>) |core| core.git_branches(&workspace_id, repo.as_deref()));
-// 課題をyoke内で読む（DEC-52）：取得だけ。課題の更新はしない
+// 課題をyoke内で読む（DEC-20261127-issues-in-app）：取得だけ。課題の更新はしない
 command!(issue_sources(project_id: String) |core| core.issue_sources(&project_id));
 command!(issue_list(project_id: String, request: Value) |core| core.issue_list(&project_id, &request));
 command!(issue_get(project_id: String, key: String) |core| core.issue_get(&project_id, &key));
@@ -606,22 +606,22 @@ command!(session_plan_launch(request: Value) |core| core.session_plan_launch(&re
 command!(session_launch(request_id: String, plan_id: String) |core| core.session_launch(&request_id, &plan_id));
 command!(session_list(filter: Option<Value>) |core| core.session_list(&filter.unwrap_or(json!({}))));
 command!(session_get(session_id: String) |core| core.session_get(&session_id));
-// 新しいセッションで続ける（DEC-148）：引き継ぎメモ（書き込まない）
+// 新しいセッションで続ける（DEC-20261205-continue-in-new-session）：引き継ぎメモ（書き込まない）
 command!(session_handoff_draft(run_id: String) |core| core.session_handoff_draft(&run_id));
 command!(session_fork_draft(run_id: String, item_id: String) |core| core.session_fork_draft(&run_id, &item_id));
-// 指示ファイルの診断と直し方（DEC-150）。直すファイルは yoke が診断から決める（画面からパスを受け取らない）
+// 指示ファイルの診断と直し方（DEC-20261205-instruction-file-diagnosis）。直すファイルは yoke が診断から決める（画面からパスを受け取らない）
 command!(context_check(request: Value) |core| core.context_check(&request));
 command!(context_fix_plan(request: Value) |core| core.context_fix_plan(&request));
 command!(context_fix_apply(plan_id: String) |core| core.context_fix_apply(&plan_id));
-// 振り返り（DEC-151）
+// 振り返り（DEC-20261205-context-review）
 command!(run_context(run_id: String) |core| core.run_context(&run_id));
 command!(context_analysis(run_id: String) |core| core.context_analysis(&run_id));
 command!(run_guidance(run_id: String) |core| core.run_guidance(&run_id));
-// 使っていないスキル（DEC-152）
+// 使っていないスキル（DEC-20261205-unused-skill-notice）
 command!(agent_usage(id: String) |core| core.agent_usage(&id));
 command!(context_recent(request: Option<Value>) |core| core.context_recent(&request.unwrap_or(json!({}))));
 command!(session_rename(session_id: String, name: String) |core| core.session_rename(&session_id, &name));
-// 途切れたセッションの一括再開（DEC-107）
+// 途切れたセッションの一括再開（DEC-20261201-resume-interrupted-sessions）
 command!(interrupted_list() | core | core.interrupted_list());
 command!(interrupted_resume(run_ids: Vec<String>) |core| core.interrupted_resume(Some(&run_ids)));
 command!(interrupted_dismiss() | core | core.interrupted_dismiss());
@@ -685,12 +685,12 @@ command!(unit_plan(project_id: String, request: Value) |core| core.unit_plan(&pr
 command!(unit_create(plan_id: String) |core| core.unit_create(&plan_id));
 command!(unit_attach_docs(unit_id: String, pick_ids: Vec<String>) |core| core.unit_attach_docs(&unit_id, &pick_ids));
 
-// ---- 課題から作業を始める（DEC-44）。AIはユーザーのClaude Code（非対話モード）、課題はgh・Backlog API ----
+// ---- 課題から作業を始める（DEC-20261127-start-from-issue）。AIはユーザーのClaude Code（非対話モード）、課題はgh・Backlog API ----
 command!(ai_work_sources() | core | core.ai_work_sources());
 command!(ai_work_load_shell_env() | core | core.ai_work_load_shell_env());
 command!(unit_attach_issues(project_id: String, unit_id: String, issues: Vec<String>) |core| core.unit_attach_issues(&project_id, &unit_id, &issues));
 
-// ---- 自動化（DEC-45） ----
+// ---- 自動化（DEC-20261127-automations） ----
 command!(automation_list() | core | core.automation_list());
 command!(automation_get(id: String) |core| core.automation_get(&id));
 command!(automation_create(request: Value) |core| core.automation_create(&request));
@@ -700,7 +700,7 @@ command!(automation_delete(id: String) |core| core.automation_delete(&id));
 command!(automation_run_now(id: String) |core| core.automation_run_now(&id));
 command!(automation_firings(filter: Value) |core| core.automation_firings(&filter));
 
-/// 作業の資料を選ぶ（複数可）。rendererには選択IDと名前だけを返す（DEC-39）
+/// 作業の資料を選ぶ（複数可）。rendererには選択IDと名前だけを返す（DEC-20261126-new-work）
 #[tauri::command(async)]
 fn docs_pick_files(app: AppHandle, state: State<'_, AppState>) -> Cmd {
     let core = state.core();
@@ -786,7 +786,7 @@ command!(session_attach_data(run_id: String, data: String, name: Option<String>)
 command!(session_attachment_remove(run_id: String, id: String) |core| core.session_attachment_remove(&run_id, &id).map(|_| json!({ "removed": true })));
 command!(conversation_image(run_id: String, item_id: String, index: u32) |core| core.conversation_image(&run_id, &item_id, index));
 
-/// 画像・ファイルを選んで添付する（DEC-65・DEC-140）。パスはネイティブのダイアログから受け取り、画面からは受け取らない。
+/// 画像・ファイルを選んで添付する（DEC-20261128-chat-image-input・DEC-20261205-chat-file-attachments）。パスはネイティブのダイアログから受け取り、画面からは受け取らない。
 /// Claude Code は画像とファイル（CSV・テキスト・PDF など）、Codex は画像だけ。
 #[tauri::command(async)]
 fn session_pick_attachments(app: AppHandle, state: State<'_, AppState>, run_id: String) -> Cmd {
@@ -878,9 +878,9 @@ fn skill_source_add_dialog(
     )))
 }
 
-// ---- プレイブック（DEC-204） ----
+// ---- プレイブック（DEC-20261216-playbooks） ----
 
-// チャットのブックマーク（DEC-209）
+// チャットのブックマーク（DEC-20261218-chat-bookmarks）
 command!(bookmark_list(filter: Value) |core| core.bookmark_list(&filter));
 command!(bookmark_add(run_id: String, item_id: String) |core| core.bookmark_add(&run_id, &item_id));
 command!(bookmark_remove(id: String) |core| core.bookmark_remove(&id));
@@ -890,7 +890,7 @@ command!(playbook_create(value: Value) |core| core.playbook_create(&value));
 command!(playbook_save(id: String, value: Value, expected_revision: i64) |core| core.playbook_save(&id, &value, expected_revision));
 command!(playbook_archive(id: String, expected_revision: i64, archived: bool) |core| core.playbook_archive(&id, expected_revision, archived));
 
-// ---- ツール（DEC-113） ----
+// ---- ツール（DEC-20261202-tools-and-library） ----
 // パスはネイティブのファイル選択から受け取り、画面からは受け取らない。
 
 command!(tool_list(filter: Option<Value>) |core| core.tool_list(&filter.unwrap_or(json!({}))));
@@ -950,7 +950,7 @@ command!(control_confirm_list() | core | Ok::<_, AppError>(core.control_confirm_
 command!(screen_reply(id: String, ok: bool, data: Value, message: Option<String>) |core| core.screen_reply(&id, ok, data, message.as_deref()));
 command!(control_confirm_answer(id: String, allow: bool, remember: bool) |core| core.control_confirm_answer(&id, allow, remember));
 command!(control_audit_list(limit: Option<i64>) |core| core.control_audit_list(limit.unwrap_or(100)));
-// アシスタントと変更案（DEC-68）。反映・却下は画面からだけ（制御ソケットには出さない）
+// アシスタントと変更案（DEC-20261128-hide-window-buttons）。反映・却下は画面からだけ（制御ソケットには出さない）
 command!(assistant_state() | core | core.assistant_state());
 command!(assistant_start(request: Value) |core| core.assistant_start(&request));
 command!(proposal_list(filter: Option<Value>) |core| Ok::<_, AppError>(json!(core.proposal_list(&filter.unwrap_or(json!({})))?)));
@@ -973,7 +973,7 @@ command!(
         | yoke_core::adapters::cli_link::install(&cli_path()?, &cli_link_path()?)
 );
 
-// ---- スマホの画面（DEC-230）。登録・許可・解除はこの画面の操作だけ（yoke-cli・スマホの口には作らない） ----
+// ---- スマホの画面（DEC-20261224-phone-remote）。登録・許可・解除はこの画面の操作だけ（yoke-cli・スマホの口には作らない） ----
 
 command!(remote_status() | core | core.remote_status());
 command!(remote_tailscale() | core | core.remote_tailscale());
@@ -999,7 +999,7 @@ command!(diagnostics() | core | core.diagnostics());
 /// 最後に作ったメニューの言語（Lang::code。作る前は空）
 static MENU_LANG: Mutex<&str> = Mutex::new("");
 
-/// 表示言語（DEC-100）が変わっていたら、ネイティブメニューを作り直す
+/// 表示言語（DEC-20261130-english-support）が変わっていたら、ネイティブメニューを作り直す
 fn sync_menu_language(app: &AppHandle) {
     let code = yoke_i18n::lang().code();
     {
@@ -1151,7 +1151,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
             Some(tr!("すべてを選択", "Select All")),
         )?)
         .separator()
-        // チャット・端末の検索（DEC-106）。画面側でフォーカス中のペインの検索バーを開く
+        // チャット・端末の検索（DEC-20261201-chat-terminal-search）。画面側でフォーカス中のペインの検索バーを開く
         .item(&ws_item("ws-find", tr!("検索", "Find"), "CmdOrCtrl+F")?)
         .build()?;
     let window = SubmenuBuilder::new(app, tr!("ウインドウ", "Window"))
@@ -1159,7 +1159,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
             app,
             Some(tr!("しまう", "Minimize")),
         )?)
-        // タイトルバーのボタンを隠したとき（DEC-68）も、拡大・フルスクリーンをメニューとキー（⌃⌘F）で使えるようにする
+        // タイトルバーのボタンを隠したとき（DEC-20261128-hide-window-buttons）も、拡大・フルスクリーンをメニューとキー（⌃⌘F）で使えるようにする
         .item(&PredefinedMenuItem::maximize(
             app,
             Some(tr!("拡大／縮小", "Zoom")),
@@ -1175,7 +1175,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
         .build()
 }
 
-/// 終了の要求。失うもの（DEC-85）がなければそのまま終了し、あれば画面で確認する。
+/// 終了の要求。失うもの（DEC-20261129-quit-confirmation）がなければそのまま終了し、あれば画面で確認する。
 /// nvimへの問い合わせと停止を待つ間も画面が固まらないよう、別スレッドで行う。
 fn request_quit(app: &AppHandle) {
     if app
@@ -1214,7 +1214,7 @@ fn quit_or_confirm(app: &AppHandle) {
     );
 }
 
-/// データを開けないとき（別のyokeが使用中など）：理由を知らせて終了する（DEC-88）。
+/// データを開けないとき（別のyokeが使用中など）：理由を知らせて終了する（DEC-20261129-single-instance-per-data）。
 fn refuse_to_start(app: &AppHandle, message: &str) -> ! {
     let title = tr!("yokeを起動できません", "Can't start yoke");
     eprintln!("{title}: {message}");
@@ -1246,7 +1246,7 @@ pub fn run() {
                 _ => app.path().app_data_dir()?,
             };
             std::fs::create_dir_all(&base)?;
-            // 表示言語の「システムに合わせる」（DEC-100）。Coreが設定を読む前に決める
+            // 表示言語の「システムに合わせる」（DEC-20261130-english-support）。Coreが設定を読む前に決める
             if let Some(l) = sys_locale::get_locale() {
                 yoke_i18n::set_system(yoke_i18n::Lang::from_locale(&l));
             }
@@ -1282,7 +1282,7 @@ pub fn run() {
             app.on_menu_event(|app, ev| match ev.id().as_ref() {
                 "yoke-quit" => request_quit(app),
                 "yoke-close" => {
-                    // 別ウィンドウ（DEC-210）が前なら、それを閉じる（タブはメインへ戻る）
+                    // 別ウィンドウ（DEC-20261218-tab-windows）が前なら、それを閉じる（タブはメインへ戻る）
                     if let Some(w) = tab_windows::focused(app) {
                         tab_windows::close(app, &w);
                     } else if let Some(w) = app.get_webview_window("main") {
@@ -1290,7 +1290,7 @@ pub fn run() {
                     }
                 }
                 id if id.starts_with("ws-") => {
-                    // 別ウィンドウ（DEC-210）が前なら、その画面だけが受け取る（to で宛先を示す）。
+                    // 別ウィンドウ（DEC-20261218-tab-windows）が前なら、その画面だけが受け取る（to で宛先を示す）。
                     // ⌘Wで閉じるペインがなければ、メインの画面はウィンドウを隠す（window_hide）・別ウィンドウは閉じる
                     let to = tab_windows::focused(app);
                     if to.is_none() {
@@ -1306,7 +1306,7 @@ pub fn run() {
             Ok(())
         })
         .on_window_event(|window, event| {
-            // 別ウィンドウ（DEC-210）：利用者が閉じたらタブをメインへ戻す（終了中は戻さず、次の起動で開き直す）。位置はメインが覚える
+            // 別ウィンドウ（DEC-20261218-tab-windows）：利用者が閉じたらタブをメインへ戻す（終了中は戻さず、次の起動で開き直す）。位置はメインが覚える
             if let Some(id) = tab_windows::id_of_label(window.label()).map(str::to_string) {
                 match event {
                     WindowEvent::CloseRequested { .. } => {

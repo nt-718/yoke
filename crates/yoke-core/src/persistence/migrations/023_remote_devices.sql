@@ -1,4 +1,4 @@
--- yoke schema v23. スマホの画面（DEC-230）。
+-- yoke schema v23. スマホの画面（DEC-20261224-phone-remote）。
 -- remote_devices：人が Mac の画面で登録した端末。鍵はハッシュだけを持つ（元の値は端末のブラウザにしかない）。
 -- 解除しても行は残し、操作の記録に端末の名前を出せるようにする。
 -- control_audit：端末からの操作も同じ表に残す（caller_kind に device を足すために作り直す）。

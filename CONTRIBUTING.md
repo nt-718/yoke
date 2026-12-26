@@ -49,9 +49,9 @@ npm run build:web     # Webの製品ビルド
 
 ## 文書の更新
 
-閲覧用のHTMLはGit管理される `docs/html/` に保存し、[docs/index.html](docs/index.html) をブラウザで開いて読める。`npm run docs:dev`（`http://127.0.0.1:4174/`）でも確認できる。Markdown原稿を編集したら `npm run docs:build` でHTMLを更新し、原稿とHTMLを同じコミットに含める。`check:docs:site` は保存済みのHTML・画像・検索索引と再生成結果が一致するか検査し、ファイルを書き換えない。構成・日英の対応・写真と図の更新方法は [HTMLドキュメントの手順](docs/site/README.md)。
+閲覧用のHTMLは `npm run docs:dev`（`http://127.0.0.1:4174/`）で読む。`docs/html/` は生成物で、コミットしない。`check:docs:site` は原稿から生成できることと参照を検査する。構成・日英の対応・写真と図の更新方法は [HTMLドキュメントの手順](docs/site/README.md)。
 
-- 現在の振る舞いは [docs/INDEX.md](docs/INDEX.md) の各資料に書く。判断の理由は [ADR](docs/13-decisions-and-open-questions.md) に残す。矛盾を見つけたらコードと採用済みの最新ADRを照合し、元の仕様ページも同じ変更で直す。
+- 現在の振る舞いは [docs/INDEX.md](docs/INDEX.md) の各資料に書く。判断の理由は [ADR](docs/13-decisions-and-open-questions.md) に残し、`npm run decisions -- <語>` で探す。矛盾を見つけたらコードと採用済みの最新ADRを照合し、元の仕様ページも同じ変更で直す。
 - IPCを変えたら `npm run docs:generate` で [Tauriの引数一覧](docs/generated/tauri-commands.md) を更新し、[IPC契約](docs/14-ipc-contract.md) の意味・戻り値も直す。
 - 画面を変えたら `node tools/check-components.mjs --changed` で対象を調べ、[コンポーネント設計書](docs/components/INDEX.md) を更新する。点検メモを閉じたら `npm run docs:generate` で未解決一覧を更新する。
 - 図は `docs/diagrams/*.mmd` を編集し、`npm run docs:diagrams` でSVGへ反映する。Chrome / Chromiumが必要（`CHROME_BIN` で指定可）。構文とソース/SVGの対応は `npm run check:docs` が検査する。
@@ -66,4 +66,4 @@ npm run build:web     # Webの製品ビルド
 
 ## 公開用ソース
 
-このリポジトリの履歴は、過去ログを含まない書き出したソースから始まる。公開前の開発リポジトリ（非公開）から履歴を持ち込まない。変更ごとに `npm run check:public` を通す。扱いは [公開後の開発](docs/21-open-source-release.md#公開後の開発dec-198) を参照する。
+このリポジトリの履歴は、過去ログを含まない書き出したソースから始まる。公開前の開発リポジトリ（非公開）から履歴を持ち込まない。変更ごとに `npm run check:public` を通す。扱いは [公開後の開発](docs/21-open-source-release.md#公開後の開発dec-20261213-public-repo-as-source) を参照する。

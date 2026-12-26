@@ -1,4 +1,4 @@
-//! 課題の取得（DEC-44）。GitHubはユーザーが導入・認証した gh CLI、Backlogは API v2 を /usr/bin/curl で読む。
+//! 課題の取得（DEC-20261127-start-from-issue）。GitHubはユーザーが導入・認証した gh CLI、Backlogは API v2 を /usr/bin/curl で読む。
 //! どちらも引数配列で起動し、シェルを介さない。BacklogのAPIキーは引数に出さず、curlの設定としてstdinで渡す。
 //! 取得するだけで、課題の更新はしない。
 
@@ -301,7 +301,7 @@ pub fn fetch_backlog(
     Ok(parse_backlog(&issue, &comments, host))
 }
 
-// ---- 一覧（DEC-52：課題をyoke内で読む。取得だけで更新はしない） ----
+// ---- 一覧（DEC-20261127-issues-in-app：課題をyoke内で読む。取得だけで更新はしない） ----
 
 /// 一覧の1件（GitHub・Backlog共通。rendererへそのまま渡す）
 #[derive(Debug, Clone, serde::Serialize, PartialEq)]
@@ -466,7 +466,7 @@ pub fn list_github(
 
 const GH_SEARCH_FIELDS: &str = "number,title,url,repository,author,isDraft";
 
-/// `gh search prs --json …` の出力。下書きと、リポジトリ名が読めないものは除く（DEC-165）
+/// `gh search prs --json …` の出力。下書きと、リポジトリ名が読めないものは除く（DEC-20261208-scheduled-tasks-and-pr-checks）
 pub fn parse_gh_search(v: &Value) -> Vec<crate::domain::automation::WatchItem> {
     v.as_array()
         .map(|a| {

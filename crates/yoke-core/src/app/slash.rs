@@ -1,4 +1,4 @@
-//! チャットの入力欄のスラッシュコマンド候補（DEC-64）。ファイルの読込（副作用）だけを行い、
+//! チャットの入力欄のスラッシュコマンド候補（DEC-20261128-chat-slash-commands）。ファイルの読込（副作用）だけを行い、
 //! 候補の作成・重複の除去・端末へ切り替えるかの判定は domain::slash_command に任せる。
 //!
 //! 読む場所（Claude Code）：セッションの作業フォルダの `.claude/commands`・`.claude/skills`、
@@ -361,7 +361,7 @@ pub(crate) fn claude_subagents(config: &Path, cwd: &Path) -> Vec<sc::Subagent> {
 }
 
 impl Core {
-    /// 入力欄の `@` の候補（DEC-137）：Claude Code のサブエージェントの名前・説明・出どころだけ（本文は返さない）。
+    /// 入力欄の `@` の候補（DEC-20261205-mention-subagents）：Claude Code のサブエージェントの名前・説明・出どころだけ（本文は返さない）。
     /// Codex は対象外（空の一覧）。
     pub fn session_subagents(&self, run_id: &str) -> Result<Value> {
         let ctx = self.run_ctx(run_id)?;

@@ -1,4 +1,4 @@
-// S01 ダッシュボード：対応待ち・レビュー待ち・稼働数、対応待ちの一覧、レビュー待ち、状態別のセッション、重い会話（並びは DEC-169）。
+// S01 ダッシュボード：対応待ち・レビュー待ち・稼働数、対応待ちの一覧、レビュー待ち、状態別のセッション、重い会話（並びは DEC-20261210-dashboard-visual-hierarchy）。
 import { useMemo, useRef, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { useQuery, useTick } from "../../shared/useQuery";
@@ -33,12 +33,12 @@ export function Dashboard() {
   const toast = useUi((s) => s.toast);
   const reviewRef = useRef<HTMLDivElement>(null);
   const [reviewFlash, setReviewFlash] = useState(false);
-  // 絞り込みは画面の中で覚え、ページを離れて戻っても選んだまま（DEC-194）
+  // 絞り込みは画面の中で覚え、ページを離れて戻っても選んだまま（DEC-20261213-dashboard-filters）
   const { range, projectId, adapter, sort, set: setFilters, clearScope } = useDashboardFilters();
   const now = useNowAll();
-  // 経過の表示を進める。動いているセッションがあれば、いまの動きの秒と揃えて毎秒（DEC-120）
+  // 経過の表示を進める。動いているセッションがあれば、いまの動きの秒と揃えて毎秒（DEC-20261202-live-activity-in-overview）
   useTick(Object.values(now).some((e) => e.step) ? 1000 : 30000);
-  // 「今日」は設定のタイムゾーンの日付。Rust が 0:00 の境目を数える基準と同じ（DEC-189）
+  // 「今日」は設定のタイムゾーンの日付。Rust が 0:00 の境目を数える基準と同じ（DEC-20261212-today-by-timezone）
   const today = useToday();
   const from = range === "today" ? today : addDays(today, range === "7d" ? -6 : -29);
   const projects = useQuery(["projects"], () => call<any[]>("project_list", {}), []);
@@ -58,7 +58,7 @@ export function Dashboard() {
   const hasProjects = (projects.data ?? []).length > 0;
   const agents = useQuery(["agents"], () => call<any[]>("agent_list"), []);
   const cliReady = (agents.data ?? []).some((a) => a.selected && a.exists);
-  // 確認待ち（アーカイブしていない、AIの作業が止まっているタスク。DEC-58）。件数から対象へ移動し、差分の確認とアーカイブまで進める
+  // 確認待ち（アーカイブしていない、AIの作業が止まっているタスク。DEC-20261127-archive-instead-of-status）。件数から対象へ移動し、差分の確認とアーカイブまで進める
   const review = useQuery(["tasks", "runs"], () => call<any[]>("task_list", { filter: { awaiting: true, projectId: projectId || null, adapter: adapter || null } }), [projectId, adapter]);
   const showReview = () => {
     if ((review.data ?? []).length === 0) return;
@@ -66,7 +66,7 @@ export function Dashboard() {
     setReviewFlash(true);
     setTimeout(() => setReviewFlash(false), 1200);
   };
-  // 初回（プロジェクトなし）：絞り込みや空のカードは出さず、次にすること1つだけを出す（DEC-77）
+  // 初回（プロジェクトなし）：絞り込みや空のカードは出さず、次にすること1つだけを出す（DEC-20261128-stress-free-usability）
   if (projects.data && !hasProjects) {
     return (
       <div className="content">
@@ -81,10 +81,10 @@ export function Dashboard() {
   const groups = groupSessions(sessions);
   const groupLabel: Record<SessionGroup, string> = { attention: tr("対応待ち", "Needs attention"), live: tr("稼働中", "Running"), ended: tr("終了", "Ended") };
   const attention: any[] = d?.attention ?? [];
-  // 上から「対応待ち → レビュー待ち → セッション」。急ぐものほど上・左に置き、急がない「重い会話」は横の列へ（DEC-169）
+  // 上から「対応待ち → レビュー待ち → セッション」。急ぐものほど上・左に置き、急がない「重い会話」は横の列へ（DEC-20261210-dashboard-visual-hierarchy）
   return (
     <div className="content">
-      {/* プロジェクト・CLI はページ全体に効く。期間はセッション表だけに効くので、セッションのカードに置く（DEC-194） */}
+      {/* プロジェクト・CLI はページ全体に効く。期間はセッション表だけに効くので、セッションのカードに置く（DEC-20261213-dashboard-filters） */}
       <PageHead>
         <h1 className="sr-only">{tr("ダッシュボード", "Dashboard")}</h1>
         <select className="select-quiet" value={projectId} onChange={(e) => setFilters({ projectId: e.target.value })} aria-label={tr("プロジェクト", "Project")}>
@@ -115,7 +115,7 @@ export function Dashboard() {
           </div>
           <div className="grid-main-side dash-cols">
             <div>
-              {/* 対応待ち（受信箱はここへ統合した。DEC-55）。ステータスラインの「対応待ち」からここへ移動する。なければ出さない（件数は上の行にある） */}
+              {/* 対応待ち（受信箱はここへ統合した。DEC-20261127-less-screen-duplication）。ステータスラインの「対応待ち」からここへ移動する。なければ出さない（件数は上の行にある） */}
               {attention.length > 0 && (
                 <div id={ATTENTION_ID}>
                   <Card title={<Hint text={tr("開いて、セッションの中で答えます。ここで消しても承認はされません", "Open the session and answer there. Dismissing it here doesn't approve it")}>{tr("対応待ち", "Needs attention")}</Hint>} actions={<span className="dim small">{attention.length}</span>}>
@@ -173,7 +173,7 @@ export function Dashboard() {
                     </thead>
                     {groups.map(({ group, rows }) => (
                       <tbody key={group} className={`tbl-group tbl-group-${group}`}>
-                        {/* 状態ごとの見出し行（DEC-169） */}
+                        {/* 状態ごとの見出し行（DEC-20261210-dashboard-visual-hierarchy） */}
                         <tr className="tbl-group-head">
                           <th colSpan={6}>
                             {groupLabel[group]} <span className="dim">{rows.length}</span>
@@ -188,7 +188,7 @@ export function Dashboard() {
                 )}
               </Card>
             </div>
-            {/* 重い会話（DEC-151）：急がないので横の列。なければ列ごと出さない */}
+            {/* 重い会話（DEC-20261205-context-review）：急がないので横の列。なければ列ごと出さない */}
             <HeavyConversations projectId={projectId} adapter={adapter} />
           </div>
         </div>
@@ -197,7 +197,7 @@ export function Dashboard() {
   );
 }
 
-/** 対応待ちの1件。押してほしいのは「開いて答える」。消すは控えめに（DEC-169） */
+/** 対応待ちの1件。押してほしいのは「開いて答える」。消すは控えめに（DEC-20261210-dashboard-visual-hierarchy） */
 function AttentionItem({ a, onOpen, onDismiss }: { a: any; onOpen: () => void; onDismiss: () => Promise<void> }) {
   const kindLabel = ({ approval: tr("承認待ち", "Needs approval"), input: tr("入力待ち", "Needs input"), error: tr("エラー", "Error"), review: tr("レビュー", "Review") } as Record<string, string>)[a.kind] ?? a.kind;
   const answer = a.kind === "approval" || a.kind === "input";
@@ -229,7 +229,7 @@ function AttentionItem({ a, onOpen, onDismiss }: { a: any; onOpen: () => void; o
   );
 }
 
-/** セッション表の1行。同じセッションの再開は1行にまとめてある（DEC-99）。開くのは最新のrun */
+/** セッション表の1行。同じセッションの再開は1行にまとめてある（DEC-20261130-resumed-runs-one-row）。開くのは最新のrun */
 function SessionRow({ s, step, onOpen }: { s: any; step: any; onOpen: () => void }) {
   const a = effectiveActivity(s.processState, s.activityState);
   const total = tokenTotal(s.usage?.tokens);
@@ -247,7 +247,7 @@ function SessionRow({ s, step, onOpen }: { s: any; step: any; onOpen: () => void
           <StatusDot tone={tone} live={!!step && s.openApprovals === 0} />
           <span style={{ color: tone === "amber" ? "var(--amber)" : undefined }}>{s.openApprovals > 0 ? tr("承認待ち", "Needs approval") : a.label}</span>
         </span>
-        {/* いまの動き（DEC-120） */}
+        {/* いまの動き（DEC-20261202-live-activity-in-overview） */}
         {step && (
           <div className="small">
             <NowLine step={step} />
@@ -274,11 +274,11 @@ function SessionRow({ s, step, onOpen }: { s: any; step: any; onOpen: () => void
   );
 }
 
-/** 重い会話（DEC-151）。なければ何も出さない（横の列ごと消える） */
+/** 重い会話（DEC-20261205-context-review）。なければ何も出さない（横の列ごと消える） */
 function HeavyConversations({ projectId, adapter }: { projectId: string; adapter: string }) {
   const navigate = useUi((s) => s.navigate);
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
-  // プロジェクト・CLI はページの絞り込みに合わせる。期間は使わず、いつも最近30日（見出しの横に書く。DEC-194）
+  // プロジェクト・CLI はページの絞り込みに合わせる。期間は使わず、いつも最近30日（見出しの横に書く。DEC-20261213-dashboard-filters）
   const q = useQuery(["runs"], () => call<any>("context_recent", { request: { limit: 8, projectId: projectId || null, adapter: adapter || null } }), [projectId, adapter]);
   const runs: any[] = q.data?.runs ?? [];
   if (runs.length === 0) return null;
@@ -291,7 +291,7 @@ function HeavyConversations({ projectId, adapter }: { projectId: string; adapter
   );
 }
 
-/** セッション表が0件のとき。なぜ0件かに合わせて、次の操作を1つ出す（DEC-194） */
+/** セッション表が0件のとき。なぜ0件かに合わせて、次の操作を1つ出す（DEC-20261213-dashboard-filters） */
 function SessionsEmpty({ range, projectId, adapter, onClearScope, onWiden }: { range: RangeKey; projectId: string; adapter: string; onClearScope: () => void; onWiden: () => void }) {
   const kind = sessionsEmptyKind({ range, projectId, adapter });
   if (kind === "scoped")

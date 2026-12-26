@@ -1,4 +1,4 @@
-// ダッシュボードのセッション表を状態でまとめる（DEC-169）。表示の文言はここで決めない（呼ぶ側で tr する）。
+// ダッシュボードのセッション表を状態でまとめる（DEC-20261210-dashboard-visual-hierarchy）。表示の文言はここで決めない（呼ぶ側で tr する）。
 
 export type SessionGroup = "attention" | "live" | "ended";
 

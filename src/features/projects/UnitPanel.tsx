@@ -1,4 +1,4 @@
-// テーマ（複数リポジトリの作業単位、DEC-34）：作成（リポジトリとブランチを選ぶ→作成内容を確認→作成）・一覧・読み込み・片付け。
+// テーマ（複数リポジトリの作業単位、DEC-20261126-themes）：作成（リポジトリとブランチを選ぶ→作成内容を確認→作成）・一覧・読み込み・片付け。
 // 構成は secretary theme と同じ（<作成先>/<名前>/ に各リポジトリのworktree・config/TASK.md・CLAUDE.md・.code-workspace）。
 import { useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
@@ -13,7 +13,7 @@ import { tr } from "../../shared/i18n";
 
 const MODE_TONE: Record<string, string> = { existing: "teal", remote: "teal", new: "muted", detached: "amber" };
 
-export function CreateUnit({ projectId, defaultGoal, defaultSlug, homeDefault, onClose, onCreated }: { projectId: string; defaultGoal?: string; defaultSlug?: string; /** 「このプロジェクトの既定にする」の初期値（既定がないプロジェクトで true。DEC-125） */ homeDefault?: boolean; onClose: () => void; onCreated: (unit: any) => void }) {
+export function CreateUnit({ projectId, defaultGoal, defaultSlug, homeDefault, onClose, onCreated }: { projectId: string; defaultGoal?: string; defaultSlug?: string; /** 「このプロジェクトの既定にする」の初期値（既定がないプロジェクトで true。DEC-20261203-read-only-main-clone） */ homeDefault?: boolean; onClose: () => void; onCreated: (unit: any) => void }) {
   const toast = useUi((s) => s.toast);
   const repos = useQuery([], () => call<any[]>("project_repos", { projectId }), [projectId]);
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
@@ -321,7 +321,7 @@ export function UnitPanel({ projectId, projectName }: { projectId: string; proje
   );
 }
 
-/** 作業フォルダを別のプロジェクトへ移す（DEC-125）。移せるのは、作業フォルダのリポジトリをすべて含むプロジェクトだけ */
+/** 作業フォルダを別のプロジェクトへ移す（DEC-20261203-read-only-main-clone）。移せるのは、作業フォルダのリポジトリをすべて含むプロジェクトだけ */
 function MoveUnit({ u, onClose }: { u: any; onClose: () => void }) {
   const toast = useUi((s) => s.toast);
   const targets = useQuery([], () => call<any>("unit_move_targets", { id: u.id }), [u.id]);

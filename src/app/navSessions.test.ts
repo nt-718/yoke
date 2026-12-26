@@ -10,7 +10,7 @@ const row = (runId: string, taskId: string, state: "wait" | "live" | "ended") =>
 });
 const ids = (rows: { runId: string }[]) => rows.map((r) => r.runId);
 
-describe("サイドメニューのセッション（DEC-225）", () => {
+describe("サイドメニューのセッション（DEC-20261223-group-sidebar-sessions）", () => {
   it("1タスクにつき最新の1行。ただし対応待ちのセッションがあればそちらを出す", () => {
     expect(ids(onePerTask([row("new", "t1", "live"), row("old", "t1", "ended")]))).toEqual(["new"]);
     expect(ids(onePerTask([row("new", "t1", "live"), row("old", "t1", "wait"), row("x", "t2", "live")]))).toEqual(["old", "x"]);

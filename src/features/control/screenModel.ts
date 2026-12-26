@@ -1,4 +1,4 @@
-// 画面の操作（DEC-86）の純粋な部分：今の画面のまとめ、待つ時間、ペインを閉じてよいか。
+// 画面の操作（DEC-20261129-assistant-screen-control）の純粋な部分：今の画面のまとめ、待つ時間、ペインを閉じてよいか。
 import type { Route } from "../../shared/store";
 import * as L from "../workspace/layout";
 import { tr } from "../../shared/i18n";

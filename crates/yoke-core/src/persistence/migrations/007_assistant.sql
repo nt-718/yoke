@@ -1,4 +1,4 @@
--- yoke schema v7. アシスタント（docs/16-assistant-plan.md、DEC-67）。
+-- yoke schema v7. アシスタント（docs/16-assistant-plan.md、DEC-20261128-assistant-and-proposals）。
 -- projects.kind：assistant はアシスタントの run を置く内部プロジェクト（一覧・エクスプローラーには出さない）。
 -- proposals：AI（yoke-cli）が作った変更案。反映・却下は画面で人が行う。
 

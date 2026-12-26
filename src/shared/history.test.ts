@@ -19,7 +19,7 @@ beforeEach(() => {
   useUi.setState({ history: [], future: [] });
 });
 
-describe("全画面をタブで扱う（DEC-128）", () => {
+describe("全画面をタブで扱う（DEC-20261203-everything-in-tabs）", () => {
   it("ページは今のタブに開き、今の画面はフォーカス中のペインから決まる", () => {
     expect(ui().route).toEqual({ screen: "dashboard" });
     ui().navigate({ screen: "projects" });
@@ -136,7 +136,7 @@ describe("全画面をタブで扱う（DEC-128）", () => {
     expect(views()).toEqual([["run:other"], ["run:resumed"]]);
   });
 
-  it("再開した会話の前のrunを表示中なら、そのペインで続け、同じ会話を2つ並べない（DEC-154）", () => {
+  it("再開した会話の前のrunを表示中なら、そのペインで続け、同じ会話を2つ並べない（DEC-20261205-resume-in-previous-view）", () => {
     ui().navigate({ screen: "task", id: "task1" });
     W.openRunInWorkspace("old", "tab");
     ui().navigate({ screen: "task", id: "task1" });
@@ -158,7 +158,7 @@ describe("全画面をタブで扱う（DEC-128）", () => {
     expect(views()).toEqual([["run:resumed"]]);
   });
 
-  it("分割したタスクのペインから開いた会話は、そのペインに開く（DEC-154）", () => {
+  it("分割したタスクのペインから開いた会話は、そのペインに開く（DEC-20261205-resume-in-previous-view）", () => {
     W.openRunInWorkspace("run1", "tab");
     W.wsApply((w) => L.openView(w, { type: "task", taskId: "task1", label: "T", projectId: "p1", projectName: "P" }, "row"));
     const taskPane = L.focusedPane(W.useWorkspace.getState().ws)!;
@@ -194,7 +194,7 @@ describe("全画面をタブで扱う（DEC-128）", () => {
     expect(L.focusedPane(W.useWorkspace.getState().ws)?.runId).toBe("run1");
   });
 
-  it("タブが1つもなければ、「ワークスペース」を押しても空のタブを作らない（DEC-228）", () => {
+  it("タブが1つもなければ、「ワークスペース」を押しても空のタブを作らない（DEC-20261224-penguin-playground）", () => {
     W.useWorkspace.setState({ ws: L.emptyWorkspace() });
     ui().navigate({ screen: "workspace" });
     expect(views()).toEqual([]);

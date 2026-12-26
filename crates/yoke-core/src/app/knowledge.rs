@@ -94,7 +94,7 @@ impl Core {
         })
     }
 
-    /// 「常に渡す」にした知識（id, 範囲）。個人・このプロジェクト・このタスクの範囲だけ。アーカイブは除く（DEC-149）
+    /// 「常に渡す」にした知識（id, 範囲）。個人・このプロジェクト・このタスクの範囲だけ。アーカイブは除く（DEC-20261205-layered-knowledge）
     pub(crate) fn auto_knowledge(
         &self,
         project_id: &str,
@@ -199,7 +199,7 @@ impl Core {
             .get("sourceReference")
             .and_then(Value::as_str)
             .map(str::to_string);
-        // 常に渡す・渡し方・使う場面（DEC-149）。更新でキーがなければ今の値のまま
+        // 常に渡す・渡し方・使う場面（DEC-20261205-layered-knowledge）。更新でキーがなければ今の値のまま
         let auto_apply = req.get("autoApply").and_then(Value::as_bool);
         let delivery = match req.get("delivery").and_then(Value::as_str) {
             None => None,

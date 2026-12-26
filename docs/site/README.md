@@ -1,6 +1,6 @@
 # HTMLドキュメントの編集と確認
 
-閲覧するHTML本体は [docs/html/](../html/) に保存し、画像・スタイル・検索索引とともにGitで管理します。[docs/index.html](../index.html) をブラウザで開くと読めます。本文の編集用原稿はMarkdown、図はMermaid、画面写真は撮影条件の付いた原画像として保ち、原稿とHTMLを同じ変更で更新します。
+閲覧するHTMLは `npm run docs:build` で [原稿](../INDEX.md) から手元の `docs/html/` に作ります。生成物なので Git には入れません。本文の編集用原稿はMarkdown、図はMermaid、画面写真は撮影条件の付いた原画像として保ちます。
 
 ## 原稿から閲覧までの流れ
 
@@ -16,15 +16,15 @@
 
 ```bash
 npm run docs:dev        # http://127.0.0.1:4174/（docs/の変更時に再生成。ブラウザは再読み込みする）
-npm run docs:build      # docs/html/ に静的HTMLを保存（Git管理する）
-npm run check:docs:site # 保存済みHTMLの一致、内部リンク・画像・見出し・IDの検査（書き換えなし）
+npm run docs:build      # docs/html/ に静的HTMLを作る（Git管理しない）
+npm run check:docs:site # 原稿から生成できることと、内部リンク・画像・見出し・IDの検査（書き込まない）
 npm run check:docs      # 既存のMarkdown・契約・図の検査も含む
 npm run test:tooling
 ```
 
-ポートを変える場合は `DOCS_PORT=4180 npm run docs:dev`。待受けは127.0.0.1に限定する。保存された `docs/html/index.html` は、ビルドやサーバーの起動なしで直接開ける。画像・スタイル・検索索引は同梱され、文書閲覧に外部サービスやCDNを使わない。原稿・実装コードへのリンクはGitHubへ移動する。
+ポートを変える場合は `DOCS_PORT=4180 npm run docs:dev`。待受けは127.0.0.1に限定する。作った `docs/html/index.html` は、サーバーの起動なしで直接開ける。画像・スタイル・検索索引は同梱され、文書閲覧に外部サービスやCDNを使わない。原稿・実装コードへのリンクはGitHubへ移動する。
 
-`docs/html/` は閲覧用の保存先で、アプリのビルドが作り直す `dist/` と分ける。直接の編集や手作業のファイル追加はせず、`docs:build` で更新する。再生成で不要になったHTMLや画像はこの保存先から取り除く。`check:docs:site` は一時ディレクトリに作った結果と、保存済みのファイルの内容・一覧を比較し、不足・変更・古いファイルの残存を検出する。公開先へのデプロイはこのコマンドに含めない。
+`docs/html/` は閲覧用の出力先で、アプリのビルドが作り直す `dist/` と分ける。直接の編集や手作業のファイル追加はせず、`docs:build` で更新する。再生成で不要になったHTMLや画像はこの保存先から取り除く。`check:docs:site` は一時ディレクトリに作って検査する。公開先へのデプロイはこのコマンドに含めない。
 
 ## 原稿と表示の対応
 
@@ -44,7 +44,7 @@ npm run test:tooling
 1. 対応するMarkdownを編集する。トップ・使い方・アーキテクチャの変更は日英をそろえる。見出しの変更は既存のアンカー参照も確認する。
 2. 図は `docs/diagrams/*.mmd` を編集し、`npm run docs:diagrams` でSVGを更新する。
 3. 写真を差し替えるときは [撮影日とデータの説明](../screenshots/README.md) と [manifest.json](../screenshots/manifest.json) の日付・寸法・実形式・日英の説明をそろえる。写真上へ番号を重ねる場合は `config.mjs` の注釈位置と本文の番号も対応させる。過去の画面を使う範囲は本文に明記する。`check:docs:site` が原画像のヘッダーと撮影情報を照合する。
-4. `npm run docs:build` で保存済みHTMLを更新し、`check:docs` と `test:tooling` を通す。原稿と `docs/html/` の変更を一緒にコミットする。デスクトップ・狭い画面でナビゲーション、検索、画像拡大とキーボード操作を確認する。
+4. `npm run docs:dev` で表示を確かめ、`check:docs` と `test:tooling` を通す。コミットするのは原稿だけ。デスクトップ・狭い画面でナビゲーション、検索、画像拡大とキーボード操作を確認する。
 
 原稿中の生HTMLは実行しない。写真と図を押すと拡大でき、原寸表示のボタンはキーボードでも操作できる。全文検索は初めて入力したときに同梱の索引を読む。資料一覧は分類・状態・キーワード、長い表はIDや名前で絞り込める。英語に未翻訳のリファレンスは日本語の資料として表示する。
 

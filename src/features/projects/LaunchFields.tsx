@@ -1,4 +1,4 @@
-// タスクの起動の設定（DEC-138）の欄：エージェント・モデル・権限モード・effort（DEC-205）。新しい作業とタスク詳細で使う。
+// タスクの起動の設定（DEC-20261205-task-agent-model-mode）の欄：エージェント・モデル・権限モード・effort（DEC-20261218-reasoning-effort）。新しい作業とタスク詳細で使う。
 // 空は「既定」。エージェントが Codex ならモデル・モードは出さない（この見直しでは Codex を対象にしない）。
 import { call } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";
@@ -12,7 +12,7 @@ export interface LaunchContext {
   /** 使われるエージェントの名前（選んだもの、なければプロジェクトの既定）。なしなら null */
   agentName: string | null;
   codex: boolean;
-  /** 使われるエージェントが、プロジェクトの CLAUDE.md・スキルを読まない（DEC-213） */
+  /** 使われるエージェントが、プロジェクトの CLAUDE.md・スキルを読まない（DEC-20261219-agents-behavior-knowledge-project） */
   skipsProject: boolean;
   /** 「既定」のときに使われるモデル（エージェントのモデル、なければ設定の既定） */
   defaultModel: string | null;

@@ -1,6 +1,6 @@
 // 変更レビュー：比較基準を明示し、staged/unstaged/untracked/binary/巨大ファイルを区別して差分を表示する。
-// テーマ・リポジトリ置き場のルートでは、リポジトリごとに分けて表示する（DEC-34）。
-// Git操作（DEC-50）：リポジトリごとの操作バー（GitBar）、ファイル・ハンク単位のステージ／解除／破棄。
+// テーマ・リポジトリ置き場のルートでは、リポジトリごとに分けて表示する（DEC-20261126-themes）。
+// Git操作（DEC-20261127-git-in-app）：リポジトリごとの操作バー（GitBar）、ファイル・ハンク単位のステージ／解除／破棄。
 import { useEffect, useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";
 import { useUi } from "../../shared/store";
@@ -34,7 +34,7 @@ export function runsAt(cwd: string | null | undefined, rootDisplay: string | nul
   return !!cwd && !!rootDisplay && (cwd === rootDisplay || cwd.replace(/^\/Users\/[^/]+/, "~") === rootDisplay);
 }
 
-/** onPick：ファイルを押したときに、ここで差分を出さずに渡す（右パネル。「変更」ペインで見せる。DEC-142） */
+/** onPick：ファイルを押したときに、ここで差分を出さずに渡す（右パネル。「変更」ペインで見せる。DEC-20261205-right-panel-and-changes-pane） */
 export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: string; paneId?: string; onPick?: (selection: ChangeSelection) => void }) {
   const toast = useUi((s) => s.toast);
   const q = useQuery([], () => call<any>("git_changes", { workspaceId }), [workspaceId]);
@@ -42,7 +42,7 @@ export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: str
   const runId = workspaceId.startsWith("run:") ? workspaceId.slice(4) : null;
   const run = useQuery(["runs"], () => (runId ? call<any[]>("session_list", { filter: { runIds: [runId] } }) : Promise.resolve([])), [runId]);
   const taskId: string | undefined = run.data?.[0]?.taskId;
-  // 変更ファイルをyokeのエディタ（nvim/vim、DEC-51）で開く。外部=trueなら既定の外部エディタ（Cursor等）
+  // 変更ファイルをyokeのエディタ（nvim/vim、DEC-20261127-editor-pane）で開く。外部=trueなら既定の外部エディタ（Cursor等）
   // パスはリポジトリ直下からの相対。実パスはyoke側で解決・検証する
   const openFile = (path: string, repo: string | undefined, external: boolean) =>
     external
@@ -99,7 +99,7 @@ export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: str
   const currentDiff = diffQuery.data?.key === diffKey ? diffQuery.data : null;
   const diff = currentDiff?.data ?? null;
   const diffErr = currentDiff?.error ?? null;
-  // 差分の行へのコメントの送り先（DEC-226）
+  // 差分の行へのコメントの送り先（DEC-20261223-diff-line-comments）
   const selPath = sel ? joinRepo(sel.repo, sel.path) : "";
   const fullPath = q.data?.rootDisplay ? `${q.data.rootDisplay}/${selPath}` : selPath;
   const dest = useCommentDest({ target: workspaceId, kind: "diff", key: `diff:${workspaceId}:${selPath}:${sel?.kind ?? ""}`, here: runsAt(run.data?.[0]?.cwd, q.data?.rootDisplay) ? selPath : fullPath, elsewhere: fullPath, enabled: !!sel && !onPick });
@@ -206,7 +206,7 @@ export function ChangesPanel({ workspaceId, paneId, onPick }: { workspaceId: str
     return (
       <div>
         {head}
-        {/* 比較基準はツールチップで出す（DEC-94） */}
+        {/* 比較基準はツールチップで出す（DEC-20261130-wording-and-visuals） */}
         <div className="row small" style={{ marginBottom: 6 }}>
           <span className="muted ellipsis grow" title={tr(`比較基準: ${baseText}\n${d.rootDisplay} の ${repos.length} リポジトリ\n確認 ${fmtRelative(d.checkedAt)}`, `Compared with: ${baseText}\n${plural(repos.length, "repository", "repositories")} in ${d.rootDisplay}\nChecked ${fmtRelative(d.checkedAt)}`)}>
             {count}

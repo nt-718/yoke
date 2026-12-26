@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { sessionsEmptyKind, useDashboardFilters } from "./filters";
 
-describe("ダッシュボードの絞り込み（DEC-194）", () => {
+describe("ダッシュボードの絞り込み（DEC-20261213-dashboard-filters）", () => {
   beforeEach(() => useDashboardFilters.setState({ range: "today", projectId: "", adapter: "", sort: "updated" }));
 
   it("0件の理由：プロジェクト・CLI で絞っていれば、それを戻す操作を出す", () => {

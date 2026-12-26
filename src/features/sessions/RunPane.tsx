@@ -1,6 +1,6 @@
 // S03 セッション（ワークスペースの1ペイン）：上部にタスク目的・CLI/モデル・branch、中央にxterm、
-// 下部にcontext・usage・プロセス状態（チャット表示では入力欄の下の行へまとめる。DEC-177）。右パネル（RunSide）はフォーカス中のペインのrunを表示する。
-// 狭いペインでは表示モードに関係なく情報を省略する（DEC-119）。
+// 下部にcontext・usage・プロセス状態（チャット表示では入力欄の下の行へまとめる。DEC-20261212-merge-status-into-input）。右パネル（RunSide）はフォーカス中のペインのrunを表示する。
+// 狭いペインでは表示モードに関係なく情報を省略する（DEC-20261202-consistent-workspace-background）。
 import { memoryAsk } from "../assistant/context";
 import { useAssistant } from "../assistant/store";
 import { useCallback, useEffect, useState } from "react";
@@ -45,24 +45,24 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
   const toast = useUi((s) => s.toast);
   const [confirmForce, setConfirmForce] = useState(false);
   const [launch, setLaunch] = useState<null | { resumeSessionId?: string }>(null);
-  // 起動の詳細（DEC-142：右パネルのタブから「⋯」→「詳細」へ移した）
+  // 起動の詳細（DEC-20261205-right-panel-and-changes-pane：右パネルのタブから「⋯」→「詳細」へ移した）
   const [infoOpen, setInfoOpen] = useState(false);
   const [ctxOpen, setCtxOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
-  // 新しいセッションで続ける（DEC-148）
+  // 新しいセッションで続ける（DEC-20261205-continue-in-new-session）
   const [continueOpen, setContinueOpen] = useState<ContinuationAdapter | null>(null);
   const [forkItem, setForkItem] = useState<string | null>(null);
   const live = LIVE_STATES.includes(r.processState);
   const act = effectiveActivity(r.processState, r.activityState);
   const approvals = attention.filter((a) => a.kind === "approval" || a.kind === "input");
   const errors = attention.filter((a) => a.kind === "error");
-  // ctx の値は、状態行と入力欄の円で同じものを使う：status line の値、なければ会話ログの量（Codex。DEC-190）。
+  // ctx の値は、状態行と入力欄の円で同じものを使う：status line の値、なければ会話ログの量（Codex。DEC-20261212-same-context-value）。
   // 会話ログの量はチャット表示（ChatView）が読んで知らせる。端末表示に替えても、最後に知った値を使う
   const [convCtx, setConvCtx] = useState<(ConvCtx & { runId: string }) | null>(null);
   const reportConvCtx = useCallback((c: ConvCtx) => setConvCtx({ ...c, runId: r.runId }), [r.runId]);
   const known = convCtx?.runId === r.runId ? convCtx : null;
   const ctxGauge = effectiveGauge(r.context, known?.tokens, known?.window);
-  // 会話の量の目安（DEC-145）。超えたら ctx の色を変える
+  // 会話の量の目安（DEC-20261205-context-gauge-warning）。超えたら ctx の色を変える
   const settings = useQuery(["settings"], () => call<any>("settings_get"), []);
   const warnTokens = Number(settings.data?.contextWarnTokens ?? 200_000);
   const ctxTone = ctxLevel(ctxGauge, warnTokens);
@@ -71,11 +71,11 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
   const stateTone = approvals.length ? "amber" : act.tone;
   const stateLabel = approvals.length ? tr("承認待ち", "Needs approval") : act.label;
   const procLabel: string = PROCESS_STATE[r.processState]?.label ?? r.processState;
-  // 本線で試す（DEC-124・DEC-174）：ターミナルのボタンの▾と、持ち込み中の帯
+  // 本線で試す（DEC-20261203-try-on-main-clone・DEC-20261212-shell-beside-chat）：ターミナルのボタンの▾と、持ち込み中の帯
   const mainTests = useMainTests(`run:${r.runId}`);
   const mtActions = useMainTestActions(`run:${r.runId}`, mainTests.reload);
   const activeTests = (mainTests.data ?? []).filter((m) => m.active);
-  // 再開できるかは Rust が能力から決めた値（DEC-193）
+  // 再開できるかは Rust が能力から決めた値（DEC-20261212-feature-based-ui）
   const canResume = !live && !!r.features?.resume;
   const stop = async (mode: "interrupt" | "graceful" | "force") => {
     try {
@@ -85,7 +85,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
       toast("error", errorMessage(e));
     }
   };
-  // チャット表示（会話ログ）と端末表示の切替（DEC-38）。⌃` でフォーカス中のペインを切り替える
+  // チャット表示（会話ログ）と端末表示の切替（DEC-20261126-chat-view）。⌃` でフォーカス中のペインを切り替える
   const views = useRunViews((s) => s.views);
   const setView = useRunViews((s) => s.setView);
   const view = viewOf(views, r.runId, r.adapter);
@@ -102,7 +102,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
   });
   const taskView: L.ViewRef = { type: "task", taskId: r.taskId, label: r.taskTitle, projectId: r.projectId, projectName: r.projectName };
   const objective: string = r.taskObjective?.trim() ?? "";
-  // タスク詳細・依頼文の操作は「⋯」メニューにまとめる（ヘッダーにボタン・依頼文の行は出さない。DEC-55）
+  // タスク詳細・依頼文の操作は「⋯」メニューにまとめる（ヘッダーにボタン・依頼文の行は出さない。DEC-20261127-less-screen-duplication）
   const menuExtra: PaneMenuItem[] = [
     { label: tr("名前", "Rename"), icon: "profile", hint: r.sessionTitle ?? undefined, onClick: () => openRenameSession(r) },
     { label: tr("メモリに残す", "Save to memory"), icon: "memory", title: tr("アシスタントの入力欄に依頼を入れます（送信はあなたが行います）", "Puts a request in the assistant's input (you send it)"), onClick: () => useAssistant.getState().ask(memoryAsk({ projectId: r.projectId, taskId: r.taskId, runId: r.runId })) },
@@ -110,7 +110,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
     { label: tr("タスクを右に分割", "Split task right"), icon: "split-row", onClick: () => openViewInWorkspace(taskView, "row", ctx) },
     { label: tr("新しいセッションで続ける", "Continue in a new session"), icon: "plus", title: tr("会話が長くなったら、引き継ぎメモで区切って続けます", "When the conversation grows long, break it with a handoff note and continue"), onClick: () => setContinueOpen(r.adapter) },
     { label: r.adapter === "claude_code" ? tr("Codexで続ける", "Continue with Codex") : tr("Claude Codeで続ける", "Continue with Claude Code"), icon: "refresh", onClick: () => setContinueOpen(r.adapter === "claude_code" ? "codex" : "claude_code") },
-    // 活動履歴は右パネルのタブから移した（DEC-157。チャットと重なるため、要るときだけ開く）
+    // 活動履歴は右パネルのタブから移した（DEC-20261206-activity-history-in-menu。チャットと重なるため、要るときだけ開く）
     { label: tr("活動履歴", "Activity"), icon: "history", title: tr("依頼ごとのツールの呼び出し・承認を待った時間・所要時間", "Tool calls, time spent waiting for approval, and duration for each request"), onClick: () => setActivityOpen(true) },
     { label: tr("詳細", "Details"), icon: "eye", title: tr("作業フォルダ・起動の引数・PID・連携", "Working folder, launch arguments, PID, integrations"), onClick: () => setInfoOpen(true) },
     ...(live && objective ? [{ label: tr("頼むことを端末へ入力", "Type the request into the terminal"), icon: "terminal", title: tr("Enterは送りません", "Doesn't press Enter"), onClick: () => void pasteObjective(r.runId) }] : []),
@@ -121,7 +121,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
     e.preventDefault();
     navigate({ screen, id });
   };
-  // 下の帯の部品。チャット表示で入力欄があるときは、入力欄の下の行へまとめる（DEC-177）
+  // 下の帯の部品。チャット表示で入力欄があるときは、入力欄の下の行へまとめる（DEC-20261212-merge-status-into-input）
   const viewToggle = (
     <div className="view-toggle" role="group" aria-label={tr("表示", "View")}>
       <button className={view === "chat" ? "on" : ""} aria-pressed={view === "chat"} onClick={showChat} title={tr("チャット表示（⌃`で切替）", "Chat view (⌃` to toggle)")} aria-label={tr("チャット", "Chat")}>
@@ -138,7 +138,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
       <StatusDot tone={stateTone} /> <span className="sb-label">{stateLabel}</span>
     </span>
   );
-  // チャットでは、承認・入力待ちの間は入力欄のすぐ上に承認カード（か帯）が出る。同じ言葉を並べず点だけにする（DEC-225）
+  // チャットでは、承認・入力待ちの間は入力欄のすぐ上に承認カード（か帯）が出る。同じ言葉を並べず点だけにする（DEC-20261223-group-sidebar-sessions）
   const chatStateItem = approvals.length ? (
     <span className="sb" title={stateTitle}>
       <StatusDot tone={stateTone} /> <span className="sr-only">{stateLabel}</span>
@@ -180,7 +180,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
             ctx {ctxText(ctxGauge, compact)}
           </span>
         ) : (
-          // 目安を超えたら、押して新しいセッションで続けられる（DEC-148）
+          // 目安を超えたら、押して新しいセッションで続けられる（DEC-20261205-continue-in-new-session）
           <button className={`sb sb-btn ctx-${ctxTone}`} title={`${ctxTitle(r, ctxGauge, warnTokens)}\n${tr("押すと新しいセッションで続けます", "Click to continue in a new session")}`} onClick={() => setContinueOpen(r.adapter)}>
             ctx {ctxText(ctxGauge, compact)}
           </button>
@@ -233,13 +233,13 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
       <div className="pane-head" title={`${r.sessionTitle ? tr(`${r.sessionTitle}（${r.taskTitle}）`, `${r.sessionTitle} (${r.taskTitle})`) : r.taskTitle}${r.agentName ? tr(`\nエージェント: ${r.agentIcon ? `${r.agentIcon} ` : ""}${r.agentName}`, `\nAgent: ${r.agentIcon ? `${r.agentIcon} ` : ""}${r.agentName}`) : ""}\n${r.projectName} / ${r.branch ?? tr("branch不明", "unknown branch")}\n${ADAPTER[r.adapter]}${r.modelLabel ? tr(`・${r.modelLabel}`, ` · ${r.modelLabel}`) : ""}\n${r.cwd}`}>
         <div className="pane-head-row">
           <span className="proj-chip" style={{ background: projectColor(r.projectId) }} aria-hidden="true" />
-          {/* お気に入りのタスク（DEC-139）は見出しにも★。押すと外す */}
+          {/* お気に入りのタスク（DEC-20261205-favorite-tasks）は見出しにも★。押すと外す */}
           {r.taskFavoriteAt && <FavoriteToggle taskId={r.taskId} on />}
           <a href="#" className="pane-task ellipsis" onClick={(e) => go(e, "task", r.taskId)}>
             <b>{sessionLabel(r)}</b>
           </a>
           {r.forkedFromRunId && <Button size="sm" icon="fork" title={tr("分岐元のチャットを開く", "Open the source chat")} onClick={() => wsApply(ws => L.openRun(ws, r.forkedFromRunId))} />}
-          {/* 作業フォルダ（テーマ）の名前と今のブランチ。作成時から変わったブランチはホバーで作成時の値も出す（DEC-135） */}
+          {/* 作業フォルダ（テーマ）の名前と今のブランチ。作成時から変わったブランチはホバーで作成時の値も出す（DEC-20261205-show-branch-and-folder） */}
           {r.unitSlug && (
             <span className="pane-unit ellipsis" title={tr(`作業フォルダ: ${r.unitSlug}`, `Working folder: ${r.unitSlug}`)}>
               {r.unitSlug}
@@ -254,7 +254,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
           <TerminalButton ctx={ctx} runId={r.runId} tests={mainTests.data ?? []} actions={mtActions} onOpen={mainTests.reload} />
           <PaneTools ctx={ctx} target={`run:${r.runId}`} extra={menuExtra} copy={copyItems(r)} />
         </div>
-        {/* このセッションが従っているもの：今やること・知識・スキル・指示ファイル（DEC-176） */}
+        {/* このセッションが従っているもの：今やること・知識・スキル・指示ファイル（DEC-20261212-show-effective-instructions） */}
         <RunGuidance runId={r.runId} title={sessionLabel(r)} />
       </div>
       {activeTests.map((m) => (
@@ -374,7 +374,7 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
         <LaunchDialog
           task={{ id: r.taskId, projectId: r.projectId, title: r.taskTitle, objective: r.taskObjective }}
           resumeSessionId={launch.resumeSessionId}
-          // 再開は同じ作業フォルダで（Claude Codeの会話は作業フォルダごとに保存される。DEC-107）
+          // 再開は同じ作業フォルダで（Claude Codeの会話は作業フォルダごとに保存される。DEC-20261201-resume-interrupted-sessions）
           defaultUnitId={r.unitId ?? undefined}
           onClose={() => setLaunch(null)}
           onLaunched={(runId) => wsApply((ws) => L.setPaneRun(ws, ctx.tabId, ctx.paneId, runId))}
@@ -385,9 +385,9 @@ export function RunPane({ run: r, attention, ctx }: { run: any; attention: any[]
 }
 
 /**
- * 右パネル：フォーカス中のペインのrunの変更（一覧と Git の操作）と、作業フォルダのファイル（「変更｜ファイル」で切り替え。DEC-221）。
+ * 右パネル：フォーカス中のペインのrunの変更（一覧と Git の操作）と、作業フォルダのファイル（「変更｜ファイル」で切り替え。DEC-20261221-workspace-files-tab）。
  * 差分は狭いパネルでは読みにくいので、ファイルを押すとセッションの右の「変更」ペインで見せる。
- * 起動の詳細（cwd・引数・PID など）はペインの「⋯」→「詳細」へ（DEC-142）、活動履歴は「⋯」→「活動履歴」へ（DEC-157）移した。
+ * 起動の詳細（cwd・引数・PID など）はペインの「⋯」→「詳細」へ（DEC-20261205-right-panel-and-changes-pane）、活動履歴は「⋯」→「活動履歴」へ（DEC-20261206-activity-history-in-menu）移した。
  */
 export function RunSide({ r }: { r: any }) {
   return (
@@ -414,7 +414,7 @@ export function RunSide({ r }: { r: any }) {
   );
 }
 
-/** ctx のホバー：今の量・割合・窓、起動時と最大、圧縮の回数、目安（DEC-144/145） */
+/** ctx のホバー：今の量・割合・窓、起動時と最大、圧縮の回数、目安（DEC-20261205-context-estimate-and-measure/DEC-20261205-context-gauge-warning） */
 function ctxTitle(r: any, g: CtxGauge, warnTokens: number): string {
   const lines = [tr("今の会話の量（文脈に入っているトークン）。累積のトークンではありません", "The current conversation's size (tokens in the context). Not cumulative tokens")];
   if (g) lines.push(tr(`${fmtTokens(g.usedTokens ?? null)}・${fmtPct(g.usedPercentage)}／${fmtTokens(g.windowSize ?? null)}`, `${fmtTokens(g.usedTokens ?? null)} · ${fmtPct(g.usedPercentage)} of ${fmtTokens(g.windowSize ?? null)}`));

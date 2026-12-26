@@ -1,4 +1,4 @@
-// スマホの画面（DEC-230）の純粋な部分：一覧の分け方、画面の行き来、端末の名前の候補。
+// スマホの画面（DEC-20261224-phone-remote）の純粋な部分：一覧の分け方、画面の行き来、端末の名前の候補。
 import { fmtRelative, sessionName } from "../shared/format";
 import { tr } from "../shared/i18n";
 

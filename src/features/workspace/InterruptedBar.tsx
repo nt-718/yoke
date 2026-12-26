@@ -1,4 +1,4 @@
-// 途切れたセッション（yoke の終了・クラッシュで止まったもの）をまとめて再開する帯（DEC-107）。
+// 途切れたセッション（yoke の終了・クラッシュで止まったもの）をまとめて再開する帯（DEC-20261201-resume-interrupted-sessions）。
 // 再開できるものがあるときだけ、どの画面でも上に出す。依頼は送らず、会話の続きを開くだけ。
 import { call, errorMessage } from "../../shared/ipc";
 import { useQuery } from "../../shared/useQuery";

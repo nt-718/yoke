@@ -1,4 +1,4 @@
-// プロジェクトの「文脈」タブ（DEC-150）：CLI が自分で読む指示ファイルの大きさと、見直しの候補。
+// プロジェクトの「文脈」タブ（DEC-20261205-instruction-file-diagnosis）：CLI が自分で読む指示ファイルの大きさと、見直しの候補。
 // 直すときは yoke が診断から中身を作り、差分と注意を見せてから、元の中身を残して保存する。
 import { useState } from "react";
 import { call, errorMessage } from "../../shared/ipc";

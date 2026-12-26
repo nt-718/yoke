@@ -1,5 +1,5 @@
-// 会話表示（DEC-38）：CLIの会話ログを、Cursor・Codexデスクトップのようなチャット形式で表示する。
-// CLIは裏のPTYで動き続ける。入力は端末へ貼り付けてEnterを送る。承認・質問にはここで答えられる（DEC-101）。初回の確認などCLI固有の画面は端末表示で行う。
+// 会話表示（DEC-20261126-chat-view）：CLIの会話ログを、Cursor・Codexデスクトップのようなチャット形式で表示する。
+// CLIは裏のPTYで動き続ける。入力は端末へ貼り付けてEnterを送る。承認・質問にはここで答えられる（DEC-20261130-chat-approvals-questions）。初回の確認などCLI固有の画面は端末表示で行う。
 // 本文・出力は信頼しない表示データ：MarkdownはHTMLを解釈せず、リンクはhttp(s)だけを外部ブラウザで開く。
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { call, errorMessage, onDomainChanged } from "../../shared/ipc";
@@ -48,9 +48,9 @@ interface ToolCall {
   callId: string;
   name: string;
   title: string;
-  /** 呼出に添えた目的の1行（Bash の description。DEC-203） */
+  /** 呼出に添えた目的の1行（Bash の description。DEC-20261215-group-tool-calls） */
   description?: string | null;
-  /** Bash 以外の「何をしたか」の1文（DEC-207） */
+  /** Bash 以外の「何をしたか」の1文（DEC-20261218-tool-card-headings） */
   action?: string | null;
   input: string | null;
   output: string | null;
@@ -61,11 +61,11 @@ interface ToolCall {
   diff: DiffLine[] | null;
   additions: number;
   deletions: number;
-  /** 結果の量の概算トークン（DEC-167） */
+  /** 結果の量の概算トークン（DEC-20261210-context-size-breakdown） */
   outTokens?: number;
-  /** サブエージェントの呼出（DEC-166） */
+  /** サブエージェントの呼出（DEC-20261210-show-subagents-and-background） */
   agent?: AgentCall;
-  /** 裏で動かした作業（DEC-166） */
+  /** 裏で動かした作業（DEC-20261210-show-subagents-and-background） */
   background?: Background;
 }
 interface ImageRef {
@@ -80,9 +80,9 @@ interface Item {
   text: string | null;
   tool: ToolCall | null;
   images?: ImageRef[];
-  /** この応答を作ったときのコンテキストの量（DEC-167） */
+  /** この応答を作ったときのコンテキストの量（DEC-20261210-context-size-breakdown） */
   ctx?: number;
-  /** スラッシュコマンド・スキルを呼んだ行（DEC-166） */
+  /** スラッシュコマンド・スキルを呼んだ行（DEC-20261210-show-subagents-and-background） */
   cmd?: string;
   skill?: boolean;
   compact?: boolean;
@@ -97,7 +97,7 @@ interface Conv {
   olderSkipped?: boolean;
   omitted?: number;
   items?: Item[];
-  /** 応答ごとのコンテキストの量（グラフ用に間引いたもの。DEC-167） */
+  /** 応答ごとのコンテキストの量（グラフ用に間引いたもの。DEC-20261210-context-size-breakdown） */
   ctxPoints?: CtxPoint[];
   /** コンテキストの窓の大きさ（Codex の会話ログから） */
   ctxWindow?: number | null;
@@ -105,19 +105,19 @@ interface Conv {
 
 /** 入力中の下書き（表示の切替やペインの移動で消さない。アプリの実行中だけ保持） */
 const drafts = new Map<string, string>();
-/** この画面から送った文と、↑↓ で呼び戻している途中の状態（DEC-229。どちらもアプリの実行中だけ。保存しない） */
+/** この画面から送った文と、↑↓ で呼び戻している途中の状態（DEC-20261224-input-history。どちらもアプリの実行中だけ。保存しない） */
 const sentPrompts = new Map<string, SentPrompt[]>();
 const recalls = new Map<string, Recall>();
 
 /**
- * prefix：送信時に本文の先頭へ添える1行（アシスタントの画面の文脈。DEC-67）。スラッシュコマンドには添えない。
- * insert：入力欄へ入れる文（送信はしない。入れたら onInserted。DEC-79）
- * wantFocus：入力欄へ移る（アシスタントを開いたとき。移ったら onFocused。DEC-93）
+ * prefix：送信時に本文の先頭へ添える1行（アシスタントの画面の文脈。DEC-20261128-assistant-and-proposals）。スラッシュコマンドには添えない。
+ * insert：入力欄へ入れる文（送信はしない。入れたら onInserted。DEC-20261129-ai-entry-and-library）
+ * wantFocus：入力欄へ移る（アシスタントを開いたとき。移ったら onFocused。DEC-20261129-prepare-diff-review）
  * composerTop：入力欄の上の「添えるもの」の並び（画像の添付と同じ行）に出すチップ（画面の文脈など）
- * onContinue・onDetails：入力欄の右下のコンテキストの内訳から「新しいセッションで続ける」「詳細」を開く（DEC-167）
+ * onContinue・onDetails：入力欄の右下のコンテキストの内訳から「新しいセッションで続ける」「詳細」を開く（DEC-20261210-context-size-breakdown）
  */
 /**
- * セッションのペインの下の帯を入力欄へまとめるときの部品（DEC-177）。
+ * セッションのペインの下の帯を入力欄へまとめるときの部品（DEC-20261212-merge-status-into-input）。
  * lead は入力欄の下の行の左（切替・状態・経過）、usage は ctx の円の内訳に足す合計、onStop は送信ボタンの位置の中断。
  * status は入力欄が出ないとき（会話ログがまだない）にそのまま出す帯。アシスタントは渡さない
  */
@@ -141,16 +141,16 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     atBottomRef.current = v;
     setAtBottomState(v);
   };
-  /** 最下部にいるかを測り直す。長い依頼を開いて伸びたときに、次の更新で最下部へ引き戻さない（DEC-222） */
+  /** 最下部にいるかを測り直す。長い依頼を開いて伸びたときに、次の更新で最下部へ引き戻さない（DEC-20261223-collapse-long-requests） */
   const syncBottom = useCallback(() => {
     const el = logRef.current;
     if (el) setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 24);
   }, []);
   const fileLink = useFileLink(`run:${runId}`);
-  // 画像のドロップ（DEC-65）：チャット全体で受け、入力欄の添付に渡す
+  // 画像のドロップ（DEC-20261128-chat-image-input）：チャット全体で受け、入力欄の添付に渡す
   const dropRef = useRef<((files: File[]) => void) | null>(null);
   const [dragOver, setDragOver] = useState(false);
-  // ⌘F の検索（DEC-106）
+  // ⌘F の検索（DEC-20261201-chat-terminal-search）
   const rootRef = useRef<HTMLDivElement>(null);
   const findKey = useId();
   useFindSurface(findKey, rootRef, !!conv?.available);
@@ -159,7 +159,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
   const [revealed, setRevealed] = useState<Record<string, number>>({});
   const reveal = useCallback((id: string) => setRevealed((m) => ({ ...m, [id]: (m[id] ?? 0) + 1 })), []);
 
-  // いまの動き（DEC-120）。会話ログの版（rev）が進んだら、待たずに読み直す（端末と同じ時点で表示する）
+  // いまの動き（DEC-20261202-live-activity-in-overview）。会話ログの版（rev）が進んだら、待たずに読み直す（端末と同じ時点で表示する）
   const nowEntry = useNow(live ? runId : null);
   const kick = useRef<(() => void) | null>(null);
 
@@ -253,12 +253,12 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     };
   }, [runId, waiting]);
 
-  // 返答へのコメント（DEC-129）：稼働中で入力欄があるときだけ付けられる。送るのは入力欄から
+  // 返答へのコメント（DEC-20261204-markdown-comments）：稼働中で入力欄があるときだけ付けられる。送るのは入力欄から
   useCommentable(logRef, live && conv?.available ? runBox(runId) : null);
   useCommentPaint(logRef, runBox(runId), conv);
 
   const items = conv?.items ?? [];
-  // サブエージェント・裏の作業（DEC-166）：呼出のある会話だけ一覧を読む
+  // サブエージェント・裏の作業（DEC-20261210-show-subagents-and-background）：呼出のある会話だけ一覧を読む
   const needAgents = useMemo(() => items.some((it) => it.tool?.agent || it.tool?.background), [items]);
   const agentList = useAgentList(runId, needAgents, conv?.rev ?? null, live);
   const focusItem = useCallback(
@@ -268,7 +268,7 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     },
     [reveal],
   );
-  // ブックマーク（DEC-209）：会話ログが読めるときだけ付けられる。読み込んだ範囲の外の発言へは飛べないので知らせる
+  // ブックマーク（DEC-20261218-chat-bookmarks）：会話ログが読めるときだけ付けられる。読み込んだ範囲の外の発言へは飛べないので知らせる
   const toast = useUi((s) => s.toast);
   const bookmarks = useBookmarks(conv?.available ? { runId } : null);
   const marks = useMemo(() => byItem(bookmarks.list), [bookmarks.list]);
@@ -294,12 +294,12 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
     () => ({ runId, live, byCall: new Map((agentList?.agents ?? []).map((a) => [a.toolUseId, a])), renderItems: renderNested, focusItem }),
     [runId, live, agentList, renderNested, focusItem],
   );
-  // 依頼ごとのコンテキストの増え方（DEC-167）
+  // 依頼ごとのコンテキストの増え方（DEC-20261210-context-size-breakdown）
   const growth = useMemo(() => turnGrowth(items), [items]);
   const entries = useMemo(() => groupItems(items), [items]);
   const openTool = useMemo(() => lastOpenTool(items), [items]);
   // 入力欄の右下のコンテキスト：status line の値、なければ会話ログの量（Codex）。
-  // ペイン（RunPane）が値を渡すときはそれを使い、状態行の ctx と同じ値にする（DEC-190）
+  // ペイン（RunPane）が値を渡すときはそれを使い、状態行の ctx と同じ値にする（DEC-20261212-same-context-value）
   const points = conv?.ctxPoints ?? [];
   const lastPoint = lastCtxTokens(points);
   const ctxWindow = conv?.ctxWindow ?? null;
@@ -355,9 +355,9 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
           hiddenText={(id, el) => {
             const it = items.find((x) => x.id === id);
             if (!it) return null;
-            // まとめて閉じたツール・思考（DEC-203）は、札の見出しも含めて画面に出ていない
+            // まとめて閉じたツール・思考（DEC-20261215-group-tool-calls）は、札の見出しも含めて画面に出ていない
             if (el.closest("[hidden]")) return collapsedText(it);
-            // 返答のたたんだ見出しの中（DEC-141）
+            // 返答のたたんだ見出しの中（DEC-20261205-collapsible-replies）
             if (it.kind === "assistant") return foldedText(el);
             return hiddenTextOf(it, { toolOpen: !!el.querySelector(".tool-body"), detailsOpen: (el as Partial<HTMLDetailsElement>).open === true, textOpen: !!el.querySelector('.msg-fold-btn[aria-expanded="true"]') });
           }}
@@ -385,11 +385,11 @@ export function ChatView({ run, live, approvals, bar, onTerminal, fallback, pref
         {(conv?.olderSkipped || (conv?.omitted ?? 0) > 0) && <div className="chat-sys">{tr("-- 省略 --", "-- omitted --")}</div>}
         {conv?.located === "estimated" && <div className="chat-note" title={conv.file ?? ""}>{tr("推定した会話ログ", "Inferred conversation log")}</div>}
         {conv && items.length === 0 && <div className="chat-empty">{tr("会話なし", "No conversation")}</div>}
-        {/* 続けて呼んだツールは1行にまとめる（DEC-203）。いま動いている最後のまとまりは開いておく */}
+        {/* 続けて呼んだツールは1行にまとめる（DEC-20261215-group-tool-calls）。いま動いている最後のまとまりは開いておく */}
         {renderEntries(entries, revealed, working || waiting, (it, i) => (
           <ChatItem key={it.id} runId={runId} it={it} pendingTool={waiting && i === openTool} codeLink={fileLink.link} reveal={revealed[it.id] ?? 0} growth={growth[it.id]} onFork={onFork} bookmarks={conv?.available ? marks : undefined} onResize={syncBottom} />
         ))}
-        {/* いま動いているもの（DEC-166）：メインと、動いているサブエージェント・裏の作業 */}
+        {/* いま動いているもの（DEC-20261210-show-subagents-and-background）：メインと、動いているサブエージェント・裏の作業 */}
         <AgentTray working={working} main={nowEntry?.step ? <NowLine step={nowEntry.step} /> : tr("作業中", "Working")} agents={runningAgents} background={runningBg} onFocus={focusItem} />
         {!atBottom && (
           <button
@@ -439,7 +439,7 @@ function renderEntries(entries: ChatEntry<Item>[], revealed: Record<string, numb
   });
 }
 
-/** 続けて呼んだツールのまとまり（DEC-203）。閉じていれば「✓ Bash 4・Read 1」の1行 */
+/** 続けて呼んだツールのまとまり（DEC-20261215-group-tool-calls）。閉じていれば「✓ Bash 4・Read 1」の1行 */
 function ToolGroup({ items, active, reveal, children }: { items: Item[]; active: boolean; reveal: number; children: ReactNode }) {
   const s = useMemo(() => summarize(items), [items]);
   const head = useMemo(() => groupHeadline(items), [items]);
@@ -462,7 +462,7 @@ function ToolGroup({ items, active, reveal, children }: { items: Item[]; active:
         <span className={`tool-mark tool-group-mark-${state}`} aria-label={state === "running" ? tr("実行中", "Running") : tr("完了", "Done")}>
           {state === "running" ? "…" : "✓"}
         </span>
-        {/* 見出しは中の呼出の目的（なければ最初の呼出の動作）。ツールの名前と回数は右に小さく（DEC-207） */}
+        {/* 見出しは中の呼出の目的（なければ最初の呼出の動作）。ツールの名前と回数は右に小さく（DEC-20261218-tool-card-headings） */}
         {head && (
           <span className="tool-title tool-group-title ellipsis" title={head}>
             {head}
@@ -507,7 +507,7 @@ function lastOpenTool(items: Item[]): number {
 function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bookmarks, onResize }: { runId: string; it: Item; pendingTool: boolean; codeLink: CodeLink; reveal: number; growth?: Growth; onFork?: (itemId: string) => void; bookmarks?: Map<string, Bookmark>; onResize?: () => void }) {
   const mark = bookmarks?.get(it.id);
   const markButton = bookmarks && <BookmarkToggle runId={runId} itemId={it.id} mark={mark} />;
-  // 発言の操作（DEC-227）：コピー・分岐・ブックマークを、同じ形のボタンで右上に横に並べる（常に見せる印が右端に来る順）。画像だけの依頼にはコピーする文がない
+  // 発言の操作（DEC-20261223-message-action-bar）：コピー・分岐・ブックマークを、同じ形のボタンで右上に横に並べる（常に見せる印が右端に来る順）。画像だけの依頼にはコピーする文がない
   const actions = (copyLabel: string) =>
     (it.text || markButton || onFork) && (
       <div className="msg-actions">
@@ -535,7 +535,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
             <UserText text={it.text ?? ""} reveal={reveal} onResize={onResize} />
             {it.images && it.images.length > 0 && <MsgImages runId={runId} itemId={it.id} images={it.images} />}
           </div>
-          {/* この依頼で増えたコンテキストの量（DEC-167） */}
+          {/* この依頼で増えたコンテキストの量（DEC-20261210-context-size-breakdown） */}
           {growth && (
             <span className={`msg-grow msg-grow-${heavyLevel(growth.delta)}`} title={tr(`この依頼から次の依頼までに、会話の量（コンテキスト）が ${fmtTokens(growth.delta)} 増えました（応答ごとの実測の差）${growth.compacted ? "。途中で圧縮したので、圧縮の後から数えています" : ""}`, `The conversation (context) grew by ${fmtTokens(growth.delta)} from this request to the next (difference between per-response measurements)${growth.compacted ? ". It was compacted midway, so this counts from after the compaction" : ""}`)}>
               +{fmtTokens(growth.delta)}
@@ -548,7 +548,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
       return (
         <div className={`msg msg-assistant${mark ? " msg-marked" : ""}`} data-find-id={it.id} {...cmtAttrs({ kind: "reply", key: it.id, label: it.ts ? fmtTime(it.ts) : "" })}>
           <Markdown text={it.text ?? ""} codeLink={codeLink} sourceLines={0} foldHeadings revealKey={reveal} />
-          {/* コピーするのは返答の全文（Markdown の原文。DEC-202） */}
+          {/* コピーするのは返答の全文（Markdown の原文。DEC-20261215-copy-reply） */}
           {actions(tr("返答をコピー", "Copy reply"))}
         </div>
       );
@@ -560,7 +560,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
         </details>
       );
     case "system":
-      // スラッシュコマンド・スキルを呼んだ行（DEC-166）
+      // スラッシュコマンド・スキルを呼んだ行（DEC-20261210-show-subagents-and-background）
       if (it.cmd) return <CmdLine id={it.id} cmd={it.cmd} text={it.text ?? ""} kind={it.skill ? "skill" : null} />;
       return (
         <div className="chat-sys" data-find-id={it.id}>
@@ -578,7 +578,7 @@ function ChatItem({ runId, it, pendingTool, codeLink, reveal, growth, onFork, bo
 /** 会話の画像の本体（data URL）。セッション・項目ごとに覚える（アプリの実行中だけ） */
 const imageCache = new Map<string, string | null>();
 
-/** ユーザーの発言。先頭の添付ファイルの指名（DEC-140）は、長いパスの代わりにファイル名の札で出す。長い文は先頭だけ出して閉じておく（DEC-222） */
+/** ユーザーの発言。先頭の添付ファイルの指名（DEC-20261205-chat-file-attachments）は、長いパスの代わりにファイル名の札で出す。長い文は先頭だけ出して閉じておく（DEC-20261223-collapse-long-requests） */
 function UserText({ text, reveal, onResize }: { text: string; reveal: number; onResize?: () => void }) {
   const { files, rest } = useMemo(() => splitAttachmentMentions(text), [text]);
   const fold = useMemo(() => foldLongText(rest), [rest]);
@@ -617,7 +617,7 @@ function UserText({ text, reveal, onResize }: { text: string; reveal: number; on
   );
 }
 
-/** ユーザーが添付した画像の縮小表示（DEC-65）。本体は表示するときに読み、クリックで拡大する。 */
+/** ユーザーが添付した画像の縮小表示（DEC-20261128-chat-image-input）。本体は表示するときに読み、クリックで拡大する。 */
 function MsgImages({ runId, itemId, images }: { runId: string; itemId: string; images: ImageRef[] }) {
   const [big, setBig] = useState<string | null>(null);
   return (
@@ -678,7 +678,7 @@ function MsgImage({ runId, itemId, im, onOpen }: { runId: string; itemId: string
 
 const EDIT_TOOLS = new Set(["Edit", "MultiEdit", "Write", "NotebookEdit", "apply_patch"]);
 
-/** 発言の印の切り替え（DEC-209）。付いている発言は印を常に出す（.msg-act.on） */
+/** 発言の印の切り替え（DEC-20261218-chat-bookmarks）。付いている発言は印を常に出す（.msg-act.on） */
 function BookmarkToggle({ runId, itemId, mark }: { runId: string; itemId: string; mark: Bookmark | undefined }) {
   const [busy, setBusy] = useState(false);
   const label = mark ? tr("ブックマークを外す", "Remove bookmark") : tr("ブックマーク", "Bookmark");
@@ -699,7 +699,7 @@ function BookmarkToggle({ runId, itemId, mark }: { runId: string; itemId: string
   );
 }
 
-/** チャットの右上：この会話のブックマークの一覧。押すとその発言へ飛ぶ（DEC-209） */
+/** チャットの右上：この会話のブックマークの一覧。押すとその発言へ飛ぶ（DEC-20261218-chat-bookmarks） */
 function BookmarkMenu({ list, onGo }: { list: Bookmark[]; onGo: (itemId: string) => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -763,7 +763,7 @@ function ToolCard({ id, t, pending, reveal }: { id: string; t: ToolCall; pending
           {mark}
         </span>
         <span className="tool-name">{t.name}</span>
-        {/* 見出しは目的の1行（なければ先頭の cd を省いた要約）。元のコマンドはホバーと開いた中に出す（DEC-203） */}
+        {/* 見出しは目的の1行（なければ先頭の cd を省いた要約）。元のコマンドはホバーと開いた中に出す（DEC-20261215-group-tool-calls） */}
         <span className="tool-title ellipsis" title={t.title}>
           {toolHeadline(t)}
         </span>
@@ -789,7 +789,7 @@ function ToolCard({ id, t, pending, reveal }: { id: string; t: ToolCall; pending
       )}
       {open && body && (
         <div className="tool-body">
-          {/* 入力・出力はコピーできる（DEC-136）。コマンドは先頭の「$ 」を除く */}
+          {/* 入力・出力はコピーできる（DEC-20261205-copy-chat-code）。コマンドは先頭の「$ 」を除く */}
           {t.input && t.name !== "TodoWrite" && (
             <div className="code-wrap">
               <pre className="tool-io">{t.name === "Bash" || t.name === "shell" ? `$ ${t.input}` : t.input}</pre>
@@ -810,7 +810,7 @@ function ToolCard({ id, t, pending, reveal }: { id: string; t: ToolCall; pending
   );
 }
 
-/** バックグラウンドで動かしたコマンドの状態（終わりの知らせが届くまで実行中。DEC-166・DEC-178） */
+/** バックグラウンドで動かしたコマンドの状態（終わりの知らせが届くまで実行中。DEC-20261210-show-subagents-and-background・DEC-20261212-background-work-wording） */
 function BgBadge({ bg }: { bg: Background }) {
   const state = bgStateOf(bg.status);
   const label = bgBadgeLabel(state);
@@ -863,19 +863,19 @@ const PREVIEW_MAX_BYTES = 4 * 1024 * 1024;
 /** 候補の一覧はセッションごとに少しの間だけ覚える（打つたびに読み直さない） */
 const slashCache = new Map<string, { at: number; list: SlashList }>();
 const SLASH_TTL_MS = 60_000;
-/** `@` のサブエージェントの候補（DEC-137）。/ と同じく少しの間だけ覚える */
+/** `@` のサブエージェントの候補（DEC-20261205-mention-subagents）。/ と同じく少しの間だけ覚える */
 const agentCache = new Map<string, { at: number; list: SubagentList }>();
 
 /**
  * 入力欄：Enterで送信、⇧Enterで改行（IMEの変換中は送らない）。送信は端末への貼り付け＋Enter。
- * 先頭に / を打つとスラッシュコマンドの候補を出す（DEC-64）。↑↓で選び、Tabで補完、Enterで補完（引数のないものはそのまま送信）、Escで閉じる。
+ * 先頭に / を打つとスラッシュコマンドの候補を出す（DEC-20261128-chat-slash-commands）。↑↓で選び、Tabで補完、Enterで補完（引数のないものはそのまま送信）、Escで閉じる。
  * 端末に画面を開くコマンド（/help・/model 等）を送ったら端末表示へ切り替える（チャットからは見えないため）。
- * Claude Code では、行頭か空白の直後に @ を打つとサブエージェントの候補を出し、選ぶと `@agent-<名前>` を入れる（DEC-137）。
- * 空の欄か文の先頭で ↑ を押すと、前に送った指示を呼び戻す。↓ で新しいほうへ、最後は書きかけに戻る（DEC-229）。
+ * Claude Code では、行頭か空白の直後に @ を打つとサブエージェントの候補を出し、選ぶと `@agent-<名前>` を入れる（DEC-20261205-mention-subagents）。
+ * 空の欄か文の先頭で ↑ を押すと、前に送った指示を呼び戻す。↓ で新しいほうへ、最後は書きかけに戻る（DEC-20261224-input-history）。
  */
 function Composer({ runId, items, features, model, blocked, working, onTerminal, dropRef, prefix, top, insert, onInserted, wantFocus, onFocused, meter, bar }: { runId: string; items: Item[]; features: RunFeatures | null; model: string | null; blocked: boolean; working: boolean; onTerminal: () => void; dropRef: { current: ((files: File[]) => void) | null }; prefix: string | null; top?: ReactNode; insert: string | null; onInserted?: () => void; wantFocus?: boolean; onFocused?: () => void; meter?: ReactNode; bar?: ChatBar }) {
   const toast = useUi((s) => s.toast);
-  // 画像の添付（DEC-65）：保存はyoke、送信時にIDだけを渡す
+  // 画像の添付（DEC-20261128-chat-image-input）：保存はyoke、送信時にIDだけを渡す
   const [atts, setAttsState] = useState<Attachment[]>(() => attachDrafts.get(runId) ?? []);
   const attsRef = useRef(atts);
   const setAtts = (f: (prev: Attachment[]) => Attachment[]) => {
@@ -885,7 +885,7 @@ function Composer({ runId, items, features, model, blocked, working, onTerminal,
     else attachDrafts.delete(runId);
     setAttsState(next);
   };
-  // 画像のほかに CSV・テキスト・PDF などのファイルも添付できるか（DEC-140）。CLI の名前ではなく Rust が決めた値（DEC-193）
+  // 画像のほかに CSV・テキスト・PDF などのファイルも添付できるか（DEC-20261205-chat-file-attachments）。CLI の名前ではなく Rust が決めた値（DEC-20261212-feature-based-ui）
   const withFiles = !!features?.fileAttachments;
   const mentions = !!features?.subagentMentions;
   const addFiles = async (files: File[]) => {
@@ -957,7 +957,7 @@ function Composer({ runId, items, features, model, blocked, working, onTerminal,
   };
   const [text, setText] = useState(() => drafts.get(runId) ?? "");
   const [busy, setBusy] = useState(false);
-  // 返答・計画・ファイルに付けたコメント（DEC-129）。送信で本文と1通にまとめる
+  // 返答・計画・ファイルに付けたコメント（DEC-20261204-markdown-comments）。送信で本文と1通にまとめる
   const box = runBox(runId);
   const comments = useBoxComments(box);
   const [caret, setCaret] = useState(0);
@@ -1008,7 +1008,7 @@ function Composer({ runId, items, features, model, blocked, working, onTerminal,
     };
   }, [open, runId]);
   const matches = useMemo(() => (open && slash ? rankCommands(slash.commands, query ?? "") : []), [open, slash, query]);
-  // @ のサブエージェント（DEC-137）：対応する CLI だけ（DEC-193）。/ の候補が出ているときは出さない
+  // @ のサブエージェント（DEC-20261205-mention-subagents）：対応する CLI だけ（DEC-20261212-feature-based-ui）。/ の候補が出ているときは出さない
   const mention = mentions && query === null ? mentionQuery(text, caret) : null;
   const mOpen = mention !== null && dismissed !== text;
   const [agents, setAgents] = useState<SubagentList | null>(() => agentCache.get(runId)?.list ?? null);
@@ -1046,7 +1046,7 @@ function Composer({ runId, items, features, model, blocked, working, onTerminal,
     listRef.current?.querySelector<HTMLElement>(`[data-i="${selIndex}"]`)?.scrollIntoView({ block: "nearest" });
   }, [selIndex, open, mOpen]);
 
-  // 次の指示の候補（DEC-117）：応答が終わるとyokeが作る。見せるだけで、送るかは人が決める
+  // 次の指示の候補（DEC-20261202-next-prompt-suggestion）：応答が終わるとyokeが作る。見せるだけで、送るかは人が決める
   const [suggestion, setSuggestion] = useState<Suggestion | null>(null);
   useEffect(() => {
     let stopped = false;
@@ -1095,7 +1095,7 @@ function Composer({ runId, items, features, model, blocked, working, onTerminal,
   const send = async (value = text) => {
     const cmts = useComments.getState().boxes[box] ?? [];
     if (!canSend(value, attsRef.current, cmts.length) || busy) return;
-    // 承認待ちの間に送ると、Enterが承認になる恐れがある（DEC-101。送る側でも断る）
+    // 承認待ちの間に送ると、Enterが承認になる恐れがある（DEC-20261130-chat-approvals-questions。送る側でも断る）
     if (blocked) {
       toast("info", tr("承認待ち・入力待ちに答えてから送ってください（書いた文は残ります）", "Answer the pending approval or input first (your text is kept)"));
       return;

@@ -1,4 +1,4 @@
-// どこからでも yoke を呼ぶキーを押したとき（DEC-108）。前面に出すのは本体が済ませている。ここでは行き先だけを決める。
+// どこからでも yoke を呼ぶキーを押したとき（DEC-20261201-global-hotkey）。前面に出すのは本体が済ませている。ここでは行き先だけを決める。
 import { create } from "zustand";
 import { call, errorMessage } from "../../shared/ipc";
 import { useUi } from "../../shared/store";

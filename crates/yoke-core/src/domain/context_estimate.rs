@@ -1,4 +1,4 @@
-//! 起動時に CLI が読み込む文脈の見積もり（DEC-144）。純粋関数だけ。
+//! 起動時に CLI が読み込む文脈の見積もり（DEC-20261205-context-estimate-and-measure）。純粋関数だけ。
 //!
 //! トークンは文字数からの概算（英数字は4文字で1、それ以外は1文字で1）。CLI本体のシステムの指示・
 //! ツールの定義は数えない（版と設定で変わり、外から数えられないため）。実際の量は起動後に
@@ -20,7 +20,7 @@ pub fn estimate_tokens(text: &str) -> u64 {
     ascii.div_ceil(4) + other
 }
 
-/// グラフ用に点を間引くとき、残す点の番号（古い順）。keep の点（圧縮の境目）と最初・最後の点は必ず残す（DEC-167）
+/// グラフ用に点を間引くとき、残す点の番号（古い順）。keep の点（圧縮の境目）と最初・最後の点は必ず残す（DEC-20261210-context-size-breakdown）
 pub fn thin_indices(keep: &[bool], max: usize) -> Vec<usize> {
     let n = keep.len();
     if n <= max {
@@ -293,7 +293,7 @@ mod tests {
     }
 }
 
-/// 会話ログ（Claude Code の jsonl）の中の、大きかったツールの出力（DEC-151）
+/// 会話ログ（Claude Code の jsonl）の中の、大きかったツールの出力（DEC-20261205-context-review）
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ToolOutput {

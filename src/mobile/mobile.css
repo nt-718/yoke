@@ -1,4 +1,4 @@
-/* スマホの画面（DEC-230・232）。配色・部品は styles.css を使い、ここでは並べ方と指で押せる大きさだけを決める */
+/* スマホの画面（DEC-20261224-phone-remote・DEC-20261226-phone-fewer-taps）。配色・部品は styles.css を使い、ここでは並べ方と指で押せる大きさだけを決める */
 body.mb {
   font-size: 15px;
   -webkit-text-size-adjust: 100%;
@@ -261,7 +261,7 @@ body.mb .mb-bar .btn {
   min-height: 36px;
   margin: 4px 12px;
 }
-/* 今していることと計画（DEC-232）、次の対応待ち */
+/* 今していることと計画（DEC-20261226-phone-fewer-taps）、次の対応待ち */
 .mb-now {
   flex-shrink: 0;
   max-height: 45%;

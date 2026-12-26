@@ -1,4 +1,4 @@
-// Git操作（DEC-50）：変更レビューの上に置く、リポジトリごとの操作バー。
+// Git操作（DEC-20261127-git-in-app）：変更レビューの上に置く、リポジトリごとの操作バー。
 // ブランチの切替・作成、取得・pull・push、コミット、stash、merge・rebase（途中の続ける／中止）、履歴。
 // 実行はyoke側の限定コマンド（git_op）。出力は信頼しない表示データとして文字列のまま出す。
 import { labels, tr } from "../../shared/i18n";
@@ -46,7 +46,7 @@ export function GitBar({ workspaceId, repo, onChanged, showCommit = true, refres
   // コミット欄はステージしたものがあるとき（または直前のコミットを修正するとき）だけ出す
   const [amendOpen, setAmendOpen] = useState(false);
   const s = q.data;
-  // 本線で試す（DEC-124）：作業フォルダの状態を本線のクローンへ持ち込み中か。bare などで使えなければ null
+  // 本線で試す（DEC-20261203-try-on-main-clone）：作業フォルダの状態を本線のクローンへ持ち込み中か。bare などで使えなければ null
   const mt = useQuery<any>(["git", "mainTests"], () => call("main_test_status", { workspaceId, repo: repo ?? null }).catch(() => null), [workspaceId, repo, refreshKey]);
   const [mtBusy, setMtBusy] = useState(false);
   const mainTest = async (op: "start" | "end", forget = false) => {

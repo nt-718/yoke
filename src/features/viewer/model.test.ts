@@ -35,7 +35,7 @@ describe("種類とパス", () => {
   it("文書からの相対リンクを解決し、外へ出るもの・URLは対象にしない", () => {
     expect(M.resolveRelative("docs/a.md", "b.md#x")).toBe("docs/b.md");
     expect(M.resolveRelative("docs/a.md", "../img/p.png")).toBe("img/p.png");
-    expect(M.resolveRelative("a.md", "./adr/DEC-1.md")).toBe("adr/DEC-1.md");
+    expect(M.resolveRelative("a.md", "./adr/DEC-20261125-app-name-identifier.md")).toBe("adr/DEC-20261125-app-name-identifier.md");
     for (const h of ["../x.md", "/etc/hosts", "~/x.md", "https://e.com/a.md", "data:image/png;base64,x", "#top", ""]) expect(M.resolveRelative("a.md", h), h).toBeNull();
   });
   it("見出しのアンカー", () => {

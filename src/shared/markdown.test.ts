@@ -29,7 +29,7 @@ describe("Markdown（GFM）", () => {
   });
 });
 
-describe("Markdown（ファイル参照のリンク。DEC-57）", () => {
+describe("Markdown（ファイル参照のリンク。DEC-20261127-open-chat-file-refs）", () => {
   const link = { test: (t: string) => /\.ts(:\d+)?$/.test(t), open: () => {}, title: "開く" };
   const out = (text: string) => renderToStaticMarkup(createElement(Markdown, { text, codeLink: link }));
   it("1行のインラインコードのうち test が真のものだけクリックできる", () => {
@@ -47,7 +47,7 @@ describe("Markdown（ファイル参照のリンク。DEC-57）", () => {
   });
 });
 
-describe("Markdown（原文の行。DEC-129）", () => {
+describe("Markdown（原文の行。DEC-20261204-markdown-comments）", () => {
   const doc = "# 見出し\n\n本文の\n2行目\n\n- 項目\n\n| a |\n| - |\n| 1 |\n\n```\nx\n```\n";
   it("指定するとブロックに原文の行を付ける（前にある行の数だけずらす）", () => {
     const o = renderToStaticMarkup(createElement(Markdown, { text: doc, sourceLines: 0 }));

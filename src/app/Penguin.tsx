@@ -1,4 +1,4 @@
-// サイドメニュー左上のペンギン（DEC-116）と、アシスタントのペンギン（DEC-200）。稼働中のセッション全体の状態を、動きで見せる飾り。
+// サイドメニュー左上のペンギン（DEC-20261202-penguin-status-icon）と、アシスタントのペンギン（DEC-20261213-assistant-penguin）。稼働中のセッション全体の状態を、動きで見せる飾り。
 // 件数・状態の文字はステータスラインとセッションの一覧にあるので、これだけに頼らせない。
 import { useEffect, useMemo, useState } from "react";
 import { call } from "../shared/ipc";
@@ -76,7 +76,7 @@ function PenguinView({ state, running }: { state: MascotState; running: number }
   return <Sprite className="mascot" frames={frames} cols={MASCOT_COLS} rows={MASCOT_ROWS} dot={DOT_PX} label={label} />;
 }
 
-/** アシスタントのペンギン（DEC-200）。アシスタントの run 1つの状態を見せる。label が null なら飾り（読み上げない） */
+/** アシスタントのペンギン（DEC-20261213-assistant-penguin）。アシスタントの run 1つの状態を見せる。label が null なら飾り（読み上げない） */
 export function AssistantPenguin({ state, dot, label, className }: { state: BuddyState; dot: number; label: string | null; className?: string }) {
   const frames = useMemo(() => buddyFrames(state), [state]);
   return <Sprite className={className ?? "ast-penguin"} frames={frames} cols={BUDDY_COLS} rows={BUDDY_ROWS} dot={dot} label={label} />;

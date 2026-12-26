@@ -9,7 +9,7 @@ const tabs = [
   { id: "c", left: 200, right: 300 },
 ];
 
-describe("タブバーの落とす先（DEC-132）", () => {
+describe("タブバーの落とす先（DEC-20261204-drag-pages-to-tabs）", () => {
   it("タブの並び替え：左半分は前、右半分は後ろ、右の余白は末尾", () => {
     expect(tabDropTarget(10, tabs, false)).toEqual({ gap: 0 });
     expect(tabDropTarget(60, tabs, false)).toEqual({ gap: 1 });

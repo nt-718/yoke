@@ -1,4 +1,4 @@
-//! 会話表示（DEC-38）：CLIが保存する会話ログを探して読み、正規化した項目を返す。入力はPTYへ送る。
+//! 会話表示（DEC-20261126-chat-view）：CLIが保存する会話ログを探して読み、正規化した項目を返す。入力はPTYへ送る。
 //! CLIは今までどおりPTYで動かし（承認・/コマンド・resumeはCLI本来の画面）、ここは表示と入力の補助だけを担う。
 //! 会話ログはDBへ保存しない。ファイルの追記分だけを読み、run単位でメモリに保持する。
 
@@ -56,7 +56,7 @@ pub(crate) struct ConvCache {
     reason: String,
     /// 大きなログの初回は末尾から読み、古い部分を省いた
     head_skipped: bool,
-    /// サブエージェントの会話ログ（DEC-166）
+    /// サブエージェントの会話ログ（DEC-20261210-show-subagents-and-background）
     pub(crate) agents: super::subagents::SubAgents,
 }
 
@@ -216,7 +216,7 @@ impl Core {
         out
     }
 
-    /// いまの動き（DEC-120）：稼働中のrunごとに、今していること（実行中のツール・考え中）と会話ログの版を返す。
+    /// いまの動き（DEC-20261202-live-activity-in-overview）：稼働中のrunごとに、今していること（実行中のツール・考え中）と会話ログの版を返す。
     /// 版はチャットの表示が、追記に合わせてすぐ読み直すために使う。会話ログに対応しないCLIは含めない。
     pub fn session_now(&self) -> Result<Value> {
         use crate::domain::types::ActivityState;
@@ -243,7 +243,7 @@ impl Core {
             let activity = ActivityState::parse(&activity).unwrap_or(ActivityState::Unknown);
             let step = super::subagents::step_of(conv, activity);
             let rev = conv.rev;
-            // 動いているサブエージェント・裏の作業（DEC-166）。応答が終わっても裏で動き続けるものを出す
+            // 動いているサブエージェント・裏の作業（DEC-20261210-show-subagents-and-background）。応答が終わっても裏で動き続けるものを出す
             self.refresh_subagents(cache, &run_id);
             let (agents, background) = cache.agents.views(&cache.conv, true);
             let running = |v: Vec<Value>| -> Vec<Value> {
@@ -285,7 +285,7 @@ impl Core {
         let skip = items.len().saturating_sub(MAX_ITEMS);
         out["omitted"] = json!(skip);
         out["items"] = serde_json::to_value(&items[skip..]).unwrap_or(Value::Null);
-        // 応答ごとのコンテキストの量（DEC-167。グラフ用に間引く）と窓の大きさ（Codex）
+        // 応答ごとのコンテキストの量（DEC-20261210-context-size-breakdown。グラフ用に間引く）と窓の大きさ（Codex）
         let pts = &cache.conv.ctx_points;
         let keep: Vec<bool> = pts.iter().map(|p| p.compact).collect();
         let thin: Vec<_> = crate::domain::context_estimate::thin_indices(&keep, CTX_POINTS_OUT)
@@ -298,7 +298,7 @@ impl Core {
     }
 
     /// 会話ログを探して追記分を読み、runのキャッシュを最新にする。会話ログに対応しないCLIならNone。
-    /// 活動履歴（DEC-42）も同じキャッシュを使う。
+    /// 活動履歴（DEC-20261126-activity-history-per-request）も同じキャッシュを使う。
     pub(crate) fn refresh_conversation<'a>(
         &self,
         all: &'a mut std::collections::HashMap<String, ConvCache>,
@@ -387,7 +387,7 @@ impl Core {
     }
 
     /// 入力欄から送る：貼り付けとして送り、少し待ってからEnterを送る（CLIの入力欄と同じ扱い）。
-    /// 会話に添付された画像の本体（DEC-65）。表示できる形式（PNG・JPEG・GIF・WebP）で、メモリに残っているものだけ。
+    /// 会話に添付された画像の本体（DEC-20261128-chat-image-input）。表示できる形式（PNG・JPEG・GIF・WebP）で、メモリに残っているものだけ。
     pub fn conversation_image(&self, run_id: &str, item_id: &str, index: u32) -> Result<Value> {
         let all = self.conversations.lock();
         let (mime, data) = all
@@ -406,7 +406,7 @@ impl Core {
         self.session_send_prompt_with(run_id, text, &[])
     }
 
-    /// 画像の添付つき（DEC-65）：画像のパスを1枚ずつ貼り付け（CLIが `[Image #N]` に変える）、本文を貼り付けてEnter。
+    /// 画像の添付つき（DEC-20261128-chat-image-input）：画像のパスを1枚ずつ貼り付け（CLIが `[Image #N]` に変える）、本文を貼り付けてEnter。
     pub fn session_send_prompt_with(
         &self,
         run_id: &str,
@@ -448,7 +448,7 @@ impl Core {
             let mb = size / (1024 * 1024);
             std::thread::sleep(Duration::from_millis((300 + mb * 100).min(3000)));
         }
-        // ファイル（DEC-140）は本文の前に `@"<パス>"` で指名する（Claude Code が送信時に読む）
+        // ファイル（DEC-20261205-chat-file-attachments）は本文の前に `@"<パス>"` で指名する（Claude Code が送信時に読む）
         let text_part = match (files.is_empty(), text.is_empty()) {
             (true, _) => text.clone(),
             (false, true) => files.join(" "),
@@ -466,7 +466,7 @@ impl Core {
         // 貼り付けている間に承認の画面が開いたら、Enterを送らない
         self.ensure_not_waiting_for_answer(run_id)?;
         self.session_input(run_id, b"\r")?;
-        // 端末の中に画面を開く組み込みのコマンド（/help・/model など）は、チャットからは見えないので切り替えてもらう（DEC-64）
+        // 端末の中に画面を開く組み込みのコマンド（/help・/model など）は、チャットからは見えないので切り替えてもらう（DEC-20261128-chat-slash-commands）
         let terminal_command = self.slash_needs_terminal(run_id, &text);
         Ok(json!({
             "sent": true,
@@ -478,10 +478,10 @@ impl Core {
     }
 }
 
-/// 分析で読む会話ログの上限（展開した後の大きさ。DEC-172）
+/// 分析で読む会話ログの上限（展開した後の大きさ。DEC-20261212-context-trend-analysis）
 pub(crate) const ANALYSIS_MAX_BYTES: u64 = 64 * 1024 * 1024;
 
-/// 会話ログの全文（分析用。DEC-172）
+/// 会話ログの全文（分析用。DEC-20261212-context-trend-analysis）
 pub(crate) enum TranscriptText {
     Text(Format, String),
     /// 読めない・大きすぎる（理由）

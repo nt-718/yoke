@@ -14,7 +14,7 @@ impl Core {
         self.profile_list_with(false)
     }
 
-    /// include_archived：アーカイブしたものも、後ろに並べて返す（DEC-97）
+    /// include_archived：アーカイブしたものも、後ろに並べて返す（DEC-20261130-restore-archived-agents）
     pub fn profile_list_with(&self, include_archived: bool) -> Result<Vec<Value>> {
         // 一覧に経歴の要約（起動回数・最後の起動）を添える
         self.db.with(|c| query_json(c, "SELECT p.id, p.name, p.revision, p.config_json, p.archived_at, p.updated_at,
@@ -39,7 +39,7 @@ impl Core {
         Ok(p)
     }
 
-    /// エージェントの経歴の集計（起動回数・セッション・タスク・最初/最後の起動・稼働中）。DEC-62
+    /// エージェントの経歴の集計（起動回数・セッション・タスク・最初/最後の起動・稼働中）。DEC-20261127-agent-icon-and-bio
     /// トークン・費用はここで合算しない（runごとの計測の有無が違うため、一覧の各行で示す）。
     pub fn profile_stats(&self, id: &str) -> Result<Value> {
         self.db.with(|c| {
@@ -176,7 +176,7 @@ impl Core {
         Ok(())
     }
 
-    /// アーカイブを戻す（DEC-97）。`sameName`：同じ名前の（アーカイブしていない）ほかのエージェントの数。
+    /// アーカイブを戻す（DEC-20261130-restore-archived-agents）。`sameName`：同じ名前の（アーカイブしていない）ほかのエージェントの数。
     /// 名前は重複できるので戻すのは止めないが、名前で指定できなくなるため知らせる。
     pub fn profile_restore(&self, id: &str) -> Result<Value> {
         let same: i64 = self.db.tx(|tx| {

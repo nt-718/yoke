@@ -20,10 +20,10 @@
 | --- | --- |
 | ルート | `{ screen: "dashboard" }` |
 | コード | `src/features/dashboard/Dashboard.tsx` › `Dashboard`。セッションの分け方は `groups.ts`、絞り込みは `filters.ts`。Rust は `crates/yoke-core/src/app/usage.rs` › `dashboard_query` |
-| 入口 | サイドメニューの「ダッシュボード」。状態行の「対応待ち」（`App.tsx` › `openAttention` → `scrollToAttention`）。ワークスペースのページペイン（`app/pages.tsx` › `renderPage`。DEC-127） |
+| 入口 | サイドメニューの「ダッシュボード」。状態行の「対応待ち」（`App.tsx` › `openAttention` → `scrollToAttention`）。ワークスペースのページペイン（`app/pages.tsx` › `renderPage`。DEC-20261203-pages-in-tabs） |
 | データ | `project_list`・`agent_list`・`dashboard_query`（期間・プロジェクト・CLI）・`task_list`（`awaiting: true`・プロジェクト・CLI）・`context_recent`（`limit: 8`・プロジェクト・CLI）・`settings_get`。`useNowAll`（いまの動き） |
 | 参考画面 | [撮影時点を明記したデモ](../screenshots/README.md)。現行の要素・操作・状態は本書の表を正本とする |
-| 要件 | docs/02 S01。DEC-31・55・58・77・78・99・120・151・169・188・189・194 |
+| 要件 | docs/02 S01。DEC-20261126-cli-missing-guidance・DEC-20261127-less-screen-duplication・DEC-20261127-archive-instead-of-status・DEC-20261128-stress-free-usability・DEC-20261128-prune-weak-features・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261205-context-review・DEC-20261210-dashboard-visual-hierarchy・DEC-20261212-dashboard-waiting-consistency・DEC-20261212-today-by-timezone・DEC-20261213-dashboard-filters |
 
 ## 領域の並び
 
@@ -48,7 +48,7 @@
 
 ### 初回の案内（First run） `dash.first`
 
-プロジェクトが1つもないとき、絞り込みや空のカードを出さず、次にすること1つだけを示します（DEC-77）。
+プロジェクトが1つもないとき、絞り込みや空のカードを出さず、次にすること1つだけを示します（DEC-20261128-stress-free-usability）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -56,7 +56,7 @@
 | 部品 | `ui.Card`・`ui.Empty`・`ui.Button` |
 | データ | `project_list` が0件 |
 | 出る条件 | `project_list` を読めて、0件のとき |
-| 関連 | DEC-77・DEC-125 |
+| 関連 | DEC-20261128-stress-free-usability・DEC-20261203-read-only-main-clone |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -65,7 +65,7 @@
 
 ### 絞り込み（Filters） `dash.filter`
 
-ページの上の行です。ここにある2つは、ページ全体（件数カード・対応待ち・レビュー待ち・セッション・重い会話）に同じように効きます。期間はセッション表だけに効くので、セッションのカードに置きます（`dash.sessions.range`。DEC-194）。
+ページの上の行です。ここにある2つは、ページ全体（件数カード・対応待ち・レビュー待ち・セッション・重い会話）に同じように効きます。期間はセッション表だけに効くので、セッションのカードに置きます（`dash.sessions.range`。DEC-20261213-dashboard-filters）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -73,7 +73,7 @@
 | 部品 | `ui.PageHead` |
 | データ | 画面の中だけの状態（`useDashboardFilters`。期間・並びも含む）。保存しない |
 | 出る条件 | プロジェクトが1件以上 |
-| 状態 | ページを離れて戻っても、アプリを閉じるまでは選んだまま（docs/02 S01「フィルタは画面内で保持する」。DEC-194） |
+| 状態 | ページを離れて戻っても、アプリを閉じるまでは選んだまま（docs/02 S01「フィルタは画面内で保持する」。DEC-20261213-dashboard-filters） |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -82,7 +82,7 @@
 
 ### CLI の案内（CLI notice） `dash.cli-notice`
 
-使える CLI が見つからないとき、作業を始める前に検出・設定へ進めるようにします（DEC-31）。
+使える CLI が見つからないとき、作業を始める前に検出・設定へ進めるようにします（DEC-20261126-cli-missing-guidance）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -90,7 +90,7 @@
 | 部品 | `ui.Icon`・`ui.Button` |
 | データ | `agent_list`（`selected && exists` が1つもない）・`agent_detect` |
 | 出る条件 | `agent_list` を読めて、選ばれていて実在する CLI が1つもないとき。初回の案内の上にも出る |
-| 関連 | DEC-31 |
+| 関連 | DEC-20261126-cli-missing-guidance |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -119,7 +119,7 @@
 | --- | --- |
 | コード | `Dashboard.tsx` › `Dashboard` の `.metrics`。Rust は `dashboard_query` の `kpis` |
 | 部品 | `ui.MetricCard` ×3 |
-| データ | `kpis.attention`（開いている承認・入力の要求。プロジェクト・CLI で絞る）・`kpis.reviewTasks`（確認待ちのタスク。プロジェクト・CLI で絞る。DEC-194）・`kpis.liveRuns`（プロセスが starting・running・stopping。プロジェクト・CLI で絞る） |
+| データ | `kpis.attention`（開いている承認・入力の要求。プロジェクト・CLI で絞る）・`kpis.reviewTasks`（確認待ちのタスク。プロジェクト・CLI で絞る。DEC-20261213-dashboard-filters）・`kpis.liveRuns`（プロセスが starting・running・stopping。プロジェクト・CLI で絞る） |
 | 出る条件 | `dashboard_query` を読めたとき |
 | 状態 | 値が null は「未取得」。`status` が partial・stale なら「部分計測」「古い値」のバッジ。0件のカードは押せない（右の「›」を出さない） |
 
@@ -132,7 +132,7 @@
 
 ### 対応待ち（Needs attention） `dash.attention`
 
-承認・入力を求めているセッションの一覧です。件数カード（`dash.metrics.attention`）と同じ対象を、同じ絞り込み（プロジェクト・CLI）で出します（DEC-188）。エラーはここに出さず、セッションの中に出します。受信箱はここに統合しました（DEC-55）。答えるのはセッションの中で行います。
+承認・入力を求めているセッションの一覧です。件数カード（`dash.metrics.attention`）と同じ対象を、同じ絞り込み（プロジェクト・CLI）で出します（DEC-20261212-dashboard-waiting-consistency）。エラーはここに出さず、セッションの中に出します。受信箱はここに統合しました（DEC-20261127-less-screen-duplication）。答えるのはセッションの中で行います。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -140,7 +140,7 @@
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Pill`・`ui.Button` |
 | データ | `dashboard_query` の `attention`（Rust の `attention_open_filtered`。開いている承認・入力の要求を、プロジェクト・CLI で絞る。件数カードはこの件数）・`attention_dismiss` |
 | 出る条件 | 1件以上のとき。0件ならカードごと出さない（件数は件数カードにある） |
-| 関連 | DEC-55・DEC-169・DEC-188 |
+| 関連 | DEC-20261127-less-screen-duplication・DEC-20261210-dashboard-visual-hierarchy・DEC-20261212-dashboard-waiting-consistency |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -150,21 +150,21 @@
 | `dash.attention.item.name` | セッション名 | 表示 | — | 右に相対時刻 |
 | `dash.attention.item.summary` | 要約 | 表示 | ホバー → 全文 | 要約があるとき |
 | `dash.attention.item.source` | プロジェクト・CLI | 表示 | — | 通知から推定したものは「（通知由来・推定）」を付ける |
-| `dash.attention.item.dismiss` | × | ボタン（控えめ） | 押す → `attention_dismiss`。CLI 側の承認の状態は変わらない。失敗はトースト | ホバー → 「消す」（DEC-177） |
+| `dash.attention.item.dismiss` | × | ボタン（控えめ） | 押す → `attention_dismiss`。CLI 側の承認の状態は変わらない。失敗はトースト | ホバー → 「消す」（DEC-20261212-merge-status-into-input） |
 | `dash.attention.item.open` | 「開いて答える」 | ボタン（主） | 押す → そのセッション | |
 
 ### レビュー待ち（Needs review） `dash.review`
 
-セッションが終わったか、応答を終えたタスクです。差分の確認とアーカイブまで、ここから進めます（DEC-58）。
+セッションが終わったか、応答を終えたタスクです。差分の確認とアーカイブまで、ここから進めます（DEC-20261127-archive-instead-of-status）。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `Dashboard.tsx` › `ReviewList`（目印：`.review-item`）。アーカイブは `features/projects/TaskArchive.tsx` › `TaskArchiveActions` |
 | 部品 | `ui.Card`・`ui.Hint`・`ui.Button`・`ui.Pill`・`ui.Branch` |
-| データ | `task_list`（`awaiting: true`、プロジェクト・CLI で絞る。CLI は、その CLI で起動したことのあるタスク。DEC-194）。確認待ち＝セッションがあり、作業中の起動がないタスク（docs/14） |
+| データ | `task_list`（`awaiting: true`、プロジェクト・CLI で絞る。CLI は、その CLI で起動したことのあるタスク。DEC-20261213-dashboard-filters）。確認待ち＝セッションがあり、作業中の起動がないタスク（docs/14） |
 | 出る条件 | 1件以上のとき |
 | 状態 | 件数カードから来たときは1.2秒光る（`.flash`） |
-| 関連 | DEC-32・DEC-58 |
+| 関連 | DEC-20261126-review-to-done・DEC-20261127-archive-instead-of-status |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
@@ -178,7 +178,7 @@
 
 ### セッション（Sessions） `dash.sessions`
 
-期間内のセッションを、状態ごとにまとめた表です（DEC-169）。同じセッションの再開は1行にまとめます（DEC-99）。
+期間内のセッションを、状態ごとにまとめた表です（DEC-20261210-dashboard-visual-hierarchy）。同じセッションの再開は1行にまとめます（DEC-20261130-resumed-runs-one-row）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -186,19 +186,19 @@
 | 部品 | `ui.Card`・`ui.Empty`・`ui.StatusDot`・`ui.Pill`・`sessions/NowLine` |
 | データ | `dashboard_query` の `sessions`（期間・プロジェクト・CLI で絞る。アーカイブしたタスクを除く）・`useNowAll` |
 | 出る条件 | `dashboard_query` を読めたとき |
-| 状態 | 0件は、理由に合わせた文と次の操作を1つ出す（`dash.sessions.empty`。DEC-194）。経過は、動いているセッションがあれば毎秒、なければ30秒ごとに進める（DEC-120） |
-| 関連 | DEC-58・DEC-99・DEC-120・DEC-169 |
+| 状態 | 0件は、理由に合わせた文と次の操作を1つ出す（`dash.sessions.empty`。DEC-20261213-dashboard-filters）。経過は、動いているセッションがあれば毎秒、なければ30秒ごとに進める（DEC-20261202-live-activity-in-overview） |
+| 関連 | DEC-20261127-archive-instead-of-status・DEC-20261130-resumed-runs-one-row・DEC-20261202-live-activity-in-overview・DEC-20261210-dashboard-visual-hierarchy |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
-| `dash.sessions.range` | 「今日」「7日」「30日」 | 切替（ラジオ） | 選ぶ → セッション表の期間を変える（`dashboard_query` の `range`）。ほかのカードには効かない | 既定は「今日」。日付も 0:00 の境目も、設定のタイムゾーンで決める（`shared/today.ts` › `useToday`。DEC-189）。カードの見出しの右（DEC-194） |
-| `dash.sessions.empty` | 0件の表示 | 表示 | プロジェクト・CLI で絞っているとき：「この絞り込みに合うセッションなし」＋「絞り込みを戻す」（押す → プロジェクト・CLI を「すべて」に）。絞っていなくて期間が「今日」「7日」：「今日のセッションなし」「この7日のセッションなし」＋「30日に広げる」。それ以外：「セッションなし」＋「新しい作業」（押す → 新しい作業のダイアログ。DEC-192） | 0件のとき（`filters.ts` › `sessionsEmptyKind`。DEC-194） |
+| `dash.sessions.range` | 「今日」「7日」「30日」 | 切替（ラジオ） | 選ぶ → セッション表の期間を変える（`dashboard_query` の `range`）。ほかのカードには効かない | 既定は「今日」。日付も 0:00 の境目も、設定のタイムゾーンで決める（`shared/today.ts` › `useToday`。DEC-20261212-today-by-timezone）。カードの見出しの右（DEC-20261213-dashboard-filters） |
+| `dash.sessions.empty` | 0件の表示 | 表示 | プロジェクト・CLI で絞っているとき：「この絞り込みに合うセッションなし」＋「絞り込みを戻す」（押す → プロジェクト・CLI を「すべて」に）。絞っていなくて期間が「今日」「7日」：「今日のセッションなし」「この7日のセッションなし」＋「30日に広げる」。それ以外：「セッションなし」＋「新しい作業」（押す → 新しい作業のダイアログ。DEC-20261212-new-work-dialog） | 0件のとき（`filters.ts` › `sessionsEmptyKind`。DEC-20261213-dashboard-filters） |
 | `dash.sessions.sort` | 「更新順」「トークン順」 | 選択 | 選ぶ → グループの中の並びを変える | 既定は「更新順」。トークン順では、取れない行が最後 |
 | `dash.sessions.group-head` | 「対応待ち」「稼働中」「終了」＋件数 | 表示 | — | 行のあるグループだけを、この順で出す |
 | `dash.sessions.row` | セッションの行 | 行 | 押す → そのセッション（開くのは最新の起動） | |
 | `dash.sessions.row.task` | セッション名・プロジェクト名 | 表示 | ホバー → タスク名（セッションに名前を付けたとき） | |
 | `dash.sessions.row.state` | 状態の点・状態 | 表示 | ホバー → 理由・取得元・更新時刻 | 開いている承認があれば「承認待ち」（アンバー）。いまの動きがあり、承認待ちでなければ点が脈打つ（`.dot-live`） |
-| `dash.sessions.row.now` | いまの動き | 表示 | ホバー → 全文 | 動いているとき（DEC-120） |
+| `dash.sessions.row.now` | いまの動き | 表示 | ホバー → 全文 | 動いているとき（DEC-20261202-live-activity-in-overview） |
 | `dash.sessions.row.cli` | CLI・モデル | 表示 | — | モデルが分からなければ「—」 |
 | `dash.sessions.row.elapsed` | 経過・「起動 n回」 | 表示 | ホバー（「起動 n回」）→ 数え方 | 「起動 n回」は2回以上のときだけ |
 | `dash.sessions.row.tokens` | トークン | 表示 | ホバー → 取れない理由 | 取れないときは「—」、一部だけなら「一部」のバッジ |
@@ -206,20 +206,20 @@
 
 ### 重い会話（Heavy conversations） `dash.heavy`
 
-会話の量が多かったセッションです。急がないので右の列に置きます（DEC-151・169）。
+会話の量が多かったセッションです。急がないので右の列に置きます（DEC-20261205-context-review・DEC-20261210-dashboard-visual-hierarchy）。
 
 | 項目 | 内容 |
 | --- | --- |
 | コード | `Dashboard.tsx` › `HeavyConversations`（目印：`.dash-side`）。表は `features/context/RunContext.tsx` › `RecentContext` |
 | 部品 | `ui.Card`・`ui.Hint` |
-| データ | `context_recent`（最近30日・8件・最大の多い順。ページのプロジェクト・CLI で絞る。期間は使わない。DEC-194）・`settings_get` の `contextWarnTokens`（既定 200,000） |
+| データ | `context_recent`（最近30日・8件・最大の多い順。ページのプロジェクト・CLI で絞る。期間は使わない。DEC-20261213-dashboard-filters）・`settings_get` の `contextWarnTokens`（既定 200,000） |
 | 出る条件 | 1件以上のとき。0件なら右の列ごと出さない |
-| 関連 | DEC-151・DEC-169 |
+| 関連 | DEC-20261205-context-review・DEC-20261210-dashboard-visual-hierarchy |
 
 | ID | 呼び名 | 種類 | 操作 → 結果 | 出る条件・状態 |
 | --- | --- | --- | --- | --- |
 | `dash.heavy.title` | 「重い会話」 | 表示 | ホバー → 数え方と、区切ると小さくなること | |
-| `dash.heavy.window` | 「最近30日」 | 表示 | ホバー → 「期間の選択には合わせません」 | 見出しの右（DEC-194） |
+| `dash.heavy.window` | 「最近30日」 | 表示 | ホバー → 「期間の選択には合わせません」 | 見出しの右（DEC-20261213-dashboard-filters） |
 | `dash.heavy.row` | 重い会話の行 | 行 | 押す → そのセッション | |
 | `dash.heavy.row.session` | 「セッション」 | 表示 | — | セッション名（なければタスク名）・プロジェクト名 |
 | `dash.heavy.row.first` | 「起動時」 | 表示 | — | 起動したときの会話の量 |
@@ -230,13 +230,13 @@
 
 書いていて見つけたものです。直すかどうかは未決です。
 
-- [x] **1. 「対応待ち」の件数と一覧がずれることがある**（DEC-188 で直した。一覧も承認・入力だけにし、件数と同じくプロジェクト・CLI で絞る）。件数（`kpis.attention`）は承認・入力だけを数え、プロジェクト・CLI で絞る。一覧（`attention_list(false)`）は、エラー・レビューも含めて絞らずに出す。例：プロジェクトで絞ると件数は0なのに一覧が出る。エラーだけのときは、件数が0で押せないのに一覧はある。
-- [x] **2. 絞り込みの効く範囲がそろっていない**（DEC-194 で直した。プロジェクト・CLI はページ全体に効かせ、期間はセッションのカードへ移した）。CLI はレビュー待ち（件数・一覧）に効かない。期間はセッション表だけに効く。画面では3つの選択がページ全体に効くように見える。
-- [x] **3. 重い会話は絞り込みを使わない**（DEC-194 で直した。プロジェクト・CLI で絞り、見出しの横に「最近30日」と出す）（最近30日・8件で固定）。期間の「30日」と並ぶので、絞り込みが効いていると取り違えやすい。
-- [x] **4. 絞り込みはページを離れると戻る**（DEC-194 で直した。「画面内で保持」を、アプリを閉じるまで覚えることと決めた）。docs/02 S01 の「フィルタは画面内で保持する」は、この動きのことか確かめる。
-- [x] **5. 「セッションなし」に次の操作がない**（DEC-194 で直した。0件の理由に合わせて「絞り込みを戻す」「30日に広げる」「新しい作業」を出す）。絞り込みで0件になったときも同じ文で、絞り込みを戻す導線がない（docs/02「空・失敗状態」は専用メッセージと次の操作を求める）。
+- [x] **1. 「対応待ち」の件数と一覧がずれることがある**（DEC-20261212-dashboard-waiting-consistency で直した。一覧も承認・入力だけにし、件数と同じくプロジェクト・CLI で絞る）。件数（`kpis.attention`）は承認・入力だけを数え、プロジェクト・CLI で絞る。一覧（`attention_list(false)`）は、エラー・レビューも含めて絞らずに出す。例：プロジェクトで絞ると件数は0なのに一覧が出る。エラーだけのときは、件数が0で押せないのに一覧はある。
+- [x] **2. 絞り込みの効く範囲がそろっていない**（DEC-20261213-dashboard-filters で直した。プロジェクト・CLI はページ全体に効かせ、期間はセッションのカードへ移した）。CLI はレビュー待ち（件数・一覧）に効かない。期間はセッション表だけに効く。画面では3つの選択がページ全体に効くように見える。
+- [x] **3. 重い会話は絞り込みを使わない**（DEC-20261213-dashboard-filters で直した。プロジェクト・CLI で絞り、見出しの横に「最近30日」と出す）（最近30日・8件で固定）。期間の「30日」と並ぶので、絞り込みが効いていると取り違えやすい。
+- [x] **4. 絞り込みはページを離れると戻る**（DEC-20261213-dashboard-filters で直した。「画面内で保持」を、アプリを閉じるまで覚えることと決めた）。docs/02 S01 の「フィルタは画面内で保持する」は、この動きのことか確かめる。
+- [x] **5. 「セッションなし」に次の操作がない**（DEC-20261213-dashboard-filters で直した。0件の理由に合わせて「絞り込みを戻す」「30日に広げる」「新しい作業」を出す）。絞り込みで0件になったときも同じ文で、絞り込みを戻す導線がない（docs/02「空・失敗状態」は専用メッセージと次の操作を求める）。
 - [ ] **6. 表の行に Tab で移れない**。セッション表と重い会話の行は `tr.click` で `tabIndex` がない。ヒント（f）では押せる。対応待ちの1件も、カード全体は Tab で選べない（中のボタンには届く）。
-- [ ] **7. ダッシュボードが使わない集計も受け取っている**。`dashboard_query` は使用量の集計（日別・利用枠・計測の範囲）も毎回作って返す。ダッシュボードが使うのは `kpis`・`attention`・`sessions` だけ（DEC-78 で使用量のページへ移した名残）。
+- [ ] **7. ダッシュボードが使わない集計も受け取っている**。`dashboard_query` は使用量の集計（日別・利用枠・計測の範囲）も毎回作って返す。ダッシュボードが使うのは `kpis`・`attention`・`sessions` だけ（DEC-20261128-prune-weak-features で使用量のページへ移した名残）。
 - [ ] **8. ページと合わない場所にあるコード**。`DailyChart`・`QuotaList` は `Dashboard.tsx` にあるが、使うのは使用量のページ（`Usage.tsx`）だけ。
-- [x] **9. 件数カード「対応待ち」のホバーに「hooks」と出る**（DEC-195 で直した。取得元を「CLI からの承認・入力の要求（hooks）」、範囲・注記を計測の欄の名前で言う）。取得元が「hooks（承認/入力要求）」。docs/20 §2 は hooks を目的で言い換え、ホバーでも括弧書きの補足としてだけ使ってよいとしている。
-- [x] **10. 「今日」の日付と境目の基準が違う**（DEC-189 で直した。画面の日付も設定のタイムゾーンで決める）。画面は Mac の日付（`localDate`）を `range` に入れ、Rust は設定のタイムゾーン（既定 Asia/Tokyo）でその日の 0:00〜翌 0:00 を数える。Mac と設定のタイムゾーンが違うと、日付の変わり目の前後で「今日」が1日ずれる。
+- [x] **9. 件数カード「対応待ち」のホバーに「hooks」と出る**（DEC-20261213-consistent-terms で直した。取得元を「CLI からの承認・入力の要求（hooks）」、範囲・注記を計測の欄の名前で言う）。取得元が「hooks（承認/入力要求）」。docs/20 §2 は hooks を目的で言い換え、ホバーでも括弧書きの補足としてだけ使ってよいとしている。
+- [x] **10. 「今日」の日付と境目の基準が違う**（DEC-20261212-today-by-timezone で直した。画面の日付も設定のタイムゾーンで決める）。画面は Mac の日付（`localDate`）を `range` に入れ、Rust は設定のタイムゾーン（既定 Asia/Tokyo）でその日の 0:00〜翌 0:00 を数える。Mac と設定のタイムゾーンが違うと、日付の変わり目の前後で「今日」が1日ずれる。

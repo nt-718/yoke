@@ -1,4 +1,4 @@
-//! 文脈の見積もり・実測（DEC-144）。起動前に CLI が読み込む指示ファイルを数え、起動後は
+//! 文脈の見積もり・実測（DEC-20261205-context-estimate-and-measure）。起動前に CLI が読み込む指示ファイルを数え、起動後は
 //! status line の current_usage と InstructionsLoaded フックで実際の量と読み込まれたファイルを残す。
 
 use super::Core;
@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use yoke_i18n::tr;
 
-/// 作業の計画（DEC-180）：タスクごとのファイルの場所と中身。AI と人が書き換えるので毎回読む
+/// 作業の計画（DEC-20261212-live-work-plan）：タスクごとのファイルの場所と中身。AI と人が書き換えるので毎回読む
 fn read_plan(unit_path: &str, task_id: &str) -> (PathBuf, Option<work_plan::Plan>) {
     let file = PathBuf::from(unit_path).join(work_plan::file_rel(task_id));
     let plan = std::fs::read_to_string(&file)
@@ -29,7 +29,7 @@ pub(crate) struct YokeParts {
     pub instructions: Option<String>,
     /// （題名, 本文）
     pub knowledge: Vec<(String, String)>,
-    /// 必要なときだけ渡す知識（スキル名, 説明）。名前と説明だけが文脈に入る（DEC-149）
+    /// 必要なときだけ渡す知識（スキル名, 説明）。名前と説明だけが文脈に入る（DEC-20261205-layered-knowledge）
     pub knowledge_on_demand: Vec<(String, String)>,
     pub tools_text: String,
     pub tool_count: usize,
@@ -258,7 +258,7 @@ pub(crate) fn estimate_summary(estimate: &Value) -> Value {
 }
 
 impl Core {
-    /// 新しいセッションで続けるときの引き継ぎメモと、同じ作業フォルダ・エージェント（DEC-148）。何も書き込まない
+    /// 新しいセッションで続けるときの引き継ぎメモと、同じ作業フォルダ・エージェント（DEC-20261205-continue-in-new-session）。何も書き込まない
     pub fn session_handoff_draft(&self, run_id: &str) -> Result<Value> {
         let row = self
             .session_list(&json!({ "runId": run_id }))?
@@ -341,7 +341,7 @@ impl Core {
     }
 }
 
-// ---- 指示ファイルの診断と直し方（DEC-150） ----
+// ---- 指示ファイルの診断と直し方（DEC-20261205-instruction-file-diagnosis） ----
 
 /// 広い範囲のファイルを先に（全プロジェクト → 親フォルダ → リポジトリ）、同じ範囲は浅いパスから。
 /// ファイルをまたぐ重複は、後ろ（より狭い範囲）のファイルに出す
@@ -378,7 +378,7 @@ impl Core {
                     .as_str()
                     .and_then(Adapter::parse)
                     .unwrap_or(Adapter::ClaudeCode);
-                // エージェントなしの起動と同じ文脈で数える（DEC-179）。Codex は絞れないので all
+                // エージェントなしの起動と同じ文脈で数える（DEC-20261212-agentless-repo-settings）。Codex は絞れないので all
                 let ctx = if adapter == Adapter::ClaudeCode {
                     self.agentless_cli_context()
                 } else {
@@ -616,7 +616,7 @@ impl Core {
     }
 }
 
-// ---- 振り返り（DEC-151） ----
+// ---- 振り返り（DEC-20261205-context-review） ----
 
 /// 大きい順に出すツールの出力の件数
 const HEAVY_OUTPUTS: usize = 10;
@@ -689,7 +689,7 @@ impl Core {
         }))
     }
 
-    /// 会話ログから、コンテキストの推移を分析する（DEC-172。読むだけ）：応答ごとの量と増え方・その間に入ったもの、
+    /// 会話ログから、コンテキストの推移を分析する（DEC-20261212-context-trend-analysis。読むだけ）：応答ごとの量と増え方・その間に入ったもの、
     /// 依頼ごとのまとめ、今の量の内訳、キャッシュ、圧縮、繰り返し、サブエージェント。
     /// 再開したセッションでは、会話ログに前の起動の分も入る（`runStartStep` から後がこの起動）
     pub fn context_analysis(&self, run_id: &str) -> Result<Value> {
@@ -767,7 +767,7 @@ impl Core {
         Ok(out)
     }
 
-    /// 稼働中のセッションと、その計画（作業フォルダで起動し、ファイルがあるときだけ。DEC-232）。
+    /// 稼働中のセッションと、その計画（作業フォルダで起動し、ファイルがあるときだけ。DEC-20261226-phone-fewer-taps）。
     /// アシスタントは含めない（一覧に出さないため）。
     pub(crate) fn live_plans(&self) -> Result<Vec<(String, Option<work_plan::Plan>)>> {
         let rows: Vec<(String, String, Option<String>)> = self.db.with(|c| {
@@ -788,7 +788,7 @@ impl Core {
             .collect())
     }
 
-    /// セッションが従っているもの（DEC-175 の次。DEC-176）：今やる1件（作業フォルダの TASK.md の今の内容）・
+    /// セッションが従っているもの（DEC-20261212-model-picker-when-switchable の次。DEC-20261212-show-effective-instructions）：今やる1件（作業フォルダの TASK.md の今の内容）・
     /// エージェント・起動時に渡した知識・読み込んだスキル・読まれた指示ファイル。読むだけ。
     /// 取れないもの（作業フォルダでない・CLI が知らせない）は null で、空（0件）と分ける。
     pub fn run_guidance(&self, run_id: &str) -> Result<Value> {
@@ -815,7 +815,7 @@ impl Core {
             })?,
             None => None,
         };
-        // 作業の計画（DEC-180）
+        // 作業の計画（DEC-20261212-live-work-plan）
         let plan = match (&unit_path, row["taskId"].as_str()) {
             (Some(p), Some(tid)) if !tid.is_empty() => {
                 let (file, read) = read_plan(p, tid);
@@ -867,7 +867,7 @@ impl Core {
                 })
             })
             .collect();
-        // スキル：このセッションだけのプラグインとして読み込んだもの（Claude Code。DEC-70）
+        // スキル：このセッションだけのプラグインとして読み込んだもの（Claude Code。DEC-20261128-agent-skills-per-session）
         let skills = if claude {
             row["integration"]["sessionSkills"]
                 .as_array()
@@ -877,7 +877,7 @@ impl Core {
         } else {
             Value::Null
         };
-        // 指示ファイル：CLI が読んだと知らせたもの（Claude Code の hook。DEC-151）
+        // 指示ファイル：CLI が読んだと知らせたもの（Claude Code の hook。DEC-20261205-context-review）
         let instructions = if claude {
             json!(self.db.with(|c| {
                 let mut st = c.prepare(
@@ -922,7 +922,7 @@ impl Core {
             .unwrap_or(30)
             .clamp(1, 365);
         let since = (crate::util::now() - chrono::Duration::days(days)).to_rfc3339();
-        // ダッシュボードの絞り込み（プロジェクト・CLI）と同じ対象にする（DEC-194）
+        // ダッシュボードの絞り込み（プロジェクト・CLI）と同じ対象にする（DEC-20261213-dashboard-filters）
         let project = req.get("projectId").and_then(Value::as_str);
         let adapter = req.get("adapter").and_then(Value::as_str);
         let rows = self.db.with(|c| {
@@ -942,7 +942,7 @@ impl Core {
     }
 }
 
-// ---- 使っていないスキル（DEC-152） ----
+// ---- 使っていないスキル（DEC-20261205-unused-skill-notice） ----
 
 /// 使われ方を見る、エージェントの直近の起動の数
 const USAGE_RECENT_RUNS: i64 = 20;

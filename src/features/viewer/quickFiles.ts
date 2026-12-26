@@ -1,4 +1,4 @@
-// クイックオープン（⌘P）のファイル（DEC-220）の純粋な処理：探す作業フォルダ・名前と場所・一致の強さ。
+// クイックオープン（⌘P）のファイル（DEC-20261221-quick-open-files）の純粋な処理：探す作業フォルダ・名前と場所・一致の強さ。
 import { fuzzyMatch } from "../../shared/keymap";
 import type { FileKind } from "./model";
 

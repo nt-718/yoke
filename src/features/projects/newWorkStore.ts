@@ -1,5 +1,5 @@
-// 「新しい作業」の書きかけ（DEC-77）。ダイアログを閉じても（Esc・外側のクリック・×）捨てず、次に開いたときに戻す。
-// 作成したときだけ消す。本文はlocalStorageへ保存せず、アプリの実行中だけメモリに置く（DEC-27/28と同じ）。
+// 「新しい作業」の書きかけ（DEC-20261128-stress-free-usability）。ダイアログを閉じても（Esc・外側のクリック・×）捨てず、次に開いたときに戻す。
+// 作成したときだけ消す。本文はlocalStorageへ保存せず、アプリの実行中だけメモリに置く（DEC-20261126-non-terminal-panes/DEC-20261126-keep-drafts-and-selectionと同じ）。
 // 未作成のまま終了しようとしたら、他の下書きと同じく終了前に確認する。
 import { create } from "zustand";
 import { EMPTY_LAUNCH, type LaunchFields } from "./taskLaunch";
@@ -27,13 +27,13 @@ export interface NewWorkFields {
   docs: NewWorkDoc[];
   /** ブランチ・タスク名などの欄を開いている */
   showDetails: boolean;
-  /** プロジェクトの既定の作業フォルダがあっても、新しい作業フォルダを作る（DEC-125） */
+  /** プロジェクトの既定の作業フォルダがあっても、新しい作業フォルダを作る（DEC-20261203-read-only-main-clone） */
   newFolder: boolean;
   /** 作業場所は開始時に選び、今はタスクだけを作る */
   deferWorkspace: boolean;
-  /** タスクの起動の設定（エージェント・モデル・権限モード。空は既定。DEC-138） */
+  /** タスクの起動の設定（エージェント・モデル・権限モード。空は既定。DEC-20261205-task-agent-model-mode） */
   launch: LaunchFields;
-  /** プレイブック（空なら使わない。DEC-204）。作成時にタスクへ写す */
+  /** プレイブック（空なら使わない。DEC-20261216-playbooks）。作成時にタスクへ写す */
   playbookId: string;
 }
 

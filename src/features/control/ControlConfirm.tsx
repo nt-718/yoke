@@ -1,5 +1,5 @@
 // yoke-cli の確認（docs/15-cli-control-plan.md）。yoke が起動したセッションの中から
-// 起動・送信・停止・再開、スキルの配置、エージェントやルールの変更（DEC-84）、プロジェクトの追加（DEC-89）、シェル・エディタ・外部アプリを開く操作（DEC-90）が呼ばれたとき、人が許可するまで本体は実行しない。
+// 起動・送信・停止・再開、スキルの配置、エージェントやルールの変更（DEC-20261129-confirm-agent-rule-changes）、プロジェクトの追加（DEC-20261129-assistant-add-project）、シェル・エディタ・外部アプリを開く操作（DEC-20261129-assistant-open-and-read）が呼ばれたとき、人が許可するまで本体は実行しない。
 import { labels, tr } from "../../shared/i18n";
 import { useState, type ReactNode } from "react";
 import { PermissionNotes } from "../../shared/PermissionNotes";
@@ -29,7 +29,7 @@ interface Pending {
   details?: [string, string][];
   /** 「以後確認しない」を選べるか */
   rememberable?: boolean;
-  /** 記憶する範囲：開くだけの操作（DEC-90）か、起動・送信など */
+  /** 記憶する範囲：開くだけの操作（DEC-20261129-assistant-open-and-read）か、起動・送信など */
   rememberScope?: "open" | "act";
 }
 

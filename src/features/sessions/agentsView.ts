@@ -1,4 +1,4 @@
-// サブエージェント・裏の作業・スキルの表示（DEC-166）と、依頼ごとのコンテキストの増え方（DEC-167）。純粋関数。
+// サブエージェント・裏の作業・スキルの表示（DEC-20261210-show-subagents-and-background）と、依頼ごとのコンテキストの増え方（DEC-20261210-context-size-breakdown）。純粋関数。
 // データは Rust の conversation_agents・session_now（会話ログの記録から作る）。状態を端末の出力から推測しない。
 import { tr } from "../../shared/i18n";
 import type { NowStep } from "./now";
@@ -213,7 +213,7 @@ export function sparkPath(points: CtxPoint[], w: number, h: number, top: number)
   return { d: d.trim(), compactX };
 }
 
-/** バックグラウンドのコマンドの終わりの知らせ（status）を状態にする。知らせがなければ実行中（DEC-166） */
+/** バックグラウンドのコマンドの終わりの知らせ（status）を状態にする。知らせがなければ実行中（DEC-20261210-show-subagents-and-background） */
 export function bgStateOf(status: string | null | undefined): WorkState {
   if (status == null) return "running";
   if (/^(completed|success|succeeded|done)/i.test(status)) return "done";
@@ -221,7 +221,7 @@ export function bgStateOf(status: string | null | undefined): WorkState {
   return "stopped";
 }
 
-/** バックグラウンドで動かしたもののバッジの文。略さず、今の状態をそのまま書く（DEC-178） */
+/** バックグラウンドで動かしたもののバッジの文。略さず、今の状態をそのまま書く（DEC-20261212-background-work-wording） */
 export function bgBadgeLabel(state: WorkState): string {
   switch (state) {
     case "running":

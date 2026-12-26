@@ -1,4 +1,4 @@
-// チャットの検索（DEC-106）。閉じているツールの出力・思考にも一致を数え、移ったときに開く。
+// チャットの検索（DEC-20261201-chat-terminal-search）。閉じているツールの出力・思考にも一致を数え、移ったときに開く。
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { buildPattern, step } from "./match";
 import { clearPaint, findInItems, paint, rectOf, scrollTo, type FindItem, type FindMatch } from "./dom";

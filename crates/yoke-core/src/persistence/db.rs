@@ -245,7 +245,7 @@ mod tests {
         assert!(db.fts5, "bundled SQLite should have FTS5");
     }
 
-    /// v10（DEC-104）：v9 で起動したデータも開け、使わない表だけがなくなる
+    /// v10（DEC-20261130-remove-plugins-and-findings）：v9 で起動したデータも開け、使わない表だけがなくなる
     #[test]
     fn v9_review_comments_are_dropped_and_other_rows_stay() {
         let dir = tempfile::tempdir().unwrap();
@@ -286,7 +286,7 @@ mod tests {
         assert_eq!(n, 1);
     }
 
-    /// v13（DEC-125）：作業フォルダがちょうど1つのプロジェクトだけ、それを既定の作業フォルダにする
+    /// v13（DEC-20261203-read-only-main-clone）：作業フォルダがちょうど1つのプロジェクトだけ、それを既定の作業フォルダにする
     #[test]
     fn v12_projects_with_one_working_folder_get_it_as_home() {
         let dir = tempfile::tempdir().unwrap();
@@ -323,7 +323,7 @@ mod tests {
         .unwrap();
     }
 
-    /// v8（DEC-80）：変更案の表を作り直しても、行と内容が残り、memory を入れられる
+    /// v8（DEC-20261129-memory-proposals）：変更案の表を作り直しても、行と内容が残り、memory を入れられる
     #[test]
     fn v7_proposals_survive_the_rebuild() {
         let dir = tempfile::tempdir().unwrap();
@@ -356,7 +356,7 @@ mod tests {
         .unwrap();
     }
 
-    /// v23（DEC-230）：操作の記録を作り直しても行が残り、端末からの操作を入れられる
+    /// v23（DEC-20261224-phone-remote）：操作の記録を作り直しても行が残り、端末からの操作を入れられる
     #[test]
     fn v22_control_audit_survives_and_accepts_devices() {
         let dir = tempfile::tempdir().unwrap();

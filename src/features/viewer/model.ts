@@ -1,5 +1,5 @@
-// ファイル表示（DEC-82）の純粋な処理：種類の判定・パスの解決・文字コード・CSVの読み取り。
-// 中身は信頼しない表示データ。Markdown等をHTMLとして解釈しない。HTMLファイルはスクリプトを動かさずに描く（DEC-87）。
+// ファイル表示（DEC-20261129-file-viewers）の純粋な処理：種類の判定・パスの解決・文字コード・CSVの読み取り。
+// 中身は信頼しない表示データ。Markdown等をHTMLとして解釈しない。HTMLファイルはスクリプトを動かさずに描く（DEC-20261129-safe-html-view）。
 import { labels, tr } from "../../shared/i18n";
 
 export type FileKind = "markdown" | "csv" | "pdf" | "image" | "html" | "text";
@@ -22,7 +22,7 @@ const EXT: Record<string, FileKind> = {
   htm: "html",
 };
 
-/** 表示する種類。整えて表示する種類でなければ、文字のファイルとして表示する（DEC-91。文字でなければRust側が断る） */
+/** 表示する種類。整えて表示する種類でなければ、文字のファイルとして表示する（DEC-20261129-view-text-files。文字でなければRust側が断る） */
 export function fileKindOf(path: string): FileKind {
   return viewKindOf(path) ?? "text";
 }
@@ -47,7 +47,7 @@ export function isTextKind(kind: FileKind | null): boolean {
 }
 
 /**
- * HTMLの表示に付けるCSP（DEC-87）。sandbox の iframe と、アプリのCSPに重ねる。
+ * HTMLの表示に付けるCSP（DEC-20261129-safe-html-view）。sandbox の iframe と、アプリのCSPに重ねる。
  * スクリプト・外部への接続・フォームの送信・入れ子の枠はすべて止め、文書の中の style と data: の画像・フォントだけ許す。
  */
 export const HTML_PREVIEW_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src data:; form-action 'none'; base-uri 'none'";

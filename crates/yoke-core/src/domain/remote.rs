@@ -1,4 +1,4 @@
-//! スマホの画面（DEC-230）の純粋な判定：接続先の名前・送信元の検査、合言葉、画面のファイルの範囲。
+//! スマホの画面（DEC-20261224-phone-remote）の純粋な判定：接続先の名前・送信元の検査、合言葉、画面のファイルの範囲。
 
 use std::time::{Duration, Instant};
 
@@ -125,7 +125,7 @@ pub fn asset_path(url_path: &str) -> Option<String> {
     if url_path == "/" {
         return Some("mobile.html".into());
     }
-    // ホーム画面への追加と通知（DEC-233）。通知を受ける部品は、画面全体を受け持つために / の直下に置く
+    // ホーム画面への追加と通知（DEC-20261226-phone-alerts）。通知を受ける部品は、画面全体を受け持つために / の直下に置く
     if matches!(
         url_path,
         "/phone-sw.js" | "/phone.webmanifest" | "/phone-icon-180.png" | "/phone-icon-512.png"

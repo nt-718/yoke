@@ -31,7 +31,7 @@ export function documentationSources(root) {
     }
   };
   scan('docs');
-  for (const file of ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'CONTRIBUTING.en.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md', 'IMPLEMENTATION_STATUS.md', 'verification/lean/README.md', 'docs/site/README.md', 'docs/reports/2026-12-12-oss-documentation-audit.md']) {
+  for (const file of ['README.md', 'README.en.md', 'CONTRIBUTING.md', 'CONTRIBUTING.en.md', 'SECURITY.md', 'THIRD_PARTY_NOTICES.md', 'verification/lean/README.md', 'docs/site/README.md', 'docs/reports/2026-12-12-oss-documentation-audit.md']) {
     if (existsSync(join(root, file))) result.push(file);
   }
   return result.sort();
