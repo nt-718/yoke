@@ -92,7 +92,13 @@ def worker(v):
     if any(g["kind"] == "approval" and g["stepId"] == step for g in v["gates"]):
         f = ".fixture/ask.json"
         body["ask"] = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {"title": "この表でよいですか", "recommend": "このまま進める"}
-    cli("submit", "--revision", v["revision"], "--plan", v["planVersion"], "--step", step, "--attempt", att, "--body", json.dumps(body, ensure_ascii=False))
+    result = cli("submit", "--revision", v["revision"], "--plan", v["planVersion"], "--step", step, "--attempt", att, "--body", json.dumps(body, ensure_ascii=False))
+    if result.get("continueWith"):
+        nxt = cli("get")
+        assert nxt["step"]["id"] == result["continueWith"]
+        assert nxt["attempt"]["id"] != att
+        assert any(a["artifactId"] == step and a["passed"] for a in nxt["inputs"])
+        worker(nxt)
 
 
 def parent():
@@ -115,7 +121,14 @@ def parent():
         elif "delegate" in acts:
             if os.path.exists(".fixture/stall"):
                 return  # 頼めるのに、頼まずに応答を終える
-            r = cli("delegate", "--revision", rev, "--plan", plan, "--step", acts["delegate"]["stepId"])
+            extra = []
+            if os.path.exists(".fixture/group"):
+                for step in acts["delegate"].get("canContinueWith", []):
+                    extra.extend(["--then", step])
+            args = ("delegate", "--revision", rev, "--plan", plan, "--step", acts["delegate"]["stepId"], *extra)
+            r = cli(*args)
+            if extra and r.get("accepted"):
+                assert cli(*args).get("attemptId") == r["attemptId"]
             if not r.get("accepted"):
                 return
         elif "request_completion" in acts:

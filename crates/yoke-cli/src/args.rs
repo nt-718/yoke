@@ -190,6 +190,8 @@ pub(super) enum ExecutionCmd {
         #[arg(help = tr!("工程の ID", "Step ID"))]
         #[arg(long)]
         step: String,
+        #[arg(long, help = tr!("同じ担当が合格後に続ける工程ID（順に指定）", "Next step ID for this worker after passing (repeat in order)"))]
+        then: Vec<String>,
     },
     #[command(about = tr!("任意の工程を省く（親）", "Skip an optional step (parent)"))]
     Skip {

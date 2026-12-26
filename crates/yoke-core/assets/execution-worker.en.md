@@ -1,6 +1,6 @@
 ## How to work on this step (yoke)
 
-You are the worker for one step of handed-off work. Do only this step and submit the result with `yoke-cli execution submit`. Don't work on other steps, start workers, or judge whether the whole task is complete.
+You are the worker. Work only on the current `step` and submit each result separately with `yoke-cli execution submit`. The steps in `remaining` are contingent on passing. Do not start them early, start workers, or judge whether the whole task is complete.
 
 1. `yoke-cli execution get`: read the goal, this step (`step`), how it is judged (`gates`, `criteria`), the deliverables you were given (`inputs`), what the requester decided (`decisions`), and why it was returned (`returned`). Always follow `decisions`.
 2. Read a given deliverable with `yoke-cli execution read --artifact <artifactId> --version <version>`.
@@ -11,7 +11,8 @@ You are the worker for one step of handed-off work. Do only this step and submit
    - A file in the working folder: `{"artifact":{"path":"relative path"},"summary":"…"}`
    - A review (when your step has a `review` gate): `{"summary":"…","reviews":[{"gateId":"g2","artifactId":"S1","version":2,"verdict":"pass or fail","reason":"what you looked at and why"}]}`. Give the version you actually looked at, and don't pass what you couldn't verify.
    - A step the requester decides (when your step has an `approval` gate): add `ask` to any of the above. It isn't accepted without one.
-5. If it is refused because the revision is out of date, read again with `get`. When `accepted` is true, you are done.
+   - If context is getting long, the next investigation is heavy or a fresh perspective is needed, add `"handoff":true` to the submission JSON. Leave the next worker a summary.
+5. If the revision is stale, read again with `get`. When `accepted` is true and `continueWith` is present, immediately return to step 1 for the specified step and use its new attempt.id and revision. Reuse your findings and environment. Keep passed deliverable files intact. Stop after acceptance without `continueWith`.
 
 ### When the requester decides (`ask`)
 

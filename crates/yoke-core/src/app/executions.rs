@@ -67,9 +67,27 @@ pub(crate) struct Req {
     expected: i64,
     request_id: String,
     hash: String,
+    then: Vec<String>,
 }
 
 impl Req {
+    fn check_follow_ups(
+        &self,
+        plan: &Plan,
+        id: &str,
+        steps: &std::collections::BTreeMap<String, crate::domain::execution::StepNow>,
+    ) -> Result<()> {
+        if !self.then.is_empty()
+            && !crate::domain::execution::follow_ups(plan, id, steps).starts_with(&self.then)
+        {
+            return Err(AppError::validation(tr!(
+                "同じ担当に任せられません。canContinueWith の先頭から順に選ぶか、1工程ずつ任せてください",
+                "Choose a prefix of canContinueWith or delegate one step at a time"
+            )));
+        }
+        Ok(())
+    }
+
     pub(crate) fn parse(op: &str, p: &Value) -> Result<Req> {
         let id = str_of(p, "executionId")?;
         let request_id = str_of(p, "requestId")?;
@@ -90,6 +108,16 @@ impl Req {
             expected,
             request_id,
             hash: sha256_hex(json!([op, p]).to_string().as_bytes()),
+            then: if op == "delegate" && !p["then"].is_null() {
+                serde_json::from_value(p["then"].clone()).map_err(|_| {
+                    AppError::validation(tr!(
+                        "then は続ける工程IDの配列です",
+                        "then must be a list of subsequent step IDs"
+                    ))
+                })?
+            } else {
+                vec![]
+            },
         })
     }
 }
@@ -408,7 +436,7 @@ impl Exec {
         }
         let attempt: Option<String> = c
             .query_row(
-                "SELECT id FROM step_attempts WHERE execution_id=?1 AND run_id=?2",
+                "SELECT id FROM step_attempts WHERE execution_id=?1 AND run_id=?2 ORDER BY rowid DESC LIMIT 1",
                 [&self.id, run],
                 |r| r.get(0),
             )

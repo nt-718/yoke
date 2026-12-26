@@ -28,7 +28,7 @@ pub(crate) struct NewExecution<'a> {
 /// 状態を変えたあとに止める run（トランザクションの外で止める）
 pub(crate) fn live_worker_runs(c: &Connection, exec_id: &str) -> Result<Vec<String>> {
     let mut st = c.prepare_cached(
-        "SELECT r.id FROM step_attempts a JOIN runs r ON r.id=a.run_id WHERE a.execution_id=?1 AND r.process_state IN ('starting','running')",
+        "SELECT DISTINCT r.id FROM step_attempts a JOIN runs r ON r.id=a.run_id WHERE a.execution_id=?1 AND r.process_state IN ('starting','running')",
     )?;
     let rows = st.query_map([exec_id], |r| r.get(0))?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
@@ -286,7 +286,7 @@ impl Core {
             self.execution_attempt_failed(&exec, &attempt, Reason::LaunchFailed)?;
         }
         for (exec, step) in checking {
-            self.execution_check(&exec, &step)?;
+            self.execution_check(&exec, &step, None)?;
         }
         for (_, run) in dead {
             self.execution_run_ended(&run)?;

@@ -155,6 +155,133 @@ pub(super) fn final_ok(e: &Exec, digest: &str) -> Option<Option<bool>> {
     })
 }
 
+fn reserve(
+    c: &Connection,
+    e: &mut Exec,
+    plan: &Plan,
+    step_id: &str,
+    number: i64,
+    assets: &str,
+    then: &[String],
+) -> Result<String> {
+    let plan_version = e.plan_version.ok_or_else(stale)?;
+    // 渡すもの：前の工程と判定の対象の成果物の版、差し戻しの理由
+    let mut wanted = plan.ancestors(step_id);
+    wanted.insert(step_id.to_string());
+    let inputs: Vec<Value> = artifacts(c, &e.id)?
+        .into_values()
+        .filter(|a| wanted.contains(&a.target.artifact_id))
+        .map(|a| json!(a.target))
+        .collect();
+    let returned: Option<String> = c.query_row(
+        "SELECT reason_json FROM execution_steps WHERE execution_id=?1 AND plan_version=?2 AND step_id=?3",
+        params![e.id, plan_version, step_id],
+        |r| r.get(0),
+    )?;
+    let returned: Value = returned
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or(Value::Null);
+    let id = new_id("att");
+    c.execute(
+        "INSERT INTO step_attempts(id, execution_id, plan_version, step_id, number, state, input_json, assets_json, created_at) VALUES(?1,?2,?3,?4,?5,'reserved',?6,?7,?8)",
+        params![
+            id,
+            e.id,
+            plan_version,
+            step_id,
+            number,
+            json!({ "artifacts": inputs, "returned": returned, "then": then }).to_string(),
+            assets,
+            now_str()
+        ],
+    )?;
+    e.as_yoke(|e| e.step_go(c, step_id, StepEvent::Reserve, None))?;
+    c.execute(
+        "UPDATE execution_steps SET current_attempt_id=?4 WHERE execution_id=?1 AND plan_version=?2 AND step_id=?3",
+        params![e.id, plan_version, step_id, id],
+    )?;
+    if e.state == ExecState::Ready {
+        e.as_yoke(|e| e.go(c, ExecEvent::WorkStarted, "started", None))?;
+    }
+    Ok(id)
+}
+
+fn attach(c: &Connection, e: &mut Exec, step: &str, attempt_id: &str, run_id: &str) -> Result<()> {
+    c.execute(
+        "UPDATE step_attempts SET state='running', run_id=?2, started_at=?3 WHERE id=?1",
+        params![attempt_id, run_id, now_str()],
+    )?;
+    e.step_go(c, step, StepEvent::Launched, None)?;
+    Ok(())
+}
+
+/// 合格と同じトランザクションで次の試行を作る。途中の委任をほかの run が取る隙を作らない。
+pub(super) fn advance_worker(
+    c: &Connection,
+    e: &mut Exec,
+    plan: &Plan,
+    attempt: &str,
+    handoff: bool,
+) -> Result<()> {
+    if e.state != ExecState::Running {
+        return Ok(());
+    }
+    let row: Option<(String, String, String)> = c
+        .query_row(
+            "SELECT a.run_id, json_extract(a.input_json,'$.then'), a.assets_json
+         FROM step_attempts a JOIN runs r ON r.id=a.run_id
+         WHERE a.id=?1 AND a.execution_id=?2 AND a.plan_version=?3 AND a.state='passed'
+           AND json_array_length(a.input_json,'$.then')>0 AND r.process_state='running'",
+            params![attempt, e.id, e.plan_version],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )
+        .optional()?;
+    let Some((run, chain, assets)) = row else {
+        return Ok(());
+    };
+    let then: Vec<String> = serde_json::from_str(&chain)?;
+    let Some((next, rest)) = then.split_first() else {
+        return Ok(());
+    };
+    let steps = steps_now(c, e)?;
+    let (n, max) = attempts_of(c, e, next)?;
+    let reason = if handoff {
+        Some("WORKER_HANDOFF")
+    } else if can_delegate(plan, next, &steps, n, max).is_err() {
+        Some("NOT_READY")
+    } else if context_full(c, &run)? {
+        Some("CONTEXT_LIMIT")
+    } else {
+        None
+    };
+    if let Some(code) = reason {
+        e.log(
+            c,
+            Ev {
+                kind: "handoff",
+                step_id: Some(next),
+                reason: Some(code.into()),
+                ..Default::default()
+            },
+        )?;
+        return Ok(());
+    }
+    let id = reserve(c, e, plan, next, n + 1, &assets, rest)?;
+    attach(c, e, next, &id, &run)
+}
+
+/// ペインの ctx 警告と同じ目安。自動圧縮が入った場合も次の工程から会話を替える。
+fn context_full(c: &Connection, run: &str) -> Result<bool> {
+    Ok(c.query_row(
+        "SELECT r.ctx_compactions > 0
+            OR coalesce(json_extract(g.value_json,'$.usedPercentage'),0) >= 70
+            OR (lim.tokens > 0 AND coalesce(json_extract(g.value_json,'$.usedTokens'),r.ctx_peak_tokens,0) >= lim.tokens)
+         FROM runs r LEFT JOIN run_gauges g ON g.run_id=r.id AND g.kind='context'
+         CROSS JOIN (SELECT coalesce((SELECT CAST(value_json AS INTEGER) FROM settings WHERE key='contextWarnTokens'),?2) AS tokens) lim
+         WHERE r.id=?1", params![run, crate::app::CONTEXT_WARN_DEFAULT], |r| r.get(0)
+    )?)
+}
+
 impl Core {
     /// 工程を予約し、試行の ID を返す（受け付けなければ、その理由）。起動は呼び出し側がトランザクションの外で行い、
     /// run と結び付ける。委任の確認（人・自動）の後に呼ぶ。確認した計画の版と違えば競合
@@ -193,44 +320,12 @@ impl Core {
                 }
                 return Ok(refused(vec![p]));
             }
-            // 渡すもの：前の工程と判定の対象の成果物の版、差し戻しの理由
-            let mut wanted = plan.ancestors(step_id);
-            wanted.insert(step_id.to_string());
-            let inputs: Vec<Value> = artifacts(c, &e.id)?
-                .into_values()
-                .filter(|a| wanted.contains(&a.target.artifact_id))
-                .map(|a| json!(a.target))
-                .collect();
-            let returned: Option<String> = c.query_row(
-                "SELECT reason_json FROM execution_steps WHERE execution_id=?1 AND plan_version=?2 AND step_id=?3",
-                params![e.id, plan_version, step_id],
-                |r| r.get(0),
-            )?;
-            let returned: Value = returned.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null);
-            let id = new_id("att");
-            c.execute(
-                "INSERT INTO step_attempts(id, execution_id, plan_version, step_id, number, state, input_json, assets_json, created_at) VALUES(?1,?2,?3,?4,?5,'reserved',?6,?7,?8)",
-                params![
-                    id,
-                    e.id,
-                    plan_version,
-                    step_id,
-                    n + 1,
-                    json!({ "artifacts": inputs, "returned": returned }).to_string(),
-                    assets.to_string(),
-                    now_str()
-                ],
-            )?;
-            e.as_yoke(|e| e.step_go(c, step_id, StepEvent::Reserve, None))?;
-            c.execute(
-                "UPDATE execution_steps SET current_attempt_id=?4 WHERE execution_id=?1 AND plan_version=?2 AND step_id=?3",
-                params![e.id, plan_version, step_id, id],
-            )?;
-            if e.state == ExecState::Ready {
-                e.as_yoke(|e| e.go(c, ExecEvent::WorkStarted, "started", None))?;
-            }
+            req.check_follow_ups(&plan, step_id, &steps)?;
+            let id = reserve(c, e, &plan, step_id, n + 1, &assets.to_string(), &req.then)?;
             out = Some(id.clone());
-            Ok(Reply::Done(json!({ "accepted": true, "stepId": step_id, "attemptId": id, "number": n + 1 })))
+            Ok(Reply::Done(
+                json!({ "accepted": true, "stepId": step_id, "attemptId": id, "number": n + 1 }),
+            ))
         })?;
         Ok(out.ok_or(v))
     }
@@ -254,11 +349,7 @@ impl Core {
         let step = step
             .filter(|_| e.state == ExecState::Running)
             .ok_or_else(stale)?;
-        c.execute(
-            "UPDATE step_attempts SET state='running', run_id=?2, started_at=?3 WHERE id=?1",
-            params![attempt_id, run_id, now_str()],
-        )?;
-        e.step_go(c, &step, StepEvent::Launched, None)?;
+        attach(c, &mut e, &step, attempt_id, run_id)?;
         e.store(c)
     }
 
@@ -289,7 +380,7 @@ impl Core {
             }
         }
         let made = self.read_submission(who, &req.id, &attempt_id, p, &reviews, &summary)?;
-        let v = self.exec_request(&req, who, "submit", |c, e, role| {
+        let mut v = self.exec_request(&req, who, "submit", |c, e, role| {
             only(role, Actor::Worker)?;
             let Role::Worker { run_id, attempt_id: own } = role else {
                 return Err(stale());
@@ -383,7 +474,17 @@ impl Core {
             Ok(Reply::Done(json!({ "accepted": true, "stepId": step_id, "attemptId": attempt_id, "artifactId": step_id, "version": version, "hash": made.hash })))
         })?;
         if v["accepted"] == true {
-            self.execution_check(&req.id, &step_id)?;
+            self.execution_check(&req.id, &step_id, Some((&attempt_id, p["handoff"] == true)))?;
+            // 再送でも現に担当している工程を返す。過去の提出の再送で同じ run を止めない。
+            if let Caller::Run(run) = who {
+                let next: Option<String> = self.db.with(|c| Ok(c.query_row(
+                    "SELECT step_id FROM step_attempts WHERE execution_id=?1 AND run_id=?2 AND state='running'",
+                    params![req.id, run], |r| r.get(0),
+                ).optional()?))?;
+                if let Some(next) = next {
+                    v["continueWith"] = json!(next);
+                }
+            }
         }
         Ok(v)
     }

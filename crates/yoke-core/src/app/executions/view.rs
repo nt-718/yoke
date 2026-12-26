@@ -90,7 +90,8 @@ impl Core {
                     if matches!(role, Role::Human) {
                         v["runs"] = json!(query_json(
                             c,
-                            "SELECT r.id, r.session_id, r.process_state, r.activity_state, a.step_id, a.id AS attempt_id FROM step_attempts a JOIN runs r ON r.id=a.run_id WHERE a.execution_id=?1 ORDER BY a.rowid",
+                            "SELECT r.id, r.session_id, r.process_state, r.activity_state, a.step_id, a.id AS attempt_id FROM step_attempts a JOIN runs r ON r.id=a.run_id
+                             WHERE a.execution_id=?1 AND a.rowid=(SELECT max(x.rowid) FROM step_attempts x WHERE x.run_id=r.id) ORDER BY a.rowid",
                             [exec_id],
                         )?);
                     }
@@ -123,7 +124,7 @@ impl Core {
             let mut v = query_one_json(
                 c,
                 "SELECT e.id, e.task_id, e.state, e.parent_run_id, a.step_id, a.state AS attempt_state, a.number, a.plan_version
-                 FROM task_executions e LEFT JOIN step_attempts a ON a.execution_id=e.id AND a.run_id=?2 WHERE e.id=?1",
+                 FROM task_executions e LEFT JOIN step_attempts a ON a.execution_id=e.id AND a.run_id=?2 WHERE e.id=?1 ORDER BY a.rowid DESC LIMIT 1",
                 [id.as_str(), run_id],
             )?
             .unwrap_or(Value::Null);
@@ -193,7 +194,7 @@ pub(super) fn active_row(c: &Connection, id: &str) -> Result<Value> {
         c,
         "SELECT e.id, e.task_id, t.title AS task_title, p.id AS project_id, p.display_name AS project_name, s.adapter, e.state,
                 e.parent_run_id, e.parent_session_id, e.last_seq, e.updated_at,
-                (SELECT json_group_array(a.run_id) FROM step_attempts a WHERE a.execution_id=e.id AND a.run_id IS NOT NULL) AS worker_run_ids_json
+                (SELECT json_group_array(DISTINCT a.run_id) FROM step_attempts a WHERE a.execution_id=e.id AND a.run_id IS NOT NULL) AS worker_run_ids_json
          FROM task_executions e JOIN tasks t ON t.id=e.task_id JOIN projects p ON p.id=t.project_id LEFT JOIN sessions s ON s.id=e.parent_session_id
          WHERE e.id=?1",
         [id],
@@ -543,7 +544,24 @@ fn full_view(c: &Connection, e: &Exec, contents: &super::judge::Contents) -> Res
         );
     }
     v["waiting"] = waiting(e, Some((&plan, &f)), &v, &set, &asks);
-    v["nextActions"] = json!(next_actions(e.state, Some(&plan), &f.steps));
+    let mut actions = next_actions(e.state, Some(&plan), &f.steps);
+    // 引き継ぎ直後の委任には理由を添え、まとめ役が残りの負荷を見積もり直せるようにする。
+    if actions.iter().any(|a| a["action"] == "delegate") {
+        let handoff = query_one_json(
+            c,
+            "SELECT step_id, reason FROM execution_events WHERE execution_id=?1 AND kind='handoff'
+             AND seq=(SELECT max(seq) FROM execution_events WHERE execution_id=?1 AND kind<>'read')",
+            [&e.id],
+        )?;
+        if let Some(h) = handoff {
+            for a in &mut actions {
+                if a["action"] == "delegate" && a["stepId"] == h["stepId"] {
+                    a["handoffReason"] = h["reason"].clone();
+                }
+            }
+        }
+    }
+    v["nextActions"] = json!(actions);
     Ok(v)
 }
 
@@ -741,7 +759,8 @@ fn worker_view(
     Ok(json!({
         "id": e.id, "role": "worker", "state": e.state.as_str(), "revision": e.revision, "lastSeq": e.last_seq, "planVersion": version,
         "goal": spec.goal, "constraints": spec.constraints, "outOfScope": spec.out_of_scope,
-        "step": { "id": step.id, "title": step.title, "instructions": step.instructions, "output": step.output, "state": now },
+        "step": { "id": step.id, "title": step.title, "instructions": step.instructions, "output": step.output, "skillIds": step.skill_ids, "state": now },
+        "remaining": input["then"].as_array().into_iter().flatten().filter_map(|id| plan.step(id.as_str()?)).map(|s| json!({"id":s.id,"title":s.title})).collect::<Vec<_>>(),
         "attempt": { "id": attempt_id, "number": number, "state": state },
         "gates": judged, "criteria": criteria, "inputs": inputs, "decisions": decisions, "returned": input["returned"], "assets": assets,
         "nextActions": if active { json!([{ "action": "read" }, { "action": "submit" }]) } else { json!([]) }

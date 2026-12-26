@@ -424,7 +424,12 @@ impl Core {
     }
 
     /// 提出された工程の検査を行い、判定まで進める。途中で終わっても、もう一度呼べば続きから判定する
-    pub(crate) fn execution_check(&self, exec_id: &str, step_id: &str) -> Result<()> {
+    pub(crate) fn execution_check(
+        &self,
+        exec_id: &str,
+        step_id: &str,
+        submission: Option<(&str, bool)>,
+    ) -> Result<()> {
         let contents = self.exec_contents(exec_id)?;
         let found = self.db.with(|c| {
             let e = Exec::load(c, exec_id)?;
@@ -447,6 +452,9 @@ impl Core {
         let Some((version, attempt, plan, arts)) = found else {
             return Ok(());
         };
+        if submission.is_some_and(|(id, _)| id != attempt) {
+            return Ok(());
+        }
         let step = plan.step(step_id).ok_or_else(stale)?;
         let mut results: Vec<(&gate::Gate, &Target, CheckResult)> = vec![];
         for g in step.gates.iter().filter(|g| g.kind == GateKind::Check) {
@@ -500,7 +508,11 @@ impl Core {
                     },
                 )
             })?;
-            settle(c, e, &plan, step_id, &contents)
+            settle(c, e, &plan, step_id, &contents)?;
+            if let Some((_, handoff)) = submission {
+                super::steps::advance_worker(c, e, &plan, &attempt, handoff)?;
+            }
+            Ok(())
         })
     }
 }

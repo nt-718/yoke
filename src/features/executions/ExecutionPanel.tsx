@@ -208,9 +208,10 @@ function Report({ e, onAgain }: { e: any; onAgain: () => void }) {
 function Steps({ e, onArtifact, onOpen }: { e: any; onArtifact: (a: ArtifactRef) => void; onOpen: (runId: string) => void }) {
   return (
     <ol className="exec-steps">
-      {e.steps.map((s: any) => {
+      {e.steps.map((s: any, index: number) => {
         const m = stepMark(s.state);
         const last = s.attempts[s.attempts.length - 1];
+        const continued = last?.runId && e.steps[index - 1]?.attempts.at(-1)?.runId === last.runId;
         const now = m.tone === "now" || m.tone === "wait";
         // 返事待ちの理由は上の「決めていただくこと」にある。「空でない」の検査は、合わないときだけ出す
         const unmet = m.tone === "now" ? unmetText(s) : "";
@@ -227,6 +228,7 @@ function Steps({ e, onArtifact, onOpen }: { e: any; onArtifact: (a: ArtifactRef)
               <div className="row row-wrap">
                 <span className="grow">
                   {s.title} <span className="dim small">{s.agent?.name ?? ""}</span>
+                  {continued && <span className="dim small"> {tr("前の工程と同じ担当", "Same worker as the previous step")}</span>}
                 </span>
                 {mine && m.tone !== "done" && s.state !== "skipped" && <span className="ask-you small nowrap">{tr("あなたが決めます", "You decide")}</span>}
                 {reused && (
@@ -313,7 +315,7 @@ function Events({ id, steps }: { id: string; steps: any[] }) {
                 {eventLabel(v.kind)}
                 {v.toState && v.kind !== "parent_replaced" && <span className="dim"> → {v.kind === "step" ? stepState(v.toState).label : execState(v.toState).label}</span>}
                 {v.stepId && <div className="dim">{titleOf(v.stepId)}</div>}
-                {v.reason && <div className="dim mono">{v.reason}</div>}
+                {v.reason && <div className="dim">{v.reason === "CONTEXT_LIMIT" ? tr("会話が長くなったため", "Context is getting long") : v.reason === "WORKER_HANDOFF" ? tr("担当からの申し出", "Requested by the worker") : v.reason}</div>}
               </td>
             </tr>
           ))}

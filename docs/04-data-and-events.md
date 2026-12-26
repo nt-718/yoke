@@ -46,7 +46,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ## ER図
 
-2026-12-26時点の **schema v26**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。
+2026-12-26時点の **schema v27**。定義の正本は [実装マイグレーション](../crates/yoke-core/src/persistence/migrations/) と、その適用順・FTS作成処理を持つ [db.rs](../crates/yoke-core/src/persistence/db.rs)。
 
 見やすさのため領域ごとに分け、列は主要なものだけを載せる。テーブル名・列名は実DBと同じ。`PK` は主キー（複数列なら複合主キー）、`FK` はSQLの外部キー、`UK` は単独列の一意制約。線は実際のFKだけを表し、実線はFK列が子の主キーに含まれる関係、破線は含まれない関係。`||` は1、`o|` は0または1、`o{` は0以上。図をまたいで同じテーブルを再掲する。
 
@@ -105,6 +105,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 - 仕様（`execution_specs`）と計画（`execution_plans`）は版を足し、前の版を残す。期限付きの起動プレビュー `plans` とは別。
 - 初回の対象外の工程と理由は計画の `body_json.omitted` に保存する。合格した前工程の検証を再利用した場合は `execution_steps.reason_json.reused` に成果物のID・版・ハッシュを保存する。完了報告にはそれぞれ `omitted` と `skipped[].reused` を残す（DEC-20261226-adaptive-plan）。
 - やり直しは新しい `step_attempts` の行。作業中（`reserved`・`running`）は実行ごとに1件まで。
+- schema v27 では同じ run に複数の工程の試行を順に結び付ける。実行中の試行は run ごとにも1件まで。`input_json.then` に引き続き任せる工程IDを順に保存し、合格と同じトランザクションで次の試行に最新の入力と残りのIDを渡す（DEC-20261226-worker-groups）。
 - 外部キーは `execution_id` を含む複合キーなので、別の実行の成果物・証拠は入らない。図の線は列ごとに1本で、複数のFKに入る `execution_id` は、そのうち1つだけを描いている。
 - `execution_artifacts` は、文章なら本文、ファイルなら場所とハッシュを持つ。ファイルは判定のたびに読み直す。人が決める工程では、担当の書いた問い（`ask_json`。schema v26、DEC-20261226-hand-off）も同じ行に持つ。人の答えは `gate_evidence.detail_json`、進め方の承認に添えた一言は `execution_plans.note` に残す。
 - `gate_evidence` は証拠、`gate_decisions` はその時の判定。`execution_events` は履歴で、本文・秘密は入れず、ID・版・理由コードだけを持つ。`request_id` と `request_hash` で、同じ要求の再送を見分ける。
@@ -112,7 +113,7 @@ SessionとRunを分ける。resumeした会話は同じnative_session_idでも�
 
 ### 図を補うテーブルと論理参照
 
-以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v26の全58テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
+以下はSQLのFKを持たない補助テーブル。図中のテーブルと合わせてschema v27の全58テーブルをカバーする（SQLite内部テーブル・FTSの派生索引を除く）。
 
 | テーブル | 主キー | 役割・参照の持ち方 |
 | --- | --- | --- |

@@ -262,10 +262,12 @@ planは期限・hash・revを持つ。plan→apply間に対象が変わってい
 | proposal_wait | read | id, timeoutSec（1〜300、既定300） | 決まるまで待つ。時間切れはCONFLICT（retryable。案は確認待ちのまま） |
 | execution_get / execution_wait / execution_read | read | executionId? ／ ＋afterSeq, timeoutSec（既定90・最大600） ／ ＋assetId か artifactId・version | 管理実行（DEC-20261226-task-orchestration）。使えるのは、その親と担当の run だけ（人・トークンなしは DENIED）。担当には自分の工程だけを返す |
 | execution_propose / execution_skip / execution_request_completion | write | executionId?, expectedRevision, requestId ＋ spec・plan・reason ／ planVersion・stepId・reason ／ planVersion・summary・limitations | 親だけ。計画の不備は `accepted: false` と `problems`。ほかの判定対象・戻り先の省略は `STEP_IN_USE`、完了できなければ `unmet`（条件の ID と理由コード） |
-| execution_delegate | act | 同上 ＋ planVersion, stepId | 親だけ。担当・場所・権限は計画から決める。「担当の起動を毎回確認」か、権限を緩めるエージェントのときは画面で確認 |
-| execution_submit | write | 同上 ＋ planVersion, stepId, attemptId, artifact, summary, reviews, ask | 担当だけ。`artifact` は `{content}` か `{path}`（作業場所の中の相対パス）。承認の判定がある工程は `ask{title, recommend, why, tradeoff, unverified[], questions[{text, note, options[], recommended}], open[{label, path}]}` が必須（`title` は120文字、文は600文字、質問・選択肢は5つ、`open` は8つまで。DEC-20261226-hand-off） |
+| execution_delegate | act | 同上 ＋ planVersion, stepId, then? | 親だけ。担当・場所・権限は計画から決める。「担当の起動を毎回確認」か、権限を緩めるエージェントのときは画面で確認 |
+| execution_submit | write | 同上 ＋ planVersion, stepId, attemptId, artifact, summary, reviews, ask, handoff? | 担当だけ。`artifact` は `{content}` か `{path}`（作業場所の中の相対パス）。承認の判定がある工程は `ask{title, recommend, why, tradeoff, unverified[], questions[{text, note, options[], recommended}], open[{label, path}]}` が必須（`title` は120文字、文は600文字、質問・選択肢は5つ、`open` は8つまで。DEC-20261226-hand-off） |
 
 `execution_propose` の `plan.omitted` は対象外のプレイブック工程IDから理由（各1〜1000文字）への対応。初回に画面で合意し、以後は固定する。承認と残す工程の判定は外せない。確定後は `execution_get.omitted` で読める。担当の `inputs[].passed` は現在の合格済みの試行で、渡した版を読み取れる場合のみ true。親の `nextActions` は省略できる任意工程に `skip` を返す。検証の再利用時は `execution_skip` に `reuse`（前工程の成果物ID）と `version`（整数）を付ける。着手できないか、指定した版が今の合格済み成果物と違う場合は `STALE_TARGET`（DEC-20261226-adaptive-plan）。
+
+親の `nextActions` の `delegate` は続けて任せられる工程IDの配列 `canContinueWith` を返すことがある。`execution_delegate.then` はその先頭から最大2件を順に指定する。省略時は1工程。担当の `execution_get` は `step.skillIds` と `remaining[{id,title}]` を含む。`execution_submit` の応答に `continueWith`（次の工程ID）があれば、同じ run で改めて取得した試行を使う。担当の `handoff: true`、負荷上昇や続行条件の不成立では `handoff` イベントを記録して親に戻す。引き継ぎ直後の委任候補には `handoffReason` が付く。`execution_for_run` と人向けの `runs` は run ごとの最新の試行を示す（DEC-20261226-worker-groups）。
 
 管理実行の開始・停止・再開・取り消し・承認の口は、ソケットにない。管理実行の中の run が使えるメソッドは役割ごとに限り、それ以外は DENIED。
 

@@ -96,7 +96,7 @@ pub(super) fn execution_skip(c: &Core, caller: &Caller, p: &Value) -> Result<Val
 pub(super) fn execution_submit(c: &Core, caller: &Caller, p: &Value) -> Result<Value> {
     let (run, p) = target(c, caller, p)?;
     let v = c.execution_submit(&Who::Run(run.clone()), &p)?;
-    if v["accepted"] == json!(true) {
+    if v["accepted"] == json!(true) && v["continueWith"].is_null() {
         c.execution_retire_worker(&run);
         c.execution_nudge(req_str(&p, "executionId")?, false);
     }
@@ -160,6 +160,14 @@ impl Core {
     /// 確認の画面に出す委任の内容（計画から決まったもの）
     pub(super) fn delegate_preview(&self, caller: &Caller, p: &Value) -> Result<ActPreview> {
         let (run, p) = target(self, caller, p)?;
+        // 再送時には先頭の工程がすでに始まり、続ける候補から外れている。
+        let req = crate::app::executions::Req::parse("delegate", &p)?;
+        if self
+            .execution_replayed(&req, &Who::Run(run.clone()))?
+            .is_some()
+        {
+            return Ok(ActPreview::default());
+        }
         let x = self.delegate_prepare(&run, &p)?;
         let v = &x.preview;
         let mut out = ActPreview {
@@ -197,6 +205,12 @@ impl Core {
                 v["cwdDisplay"].as_str().unwrap_or("").into(),
             ),
         ];
+        for s in &x.following {
+            out.details.push((
+                tr!("合格後に続ける工程", "Next after passing").into(),
+                format!("{} {}\n{}", s.id, s.title, truncate(&s.instructions, 600)),
+            ));
+        }
         Ok(out)
     }
 }
